@@ -64,7 +64,9 @@ namespace kernel::vm {
      */
     [[nodiscard]] i64 brk(Unit* u, uptr addr);
 
-    i64 mprotect(Unit* u, const uptr addr, usize length, const u64 prot);
+    i64 mprotect(Unit* u, uptr addr, usize length, u64 prot);
+
+    bool handle_page_fault(Unit* u, uptr fault_addr, u64 error_code);
 
 } // namespace kernel::vm
 

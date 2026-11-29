@@ -19,6 +19,7 @@
 #include "vespera/mm/memory.h"
 #include "../kernel/units/unit.h"
 #include "../kernel/realm/realm.h"
+#include "vespera/mm/vm.h"
 
 using kernel::debug::FaultContext;
 using kernel::debug::FaultType;
@@ -43,6 +44,11 @@ void double_fault_handler(const TrapFrame* frame) {
 void page_fault_handler(TrapFrame* frame) {
     u64 fault_addr = 0;
     asm volatile("mov %%cr2, %0" : "=r"(fault_addr));
+
+    Unit* u = kernel::scheduling::get_current_unit();
+    if (u && u->is_user && kernel::vm::handle_page_fault(u, fault_addr, frame->error_code)) {
+        return;
+    }
 
       /*if (frame->cs & 0x3) {
           Unit* u = kernel::scheduling::get_current_unit();
