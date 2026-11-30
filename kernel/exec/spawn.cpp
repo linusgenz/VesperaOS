@@ -129,18 +129,21 @@ namespace kernel::exec {
         }
 
         // CWD
-        char norm[256];
+        char norm[PATH_MAX];
         if (!VFS::resolve_path(path, norm, sizeof(norm))) {
             RealmManager::abort(r->id);
             return Error::Inval;
         }
 
         if (cfg && cfg->home) {
-            char resolved[256];
-            if (VFS::resolve_path(cfg->home, resolved, sizeof(resolved)))
-                strncpy(r->cwd_path, resolved, sizeof(r->cwd_path));
+            char resolved[PATH_MAX];
+            if (VFS::resolve_path(cfg->home, resolved, sizeof(resolved))) {
+                strncpy(r->cwd_path, resolved, sizeof(r->cwd_path) - 1);
+                r->cwd_path[sizeof(r->cwd_path) - 1] = '\0';
+            }
         } else if (parent) {
-            strncpy(r->cwd_path, parent->cwd_path, sizeof(r->cwd_path));
+            strncpy(r->cwd_path, parent->cwd_path, sizeof(r->cwd_path) - 1);
+            r->cwd_path[sizeof(r->cwd_path) - 1] = '\0';
         }
 
         // Exec check + ELF load

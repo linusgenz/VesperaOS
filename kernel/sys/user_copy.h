@@ -22,12 +22,31 @@
 #ifndef VESPERAOS_USER_COPY_H
 #define VESPERAOS_USER_COPY_H
 
+#include <klib/result.h>
+#include <uapi/vespera/limits.h>
 #include <vespera/types.h>
 
 namespace syscalls {
 
     // Upper bound of the canonical user-space virtual address range (x86_64).
     static constexpr uptr USER_ADDR_MAX = 0x0000'7FFF'FFFF'FFFFull;
+
+    // RAII owner for a NULL-terminated array of strings copied from user space
+    // into a compact heap buffer (used for argv / envp).
+    struct UserStringArray {
+        const char** ptrs = nullptr;
+        char* blob = nullptr;
+        usize count = 0;
+        usize total_bytes = 0;
+
+        UserStringArray() = default;
+        ~UserStringArray();
+
+        UserStringArray(const UserStringArray&) = delete;
+        UserStringArray& operator=(const UserStringArray&) = delete;
+
+        void reset();
+    };
 
     // Returns true if the entire range [addr, addr+len) lies within user space.
     [[nodiscard]] bool is_user_range(uptr addr, usize len);
@@ -50,12 +69,15 @@ namespace syscalls {
     [[nodiscard]] bool copy_str_from_user(char* dst, const char* src, usize max_len);
 
     // Copies a null-terminated array of string pointers (argv / envp style)
-    // from user space into `out_ptrs` (capacity `max_count` + implicit nullptr).
-    // Each string is copied into the corresponding slot of `storage`
-    // (each slot has capacity `str_max_len`).
-    // Returns the number of strings copied, or -1 on error.
-    i64 copy_argv_from_user(
-        const char** out_ptrs, char storage[][256], usize max_count, const char** user_argv, usize str_max_len = 256
+    // from user space into `out` in a single pass.
+    // Returns Error::Fault on invalid user pointers, Error::TooBig if limits
+    // are exceeded, or Error::NoMem on kernel allocation failure.
+    [[nodiscard]] VoidResult copy_argv_from_user(
+        UserStringArray& out,
+        const char** user_argv,
+        usize max_count = EXEC_MAX_ARGS,
+        usize max_str_len = EXEC_MAX_ARG_STRLEN,
+        usize max_total_bytes = ARG_MAX
     );
 
 }  // namespace syscalls

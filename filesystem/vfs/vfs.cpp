@@ -126,24 +126,28 @@ Result<VfsNode*> VFS::open(const char* path) {
     VfsNode* current = best_match->root;
     current->mount = best_match;
 
-    char components[16][32];
-    const usize count = split_path(sub_path, components, 16);
+    PathComponent components[VFS_MAX_PATH_COMPONENTS];
+    const usize count = TRY(split_path(sub_path, components, VFS_MAX_PATH_COMPONENTS));
 
     filesystem::dentry* current_dentry = nullptr;
+    char comp_name[VFS_NAME_BUF_SIZE];
 
     for (usize i = 0; i < count; i++) {
+        memcpy(comp_name, components[i].data, components[i].len);
+        comp_name[components[i].len] = '\0';
+
         filesystem::dentry* next_dentry = nullptr;
 
-        VfsNode* cached_node = filesystem::g_dentry_cache.lookup_component(current_dentry, components[i], &next_dentry);
+        VfsNode* cached_node = filesystem::g_dentry_cache.lookup_component(current_dentry, comp_name, &next_dentry);
 
         if (cached_node) {
             current = cached_node;
             current_dentry = next_dentry;
         } else {
             VfsNode* parent_node = current;
-            current = TRY(parent_node->ops->find(parent_node, components[i]));
+            current = TRY(parent_node->ops->find(parent_node, comp_name));
 
-            current_dentry = filesystem::g_dentry_cache.insert_component(current_dentry, components[i], current);
+            current_dentry = filesystem::g_dentry_cache.insert_component(current_dentry, comp_name, current);
         }
     }
 
@@ -256,8 +260,8 @@ VoidResult VFS::create(const char* path, const mode_t mode) {
     if (!path) return Error::Inval;
 
     VfsNode* parent = nullptr;
-    char name[64];
-    if (!resolve_parent(path, &parent, name)) return Error::NoEnt;
+    char name[VFS_NAME_BUF_SIZE];
+    TRY_VOID(resolve_parent(path, &parent, name, sizeof(name)));
 
     if (is_read_only(parent)) {
         close(parent);
@@ -281,12 +285,12 @@ VoidResult VFS::rename(const char* old_path, const char* new_path) {
     if (!old_path || !new_path) return Error::Inval;
 
     VfsNode *old_parent = nullptr, *new_parent = nullptr;
-    char old_name[64], new_name[64];
+    char old_name[VFS_NAME_BUF_SIZE], new_name[VFS_NAME_BUF_SIZE];
 
-    if (!resolve_parent(old_path, &old_parent, old_name)) return Error::NoEnt;
-    if (!resolve_parent(new_path, &new_parent, new_name)) {
+    TRY_VOID(resolve_parent(old_path, &old_parent, old_name, sizeof(old_name)));
+    if (const auto res = resolve_parent(new_path, &new_parent, new_name, sizeof(new_name)); res.is_err()) {
         close(old_parent);
-        return Error::NoEnt;
+        return res;
     }
 
     if (is_read_only(old_parent)) {
@@ -323,8 +327,8 @@ VoidResult VFS::mkdir(const char* path, mode_t mode) {
     if (!path) return Error::Inval;
 
     VfsNode* parent = nullptr;
-    char name[64];
-    if (!resolve_parent(path, &parent, name)) return Error::NoEnt;
+    char name[VFS_NAME_BUF_SIZE];
+    TRY_VOID(resolve_parent(path, &parent, name, sizeof(name)));
 
     if (is_read_only(parent)) {
         close(parent);
@@ -354,8 +358,8 @@ VoidResult VFS::rmdir(const char* path) {
     }
 
     VfsNode* parent = nullptr;
-    char name[64];
-    if (!resolve_parent(path, &parent, name)) return Error::NoEnt;
+    char name[VFS_NAME_BUF_SIZE];
+    TRY_VOID(resolve_parent(path, &parent, name, sizeof(name)));
 
     if (is_read_only(parent)) {
         close(parent);
@@ -379,8 +383,8 @@ VoidResult VFS::unlink(const char* path) {
     if (!path) return Error::Inval;
 
     VfsNode* parent = nullptr;
-    char name[64];
-    if (!resolve_parent(path, &parent, name)) return Error::NoEnt;
+    char name[VFS_NAME_BUF_SIZE];
+    TRY_VOID(resolve_parent(path, &parent, name, sizeof(name)));
 
     if (is_read_only(parent)) {
         close(parent);
@@ -552,15 +556,19 @@ usize VFS::mount_points_count() {
 MountPoint* VFS::find_mount_point(const char* path) {
     if (!path) return nullptr;
 
-    char norm[256];
-    normalize_path(path, norm, sizeof(norm));
+    char norm[PATH_MAX];
+    if (normalize_path(path, norm, sizeof(norm)).is_err()) {
+        return nullptr;
+    }
     strip_trailing_slash(norm);
 
     SpinlockGuard g(mount_points_lock_);
 
     for (const auto& mp : *mount_points_) {
-        char mp_norm[256];
-        normalize_path(mp->path, mp_norm, sizeof(mp_norm));
+        char mp_norm[VFS_MOUNT_PATH_MAX];
+        if (normalize_path(mp->path, mp_norm, sizeof(mp_norm)).is_err()) {
+            continue;
+        }
         strip_trailing_slash(mp_norm);
 
         if (strcmp(mp_norm, norm) == 0) {

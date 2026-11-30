@@ -63,10 +63,6 @@ namespace kernel::vm {
             return 0;
         }
 
-        PageTableManager* ptm_for(const Unit* u) {
-            return u->parent->address_space->page_table();
-        }
-
         kernel::realm::AddressSpace* as_for(const Unit* u) {
             return u->parent->address_space;
         }
@@ -562,7 +558,7 @@ bool handle_page_fault(Unit* u, const uptr fault_addr, const u64 error_code) {
                     if (allocated_anon) kernel::memory::free_page_phys(phys);
                     success = true;
                 } else {
-                    PageTableManager* ptm = as->page_table();
+                    const PageTableManager* ptm = as->page_table();
                     const virt_addr_t va = virt_from_raw(page_addr);
 
                     if (!phys_null(ptm->get_physical_address_ignore_present(va))) {

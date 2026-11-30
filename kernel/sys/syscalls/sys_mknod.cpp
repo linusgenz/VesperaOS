@@ -49,7 +49,7 @@ namespace syscalls::internal {
             Realm* realm = kernel::scheduling::get_current_realm();
             if (!realm) return -ESRCH;
 
-            char norm[256];
+            char norm[PATH_MAX];
             if (base_path != nullptr) {
                 SYSCALL_TRY_VOID(VFS::resolve_path_at(base_path, user_path, norm, sizeof(norm)));
             } else {

@@ -85,7 +85,7 @@ TEST(
     if (before == 0xFFFFFFFF) return;  // count unknown — skip
 
     Fat32Node parent = f.root_node();
-    f.fs->create_file(&parent, "INFOTEST.TXT");
+    f.fs->create_file(&parent, "INFOTEST.TXT", 0644);
     auto node = f.find_file_node("INFOTEST.TXT");
     f.write(node, "DATA", 4);
 
@@ -95,7 +95,7 @@ TEST(
 TEST(FAT32_FS, FreeCountIncreasesAfterDeleteFile, "Free cluster count does not decrease after deleting a file") {
     WITH_FAT32(f);
     Fat32Node parent = f.root_node();
-    f.fs->create_file(&parent, "DELINFO.TXT");
+    f.fs->create_file(&parent, "DELINFO.TXT", 0644);
     auto node = f.find_file_node("DELINFO.TXT");
     f.write(node, "PAYLOAD", 7);
 
@@ -144,7 +144,7 @@ TEST(FAT32_FS, Stress10FilesCreateWriteReadDelete, "Create, write, read, and del
 
     for (int i = 0; i < N; i++) {
         snprintf(names[i], sizeof(names[i]), "STRESS%02d.TXT", i);
-        ASSERT_TRUE(f.fs->create_file(&parent, names[i]));
+        ASSERT_TRUE(f.fs->create_file(&parent, names[i], 0644));
     }
 
     for (int i = 0; i < N; i++) {
@@ -201,7 +201,7 @@ TEST(FAT32_FS, StressDirectoryOverflow, "Creating >128 files forces the director
     for (int i = 0; i < N; i++) {
         char name[16];
         snprintf(name, sizeof(name), "F%03d.TXT", i);
-        ASSERT_TRUE(f.fs->create_file(&parent, name));
+        ASSERT_TRUE(f.fs->create_file(&parent, name, 0644));
     }
 
     // All files must appear in the listing

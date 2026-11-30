@@ -148,7 +148,7 @@ TEST(Ext4_FS, ReadDirectoryListMatchesFindPath, "Every name returned by read_dir
     ext4::FileEntry* entries = res.unwrap();
 
     for (usize i = 0; i < count; ++i) {
-        const char* name = entries[i].get_name();
+        const char* name = entries[i].name;
 
         if (strcmp(name, ".") == 0 || strcmp(name, "..") == 0) continue;
 

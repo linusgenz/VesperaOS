@@ -169,10 +169,9 @@ TEST(Ext4_Opendir, OpendirOnFileReturnsNull, "opendir() returns nullptr for a fi
     VfsNode* file = f.find(f.root, "hello.txt");
     ASSERT_NOT_NULL(file);
 
-    // A file node has is_dir == false; opendir must reject it.
-    // The adapter reads is_dir from Ext4Node, so set it explicitly.
+    // A file node has type == RegularFile (is_dir() == false); opendir must reject it.
     auto* nd = static_cast<Ext4Node*>(file->internal_data);
-    nd->is_dir = false;
+    nd->type = ext4::DirEntryType::RegularFile;
 
     auto handle_r = f.root->ops->opendir(file);
     ASSERT_TRUE(handle_r.is_err());
@@ -237,7 +236,7 @@ TEST(Ext4_Readdir, ReadsAtLeastOneName, "readdir() returns at least one entry fr
     int rc = f.root->ops->readdir(handle, &de).value_or(0);
 
     ASSERT_EQ(1, rc);
-    ASSERT_TRUE(de.name[0] != '\0');
+    ASSERT_TRUE(de.d_name[0] != '\0');
 
     f.root->ops->closedir(handle);
 }
@@ -314,8 +313,8 @@ TEST(Ext4_Readdir, NamesAreNullTerminated, "Every name returned by readdir is nu
     dirent_t de{};
     while (f.root->ops->readdir(handle, &de).unwrap() == 1) {
         bool found = false;
-        for (size_t i = 0; i < sizeof(de.name); ++i) {
-            if (de.name[i] == '\0') {
+        for (size_t i = 0; i < sizeof(de.d_name); ++i) {
+            if (de.d_name[i] == '\0') {
                 found = true;
                 break;
             }

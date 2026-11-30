@@ -227,7 +227,7 @@ namespace syscalls::internal {
 
         const auto cred = SYSCALL_TRY(kernel::security::current_credentials());
 
-        char abs_path[256];
+        char abs_path[PATH_MAX];
         SYSCALL_TRY_VOID(VFS::resolve_path(path, abs_path, sizeof(abs_path)));
 
         VfsNode* node = SYSCALL_TRY(VFS::open(abs_path));
@@ -271,7 +271,7 @@ namespace syscalls::internal {
 
         const auto cred = SYSCALL_TRY(kernel::security::current_credentials());
 
-        char abs_path[256];
+        char abs_path[PATH_MAX];
         SYSCALL_TRY_VOID(VFS::resolve_path(path, abs_path, sizeof(abs_path)));
 
         VfsNode* node = SYSCALL_TRY(VFS::open(abs_path));

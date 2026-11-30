@@ -31,6 +31,7 @@
 #include <uapi/vespera/poll.h>
 #include <uapi/vespera/capabilities.h>
 #include <uapi/vespera/fcntl.h>
+#include <uapi/vespera/limits.h>
 
 struct VfsHandleContext {
     u32 open_flags; // O_RDONLY, O_WRONLY, O_RDWR
@@ -48,7 +49,7 @@ struct VfsHandleContext {
     ///                  silently sharing one CharFile*.
     ///   - everything else: unused, stays nullptr.
     void* type_specific_data;
-    char path[256]{}; // fully resolved path this handle was opened with; required for openat()
+    char path[PATH_MAX]{}; // fully resolved path this handle was opened with; required for openat()
 };
 
 struct VfsHandle final : HandleResource, Pollable {

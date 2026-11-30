@@ -72,9 +72,9 @@ struct Fat32Fixture {
         return n;
     }
 
-    Fat32Node create_file(const char* name) {
+    Fat32Node create_file(const char* name, mode_t mode = 0644) {
         Fat32Node parent = root_node();
-        if (!fs->create_file(&parent, name)) {
+        if (!fs->create_file(&parent, name, mode)) {
             TestFramework::fail_test(__FILE__, __LINE__,
                 (std::string("CreateFile failed: ") + name).c_str());
             return {};
@@ -82,9 +82,9 @@ struct Fat32Fixture {
         return find_file_node(name);
     }
 
-    Fat32Node create_dir(const char* name) {
+    Fat32Node create_dir(const char* name, mode_t mode = 0755) {
         Fat32Node parent = root_node();
-        if (fs->create_directory(&parent, name).is_err()) {
+        if (fs->create_directory(&parent, name, mode).is_err()) {
             TestFramework::fail_test(__FILE__, __LINE__,
                 (std::string("CreateDirectory failed: ") + name).c_str());
             return {};

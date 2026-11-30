@@ -31,14 +31,14 @@ extern volatile u8* g_local_apic_addr;
 
 namespace kernel::acpi::madt {
     namespace {
-        cpu_core g_cpu_cores[MAX_CPU_CORES];
+        CpuCore g_cpu_cores[MAX_CPU_CORES];
         u32 g_cpu_count = 0;
         u32 g_bsp_apic_id = 0;
 
-        io_apic g_ioapics[MAX_IOAPICS];
+        IoApic g_ioapics[MAX_IOAPICS];
         u32 g_ioapic_count = 0;
 
-        interrupt_override g_overrides[MAX_OVERRIDES];
+        InterruptOverride g_overrides[MAX_OVERRIDES];
         u32 g_override_count = 0;
     } // namespace
 
@@ -72,7 +72,7 @@ namespace kernel::acpi::madt {
                     auto* e = reinterpret_cast<LOCAL_APIC_ENTRY*>(entry_ptr);
                     if ((e->flags & 0x1) || (e->flags & 0x2)) {
                         if (g_cpu_count < MAX_CPU_CORES) {
-                            cpu_core& core = g_cpu_cores[g_cpu_count];
+                            CpuCore& core = g_cpu_cores[g_cpu_count];
                             core.apic_id = e->apic_id;
                             core.acpi_processor_id = e->acpi_processor_id;
                             core.is_bsp = (g_cpu_count == 0);
@@ -91,7 +91,7 @@ namespace kernel::acpi::madt {
                     auto* e = reinterpret_cast<X2APIC_ENTRY*>(entry_ptr);
                     if ((e->flags & 0x1) || (e->flags & 0x2)) {
                         if (g_cpu_count < MAX_CPU_CORES) {
-                            cpu_core& core = g_cpu_cores[g_cpu_count];
+                            CpuCore& core = g_cpu_cores[g_cpu_count];
                             core.apic_id = e->x2_apic_id;
                             core.acpi_processor_id = e->acpi_id;
                             core.is_bsp = (g_cpu_count == 0);
@@ -117,7 +117,7 @@ namespace kernel::acpi::madt {
                 case MADT_ENTRY_TYPE::IO_APIC: {
                     auto* e = reinterpret_cast<IOAPIC_ENTRY*>(entry_ptr);
                     if (g_ioapic_count < MAX_IOAPICS) {
-                        io_apic& apic = g_ioapics[g_ioapic_count];
+                        IoApic& apic = g_ioapics[g_ioapic_count];
                         apic.id = e->ioapic_id;
                         apic.address = static_cast<uptr>(e->ioapic_address);
                         apic.gsi_base = e->gsi_base;
@@ -130,7 +130,7 @@ namespace kernel::acpi::madt {
                 case MADT_ENTRY_TYPE::INTERRUPT_OVERRIDE: {
                     auto* e = reinterpret_cast<INTERRUPT_OVERRIDE_ENTRY*>(entry_ptr);
                     if (g_override_count < MAX_OVERRIDES) {
-                        interrupt_override& ov = g_overrides[g_override_count];
+                        InterruptOverride& ov = g_overrides[g_override_count];
                         ov.bus = e->bus;
                         ov.source_irq = e->irq_source;
                         ov.gsi = e->gsi;
@@ -153,7 +153,7 @@ namespace kernel::acpi::madt {
         return g_cpu_count;
     }
 
-    cpu_core* cpu_cores() {
+    CpuCore* cpu_cores() {
         return g_cpu_cores;
     }
 
@@ -161,7 +161,7 @@ namespace kernel::acpi::madt {
         return g_bsp_apic_id;
     }
 
-    io_apic* ioapics() {
+    IoApic* ioapics() {
         return g_ioapics;
     }
 
@@ -169,7 +169,7 @@ namespace kernel::acpi::madt {
         return g_ioapic_count;
     }
 
-    interrupt_override* overrides() {
+    InterruptOverride* overrides() {
         return g_overrides;
     }
 

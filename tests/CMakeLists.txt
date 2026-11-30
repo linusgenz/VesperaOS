@@ -29,8 +29,10 @@ add_subdirectory(fat32)
 add_subdirectory(ext4)
 add_subdirectory(heap)
 add_subdirectory(vector)
+add_subdirectory(args)
+add_subdirectory(path)
 
 add_custom_target(all_tests
-        DEPENDS fat32_tests ext4_tests heap_tests vector_tests
+        DEPENDS fat32_tests ext4_tests heap_tests vector_tests args_tests path_tests
         COMMENT "Building all test binaries"
 )

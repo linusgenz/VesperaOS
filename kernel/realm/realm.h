@@ -25,6 +25,7 @@
 #define VESPERAOS_KERNEL_REALM_H
 
 #include <uapi/vespera/capabilities.h>
+#include <uapi/vespera/limits.h>
 #include <vespera/sync/spinlock.h>
 #include <vespera/sync/wait_queue.h>
 
@@ -63,8 +64,8 @@ class Realm {
     uptr        tls_region_start{};
     uptr        tls_region_next;
 
-    char root_path[256];
-    char cwd_path[256];
+    char root_path[PATH_MAX];
+    char cwd_path[PATH_MAX];
 
     int exit_code;
     bool exited;

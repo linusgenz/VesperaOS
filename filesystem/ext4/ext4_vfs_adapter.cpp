@@ -172,7 +172,10 @@ static Result<bool> ext4_readdir(void* dir_handle, dirent_t* out) {
     if (h->index >= h->count) return Result<bool>::ok(false); // end of directory
 
     const FileEntry& fe = h->entries[h->index++];
-    const usize len = strlen(fe.name);
+    usize len = strlen(fe.name);
+    if (len >= sizeof(out->d_name)) {
+        len = sizeof(out->d_name) - 1;
+    }
     memcpy(out->d_name, fe.name, len);
     out->d_name[len] = '\0';
     out->d_type = map_ext4_type(fe);

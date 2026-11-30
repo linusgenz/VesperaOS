@@ -23,28 +23,62 @@
 #include "user_copy.h"
 
 #include <klib/string.h>
+#include <vespera/mm/memory.h>
 #include <vespera/types.h>
 
 namespace syscalls {
+    UserStringArray::~UserStringArray() {
+        reset();
+    }
+
+    void UserStringArray::reset() {
+        if (ptrs) {
+            kernel::memory::free(ptrs);
+            ptrs = nullptr;
+        }
+        if (blob) {
+            kernel::memory::free(blob);
+            blob = nullptr;
+        }
+        count = 0;
+        total_bytes = 0;
+    }
+
     bool is_user_range(const uptr addr, const usize len) {
-        if (addr == 0) return false;
-        if (len == 0) return true;
-        if (addr > USER_ADDR_MAX) return false;
-        if (len > USER_ADDR_MAX - addr) return false;
+        if (addr == 0) {
+            return false;
+        }
+        if (len == 0) {
+            return true;
+        }
+        if (addr > USER_ADDR_MAX) {
+            return false;
+        }
+        if (len > USER_ADDR_MAX - addr) {
+            return false;
+        }
         return true;
     }
 
     bool copy_to_user(void* dst, const void* src, const usize len) {
-        if (!dst || !src) return false;
-        if (!is_user_range(reinterpret_cast<uptr>(dst), len)) return false;
+        if (!dst || !src) {
+            return false;
+        }
+        if (!is_user_range(reinterpret_cast<uptr>(dst), len)) {
+            return false;
+        }
 
         memcpy(dst, src, len);
         return true;
     }
 
     bool copy_from_user(void* dst, const void* src, const usize len) {
-        if (!dst || !src) return false;
-        if (!is_user_range(reinterpret_cast<uptr>(src), len)) return false;
+        if (!dst || !src) {
+            return false;
+        }
+        if (!is_user_range(reinterpret_cast<uptr>(src), len)) {
+            return false;
+        }
 
         memcpy(dst, src, len);
         return true;
@@ -55,16 +89,24 @@ namespace syscalls {
     }
 
     bool copy_str_from_user(char* dst, const char* src, const usize max_len) {
-        if (!dst || !src || max_len == 0) return false;
-        if (!is_user_range(reinterpret_cast<uptr>(src), 1)) return false;
+        if (!dst || !src || max_len == 0) {
+            return false;
+        }
+        if (!is_user_range(reinterpret_cast<uptr>(src), 1)) {
+            return false;
+        }
 
         for (usize i = 0; i < max_len; ++i) {
             // Each byte must still be within user range.
-            if (!is_user_range(reinterpret_cast<uptr>(src + i), 1)) return false;
+            if (!is_user_range(reinterpret_cast<uptr>(src + i), 1)) {
+                return false;
+            }
 
             dst[i] = src[i];
 
-            if (dst[i] == '\0') return true;
+            if (dst[i] == '\0') {
+                return true;
+            }
         }
 
         // String did not terminate within max_len bytes, force-terminate and fail.
@@ -72,28 +114,130 @@ namespace syscalls {
         return false;
     }
 
-    i64 copy_argv_from_user(
-        const char** out_ptrs, char storage[][256], const usize max_count, const char** user_argv,
-        const usize str_max_len
+    VoidResult copy_argv_from_user(
+        UserStringArray& out,
+        const char** user_argv,
+        const usize max_count,
+        const usize max_str_len,
+        const usize max_total_bytes
     ) {
-        if (!out_ptrs || !storage || !user_argv) return -1;
-        if (!is_user_range(reinterpret_cast<uptr>(user_argv), sizeof(uptr))) return -1;
+        out.reset();
 
+        if (!user_argv || !is_user_range(reinterpret_cast<uptr>(user_argv), sizeof(uptr))) {
+            return VoidResult::err(Error::Fault);
+        }
+        if (max_str_len == 0) {
+            return VoidResult::err(Error::Inval);
+        }
+
+        usize* offsets = nullptr;
+        usize offsets_cap = 0;
         usize count = 0;
-        while (count < max_count) {
-            // Read the pointer at user_argv[count] out of user space.
+
+        char* blob = nullptr;
+        usize blob_cap = 0;
+        usize blob_len = 0;
+
+        auto cleanup = [&]() {
+            if (offsets) {
+                kernel::memory::free(offsets);
+                offsets = nullptr;
+            }
+            if (blob) {
+                kernel::memory::free(blob);
+                blob = nullptr;
+            }
+        };
+
+        while (true) {
             const char* user_str = nullptr;
-            if (!copy_ptr_from_user(reinterpret_cast<uptr*>(&user_str), &user_argv[count])) return -1;
+            if (!copy_ptr_from_user(reinterpret_cast<uptr*>(&user_str), &user_argv[count])) {
+                cleanup();
+                return VoidResult::err(Error::Fault);
+            }
 
-            if (!user_str) break;
+            if (!user_str) {
+                break;
+            }
 
-            if (!copy_str_from_user(storage[count], user_str, str_max_len)) return -1;
+            if (count >= max_count) {
+                cleanup();
+                return VoidResult::err(Error::TooBig);
+            }
 
-            out_ptrs[count] = storage[count];
+            if (count == offsets_cap) {
+                usize new_cap = (offsets_cap == 0) ? 16 : offsets_cap * 2;
+                if (new_cap > max_count) {
+                    new_cap = max_count;
+                }
+                void* grown = offsets
+                    ? kernel::memory::realloc(offsets, offsets_cap * sizeof(usize), new_cap * sizeof(usize))
+                    : kernel::memory::malloc(new_cap * sizeof(usize));
+                if (!grown) {
+                    cleanup();
+                    return VoidResult::err(Error::NoMem);
+                }
+                offsets = static_cast<usize*>(grown);
+                offsets_cap = new_cap;
+            }
+
+            offsets[count] = blob_len;
+
+            for (usize i = 0;; ++i) {
+                if (!is_user_range(reinterpret_cast<uptr>(user_str + i), 1)) {
+                    cleanup();
+                    return VoidResult::err(Error::Fault);
+                }
+                if (i >= max_str_len || blob_len >= max_total_bytes) {
+                    cleanup();
+                    return VoidResult::err(Error::TooBig);
+                }
+
+                if (blob_len == blob_cap) {
+                    usize new_cap = (blob_cap == 0) ? 512 : blob_cap * 2;
+                    if (new_cap > max_total_bytes) {
+                        new_cap = max_total_bytes;
+                    }
+                    void* grown = blob
+                        ? kernel::memory::realloc(blob, blob_cap, new_cap)
+                        : kernel::memory::malloc(new_cap);
+                    if (!grown) {
+                        cleanup();
+                        return VoidResult::err(Error::NoMem);
+                    }
+                    blob = static_cast<char*>(grown);
+                    blob_cap = new_cap;
+                }
+
+                const char c = user_str[i];
+                blob[blob_len++] = c;
+                if (c == '\0') {
+                    break;
+                }
+            }
+
             ++count;
         }
 
-        out_ptrs[count] = nullptr;
-        return static_cast<i64>(count);
+        auto** ptrs = static_cast<const char**>(kernel::memory::malloc((count + 1) * sizeof(const char*)));
+        if (!ptrs) {
+            cleanup();
+            return VoidResult::err(Error::NoMem);
+        }
+
+        for (usize i = 0; i < count; ++i) {
+            ptrs[i] = blob + offsets[i];
+        }
+        ptrs[count] = nullptr;
+
+        if (offsets) {
+            kernel::memory::free(offsets);
+        }
+
+        out.ptrs = ptrs;
+        out.blob = blob;
+        out.count = count;
+        out.total_bytes = blob_len;
+        return VoidResult::ok();
     }
-} // namespace syscalls
+}  // namespace syscalls

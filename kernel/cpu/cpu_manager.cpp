@@ -20,7 +20,7 @@ namespace cpu_manager {
     void initialize() {
         if (is_initialized) return;
 
-        const kernel::acpi::madt::cpu_core* madt_cores = kernel::acpi::madt::cpu_cores();
+        const kernel::acpi::madt::CpuCore* madt_cores = kernel::acpi::madt::cpu_cores();
         const u32 madt_cpu_count = kernel::acpi::madt::cpu_count();
         bsp_apic_id = kernel::acpi::madt::bsp_apic_id();
 

@@ -1560,16 +1560,28 @@ namespace fat32 {
     // ============================================================================
 
     u32 FileSystem::resolve_path_to_cluster(const char* path) const {
-        if (path[0] != '/') return 0;
+        if (!path || path[0] != '/') {
+            return 0;
+        }
 
         u32 current_cluster = get_root_cluster();
 
-        char components[16][32];
-        const usize comp_count = split_path(path, components, 16);
+        PathComponent components[VFS_MAX_PATH_COMPONENTS];
+        const auto split_res = split_path(path, components, VFS_MAX_PATH_COMPONENTS);
+        if (split_res.is_err()) {
+            return 0;
+        }
+        const usize comp_count = split_res.unwrap();
 
+        char name_buf[VFS_NAME_BUF_SIZE];
         for (usize i = 0; i < comp_count; i++) {
-            const u32 next_cluster = find_entry_cluster(current_cluster, components[i]);
-            if (next_cluster == 0) return 0;
+            memcpy(name_buf, components[i].data, components[i].len);
+            name_buf[components[i].len] = '\0';
+
+            const u32 next_cluster = find_entry_cluster(current_cluster, name_buf);
+            if (next_cluster == 0) {
+                return 0;
+            }
             current_cluster = next_cluster;
         }
 

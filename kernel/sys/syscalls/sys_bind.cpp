@@ -45,7 +45,7 @@ namespace syscalls::internal {
         char raw_path[sizeof(sockaddr_un::sun_path)];
         SYSCALL_TRY_VOID(extract_unix_path(user_addr, addrlen, raw_path, sizeof(raw_path)));
 
-        char norm[256];
+        char norm[PATH_MAX];
         SYSCALL_TRY_VOID(VFS::resolve_path(raw_path, norm, sizeof(norm)));
 
         constexpr mode_t sock_mode = 0xC000u | 0666u; // S_IFSOCK | perms; TODO honor umask

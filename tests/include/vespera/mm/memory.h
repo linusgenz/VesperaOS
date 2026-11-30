@@ -30,6 +30,22 @@
 
 #define PAGE_SIZE 4096
 
+enum PtFlag {
+    Present = 0,
+    ReadWrite = 1,
+    UserSuper = 2,
+    PWT = 3,
+    PCD = 4,
+    Accessed = 5,
+    Dirty = 6,
+    PatOrPs = 7,
+    Global = 8,
+    Custom0 = 9,
+    Custom1 = 10,
+    Custom2 = 11,
+    NX = 63
+};
+
 inline void memset(virt_addr_t dest, uint8_t val, uint64_t num) {
     memset(virt_ptr(dest), val, num);
 }
@@ -37,6 +53,7 @@ inline void memset(virt_addr_t dest, uint8_t val, uint64_t num) {
 namespace kernel::memory {
 
     void* malloc(size_t size);
+    void* realloc(void* old_ptr, size_t old_size, size_t new_size);
     void free(void* p);
 
     void* alloc_aligned(size_t size, size_t alignment, size_t offset = 0);

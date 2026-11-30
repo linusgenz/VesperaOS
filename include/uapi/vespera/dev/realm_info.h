@@ -25,6 +25,7 @@
 #define VESPERAOS_REALM_INFO_H
 #include <vespera/types.h>
 #include "../capabilities.h"
+#include "../limits.h"
 
 /**
  * @brief Structure representing information about a Realm.
@@ -45,7 +46,7 @@ typedef struct realm_info
     u8 sched_priority; ///< Scheduling priority of the Realm
     u64 cpu_time_accumulated; ///< Total CPU time used by the Realm
 
-    char cwd_path[256]; ///< Current working directory of the Realm
+    char cwd_path[PATH_MAX]; ///< Current working directory of the Realm
     capability_set capabilities; ///< Bitmask representing the Realm's capabilities
 } realm_info_t;
 

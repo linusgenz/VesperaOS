@@ -132,7 +132,7 @@ ElfLoader::LoadResult ElfLoader::load_internal(
 
     // PT_INTERP must be resolved before segments are loaded, since the interpreter is loaded
     // as a fully separate image (own address range, own bias) via a recursive load_internal call.
-    char interp_path[256];
+    char interp_path[PATH_MAX];
     const bool has_interp = resolve_interp && find_interp_path(header, file_data.data, interp_path, sizeof(interp_path));
 
     AddressRange range{};

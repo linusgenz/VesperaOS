@@ -30,6 +30,10 @@ namespace kernel::memory {
         return std::malloc(size);
     }
 
+    void* realloc(void* old_ptr, size_t /*old_size*/, size_t new_size) {
+        return std::realloc(old_ptr, new_size);
+    }
+
     void free(void* p) {
         std::free(p);
     }

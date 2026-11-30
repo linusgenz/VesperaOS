@@ -30,7 +30,7 @@ static constexpr u16 MODE_REG       = 0x8000u;
 TEST(Ext4_Stat, StatRootDirSucceeds,
      "stat() on the root directory returns 0") {
     WITH_EXT4(f);
-    vespera_stat_t st = {};
+    struct stat st = {};
     ASSERT_EQ(0, f.stat(f.root, &st));
 }
 
@@ -40,7 +40,7 @@ TEST(Ext4_Stat, StatRegularFileSucceeds,
     EXT4_FIND(f, "hello.txt", node);
     NodeGuard guard(node);
 
-    vespera_stat_t st = {};
+    struct stat st = {};
     ASSERT_EQ(0, f.stat(node, &st));
 }
 
@@ -50,14 +50,14 @@ TEST(Ext4_Stat, StatDirectorySucceeds,
     EXT4_FIND(f, "subdir", node);
     NodeGuard guard(node);
 
-    vespera_stat_t st = {};
+    struct stat st = {};
     ASSERT_EQ(0, f.stat(node, &st));
 }
 
 TEST(Ext4_Stat, StatNullNodeFails,
      "stat() with null node returns a non-zero error code") {
     WITH_EXT4(f);
-    vespera_stat_t st = {};
+    struct stat st = {};
     ASSERT_NE(0, f.stat(nullptr, &st));
 }
 
@@ -75,9 +75,9 @@ TEST(Ext4_Stat, StatHelloTxtSize,
     EXT4_FIND(f, "hello.txt", node);
     NodeGuard guard(node);
 
-    vespera_stat_t st = {};
+    struct stat st = {};
     ASSERT_EQ(0, f.stat(node, &st));
-    ASSERT_EQ(static_cast<u64>(HELLO_TXT_SIZE), st.size);
+    ASSERT_EQ(static_cast<u64>(HELLO_TXT_SIZE), st.st_size);
 }
 
 TEST(Ext4_Stat, StatEmptyFileSize,
@@ -86,9 +86,9 @@ TEST(Ext4_Stat, StatEmptyFileSize,
     EXT4_FIND(f, "empty.txt", node);
     NodeGuard guard(node);
 
-    vespera_stat_t st = {};
+    struct stat st = {};
     ASSERT_EQ(0, f.stat(node, &st));
-    ASSERT_EQ(static_cast<u64>(0), st.size);
+    ASSERT_EQ(static_cast<u64>(0), st.st_size);
 }
 
 TEST(Ext4_Stat, StatBinaryBinSize,
@@ -97,9 +97,9 @@ TEST(Ext4_Stat, StatBinaryBinSize,
     EXT4_FIND(f, "binary.bin", node);
     NodeGuard guard(node);
 
-    vespera_stat_t st = {};
+    struct stat st = {};
     ASSERT_EQ(0, f.stat(node, &st));
-    ASSERT_EQ(static_cast<u64>(BINARY_BIN_SIZE), st.size);
+    ASSERT_EQ(static_cast<u64>(BINARY_BIN_SIZE), st.st_size);
 }
 
 TEST(Ext4_Stat, StatBigBinSize,
@@ -108,18 +108,18 @@ TEST(Ext4_Stat, StatBigBinSize,
     EXT4_FIND(f, "big.bin", node);
     NodeGuard guard(node);
 
-    vespera_stat_t st = {};
+    struct stat st = {};
     ASSERT_EQ(0, f.stat(node, &st));
-    ASSERT_EQ(static_cast<u64>(BIG_BIN_SIZE), st.size);
+    ASSERT_EQ(static_cast<u64>(BIG_BIN_SIZE), st.st_size);
 }
 
 TEST(Ext4_Stat, StatRootDirModeIsDirectory,
      "stat() on root reports mode type == 0x4000 (directory)") {
     WITH_EXT4(f);
-    vespera_stat_t st = {};
+    struct stat st = {};
     ASSERT_EQ(0, f.stat(f.root, &st));
     ASSERT_EQ(static_cast<u32>(MODE_DIR),
-              static_cast<u32>(st.mode & MODE_TYPE_MASK));
+              static_cast<u32>(st.st_mode & MODE_TYPE_MASK));
 }
 
 TEST(Ext4_Stat, StatSubdirModeIsDirectory,
@@ -128,10 +128,10 @@ TEST(Ext4_Stat, StatSubdirModeIsDirectory,
     EXT4_FIND(f, "subdir", node);
     NodeGuard guard(node);
 
-    vespera_stat_t st = {};
+    struct stat st = {};
     ASSERT_EQ(0, f.stat(node, &st));
     ASSERT_EQ(static_cast<u32>(MODE_DIR),
-              static_cast<u32>(st.mode & MODE_TYPE_MASK));
+              static_cast<u32>(st.st_mode & MODE_TYPE_MASK));
 }
 
 TEST(Ext4_Stat, StatRegularFileModeIsFile,
@@ -140,10 +140,10 @@ TEST(Ext4_Stat, StatRegularFileModeIsFile,
     EXT4_FIND(f, "hello.txt", node);
     NodeGuard guard(node);
 
-    vespera_stat_t st = {};
+    struct stat st = {};
     ASSERT_EQ(0, f.stat(node, &st));
     ASSERT_EQ(static_cast<u32>(MODE_REG),
-              static_cast<u32>(st.mode & MODE_TYPE_MASK));
+              static_cast<u32>(st.st_mode & MODE_TYPE_MASK));
 }
 
 TEST(Ext4_Stat, StatBinaryFileModeIsFile,
@@ -152,18 +152,18 @@ TEST(Ext4_Stat, StatBinaryFileModeIsFile,
     EXT4_FIND(f, "binary.bin", node);
     NodeGuard guard(node);
 
-    vespera_stat_t st = {};
+    struct stat st = {};
     ASSERT_EQ(0, f.stat(node, &st));
     ASSERT_EQ(static_cast<u32>(MODE_REG),
-              static_cast<u32>(st.mode & MODE_TYPE_MASK));
+              static_cast<u32>(st.st_mode & MODE_TYPE_MASK));
 }
 
 TEST(Ext4_Stat, StatRootInodeIsTwo,
      "stat() on the root directory reports inode 2") {
     WITH_EXT4(f);
-    vespera_stat_t st = {};
+    struct stat st = {};
     ASSERT_EQ(0, f.stat(f.root, &st));
-    ASSERT_EQ(static_cast<u64>(ext4::EXT4_ROOT_INODE), st.inode_id);
+    ASSERT_EQ(static_cast<u64>(ext4::EXT4_ROOT_INODE), st.st_ino);
 }
 
 TEST(Ext4_Stat, StatInodeDiffersAcrossFiles,
@@ -174,10 +174,10 @@ TEST(Ext4_Stat, StatInodeDiffersAcrossFiles,
     EXT4_FIND(f, "binary.bin",  n2);
     NodeGuard g1(n1), g2(n2);
 
-    vespera_stat_t s1 = {}, s2 = {};
+    struct stat s1 = {}, s2 = {};
     ASSERT_EQ(0, f.stat(n1, &s1));
     ASSERT_EQ(0, f.stat(n2, &s2));
-    ASSERT_NE(s1.inode_id, s2.inode_id);
+    ASSERT_NE(s1.st_ino, s2.st_ino);
 }
 
 TEST(Ext4_Stat, StatFileDiffersFromDirectory,
@@ -187,10 +187,10 @@ TEST(Ext4_Stat, StatFileDiffersFromDirectory,
     EXT4_FIND(f, "subdir",    dir);
     NodeGuard gf(file), gd(dir);
 
-    vespera_stat_t sf = {}, sd = {};
+    struct stat sf = {}, sd = {};
     ASSERT_EQ(0, f.stat(file, &sf));
     ASSERT_EQ(0, f.stat(dir,  &sd));
-    ASSERT_NE(sf.inode_id, sd.inode_id);
+    ASSERT_NE(sf.st_ino, sd.st_ino);
 }
 
 TEST(Ext4_Stat, StatSizeMatchesNodeSize,
@@ -199,9 +199,9 @@ TEST(Ext4_Stat, StatSizeMatchesNodeSize,
     EXT4_FIND(f, "hello.txt", node);
     NodeGuard guard(node);
 
-    vespera_stat_t st = {};
+    struct stat st = {};
     ASSERT_EQ(0, f.stat(node, &st));
-    ASSERT_EQ(static_cast<u64>(node->size), st.size);
+    ASSERT_EQ(static_cast<u64>(node->size), st.st_size);
 }
 
 TEST(Ext4_Stat, StatSizeMatchesNodeSizeBigFile,
@@ -210,9 +210,9 @@ TEST(Ext4_Stat, StatSizeMatchesNodeSizeBigFile,
     EXT4_FIND(f, "big.bin", node);
     NodeGuard guard(node);
 
-    vespera_stat_t st = {};
+    struct stat st = {};
     ASSERT_EQ(0, f.stat(node, &st));
-    ASSERT_EQ(static_cast<u64>(node->size), st.size);
+    ASSERT_EQ(static_cast<u64>(node->size), st.st_size);
 }
 
 TEST(Ext4_Stat, StatAfterCreateReflectsNewFile,
@@ -224,20 +224,20 @@ TEST(Ext4_Stat, StatAfterCreateReflectsNewFile,
     ASSERT_NOT_NULL(node);
     NodeGuard guard(node);
 
-    vespera_stat_t st = {};
+    struct stat st = {};
     ASSERT_EQ(0, f.stat(node, &st));
-    ASSERT_EQ(static_cast<u64>(0), st.size);
+    ASSERT_EQ(static_cast<u64>(0), st.st_size);
     ASSERT_EQ(static_cast<u32>(MODE_REG),
-              static_cast<u32>(st.mode & MODE_TYPE_MASK));
+              static_cast<u32>(st.st_mode & MODE_TYPE_MASK));
 }
 
 TEST(Ext4_Stat, FsStatRootInode,
      "fs->stat() on EXT4_ROOT_INODE succeeds and reports directory mode") {
     WITH_EXT4(f);
 
-    vespera_stat_t st = {};
+    struct stat st = {};
     ASSERT_TRUE(f.fs->stat(ext4::EXT4_ROOT_INODE, &st, 0));
-    ASSERT_EQ(static_cast<u64>(ext4::EXT4_ROOT_INODE), st.inode_id);
+    ASSERT_EQ(static_cast<u64>(ext4::EXT4_ROOT_INODE), st.st_ino);
     ASSERT_EQ(static_cast<u32>(MODE_DIR),
-              static_cast<u32>(st.mode & MODE_TYPE_MASK));
+              static_cast<u32>(st.st_mode & MODE_TYPE_MASK));
 }

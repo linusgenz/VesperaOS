@@ -23,6 +23,7 @@
 
 #ifndef VESPERAOS_EXT4_VFS_ADAPTER_H
 #define VESPERAOS_EXT4_VFS_ADAPTER_H
+#include <uapi/vespera/limits.h>
 #include "ext4.h"
 
 struct Ext4Node {
@@ -30,7 +31,7 @@ struct Ext4Node {
     u32         inode;
     ext4::DirEntryType type;
     u64         file_size;
-    char        path[512];
+    char        path[PATH_MAX];
 
     ext4::FileEntry*  entries;
     usize       entry_count;

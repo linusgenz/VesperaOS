@@ -22,54 +22,73 @@
 // along with VesperaOS. If not, see <https://www.gnu.org/licenses/>.
 
 #include "../user_copy.h"
-#include <exec/spawn.h>
 
-#include "vespera/log.h"
+#include <exec/spawn.h>
+#include <uapi/vespera/limits.h>
+#include <vespera/log.h>
 
 namespace syscalls::internal {
-    static constexpr usize MAX_ARGS = 16;
-    static constexpr usize MAX_ARG_LEN = 256;
-
     i64 sys_spawn(u64 arg0, u64 arg1, u64 arg2, u64 arg3, u64, u64) {
-        char path[MAX_ARG_LEN];
-        if (!copy_str_from_user(path, reinterpret_cast<const char*>(arg0), sizeof(path)))
+        char path[PATH_MAX];
+        if (!copy_str_from_user(path, reinterpret_cast<const char*>(arg0), sizeof(path))) {
             return -EFAULT;
-
-        char argv_storage[MAX_ARGS][MAX_ARG_LEN];
-        const char* kernel_argv[MAX_ARGS + 1]{};
-
-        if (arg1) {
-            const i64 argc = copy_argv_from_user(
-                kernel_argv, argv_storage, MAX_ARGS,
-                reinterpret_cast<const char**>(arg1)
-            );
-            if (argc < 0) return -EFAULT;
-        } else {
-            kernel_argv[0] = path;
-            kernel_argv[1] = nullptr;
         }
 
-        char envp_storage[MAX_ARGS][MAX_ARG_LEN];
-        const char* kernel_envp[MAX_ARGS + 1]{};
+        UserStringArray argv_copy;
+        const char* default_argv[2] = {path, nullptr};
+        const char** kernel_argv = default_argv;
+
+        if (arg1) {
+            SYSCALL_TRY_VOID(copy_argv_from_user(
+                argv_copy,
+                reinterpret_cast<const char**>(arg1),
+                EXEC_MAX_ARGS,
+                EXEC_MAX_ARG_STRLEN,
+                ARG_MAX
+            ));
+            kernel_argv = argv_copy.ptrs;
+        }
+
+        UserStringArray envp_copy;
+        const char* default_envp[1] = {nullptr};
+        const char** kernel_envp = default_envp;
 
         if (arg2) {
-            const i64 envc = copy_argv_from_user(
-                kernel_envp, envp_storage, MAX_ARGS,
-                reinterpret_cast<const char**>(arg2)
-            );
-            if (envc < 0) return -EFAULT;
-        }else {
-            kernel_envp[0] = nullptr;
+            const usize remaining_bytes = (ARG_MAX > argv_copy.total_bytes) ? (ARG_MAX - argv_copy.total_bytes) : 0;
+            SYSCALL_TRY_VOID(copy_argv_from_user(
+                envp_copy,
+                reinterpret_cast<const char**>(arg2),
+                EXEC_MAX_ENVP,
+                EXEC_MAX_ARG_STRLEN,
+                remaining_bytes
+            ));
+            kernel_envp = envp_copy.ptrs;
         }
 
         spawn_config_t cfg{};
         const spawn_config_t* cfg_ptr = nullptr;
+        char cfg_realm_name[64]{};
+        char cfg_home[PATH_MAX]{};
+
         if (arg3) {
-            if (!copy_from_user(&cfg, reinterpret_cast<const void*>(arg3), sizeof(cfg)))
+            if (!copy_from_user(&cfg, reinterpret_cast<const void*>(arg3), sizeof(cfg))) {
                 return -EFAULT;
+            }
+            if (cfg.realm_name) {
+                if (!copy_str_from_user(cfg_realm_name, cfg.realm_name, sizeof(cfg_realm_name))) {
+                    return -EFAULT;
+                }
+                cfg.realm_name = cfg_realm_name;
+            }
+            if (cfg.home) {
+                if (!copy_str_from_user(cfg_home, cfg.home, sizeof(cfg_home))) {
+                    return -EFAULT;
+                }
+                cfg.home = cfg_home;
+            }
             cfg_ptr = &cfg;
         }
 
         return SYSCALL_TRY(kernel::exec::spawn(path, kernel_argv, kernel_envp, cfg_ptr));
     }
-} // namespace syscalls::internal
+}  // namespace syscalls::internal

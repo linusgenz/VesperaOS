@@ -33,7 +33,7 @@ namespace syscalls::internal {
         const auto user_path = reinterpret_cast<const char*>(arg0);
         if (!user_path || user_path[0] == '\0') return -EINVAL;
 
-        char norm[256];
+        char norm[PATH_MAX];
         SYSCALL_TRY_VOID(VFS::resolve_path(user_path, norm, sizeof(norm)));
 
         VfsNode* node = SYSCALL_TRY(VFS::open(norm));

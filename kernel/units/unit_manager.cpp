@@ -26,6 +26,7 @@
 #include <realm/handle_table.h>
 #include <realm/realm.h>
 #include <uapi/vespera/dev/unit_info.h>
+#include <uapi/vespera/limits.h>
 #include <vespera/log.h>
 #include <vespera/realm/realm_manager.h>
 #include <vespera/realm/realm_types.h>
@@ -128,7 +129,14 @@ Unit* UnitManager::create(const RealmId realm_id, const unit_entry_t entry, void
 
     setup_tls_block(u, realm);
 
-    setup_context(u, cfg);
+    if (!setup_context(u, cfg)) {
+        release_resources(u);
+        if (u->name) {
+            kernel::memory::free(u->name);
+        }
+        memset(u, 0, sizeof(*u));
+        return nullptr;
+    }
 
     attach_initial_handles(u, realm, cfg);
 
@@ -335,11 +343,15 @@ static void init_user_cpu_context(Unit* u) {
     }
 }
 
-void UnitManager::setup_context(Unit* u, const UnitConfig* cfg) {
+bool UnitManager::setup_context(Unit* u, const UnitConfig* cfg) {
     if (u->is_user) {
         if (cfg->is_main_unit) {
             const AuxVectorInfo* aux = cfg->has_aux_info ? &cfg->aux_info : nullptr;
-            if (cfg->argv || cfg->envp || aux) setup_user_args_and_env(u, cfg->argv, cfg->envp, aux);
+            if (cfg->argv || cfg->envp || aux) {
+                if (setup_user_args_and_env(u, cfg->argv, cfg->envp, aux) == 0) {
+                    return false;
+                }
+            }
         }
         init_user_cpu_context(u);
 
@@ -349,6 +361,7 @@ void UnitManager::setup_context(Unit* u, const UnitConfig* cfg) {
     } else {
         init_kernel_cpu_context(u);
     }
+    return true;
 }
 
 void UnitManager::attach_initial_handles(Unit* u, Realm* realm, const UnitConfig* cfg) {
@@ -479,41 +492,77 @@ static uptr write_aux_vector(const Unit* u, uptr sp, const AuxVectorInfo& aux) {
 //             (e.g. for non-main units, where no auxv is expected). The dynamic linker, when
 //             present, requires this to be non-null for the main unit.
 uptr setup_user_args_and_env(Unit* u, const char** argv, const char** envp, const AuxVectorInfo* aux) {
-    static constexpr usize MAX_ARGV = 16;
-    static constexpr usize MAX_ENVP = 16;
-
     uptr sp = virt_raw(u->context.user_stack_top);
+    const uptr stack_base = virt_raw(u->context.user_stack_virt_base);
 
-    const char* envp_user[MAX_ENVP]{};
     usize envc = 0;
-    while (envp && envp[envc] && envc < MAX_ENVP) envc++;
+    usize total_str_bytes = 0;
+    while (envp && envp[envc] && envc < EXEC_MAX_ENVP) {
+        total_str_bytes += strlen(envp[envc]) + 1;
+        ++envc;
+    }
+
+    usize argc = 0;
+    while (argv && argv[argc] && argc < EXEC_MAX_ARGS) {
+        total_str_bytes += strlen(argv[argc]) + 1;
+        ++argc;
+    }
+
+    constexpr usize AUX_ENTRY_MAX = 12;  // 11 entries + AT_NULL terminator
+    const usize aux_bytes = aux ? (AUX_ENTRY_MAX * sizeof(aux_entry)) : 0;
+    const usize non_aux_words = argc + envc + 3;  // argc + argv[0..argc] + envp[0..envc]
+    const usize table_bytes = non_aux_words * sizeof(uptr);
+    const usize total_needed = total_str_bytes + aux_bytes + table_bytes + 32;
+
+    if (total_needed >= u->context.user_stack_size) {
+        Log::warning("setup_user_args_and_env: args/env (%zu B) exceed user stack (%llu B)",
+                     total_needed, static_cast<unsigned long long>(u->context.user_stack_size));
+        return 0;
+    }
+
+    const char** envp_user = nullptr;
+    if (envc > 0) {
+        envp_user = static_cast<const char**>(kernel::memory::malloc(envc * sizeof(const char*)));
+        if (!envp_user) {
+            return 0;
+        }
+    }
+
+    const char** argv_user = nullptr;
+    if (argc > 0) {
+        argv_user = static_cast<const char**>(kernel::memory::malloc(argc * sizeof(const char*)));
+        if (!argv_user) {
+            if (envp_user) {
+                kernel::memory::free(envp_user);
+            }
+            return 0;
+        }
+    }
 
     for (usize i = envc; i > 0; --i) {
         const usize len = strlen(envp[i - 1]) + 1;
         sp -= len;
-        sp &= ~0xFULL;
         memcpy_to_user(u, reinterpret_cast<void*>(sp), envp[i - 1], len);
         envp_user[i - 1] = reinterpret_cast<const char*>(sp);
     }
 
-    const char* argv_user[MAX_ARGV]{};
-    usize argc = 0;
-    while (argv && argv[argc] && argc < MAX_ARGV) argc++;
-
     for (usize i = argc; i > 0; --i) {
         const usize len = strlen(argv[i - 1]) + 1;
         sp -= len;
-        sp &= ~0xFULL;
         memcpy_to_user(u, reinterpret_cast<void*>(sp), argv[i - 1], len);
         argv_user[i - 1] = reinterpret_cast<const char*>(sp);
     }
 
-    const usize non_aux_words = argc + envc + 3;
+    // Align once after string data; auxv entries are 16-byte aligned.
+    sp &= ~0xFULL;
+
     if (non_aux_words % 2 != 0) {
         sp -= sizeof(uptr);
     }
 
-    if (aux) sp = write_aux_vector(u, sp, *aux);
+    if (aux) {
+        sp = write_aux_vector(u, sp, *aux);
+    }
 
     sp -= sizeof(uptr);
     write_user_ptr(u, sp, 0);
@@ -535,6 +584,17 @@ uptr setup_user_args_and_env(Unit* u, const char** argv, const char** envp, cons
 
     sp -= sizeof(uptr);
     write_user_ptr(u, sp, argc);
+
+    if (argv_user) {
+        kernel::memory::free(argv_user);
+    }
+    if (envp_user) {
+        kernel::memory::free(envp_user);
+    }
+
+    if (sp < stack_base) {
+        return 0;
+    }
 
     u->context.regs.rdi = argc;
     u->context.regs.rsi = argv_ptr;

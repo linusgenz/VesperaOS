@@ -27,6 +27,7 @@
 #include <vespera/sync/mutex.h>
 #include <vespera/sync/spinlock.h>
 #include <vespera/terminal.h>
+#include <uapi/vespera/limits.h>
 #include <vespera/types.h>
 
 #include "acpi/madt.h"
@@ -80,7 +81,7 @@ namespace kernel {
                 u32 error_code;
             } log_event;
             struct FsEvent {
-                char fs_path[256];
+                char fs_path[VFS_MOUNT_PATH_MAX];
                 char fs_type[32];
             } fs_event;
         } data;

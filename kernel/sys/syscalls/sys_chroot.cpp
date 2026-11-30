@@ -34,7 +34,7 @@ namespace syscalls::internal {
 
         const auto realm = kernel::scheduling::get_current_realm();
 
-        char norm[256];
+        char norm[PATH_MAX];
         SYSCALL_TRY_VOID(VFS::resolve_path(user_path, norm, sizeof(norm)));
 
         VfsNode* node = SYSCALL_TRY(VFS::open(norm));

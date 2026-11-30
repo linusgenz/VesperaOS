@@ -37,28 +37,28 @@
 TEST(FAT32_Dir, CreateFileAppearsInListing, "Created file appears in directory listing") {
     WITH_FAT32(f);
     Fat32Node parent = f.root_node();
-    ASSERT_TRUE(f.fs->create_file(&parent, "HELLO.TXT"));
+    ASSERT_TRUE(f.fs->create_file(&parent, "HELLO.TXT", 0644));
     ASSERT_TRUE(f.list_contains(f.list_root(), "HELLO.TXT"));
 }
 
 TEST(FAT32_Dir, CreateFileShortName, "Create a file with a short 8.3 name") {
     WITH_FAT32(f);
     Fat32Node parent = f.root_node();
-    ASSERT_TRUE(f.fs->create_file(&parent, "README.MD"));
+    ASSERT_TRUE(f.fs->create_file(&parent, "README.MD", 0644));
     ASSERT_TRUE(f.list_contains(f.list_root(), "README.MD"));
 }
 
 TEST(FAT32_Dir, CreateFileLFN, "Create a file with a long LFN name") {
     WITH_FAT32(f);
     Fat32Node parent = f.root_node();
-    ASSERT_TRUE(f.fs->create_file(&parent, "this_is_a_long_filename.txt"));
+    ASSERT_TRUE(f.fs->create_file(&parent, "this_is_a_long_filename.txt", 0644));
     ASSERT_TRUE(f.list_contains(f.list_root(), "this_is_a_long_filename.txt"));
 }
 
 TEST(FAT32_Dir, CreateFileLFNWithSpace, "Create a file whose LFN contains a space") {
     WITH_FAT32(f);
     Fat32Node parent = f.root_node();
-    ASSERT_TRUE(f.fs->create_file(&parent, "hello world.txt"));
+    ASSERT_TRUE(f.fs->create_file(&parent, "hello world.txt", 0644));
     ASSERT_TRUE(f.list_contains(f.list_root(), "hello world.txt"));
 }
 
@@ -66,16 +66,16 @@ TEST(FAT32_Dir, CreateFileLFNVeryLong, "Create a file whose name spans more than
     WITH_FAT32(f);
     Fat32Node  parent   = f.root_node();
     const char* name    = "this_filename_is_very_very_very_very_very_long_indeed_for_lfn.txt";
-    ASSERT_TRUE(f.fs->create_file(&parent, name));
+    ASSERT_TRUE(f.fs->create_file(&parent, name, 0644));
     ASSERT_TRUE(f.list_contains(f.list_root(), name));
 }
 
 TEST(FAT32_Dir, CreateFileNullRejected, "CreateFile rejects null parent, null name, and empty name") {
     WITH_FAT32(f);
     Fat32Node parent = f.root_node();
-    ASSERT_FALSE(f.fs->create_file(nullptr,  "test.txt"));
-    ASSERT_FALSE(f.fs->create_file(&parent,  nullptr));
-    ASSERT_FALSE(f.fs->create_file(&parent,  ""));
+    ASSERT_FALSE(f.fs->create_file(nullptr,  "test.txt", 0644));
+    ASSERT_FALSE(f.fs->create_file(&parent,  nullptr, 0644));
+    ASSERT_FALSE(f.fs->create_file(&parent,  "", 0644));
 }
 
 TEST(FAT32_Dir, CreateFileInitialSizeZero, "Newly created file has fileSize == 0") {
@@ -91,7 +91,7 @@ TEST(FAT32_Dir, CreateFileInitialSizeZero, "Newly created file has fileSize == 0
 TEST(FAT32_Dir, CreateDirAppearsInListing, "Created directory appears in directory listing") {
     WITH_FAT32(f);
     Fat32Node parent = f.root_node();
-    ASSERT_EQ(0, f.fs->create_directory(&parent, "MYDIR").to_errno());
+    ASSERT_EQ(0, f.fs->create_directory(&parent, "MYDIR", 0755).to_errno());
     ASSERT_TRUE(f.list_contains(f.list_root(), "MYDIR"));
 }
 
@@ -124,16 +124,16 @@ TEST(FAT32_Dir, CreateDirHasDotEntries, "New directory contains '.' and '..' ent
 TEST(FAT32_Dir, CreateDirLFN, "Create a directory with a long LFN name") {
     WITH_FAT32(f);
     Fat32Node parent = f.root_node();
-    ASSERT_EQ(0, f.fs->create_directory(&parent, "my_long_directory_name").is_err());
+    ASSERT_EQ(0, f.fs->create_directory(&parent, "my_long_directory_name", 0755).is_err());
     ASSERT_TRUE(f.list_contains(f.list_root(), "my_long_directory_name"));
 }
 
 TEST(FAT32_Dir, CreateDirNullRejected, "CreateDirectory rejects null parent, null name, and empty name") {
     WITH_FAT32(f);
     Fat32Node parent = f.root_node();
-    ASSERT_TRUE(f.fs->create_directory(nullptr, "dir").is_err());
-    ASSERT_TRUE(f.fs->create_directory(&parent, nullptr).is_err());
-    ASSERT_TRUE(f.fs->create_directory(&parent, "").is_err());
+    ASSERT_TRUE(f.fs->create_directory(nullptr, "dir", 0755).is_err());
+    ASSERT_TRUE(f.fs->create_directory(&parent, nullptr, 0755).is_err());
+    ASSERT_TRUE(f.fs->create_directory(&parent, "", 0755).is_err());
 }
 
 // =============================================================================
@@ -143,7 +143,7 @@ TEST(FAT32_Dir, CreateDirNullRejected, "CreateDirectory rejects null parent, nul
 TEST(FAT32_Dir, DeleteFileRemovesFromListing, "Deleted file disappears from directory listing") {
     WITH_FAT32(f);
     Fat32Node parent = f.root_node();
-    ASSERT_TRUE(f.fs->create_file(&parent, "DEL.TXT"));
+    ASSERT_TRUE(f.fs->create_file(&parent, "DEL.TXT", 0644));
     ASSERT_TRUE(f.fs->delete_file(&parent, "DEL.TXT"));
     ASSERT_FALSE(f.list_contains(f.list_root(), "DEL.TXT"));
 }
@@ -151,7 +151,7 @@ TEST(FAT32_Dir, DeleteFileRemovesFromListing, "Deleted file disappears from dire
 TEST(FAT32_Dir, DeleteFileFreesCluster, "Deleting a file marks its cluster as free in the FAT") {
     WITH_FAT32(f);
     Fat32Node parent = f.root_node();
-    ASSERT_TRUE(f.fs->create_file(&parent, "FREECLUS.TXT").is_ok());
+    ASSERT_TRUE(f.fs->create_file(&parent, "FREECLUS.TXT", 0644).is_ok());
 
     auto     node       = f.find_file_node("FREECLUS.TXT");
     ASSERT_TRUE(f.write(node, "DATA", 4));
@@ -187,7 +187,7 @@ TEST(FAT32_Dir, DeleteFileNullRejected, "DeleteFile rejects null parent and null
 TEST(FAT32_Dir, DeleteLFNFileFullyRemoved, "Deleting an LFN file removes all its directory entries") {
     WITH_FAT32(f);
     Fat32Node parent = f.root_node();
-    ASSERT_TRUE(f.fs->create_file(&parent, "long_lfn_delete_test.txt"));
+    ASSERT_TRUE(f.fs->create_file(&parent, "long_lfn_delete_test.txt", 0644));
     ASSERT_TRUE(f.fs->delete_file(&parent, "long_lfn_delete_test.txt"));
     ASSERT_FALSE(f.list_contains(f.list_root(), "long_lfn_delete_test.txt"));
 }
@@ -199,7 +199,7 @@ TEST(FAT32_Dir, DeleteLFNFileFullyRemoved, "Deleting an LFN file removes all its
 TEST(FAT32_Dir, RemoveDirEmpty, "Removing an empty directory succeeds") {
     WITH_FAT32(f);
     Fat32Node parent = f.root_node();
-    ASSERT_EQ(0, f.fs->create_directory(&parent, "EMPTYDIR").is_err());
+    ASSERT_EQ(0, f.fs->create_directory(&parent, "EMPTYDIR", 0755).is_err());
     ASSERT_TRUE(f.fs->remove_directory(&parent, "EMPTYDIR"));
     ASSERT_FALSE(f.list_contains(f.list_root(), "EMPTYDIR"));
 }
@@ -208,10 +208,10 @@ TEST(FAT32_Dir, RemoveDirEmpty, "Removing an empty directory succeeds") {
 TEST(FAT32_Dir, RemoveDirNonEmptyRejected, "Removing a non-empty directory is rejected") {
     WITH_FAT32(f);
     Fat32Node parent = f.root_node();
-    ASSERT_EQ(0, f.fs->create_directory(&parent, "FULLDIR").is_err());
+    ASSERT_EQ(0, f.fs->create_directory(&parent, "FULLDIR", 0755).is_err());
 
     auto dir = f.find_dir_node("FULLDIR");
-    ASSERT_TRUE(f.fs->create_file(&dir, "INSIDE.TXT"));
+    ASSERT_TRUE(f.fs->create_file(&dir, "INSIDE.TXT", 0644));
 
     ASSERT_FALSE(f.fs->remove_directory(&parent, "FULLDIR"));
 }
@@ -225,7 +225,7 @@ TEST(FAT32_Dir, RemoveDirMissingReturnsFalse, "Removing a non-existent directory
 TEST(FAT32_Dir, RemoveDirFreesCluster, "Removing a directory marks its cluster as free in the FAT") {
     WITH_FAT32(f);
     Fat32Node parent = f.root_node();
-    ASSERT_EQ(0, f.fs->create_directory(&parent, "FREETEST").is_err());
+    ASSERT_EQ(0, f.fs->create_directory(&parent, "FREETEST", 0755).is_err());
 
     auto     dir     = f.find_dir_node("FREETEST");
     u32      cluster = dir.cluster;
@@ -265,9 +265,9 @@ TEST(FAT32_Dir, ReadDirRootPathValid, "ReadDirectory on root path '/' succeeds")
 TEST(FAT32_Dir, ReadDirMultipleEntries, "Multiple created files all appear in the listing") {
     WITH_FAT32(f);
     Fat32Node parent = f.root_node();
-    f.fs->create_file(&parent, "ALPHA.TXT");
-    f.fs->create_file(&parent, "BETA.TXT");
-    f.fs->create_file(&parent, "GAMMA.TXT");
+    f.fs->create_file(&parent, "ALPHA.TXT", 0644);
+    f.fs->create_file(&parent, "BETA.TXT", 0644);
+    f.fs->create_file(&parent, "GAMMA.TXT", 0644);
 
     auto names = f.list_root();
     ASSERT_TRUE(f.list_contains(names, "ALPHA.TXT"));
@@ -282,7 +282,7 @@ TEST(FAT32_Dir, ReadDirMultipleEntries, "Multiple created files all appear in th
 TEST(FAT32_Dir, RenameBasic, "Renamed file appears under new name, old name is gone") {
     WITH_FAT32(f);
     Fat32Node parent = f.root_node();
-    ASSERT_TRUE(f.fs->create_file(&parent, "OLD.TXT"));
+    ASSERT_TRUE(f.fs->create_file(&parent, "OLD.TXT", 0644));
     ASSERT_TRUE(f.fs->rename(&parent, "OLD.TXT", "NEW.TXT"));
 
     auto names = f.list_root();
@@ -293,7 +293,7 @@ TEST(FAT32_Dir, RenameBasic, "Renamed file appears under new name, old name is g
 TEST(FAT32_Dir, RenamePreservesContent, "File content is intact after rename") {
     WITH_FAT32(f);
     Fat32Node parent = f.root_node();
-    ASSERT_TRUE(f.fs->create_file(&parent, "CONTENT.TXT"));
+    ASSERT_TRUE(f.fs->create_file(&parent, "CONTENT.TXT", 0644));
 
     auto node = f.find_file_node("CONTENT.TXT");
     ASSERT_TRUE(f.write(node, "KEEPME", 6));
@@ -334,7 +334,7 @@ TEST(FAT32_Dir, RenameProtectedRejected, "Renaming a protected (read-only) file 
 TEST(FAT32_Dir, RenameLFNToLFN, "Rename from one LFN name to another LFN name") {
     WITH_FAT32(f);
     Fat32Node parent = f.root_node();
-    ASSERT_TRUE(f.fs->create_file(&parent, "my_old_long_name.txt"));
+    ASSERT_TRUE(f.fs->create_file(&parent, "my_old_long_name.txt", 0644));
     ASSERT_TRUE(f.fs->rename(&parent, "my_old_long_name.txt", "my_new_long_name.txt"));
 
     auto names = f.list_root();
@@ -345,7 +345,7 @@ TEST(FAT32_Dir, RenameLFNToLFN, "Rename from one LFN name to another LFN name") 
 TEST(FAT32_Dir, RenameShortToLFN, "Rename from a short 8.3 name to a long LFN name") {
     WITH_FAT32(f);
     Fat32Node parent = f.root_node();
-    ASSERT_TRUE(f.fs->create_file(&parent, "SHORT.TXT"));
+    ASSERT_TRUE(f.fs->create_file(&parent, "SHORT.TXT", 0644));
     ASSERT_TRUE(f.fs->rename(&parent, "SHORT.TXT", "now_a_long_name_after_rename.txt"));
     ASSERT_TRUE(f.list_contains(f.list_root(), "now_a_long_name_after_rename.txt"));
 }
@@ -372,6 +372,6 @@ TEST(FAT32_Dir, ResolveRootPath, "Root path '/' resolves to GetRootCluster()") {
 TEST(FAT32_Dir, ResolveCreatedDirectory, "A newly created directory can be resolved by path") {
     WITH_FAT32(f);
     Fat32Node parent = f.root_node();
-    f.fs->create_directory(&parent, "PATHTEST");
+    f.fs->create_directory(&parent, "PATHTEST", 0755);
     ASSERT_NE(static_cast<uint32_t>(0), f.fs->resolve_path_to_cluster("/PATHTEST"));
 }

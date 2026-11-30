@@ -27,6 +27,7 @@
 #include <klib/result.h>
 #include <klib/vector.h>
 #include <uapi/vespera/dirent.h>
+#include <uapi/vespera/limits.h>
 #include <uapi/vespera/stat.h>
 #include <vespera/sync/spinlock.h>
 
@@ -38,7 +39,7 @@ struct BlkDeviceDescriptor;
 enum class VfsNodeType : u8;
 
 struct MountPoint {
-    char path[64]{};
+    char path[VFS_MOUNT_PATH_MAX]{};
     VfsNode* root = nullptr;
     BlkDeviceDescriptor* device{};  // null when virtual
     bool is_virtual = false;
@@ -160,7 +161,7 @@ class VFS {
         return mount_points_->copy();
     }
 
-    static bool resolve_parent(const char* path, VfsNode** parent_out, char* name_out);
+    static VoidResult resolve_parent(const char* path, VfsNode** parent_out, char* name_out, usize name_out_size);
     static dirent_type_t node_type_to_dirent_type(VfsNodeType type);
     static void ensure_path_exists(const char* path);
     static VoidResult resolve_path(const char* user_path, char* out, usize out_size);

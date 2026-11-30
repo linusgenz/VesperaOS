@@ -22,6 +22,8 @@
 #ifndef VESPERAOS_DIRENT_H
 #define VESPERAOS_DIRENT_H
 
+#include "limits.h"
+
 /**
  * @brief Enumeration of possible directory entry types.
  *
@@ -46,8 +48,8 @@ typedef enum dirent_type {
  * Contains information about a single directory entry.
  */
 typedef struct dirent {
-    char d_name[128];      ///< Null-terminated entry name (up to 127 characters)
-    dirent_type_t d_type;  ///< Type of the directory entry (see ::dirent_type_t)
+    char d_name[VFS_NAME_BUF_SIZE];  ///< Null-terminated entry name (up to NAME_MAX characters)
+    dirent_type_t d_type;            ///< Type of the directory entry (see ::dirent_type_t)
 } dirent_t;
 
 #endif  // VESPERAOS_DIRENT_H

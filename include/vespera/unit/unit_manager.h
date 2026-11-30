@@ -80,7 +80,7 @@ class UnitManager {
 
     // Push argv/envp onto the user stack (main unit only), then
     // initialize the cpu_ctx (kernel or user segment selectors, rip, rsp).
-    static void setup_context(Unit* u, const UnitConfig* cfg);
+    static bool setup_context(Unit* u, const UnitConfig* cfg);
 
     // Attach initial handles from cfg->initial_handles to the
     // unit's handle set and increment the realm HandleTable refcount.

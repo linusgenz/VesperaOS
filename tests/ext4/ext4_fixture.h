@@ -88,10 +88,11 @@ struct Ext4Fixture {
     ~Ext4Fixture() {
         if (root) {
             ext4_driver.unmount(root);
-            auto* nd = static_cast<Ext4Node*>(root->internal_data);
-            if (nd) kernel::memory::free(nd);
-            kernel::memory::free(root);
+            root = nullptr;
+            fs = nullptr;
         }
+        delete dev;
+        dev = nullptr;
     }
 
     [[nodiscard]] bool valid() const {
@@ -101,13 +102,15 @@ struct Ext4Fixture {
     // ── Node ownership helpers ────────────────────────────────────────────────
 
     // Release a VfsNode returned by find() / ops->find().
-    // Does NOT free the "name" field when it matches a literal (root "/").
     static void free_node(VfsNode* node) {
         if (!node) return;
-        if (node->internal_data) kernel::memory::free(node->internal_data);
-        // Child nodes have strdup'd names; free them.
+        if (node->ops && node->ops->close) {
+            node->ops->close(node);
+            return;
+        }
+        if (node->internal_data) delete static_cast<Ext4Node*>(node->internal_data);
         if (node->name && node->name[0] != '\0') kernel::memory::free(const_cast<char*>(node->name));
-        kernel::memory::free(node);
+        delete node;
     }
 
     // ── VFS adapter wrappers ──────────────────────────────────────────────────
@@ -124,7 +127,7 @@ struct Ext4Fixture {
 
     usize read(VfsNode* node, usize offset, usize size, void* buf) const {
         if (!node || !node->ops || !node->ops->read) return -1;
-        Result<usize> r = node->ops->read(node, offset, size, buf);
+        Result<usize> r = node->ops->read(node, offset, size, buf, nullptr);
         if (r.is_err()) {
             return r.to_errno();
         }
@@ -133,14 +136,14 @@ struct Ext4Fixture {
 
     usize write(VfsNode* node, usize offset, usize size, const void* buf) const {
         if (!node || !node->ops || !node->ops->write) return -1;
-        Result<usize> r = node->ops->write(node, offset, size, buf);
+        Result<usize> r = node->ops->write(node, offset, size, buf, nullptr);
         if (r.is_err()) {
             return r.to_errno();
         }
         return r.unwrap();
     }
 
-    int stat(VfsNode* node, vespera_stat_t* out) const {
+    int stat(VfsNode* node, struct stat* out) const {
         if (!node || !node->ops || !node->ops->stat) return -1;
         return -node->ops->stat(node, out).to_errno();
     }
@@ -150,14 +153,14 @@ struct Ext4Fixture {
         return -node->ops->truncate(node, new_size).to_errno();
     }
 
-    int create(VfsNode* parent, const char* name) const {
+    int create(VfsNode* parent, const char* name, mode_t mode = 0644) const {
         if (!parent || !parent->ops || !parent->ops->create) return 1;
-        return -parent->ops->create(parent, name).to_errno();
+        return -parent->ops->create(parent, name, mode).to_errno();
     }
 
-    int mkdir(VfsNode* parent, const char* name) const {
+    int mkdir(VfsNode* parent, const char* name, mode_t mode = 0755) const {
         if (!parent || !parent->ops || !parent->ops->mkdir) return 1;
-        return -parent->ops->mkdir(parent, name).to_errno();
+        return -parent->ops->mkdir(parent, name, mode).to_errno();
     }
 
     int unlink(VfsNode* parent, const char* name) const {
@@ -186,7 +189,7 @@ struct Ext4Fixture {
         void* handle = handle_r.unwrap();
 
         dirent_t de{};
-        while (node->ops->readdir(handle, &de).value_or(false) == 1) names.emplace_back(de.name);
+        while (node->ops->readdir(handle, &de).value_or(false) == 1) names.emplace_back(de.d_name);
 
         node->ops->closedir(handle);
         return names;

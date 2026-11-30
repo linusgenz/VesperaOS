@@ -25,11 +25,12 @@
 #define FAT32_VFS_ADAPTER_H
 
 #include <filesystem/vfs.h>
+#include <uapi/vespera/limits.h>
 #include "fat32.h"
 
     struct Fat32Node {
         fat32::FileSystem *fs;
-        char path[256];
+        char path[PATH_MAX];
         u32 parent_cluster;
         u32 cluster;
         bool is_dir;

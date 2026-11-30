@@ -30,7 +30,7 @@ namespace syscalls::internal {
         const auto mode = static_cast<mode_t>(arg1);
         if (!path) return -EINVAL;
 
-        char norm[256];
+        char norm[PATH_MAX];
         SYSCALL_TRY_VOID(VFS::resolve_path(path, norm, sizeof(norm)));
 
         SYSCALL_TRY_VOID(VFS::mkdir(norm, mode));

@@ -29,7 +29,7 @@ namespace syscalls::internal {
         const auto path = reinterpret_cast<const char*>(path_ptr);
         if (!path) return -EINVAL;
 
-        char norm[256];
+        char norm[PATH_MAX];
         SYSCALL_TRY_VOID(VFS::resolve_path(path, norm, sizeof(norm)));
 
         SYSCALL_TRY_VOID(VFS::unlink(norm));

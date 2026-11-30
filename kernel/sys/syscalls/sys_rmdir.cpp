@@ -32,7 +32,7 @@ namespace syscalls::internal {
         const auto user_path = reinterpret_cast<const char*>(arg0);
         if (!user_path) return -1;
 
-        char norm[256];
+        char norm[PATH_MAX];
         SYSCALL_TRY_VOID(VFS::resolve_path(user_path, norm, sizeof(norm)));
 
         SYSCALL_TRY_VOID(VFS::rmdir(norm));

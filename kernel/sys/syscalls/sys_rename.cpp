@@ -29,9 +29,9 @@ namespace syscalls::internal {
         const auto old_path = reinterpret_cast<const char*>(arg0);
         const auto new_path = reinterpret_cast<const char*>(arg1);
 
-        char norm_old[256];
+        char norm_old[PATH_MAX];
         SYSCALL_TRY_VOID(VFS::resolve_path(old_path, norm_old, sizeof(norm_old)));
-        char norm_new[256];
+        char norm_new[PATH_MAX];
         SYSCALL_TRY_VOID(VFS::resolve_path(new_path, norm_new, sizeof(norm_new)));
 
         SYSCALL_TRY_VOID(VFS::rename(norm_old, norm_new));

@@ -202,7 +202,7 @@ namespace kernel::scheduling {
 
         signal_send_unit(u, sig);
         signal_dispatch(u, frame);
-        __builtin_unreachable();
+        return true;
     }
 
     void on_timer_tick(TrapFrame* frame) {

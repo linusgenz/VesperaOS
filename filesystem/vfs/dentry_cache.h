@@ -23,6 +23,7 @@
 #ifndef VESPERAOS_FILESYSTEM_DENTRY_CACHE_H
 #define VESPERAOS_FILESYSTEM_DENTRY_CACHE_H
 
+#include <uapi/vespera/limits.h>
 #include <vespera/types.h>
 #include "vespera/sync/spinlock.h"
 
@@ -34,7 +35,7 @@ struct VfsNode;
 
 namespace filesystem {
     constexpr usize DENTRY_MAX_ENTRIES_C = DENTRY_MAX_ENTRIES;
-    constexpr usize DENTRY_MAX_NAME = 64;
+    constexpr usize DENTRY_MAX_NAME = VFS_NAME_BUF_SIZE;
 
     struct dentry {
         char name[DENTRY_MAX_NAME];

@@ -36,7 +36,7 @@ namespace syscalls::internal {
 
         if (!path || !*path || !out_buf) return -EINVAL;
 
-        char norm[256];
+        char norm[PATH_MAX];
         SYSCALL_TRY_VOID(VFS::resolve_path(path, norm, sizeof(norm)));
 
         VfsNode* node = SYSCALL_TRY(VFS::open(norm));

@@ -42,7 +42,7 @@ extern FileSystemDriver ext4_driver;
 // extern FileSystemDriver ntfs_driver;
 
 struct PendingMount {
-    char path[64];
+    char path[VFS_MOUNT_PATH_MAX];
     BlkDeviceDescriptor desc;
     bool is_partition;
     const char* table_type;
@@ -245,7 +245,7 @@ void FilesystemDetector::scan_and_mount_all() {
         desc.partition_table_type = nullptr;
 
         if (blk->type == BlockDevice::Type::Disk && kd->children.empty()) {
-            char mount_path[64];
+            char mount_path[VFS_MOUNT_PATH_MAX];
 
             snprintf(mount_path, sizeof(mount_path), "/mnt/dev%d", i);
             if (root_assigned) {
@@ -281,7 +281,7 @@ void FilesystemDetector::scan_and_mount_all() {
                             continue;
                     }
 
-                    char mount_path[64];
+                    char mount_path[VFS_MOUNT_PATH_MAX];
                     if (is_root && !root_assigned) {
                         snprintf(mount_path, sizeof(mount_path), "/");
                         if (mount_device(&desc, "/", true, true)) {
