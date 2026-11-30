@@ -37,7 +37,7 @@ namespace syscalls::internal {
         const auto flags = static_cast<int>(arg3);
 
         if (flags & ~(SOCK_NONBLOCK | SOCK_CLOEXEC)) return -EINVAL;
-        const bool blocking = !(flags & SOCK_NONBLOCK);
+        const bool child_nonblock = (flags & SOCK_NONBLOCK) != 0;
 
         const auto rh = SYSCALL_TRY(resolve_handle(listen_hid, HANDLE_TYPE_SOCKET, CAP_READ));
 
@@ -52,10 +52,10 @@ namespace syscalls::internal {
         socklen_t caller_len = 0;
         if (user_addrlen) caller_len = *user_addrlen;
 
-        auto accept_res = listen_handle->listener->accept(blocking);
+        auto accept_res = listen_handle->listener->accept(!listen_handle->nonblock);
         if (accept_res.is_err()) return accept_res.to_errno();
 
-        SocketHandle* new_handle = SocketHandle::create();
+        SocketHandle* new_handle = SocketHandle::create(child_nonblock);
         if (!new_handle) {
             SocketEndpoint::destroy(accept_res.unwrap());
             return -ENOMEM;

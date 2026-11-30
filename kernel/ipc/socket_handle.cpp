@@ -24,8 +24,8 @@
 
 #include "uapi/vespera/poll.h"
 
-SocketHandle* SocketHandle::create() {
-    return new SocketHandle();
+SocketHandle* SocketHandle::create(const bool nonblock) {
+    return new SocketHandle(nonblock);
 }
 
 void SocketHandle::ref(void* res) {

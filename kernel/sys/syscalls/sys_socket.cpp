@@ -34,15 +34,18 @@ namespace syscalls::internal {
         const auto raw_type = static_cast<i32>(arg1);
         const auto protocol = static_cast<i32>(arg2);
 
+        if (raw_type & ~(SOCK_TYPE_MASK | SOCK_NONBLOCK | SOCK_CLOEXEC)) return -EINVAL;
+
         const i32 base_type = raw_type & SOCK_TYPE_MASK;
         const bool nonblock = (raw_type & SOCK_NONBLOCK) != 0;
         const bool cloexec  = (raw_type & SOCK_CLOEXEC) != 0; // noop as we do not have exec()
+        (void)cloexec;
 
         if (domain != AF_UNIX) return -EAFNOSUPPORT;
         if (base_type != SOCK_STREAM) return -EPROTOTYPE;
         if (protocol != 0) return -EPROTONOSUPPORT;
 
-        SocketHandle* handle = SocketHandle::create();
+        SocketHandle* handle = SocketHandle::create(nonblock);
         if (!handle) return -ENOMEM;
 
         const Result<HandleId> result = kernel::realm::add_handle_to_current(

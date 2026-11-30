@@ -33,12 +33,17 @@
 namespace syscalls::internal {
     i64 sys_socketpair(const u64 arg0, const u64 arg1, const u64 arg2, const u64 arg3, u64, u64) {
         const auto domain = static_cast<i32>(arg0);
-        const auto type = static_cast<i32>(arg1);
+        const auto raw_type = static_cast<i32>(arg1);
         const auto protocol = static_cast<i32>(arg2);
         const auto user_sv = reinterpret_cast<u64*>(arg3);
 
+        if (raw_type & ~(SOCK_TYPE_MASK | SOCK_NONBLOCK | SOCK_CLOEXEC)) return -EINVAL;
+
+        const i32 base_type = raw_type & SOCK_TYPE_MASK;
+        const bool nonblock = (raw_type & SOCK_NONBLOCK) != 0;
+
         if (domain != AF_UNIX) return -EAFNOSUPPORT;
-        if (type != SOCK_STREAM) return -EPROTOTYPE;
+        if (base_type != SOCK_STREAM) return -EPROTOTYPE;
         if (protocol != 0) return -EPROTONOSUPPORT;
         if (!user_sv) return -EFAULT;
 
@@ -49,8 +54,8 @@ namespace syscalls::internal {
 
         SocketPair pair = pair_res.unwrap();
 
-        SocketHandle* handle_a = SocketHandle::create();
-        SocketHandle* handle_b = handle_a ? SocketHandle::create() : nullptr;
+        SocketHandle* handle_a = SocketHandle::create(nonblock);
+        SocketHandle* handle_b = handle_a ? SocketHandle::create(nonblock) : nullptr;
 
         if (!handle_a || !handle_b) {
             if (handle_a) SocketHandle::destroy(handle_a);

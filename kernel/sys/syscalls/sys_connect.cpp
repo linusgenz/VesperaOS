@@ -60,7 +60,7 @@ namespace syscalls::internal {
         VFS::close(node);
 
         constexpr usize default_capacity = 64 * 1024; // TODO: SO_SNDBUF/RCVBUF later
-        auto connect_res = listener->connect(default_capacity, /*blocking=*/true);
+        auto connect_res = listener->connect(default_capacity, /*blocking=*/!handle->nonblock);
         if (connect_res.is_err()) return connect_res.to_errno();
 
         handle->state = SocketState::CONNECTED;

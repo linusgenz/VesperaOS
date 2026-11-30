@@ -76,7 +76,7 @@ namespace syscalls::internal {
                 if (!sh) return -EBADH;
                 if (sh->state != SocketState::CONNECTED || !sh->endpoint) return -ENOTCONN;
 
-                const bool nonblock = false; // TODO: handle flags integrated with fcntl
+                const bool nonblock = sh->nonblock;
                 const isize r = sh->endpoint->recv(buf, count, !nonblock);
                 return r;
             }

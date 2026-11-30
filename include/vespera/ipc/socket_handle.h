@@ -41,19 +41,20 @@ struct SocketHandle final : HandleResource, Pollable {
     SocketListener* listener{nullptr}; // valid once BOUND/LISTENING
     SocketEndpoint* endpoint{nullptr}; // valid once CONNECTED
     VfsNode* bound_node{nullptr};
+    bool nonblock{false};
     i32 refcount{1};
 
     Pollable* as_pollable() override { return this; }
 
     int poll(PollTable* pt) override;
 
-    static SocketHandle* create();
+    static SocketHandle* create(bool nonblock = false);
 
     static void ref(void* res);
     static void destroy(void* res);
 
 private:
-    SocketHandle() = default;
+    explicit SocketHandle(const bool nonblock = false) : nonblock(nonblock) {}
 };
 
 #endif //VESPERAOS_IPC_SOCKET_HANDLE_H

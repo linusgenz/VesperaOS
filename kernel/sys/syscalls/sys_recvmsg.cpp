@@ -43,6 +43,7 @@ namespace syscalls::internal {
         Realm* self = kernel::scheduling::get_current_realm();
         if (!self) return -ESRCH;
 
-        return handle->endpoint->recvmsg(msg, flags, self->id);
+        const unsigned effective_flags = flags | (handle->nonblock ? MSG_DONTWAIT : 0u);
+        return handle->endpoint->recvmsg(msg, effective_flags, self->id);
     }
 }
