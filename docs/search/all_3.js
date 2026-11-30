@@ -31,10 +31,10 @@ var searchData=
   ['channel_5frecv_28',['channel_recv',['../channel_8h.html#a27367d39e205bf5664047cf9f2575d12',1,'channel.h']]],
   ['channel_5fsend_29',['channel_send',['../channel_8h.html#ab2b9bb58c6dab6a292168791513911d6',1,'channel.h']]],
   ['channels_30',['channels',['../structimage__t.html#a684b8b0b4c4cf557478226c403ff8840',1,'image_t']]],
-  ['char_5fbit_31',['CHAR_BIT',['../limits_8h.html#a308d9dd2c0028ddb184b455bbd7865de',1,'limits.h']]],
-  ['char_5fmax_32',['CHAR_MAX',['../limits_8h.html#a778eefd6535a9d4b752fca5dd0af58db',1,'limits.h']]],
-  ['char_5fmin_33',['CHAR_MIN',['../limits_8h.html#a5d707bd32338557ced18c6ac76ca1b3a',1,'limits.h']]],
-  ['charclass_5fname_5fmax_34',['CHARCLASS_NAME_MAX',['../limits_8h.html#a4d7b5062719e4bbb66f269d54d0a4aae',1,'limits.h']]],
+  ['char_5fbit_31',['CHAR_BIT',['../userspace_2lib_2include_2limits_8h.html#a308d9dd2c0028ddb184b455bbd7865de',1,'limits.h']]],
+  ['char_5fmax_32',['CHAR_MAX',['../userspace_2lib_2include_2limits_8h.html#a778eefd6535a9d4b752fca5dd0af58db',1,'limits.h']]],
+  ['char_5fmin_33',['CHAR_MIN',['../userspace_2lib_2include_2limits_8h.html#a5d707bd32338557ced18c6ac76ca1b3a',1,'limits.h']]],
+  ['charclass_5fname_5fmax_34',['CHARCLASS_NAME_MAX',['../userspace_2lib_2include_2limits_8h.html#a4d7b5062719e4bbb66f269d54d0a4aae',1,'limits.h']]],
   ['charging_35',['charging',['../structvbus__battery.html#aeeef5e3629b6f4143880cc0dfab930a9',1,'vbus_battery']]],
   ['chdir_36',['chdir',['../tmp_8h.html#a03af571dfb595681bfa203c83385c07b',1,'chdir(const char *path):&#160;tmp.h'],['../unistd_8h.html#a03af571dfb595681bfa203c83385c07b',1,'chdir(const char *path):&#160;unistd.h']]],
   ['chmod_37',['chmod',['../userspace_2lib_2include_2sys_2stat_8h.html#abdfbba6d30d9f53e6053a04890ad8116',1,'stat.h']]],
@@ -173,5 +173,5 @@ var searchData=
   ['ctype_2eh_170',['ctype.h',['../ctype_8h.html',1,'']]],
   ['currency_5fsymbol_171',['currency_symbol',['../structlconv.html#af3657bb8bf2a83a868cdeb0b108ab921',1,'lconv']]],
   ['current_172',['current',['../structsmart__attribute.html#a12c027ca5635e77dea8d83b617902f17',1,'smart_attribute::current'],['../ioctl__smart_8h.html#aad208c2841c850a17d4907aecc675ebc',1,'current:&#160;ioctl_smart.h']]],
-  ['cwd_5fpath_173',['cwd_path',['../structrealm__info.html#ac9e79797488506468ab2014c548146d1',1,'realm_info']]]
+  ['cwd_5fpath_173',['cwd_path',['../structrealm__info.html#a67f9f2249f051e2db33767036222e22c',1,'realm_info']]]
 ];

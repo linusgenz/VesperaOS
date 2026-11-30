@@ -47,6 +47,8 @@ var hierarchy =
     [ "epoll_event", "structepoll__event.html", null ],
     [ "fb_blit", "structfb__blit.html", null ],
     [ "fb_clear", "structfb__clear.html", null ],
+    [ "fb_cursor_image", "structfb__cursor__image.html", null ],
+    [ "fb_cursor_pos", "structfb__cursor__pos.html", null ],
     [ "fb_info", "structfb__info.html", null ],
     [ "fb_rect", "structfb__rect.html", null ],
     [ "fb_rect_outline", "structfb__rect__outline.html", null ],

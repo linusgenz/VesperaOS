@@ -68,18 +68,19 @@ var NAVTREEINDEX =
 "elf_8h.html#a813d71f2e87f1c5cf856b510bb8e62ff",
 "errno_8h.html#ab887181dacee705fdcc1bb1be392e167",
 "globals_q.html",
-"include_2uapi_2vespera_2socket_8h.html#a0fd8739854bc8b48d65f0b669fed3ffe",
-"inttypes_8h.html#a1d766603a3524c9e03effbbece9c2118",
-"libgen_8h_source.html",
-"math_8h.html#a83a6b46501a951ddf058454ba776c86a",
-"pthread_8h.html#a715e9644a7183d98cb2c9dd41cb89645",
-"stdio_8h.html#ad41876f99f190c7488e64ef39c50a23f",
-"structElf32__Ehdr.html#a49e40a791813c06e3b6ebcb53aef1bb8",
-"structepoll__event.html#a4eb5ccec6b1c1e58d8ccd9aaa3aed6ed",
-"structlucifer__vm__create.html#a251c8f3532b617062dc1e305f2495588",
-"structtimespec.html#a6d9d14e9cdae880583f79d3b4a7fd42a",
-"sysstd_8h.html#a7166a7249135d5c8db774be86fc02286",
-"userspace_2lib_2include_2fcntl_8h.html#a06df2208247096abdd71b9d673d05198"
+"include_2uapi_2vespera_2signalfd_8h_source.html",
+"inttypes_8h.html#a0b8d24b9dbf4750f0ec602c836f525ec",
+"jpeg_8h.html#a202329ecc20fb330676eca4fc96da992ada72ecd2a44535911bd4bb6afe38405b",
+"math_8h.html#a8dae5db278571472fb894f5b900a2cc5",
+"pthread_8h.html#a8387c80e660e9426f801ac0217ecfae5",
+"stdio_8h.html#afcbffe326e16df540ec298ab884c8dd0",
+"structElf32__Phdr.html#a01a298ebc899bcf9c23211a7bf1155a6",
+"structfb__blit.html#a645735a8f685864eeb1e40d860e82324",
+"structlucifer__vm__create.html",
+"structtimespec.html",
+"sysstd_8h.html#a6699ce8241cd8cc4d033ee484406e2dd",
+"userspace_2lib_2include_2fcntl_8h.html#a025fad21a889c79f02ec53abe3526c32",
+"wctype_8h.html#a9a84f2ce129026a9f67022232dc94248"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronization';

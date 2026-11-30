@@ -27,7 +27,7 @@ var dir_248bf60b518f6803bea125e4c4a2da53 =
     [ "glob.h", "glob_8h.html", "glob_8h" ],
     [ "inttypes.h", "inttypes_8h.html", "inttypes_8h" ],
     [ "libgen.h", "libgen_8h.html", "libgen_8h" ],
-    [ "limits.h", "limits_8h.html", "limits_8h" ],
+    [ "limits.h", "userspace_2lib_2include_2limits_8h.html", "userspace_2lib_2include_2limits_8h" ],
     [ "locale.h", "locale_8h.html", "locale_8h" ],
     [ "log_client.h", "log__client_8h.html", "log__client_8h" ],
     [ "luautil.h", "luautil_8h.html", "luautil_8h" ],

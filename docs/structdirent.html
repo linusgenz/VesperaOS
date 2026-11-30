@@ -100,8 +100,8 @@ $(function(){initNavTree('structdirent.html','','structdirent-members'); });
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
-<tr class="memitem:a904c80d676cd090ee7718c11710687af" id="r_a904c80d676cd090ee7718c11710687af"><td class="memItemLeft" align="right" valign="top">char&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a904c80d676cd090ee7718c11710687af">d_name</a> [128]</td></tr>
-<tr class="memdesc:a904c80d676cd090ee7718c11710687af"><td class="mdescLeft">&#160;</td><td class="mdescRight">Null-terminated entry name (up to 127 characters).  <br /></td></tr>
+<tr class="memitem:af2f7b3e4a8edc90937d60b8ed3f9ed98" id="r_af2f7b3e4a8edc90937d60b8ed3f9ed98"><td class="memItemLeft" align="right" valign="top">char&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af2f7b3e4a8edc90937d60b8ed3f9ed98">d_name</a> [<a class="el" href="include_2uapi_2vespera_2limits_8h.html#a7f0bb674c0b569e1c2d528c16b013b38">VFS_NAME_BUF_SIZE</a>]</td></tr>
+<tr class="memdesc:af2f7b3e4a8edc90937d60b8ed3f9ed98"><td class="mdescLeft">&#160;</td><td class="mdescRight">Null-terminated entry name (up to NAME_MAX characters).  <br /></td></tr>
 <tr class="memitem:a38621a0228182e63260299eab69e7037" id="r_a38621a0228182e63260299eab69e7037"><td class="memItemLeft" align="right" valign="top"><a class="el" href="include_2uapi_2vespera_2dirent_8h.html#a81b0fd606d74c684138331d6fe096516">dirent_type_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a38621a0228182e63260299eab69e7037">d_type</a></td></tr>
 <tr class="memdesc:a38621a0228182e63260299eab69e7037"><td class="mdescLeft">&#160;</td><td class="mdescRight">Type of the directory entry (see <a class="el" href="include_2uapi_2vespera_2dirent_8h.html#a81b0fd606d74c684138331d6fe096516" title="Enumeration of possible directory entry types.">dirent_type_t</a>).  <br /></td></tr>
 </table>
@@ -109,19 +109,19 @@ Public Attributes</h2></td></tr>
 <div class="textblock"><p>Structure representing a directory entry. </p>
 <p>Contains information about a single directory entry. </p>
 </div><a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
-<a id="a904c80d676cd090ee7718c11710687af" name="a904c80d676cd090ee7718c11710687af"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a904c80d676cd090ee7718c11710687af">&#9670;&#160;</a></span>d_name</h2>
+<a id="af2f7b3e4a8edc90937d60b8ed3f9ed98" name="af2f7b3e4a8edc90937d60b8ed3f9ed98"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af2f7b3e4a8edc90937d60b8ed3f9ed98">&#9670;&#160;</a></span>d_name</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">char dirent::d_name[128]</td>
+          <td class="memname">char dirent::d_name[<a class="el" href="include_2uapi_2vespera_2limits_8h.html#a7f0bb674c0b569e1c2d528c16b013b38">VFS_NAME_BUF_SIZE</a>]</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
-<p>Null-terminated entry name (up to 127 characters). </p>
+<p>Null-terminated entry name (up to NAME_MAX characters). </p>
 
 </div>
 </div>

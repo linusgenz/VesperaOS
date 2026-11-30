@@ -57,6 +57,8 @@ var annotated_dup =
     [ "epoll_event", "structepoll__event.html", "structepoll__event" ],
     [ "fb_blit", "structfb__blit.html", "structfb__blit" ],
     [ "fb_clear", "structfb__clear.html", "structfb__clear" ],
+    [ "fb_cursor_image", "structfb__cursor__image.html", "structfb__cursor__image" ],
+    [ "fb_cursor_pos", "structfb__cursor__pos.html", "structfb__cursor__pos" ],
     [ "fb_info", "structfb__info.html", "structfb__info" ],
     [ "fb_rect", "structfb__rect.html", "structfb__rect" ],
     [ "fb_rect_outline", "structfb__rect__outline.html", "structfb__rect__outline" ],

@@ -41,7 +41,7 @@ var searchData=
   ['max_5fcpu_5fcores_38',['MAX_CPU_CORES',['../cpustat_8h.html#ad3e666ff5b3abde4e1029d2e34f6af61',1,'cpustat.h']]],
   ['max_5funits_39',['max_units',['../structrealm__info.html#a8a8d62f8ea58d74dc11ed43488bbf62b',1,'realm_info']]],
   ['maxfloat_40',['MAXFLOAT',['../math_8h.html#a5e9e29217f6ec61105a4520ec5942225',1,'math.h']]],
-  ['mb_5flen_5fmax_41',['MB_LEN_MAX',['../limits_8h.html#a88a1b2d6ac46174ac7b571dca5b1f274',1,'limits.h']]],
+  ['mb_5flen_5fmax_41',['MB_LEN_MAX',['../userspace_2lib_2include_2limits_8h.html#a88a1b2d6ac46174ac7b571dca5b1f274',1,'limits.h']]],
   ['mbstate_5ft_42',['mbstate_t',['../structmbstate__t.html',1,'']]],
   ['mbtowc_43',['mbtowc',['../stdlib_8h.html#a5ef32b5a0609786de9363e1b5e1e60b8',1,'stdlib.h']]],
   ['media_5ferrors_44',['media_errors',['../structsmart__nvme.html#a74a1876b49df6ce7a4e6c7d52b306346',1,'smart_nvme']]],

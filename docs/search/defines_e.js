@@ -1,7 +1,7 @@
 var searchData=
 [
-  ['page_5fsize_0',['PAGE_SIZE',['../limits_8h.html#a7d467c1d283fdfa1f2081ba1e0d01b6e',1,'limits.h']]],
-  ['path_5fmax_1',['PATH_MAX',['../limits_8h.html#ae688d728e1acdfe5988c7db45d6f0166',1,'limits.h']]],
+  ['page_5fsize_0',['PAGE_SIZE',['../userspace_2lib_2include_2limits_8h.html#a7d467c1d283fdfa1f2081ba1e0d01b6e',1,'limits.h']]],
+  ['path_5fmax_1',['PATH_MAX',['../userspace_2lib_2include_2limits_8h.html#ae688d728e1acdfe5988c7db45d6f0166',1,'PATH_MAX:&#160;limits.h'],['../include_2uapi_2vespera_2limits_8h.html#ae688d728e1acdfe5988c7db45d6f0166',1,'PATH_MAX:&#160;limits.h']]],
   ['pdp_5fendian_2',['PDP_ENDIAN',['../endian_8h.html#a2026615c7441e0b093ff7389f46f7654',1,'endian.h']]],
   ['pf_5falg_3',['PF_ALG',['../include_2uapi_2vespera_2socket_8h.html#af15f4946f22313143183ea18e5f516ce',1,'socket.h']]],
   ['pf_5fappletalk_4',['PF_APPLETALK',['../include_2uapi_2vespera_2socket_8h.html#a911ba6ca52b83a1690352a176c4e9423',1,'socket.h']]],
@@ -61,7 +61,7 @@ var searchData=
   ['pollerr_58',['POLLERR',['../include_2uapi_2vespera_2poll_8h.html#ab1c532446408c98559d4aaaeeeb99820',1,'poll.h']]],
   ['pollhup_59',['POLLHUP',['../include_2uapi_2vespera_2poll_8h.html#a262754fe6bdf27c2cd3da43284ec8536',1,'poll.h']]],
   ['pollin_60',['POLLIN',['../include_2uapi_2vespera_2poll_8h.html#a52ac479a805051f59643588b096024ff',1,'poll.h']]],
-  ['pollnval_61',['POLLNVAL',['../userspace_2lib_2include_2poll_8h.html#ae8bffe35c61e12fb7b408b89721896df',1,'poll.h']]],
+  ['pollnval_61',['POLLNVAL',['../userspace_2lib_2include_2poll_8h.html#ae8bffe35c61e12fb7b408b89721896df',1,'POLLNVAL:&#160;poll.h'],['../include_2uapi_2vespera_2poll_8h.html#ae8bffe35c61e12fb7b408b89721896df',1,'POLLNVAL:&#160;poll.h']]],
   ['pollout_62',['POLLOUT',['../include_2uapi_2vespera_2poll_8h.html#a91b3c67129ac7675062f316b840a0d58',1,'poll.h']]],
   ['pollpri_63',['POLLPRI',['../userspace_2lib_2include_2poll_8h.html#ab6f53b89c7a4cc5e8349f7c778d85168',1,'poll.h']]],
   ['pollrdband_64',['POLLRDBAND',['../userspace_2lib_2include_2poll_8h.html#a37c71608162976b7fa0a5465009ce3ab',1,'poll.h']]],

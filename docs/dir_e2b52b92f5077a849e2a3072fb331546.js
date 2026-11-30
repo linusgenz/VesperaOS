@@ -10,6 +10,7 @@ var dir_e2b52b92f5077a849e2a3072fb331546 =
     [ "handles.h", "handles_8h.html", "handles_8h" ],
     [ "ioctl.h", "include_2uapi_2vespera_2ioctl_8h.html", "include_2uapi_2vespera_2ioctl_8h" ],
     [ "iovec.h", "iovec_8h.html", "iovec_8h" ],
+    [ "limits.h", "include_2uapi_2vespera_2limits_8h.html", "include_2uapi_2vespera_2limits_8h" ],
     [ "mount.h", "include_2uapi_2vespera_2mount_8h.html", "include_2uapi_2vespera_2mount_8h" ],
     [ "poll.h", "include_2uapi_2vespera_2poll_8h.html", "include_2uapi_2vespera_2poll_8h" ],
     [ "sched.h", "include_2uapi_2vespera_2sched_8h.html", "include_2uapi_2vespera_2sched_8h" ],

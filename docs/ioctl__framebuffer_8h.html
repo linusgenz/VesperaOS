@@ -109,6 +109,8 @@ Classes</h2></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Specifies a color to clear the entire screen with.  <a href="structfb__clear.html#details">More...</a><br /></td></tr>
 <tr class="memitem:fb_5Fblit" id="r_fb_5Fblit"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structfb__blit.html">fb_blit</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Describes a rectangular pixel buffer transfer (blit) operation.  <a href="structfb__blit.html#details">More...</a><br /></td></tr>
+<tr class="memitem:fb_5Fcursor_5Fimage" id="r_fb_5Fcursor_5Fimage"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structfb__cursor__image.html">fb_cursor_image</a></td></tr>
+<tr class="memitem:fb_5Fcursor_5Fpos" id="r_fb_5Fcursor_5Fpos"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structfb__cursor__pos.html">fb_cursor_pos</a></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-define-members" class="groupheader"><a id="define-members" name="define-members"></a>
 Macros</h2></td></tr>
@@ -125,6 +127,13 @@ Macros</h2></td></tr>
 <tr class="memitem:ad71190457db3eb8efc3c39ca2bb49fea" id="r_ad71190457db3eb8efc3c39ca2bb49fea"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad71190457db3eb8efc3c39ca2bb49fea">FB_IOCTL_BLIT</a>&#160;&#160;&#160;<a class="el" href="include_2uapi_2vespera_2ioctl_8h.html#aaeaa9a3c5d36256209ca5c628b75df91">IOW</a>('F', 0x05, <a class="el" href="#ab9143d60ca815a1a22420114f44f9e73">fb_blit_t</a>)</td></tr>
 <tr class="memdesc:ad71190457db3eb8efc3c39ca2bb49fea"><td class="mdescLeft">&#160;</td><td class="mdescRight">IOCTL code to copy a pixel buffer to the framebuffer.  <br /></td></tr>
 <tr class="memitem:a9b580dcf4436742a9b2ea74088f563db" id="r_a9b580dcf4436742a9b2ea74088f563db"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9b580dcf4436742a9b2ea74088f563db">FB_IOCTL_PRESENT</a>&#160;&#160;&#160;<a class="el" href="include_2uapi_2vespera_2ioctl_8h.html#af4c2af5d9d0f423792c40a43aad3b703">IO</a>('F', 0x06)</td></tr>
+<tr class="memitem:a775fec6da211f782cb97c31a258ad2b6" id="r_a775fec6da211f782cb97c31a258ad2b6"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a775fec6da211f782cb97c31a258ad2b6">FB_IOCTL_PRESENT_ASYNC</a>&#160;&#160;&#160;<a class="el" href="include_2uapi_2vespera_2ioctl_8h.html#a840d10d2fed07b8a85f260031f2fa47b">_IO</a>('F', 0x7)</td></tr>
+<tr class="memitem:a93ee65da010f0f8e08aed521505c2ec8" id="r_a93ee65da010f0f8e08aed521505c2ec8"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a93ee65da010f0f8e08aed521505c2ec8">FB_IOCTL_CURSOR_SET_IMAGE</a>&#160;&#160;&#160;<a class="el" href="include_2uapi_2vespera_2ioctl_8h.html#aaeaa9a3c5d36256209ca5c628b75df91">IOW</a>('F', 0x08, <a class="el" href="#ae96e5ed45b968b9fcee159ad6af2357a">fb_cursor_image_t</a>)</td></tr>
+<tr class="memdesc:a93ee65da010f0f8e08aed521505c2ec8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Uploads a hardware cursor image and sets its hotspot. Returns -EUNSUPPORTED if the active render driver has no HW cursor.  <br /></td></tr>
+<tr class="memitem:afe3892b26273e9f1419cb483b3c67b20" id="r_afe3892b26273e9f1419cb483b3c67b20"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afe3892b26273e9f1419cb483b3c67b20">FB_IOCTL_CURSOR_MOVE</a>&#160;&#160;&#160;<a class="el" href="include_2uapi_2vespera_2ioctl_8h.html#aaeaa9a3c5d36256209ca5c628b75df91">IOW</a>('F', 0x09, <a class="el" href="#a54327700573cd0fa788b86c4709b3847">fb_cursor_pos_t</a>)</td></tr>
+<tr class="memdesc:afe3892b26273e9f1419cb483b3c67b20"><td class="mdescLeft">&#160;</td><td class="mdescRight">Moves the hardware cursor hotspot to (x, y). Takes effect on the next VBlank without requiring FB_IOCTL_PRESENT.  <br /></td></tr>
+<tr class="memitem:a5bfaa04737766234939781922237c00a" id="r_a5bfaa04737766234939781922237c00a"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5bfaa04737766234939781922237c00a">FB_IOCTL_CURSOR_VISIBLE</a>&#160;&#160;&#160;<a class="el" href="include_2uapi_2vespera_2ioctl_8h.html#aaeaa9a3c5d36256209ca5c628b75df91">IOW</a>('F', 0x10, <a class="el" href="stdint_8h.html#a435d1572bf3f880d55459d9805097f62">uint32_t</a>)</td></tr>
+<tr class="memdesc:a5bfaa04737766234939781922237c00a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Shows (1) or hides (0) the hardware cursor. Pass a pointer to <a class="el" href="stdint_8h.html#a435d1572bf3f880d55459d9805097f62">uint32_t</a>. By default the cursor is hidden and has to be enabled with this ioctl.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-typedef-members" class="groupheader"><a id="typedef-members" name="typedef-members"></a>
 Typedefs</h2></td></tr>
@@ -138,6 +147,8 @@ Typedefs</h2></td></tr>
 <tr class="memdesc:acc934f8223d7254f710f446c2b4c7654"><td class="mdescLeft">&#160;</td><td class="mdescRight">Specifies a color to clear the entire screen with.  <br /></td></tr>
 <tr class="memitem:ab9143d60ca815a1a22420114f44f9e73" id="r_ab9143d60ca815a1a22420114f44f9e73"><td class="memItemLeft" align="right" valign="top">typedef struct <a class="el" href="structfb__blit.html">fb_blit</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab9143d60ca815a1a22420114f44f9e73">fb_blit_t</a></td></tr>
 <tr class="memdesc:ab9143d60ca815a1a22420114f44f9e73"><td class="mdescLeft">&#160;</td><td class="mdescRight">Describes a rectangular pixel buffer transfer (blit) operation.  <br /></td></tr>
+<tr class="memitem:ae96e5ed45b968b9fcee159ad6af2357a" id="r_ae96e5ed45b968b9fcee159ad6af2357a"><td class="memItemLeft" align="right" valign="top">typedef struct <a class="el" href="structfb__cursor__image.html">fb_cursor_image</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae96e5ed45b968b9fcee159ad6af2357a">fb_cursor_image_t</a></td></tr>
+<tr class="memitem:a54327700573cd0fa788b86c4709b3847" id="r_a54327700573cd0fa788b86c4709b3847"><td class="memItemLeft" align="right" valign="top">typedef struct <a class="el" href="structfb__cursor__pos.html">fb_cursor_pos</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a54327700573cd0fa788b86c4709b3847">fb_cursor_pos_t</a></td></tr>
 </table>
 <a name="doc-define-members" id="doc-define-members"></a><h2 id="header-doc-define-members" class="groupheader">Macro Definition Documentation</h2>
 <a id="ad71190457db3eb8efc3c39ca2bb49fea" name="ad71190457db3eb8efc3c39ca2bb49fea"></a>
@@ -171,6 +182,54 @@ Typedefs</h2></td></tr>
 
 <p>IOCTL code to clear the entire screen with a solid color. </p>
 <p>Pass a pointer to <a class="el" href="structfb__clear.html" title="Specifies a color to clear the entire screen with.">fb_clear</a> struct with the clear color. </p>
+
+</div>
+</div>
+<a id="afe3892b26273e9f1419cb483b3c67b20" name="afe3892b26273e9f1419cb483b3c67b20"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afe3892b26273e9f1419cb483b3c67b20">&#9670;&#160;</a></span>FB_IOCTL_CURSOR_MOVE</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define FB_IOCTL_CURSOR_MOVE&#160;&#160;&#160;<a class="el" href="include_2uapi_2vespera_2ioctl_8h.html#aaeaa9a3c5d36256209ca5c628b75df91">IOW</a>('F', 0x09, <a class="el" href="#a54327700573cd0fa788b86c4709b3847">fb_cursor_pos_t</a>)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Moves the hardware cursor hotspot to (x, y). Takes effect on the next VBlank without requiring FB_IOCTL_PRESENT. </p>
+
+</div>
+</div>
+<a id="a93ee65da010f0f8e08aed521505c2ec8" name="a93ee65da010f0f8e08aed521505c2ec8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a93ee65da010f0f8e08aed521505c2ec8">&#9670;&#160;</a></span>FB_IOCTL_CURSOR_SET_IMAGE</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define FB_IOCTL_CURSOR_SET_IMAGE&#160;&#160;&#160;<a class="el" href="include_2uapi_2vespera_2ioctl_8h.html#aaeaa9a3c5d36256209ca5c628b75df91">IOW</a>('F', 0x08, <a class="el" href="#ae96e5ed45b968b9fcee159ad6af2357a">fb_cursor_image_t</a>)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Uploads a hardware cursor image and sets its hotspot. Returns -EUNSUPPORTED if the active render driver has no HW cursor. </p>
+
+</div>
+</div>
+<a id="a5bfaa04737766234939781922237c00a" name="a5bfaa04737766234939781922237c00a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5bfaa04737766234939781922237c00a">&#9670;&#160;</a></span>FB_IOCTL_CURSOR_VISIBLE</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define FB_IOCTL_CURSOR_VISIBLE&#160;&#160;&#160;<a class="el" href="include_2uapi_2vespera_2ioctl_8h.html#aaeaa9a3c5d36256209ca5c628b75df91">IOW</a>('F', 0x10, <a class="el" href="stdint_8h.html#a435d1572bf3f880d55459d9805097f62">uint32_t</a>)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Shows (1) or hides (0) the hardware cursor. Pass a pointer to <a class="el" href="stdint_8h.html#a435d1572bf3f880d55459d9805097f62">uint32_t</a>. By default the cursor is hidden and has to be enabled with this ioctl. </p>
 
 </div>
 </div>
@@ -256,6 +315,20 @@ Typedefs</h2></td></tr>
 
 </div>
 </div>
+<a id="a775fec6da211f782cb97c31a258ad2b6" name="a775fec6da211f782cb97c31a258ad2b6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a775fec6da211f782cb97c31a258ad2b6">&#9670;&#160;</a></span>FB_IOCTL_PRESENT_ASYNC</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define FB_IOCTL_PRESENT_ASYNC&#160;&#160;&#160;<a class="el" href="include_2uapi_2vespera_2ioctl_8h.html#a840d10d2fed07b8a85f260031f2fa47b">_IO</a>('F', 0x7)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a name="doc-typedef-members" id="doc-typedef-members"></a><h2 id="header-doc-typedef-members" class="groupheader">Typedef Documentation</h2>
 <a id="ab9143d60ca815a1a22420114f44f9e73" name="ab9143d60ca815a1a22420114f44f9e73"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ab9143d60ca815a1a22420114f44f9e73">&#9670;&#160;</a></span>fb_blit_t</h2>
@@ -288,6 +361,34 @@ Typedefs</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Specifies a color to clear the entire screen with. </p>
+
+</div>
+</div>
+<a id="ae96e5ed45b968b9fcee159ad6af2357a" name="ae96e5ed45b968b9fcee159ad6af2357a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae96e5ed45b968b9fcee159ad6af2357a">&#9670;&#160;</a></span>fb_cursor_image_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">typedef struct <a class="el" href="structfb__cursor__image.html">fb_cursor_image</a> <a class="el" href="#ae96e5ed45b968b9fcee159ad6af2357a">fb_cursor_image_t</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a54327700573cd0fa788b86c4709b3847" name="a54327700573cd0fa788b86c4709b3847"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a54327700573cd0fa788b86c4709b3847">&#9670;&#160;</a></span>fb_cursor_pos_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">typedef struct <a class="el" href="structfb__cursor__pos.html">fb_cursor_pos</a> <a class="el" href="#a54327700573cd0fa788b86c4709b3847">fb_cursor_pos_t</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
 
 </div>
 </div>

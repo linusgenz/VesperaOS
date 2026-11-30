@@ -59,7 +59,7 @@ var searchData=
   ['raw_56',['raw',['../structsmart__attribute.html#a587a078e95aa5f9d73a70bdc5b821387',1,'smart_attribute::raw'],['../ioctl__smart_8h.html#abe325f0467b3b798739b62c4246019cc',1,'raw:&#160;ioctl_smart.h']]],
   ['rbp_57',['rbp',['../structjmp__buf.html#a031491ebc6ea3dabfdbe5506e11a75c8',1,'jmp_buf']]],
   ['rbx_58',['rbx',['../structjmp__buf.html#aa418bd4ba99475b20d982f07b5ac6ff8',1,'jmp_buf']]],
-  ['re_5fdup_5fmax_59',['RE_DUP_MAX',['../limits_8h.html#aa7d072d0a88c61d3692dc547ea27538e',1,'limits.h']]],
+  ['re_5fdup_5fmax_59',['RE_DUP_MAX',['../userspace_2lib_2include_2limits_8h.html#aa7d072d0a88c61d3692dc547ea27538e',1,'limits.h']]],
   ['re_5fnsub_60',['re_nsub',['../structre__pattern__buffer.html#a703c2069a09bac7fa67de8871cb17d35',1,'re_pattern_buffer']]],
   ['re_5fpattern_5fbuffer_61',['re_pattern_buffer',['../structre__pattern__buffer.html',1,'']]],
   ['read_62',['read',['../structcookie__io__functions.html#acb7be655ff95350d029644b9aab3a5df',1,'cookie_io_functions::read'],['../unistd_8h.html#af32a16ad2dd9e48482f8f790db7dbbd2',1,'read(int fd, void *buf, size_t count):&#160;unistd.h']]],

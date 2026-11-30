@@ -1,7 +1,7 @@
 var searchData=
 [
   ['libgen_2eh_0',['libgen.h',['../libgen_8h.html',1,'']]],
-  ['limits_2eh_1',['limits.h',['../limits_8h.html',1,'']]],
+  ['limits_2eh_1',['limits.h',['../include_2uapi_2vespera_2limits_8h.html',1,'(Global Namespace)'],['../userspace_2lib_2include_2limits_8h.html',1,'(Global Namespace)']]],
   ['locale_2eh_2',['locale.h',['../locale_8h.html',1,'']]],
   ['log_5fclient_2eh_3',['log_client.h',['../log__client_8h.html',1,'']]],
   ['luautil_2eh_4',['luautil.h',['../luautil_8h.html',1,'']]],

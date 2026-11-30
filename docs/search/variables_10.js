@@ -22,7 +22,7 @@ var searchData=
   ['percentage_5fused_19',['percentage_used',['../structsmart__nvme.html#a5bf161de7deb9832bf42a2a1cd7046c3',1,'smart_nvme']]],
   ['phase_20',['phase',['../structchronos__event.html#a4c15c59d9e2571e50b0e40e73ce43317',1,'chronos_event::phase'],['../structchronos__user__checkpoint.html#ac91615b9e9e769bfd6ed35b2dbbae810',1,'chronos_user_checkpoint::phase']]],
   ['pitch_21',['pitch',['../structcrep__sync.html#afbc9f384dde45548bc667d088e04736c',1,'crep_sync::pitch'],['../structgpu__buffer__desc__t.html#af88e79443b5189131c644389030ab169',1,'gpu_buffer_desc_t::pitch'],['../structfb__info.html#a2faa3403275fb2930a0b01865a3484f4',1,'fb_info::pitch']]],
-  ['pixels_22',['pixels',['../structfb__blit.html#a1865017c8e34ba456777064246b08713',1,'fb_blit']]],
+  ['pixels_22',['pixels',['../structfb__blit.html#a1865017c8e34ba456777064246b08713',1,'fb_blit::pixels'],['../structfb__cursor__image.html#a4dec51af2bcbfe41185111720fbc5e12',1,'fb_cursor_image::pixels']]],
   ['placement_23',['placement',['../structlucifer__gem__create.html#a2a26124d332b5f345ec5b49a64eeb369',1,'lucifer_gem_create']]],
   ['point_24',['point',['../structdrm__syncobj__eventfd.html#ad661236059f4cf70536bdb166b013dd1',1,'drm_syncobj_eventfd']]],
   ['points_25',['points',['../structdrm__syncobj__timeline__wait.html#aba8d6fd8c5edbe17ae6ca342ecdf7b7f',1,'drm_syncobj_timeline_wait::points'],['../structdrm__syncobj__timeline__array.html#afc9ca943489504306ef0f18eec74eaf5',1,'drm_syncobj_timeline_array::points']]],

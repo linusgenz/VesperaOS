@@ -44,7 +44,7 @@ var searchData=
   ['r_5fx86_5f64_5ftpoff32_41',['R_X86_64_TPOFF32',['../elf_8h.html#a00f909a41235ee5fcce0f06a33aade4b',1,'elf.h']]],
   ['r_5fx86_5f64_5ftpoff64_42',['R_X86_64_TPOFF64',['../elf_8h.html#a0fe33c27748088d683a49276dbc58a8f',1,'elf.h']]],
   ['rand_5fmax_43',['RAND_MAX',['../stdlib_8h.html#a690f251553b39fd4f31894826141b61a',1,'stdlib.h']]],
-  ['re_5fdup_5fmax_44',['RE_DUP_MAX',['../limits_8h.html#aa7d072d0a88c61d3692dc547ea27538e',1,'limits.h']]],
+  ['re_5fdup_5fmax_44',['RE_DUP_MAX',['../userspace_2lib_2include_2limits_8h.html#aa7d072d0a88c61d3692dc547ea27538e',1,'limits.h']]],
   ['reboot_5fhalt_45',['reboot_halt',['../userspace_2lib_2include_2power_8h.html#a6f95ffcf13be063c8af8e67ab7973e26',1,'power.h']]],
   ['reboot_5fpoweroff_46',['reboot_poweroff',['../userspace_2lib_2include_2power_8h.html#a3d2e382d1acf7eb5fe273f1b69050209',1,'power.h']]],
   ['reboot_5frestart_47',['reboot_restart',['../userspace_2lib_2include_2power_8h.html#aa1843d7f616e462b9cf039ab14629f95',1,'power.h']]],
