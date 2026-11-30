@@ -9,6 +9,38 @@
 
 #include "paging.h"
 
+/**
+ * @brief Batches TLB shootdown invalidations and defers physical frame frees
+ *        until after the SMP shootdown completes.
+ *
+ * Ensures that neither unmapped data pages nor unlinked intermediate
+ * page-table frames are returned to the page frame allocator while any remote
+ * CPU could still hold a stale TLB or paging-structure cache entry.
+ */
+class TlbShootdownBatch {
+   public:
+    static constexpr usize MAX_DEFERRED_FRAMES = 64;
+
+    explicit TlbShootdownBatch(phys_addr_t pml4_phys);
+    ~TlbShootdownBatch();
+
+    TlbShootdownBatch(const TlbShootdownBatch&) = delete;
+    TlbShootdownBatch& operator=(const TlbShootdownBatch&) = delete;
+
+    void record_page(uptr va);
+    void defer_free(phys_addr_t phys);
+    void flush();
+
+   private:
+    phys_addr_t pml4_phys_{};
+    uptr range_start_{0};
+    uptr range_end_{0};
+    bool has_pages_{false};
+    bool force_full_flush_{false};
+    phys_addr_t deferred_[MAX_DEFERRED_FRAMES]{};
+    usize deferred_count_{0};
+};
+
 class PageTableManager {
    public:
     PageTableManager(PageTable* pml4_address);
@@ -19,19 +51,41 @@ class PageTableManager {
      * @param present When false, the leaf PTE is written with the Present bit
      *        cleared while still recording the given physical_memory address
      *        in the entry.
+     * @param batch Optional batch to defer TLB shootdowns when overwriting an
+     *        already-present mapping. If nullptr, shoots down immediately.
      */
-    void map_memory(virt_addr_t virtual_memory, phys_addr_t physical_memory, u64 flags, CacheMode cache_mode = CacheMode::WriteBack, bool present = true) const;
-    //  void map_kernel_page(void* phys_addr, u64 flags) const;
+    void map_memory(
+        virt_addr_t virtual_memory,
+        phys_addr_t physical_memory,
+        u64 flags,
+        CacheMode cache_mode = CacheMode::WriteBack,
+        bool present = true,
+        TlbShootdownBatch* batch = nullptr
+    ) const;
 
     void destroy_userspace() const;
 
-    //    void set_user_flags(void* virtual_memory, usize size) const;
-
-    void map_range(virt_addr_t virt_start, phys_addr_t phys_start, usize size, u64 flags, CacheMode cache_mode = CacheMode::WriteBack) const;
+    void map_range(
+        virt_addr_t virt_start,
+        phys_addr_t phys_start,
+        usize size,
+        u64 flags,
+        CacheMode cache_mode = CacheMode::WriteBack
+    ) const;
 
     void unmap_range(virt_addr_t virt_start, usize size) const;
 
     void unmap_memory(virt_addr_t virt_addr) const;
+
+    /**
+     * @brief Unmaps a single leaf PTE (including non-present PROT_NONE PTEs)
+     *        and records TLB invalidations / freed intermediate page-table
+     *        frames into @p batch instead of shooting down immediately.
+     *
+     * @return The previously mapped leaf physical address, or null if unmapped.
+     */
+    phys_addr_t unmap_memory_batched(virt_addr_t virt_addr, TlbShootdownBatch& batch) const;
+
     [[nodiscard]] bool is_mapped(virt_addr_t virt_addr) const;
     phys_addr_t get_physical_address(virt_addr_t virt_addr) const;
 

@@ -37,7 +37,11 @@ namespace cpu_manager {
     template<typename F>
     void for_each_online_cpu(F&& fn) {
         for_each_cpu([&](CpuInfo& cpu) {
-            if (cpu.state == CpuState::Online) fn(cpu);
+            CpuState st{};
+            __atomic_load(&cpu.state, &st, __ATOMIC_ACQUIRE);
+            if (st == CpuState::Online) {
+                fn(cpu);
+            }
         });
     }
 

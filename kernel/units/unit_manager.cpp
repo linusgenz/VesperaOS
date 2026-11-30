@@ -28,17 +28,18 @@
 #include <uapi/vespera/dev/unit_info.h>
 #include <uapi/vespera/limits.h>
 #include <vespera/log.h>
+#include <vespera/mm/vm.h>
 #include <vespera/realm/realm_manager.h>
 #include <vespera/realm/realm_types.h>
 #include <vespera/realm/user_stack_allocator.h>
 #include <vespera/scheduling.h>
+#include <vespera/sys/mman.h>
 #include <vespera/system/system_manager.h>
 #include <vespera/unit/unit_manager.h>
 #include <vespera/unit_config.h>
 
 #include "unit.h"
 #include "exec/elf.h"
-#include "vespera/mm/vm.h"
 
 Unit UnitManager::units_[MAX_UNITS];
 Spinlock UnitManager::global_lock_;
@@ -104,7 +105,7 @@ Result<usize> UnitManager::get_status(void* manager_ref, void* buffer, usize siz
     status.handle_count = u->handle_count();
     status.kernel_stack_start = virt_raw(u->context.stack);
     status.kernel_stack_end = virt_raw(u->context.stack_top);
-    status.user_stack_start = virt_raw(u->context.user_stack);
+    status.user_stack_start = virt_raw(u->context.user_stack_virt_base);
     status.user_stack_end = virt_raw(u->context.user_stack_top);
 
     memcpy(buffer, &status, sizeof(unit_info_t));
@@ -176,54 +177,70 @@ Unit* UnitManager::alloc_slot(
     return nullptr;
 }
 
-static void* user_vaddr_to_hhdm(const Unit* u, const uptr addr) {
-    const uptr offset = addr - virt_raw(u->context.user_stack_virt_base);
-    if (offset >= u->context.user_stack_size) return nullptr;
-    return virt_ptr(virt_add(u->context.user_stack, offset));
+static bool is_in_user_stack(const Unit* u, const uptr addr, const usize len) {
+    const uptr base = virt_raw(u->context.user_stack_virt_base);
+    if (addr < base) {
+        return false;
+    }
+    const uptr offset = addr - base;
+    return offset <= u->context.user_stack_size && len <= u->context.user_stack_size - offset;
 }
 
-static void write_user_ptr(const Unit* u, const uptr addr, const uptr val) {
-    void* hhdm = user_vaddr_to_hhdm(u, addr);
-    if (hhdm) *static_cast<uptr*>(hhdm) = val;
+static void write_user_ptr(Unit* u, const uptr addr, const uptr val) {
+    if (!is_in_user_stack(u, addr, sizeof(uptr))) {
+        return;
+    }
+    (void)kernel::vm::copy_to_unit_vm(u, addr, &val, sizeof(uptr));
 }
 
-static void memcpy_to_user(const Unit* u, void* user_dest, const void* src, const usize len) {
-    void* hhdm = user_vaddr_to_hhdm(u, reinterpret_cast<uptr>(user_dest));
-    if (hhdm) memcpy(hhdm, src, len);
+static void memcpy_to_user(Unit* u, void* user_dest, const void* src, const usize len) {
+    const auto addr = reinterpret_cast<uptr>(user_dest);
+    if (!is_in_user_stack(u, addr, len)) {
+        return;
+    }
+    (void)kernel::vm::copy_to_unit_vm(u, addr, src, len);
 }
 
 bool UnitManager::setup_stacks(Unit* u, Realm* realm, const UnitConfig* cfg) {
-    const u64 stack_size = cfg->stack_size ? cfg->stack_size : DEFAULT_UNIT_STACK_SIZE;
+    const u64 stack_size = cfg->stack_size ? cfg->stack_size : DEFAULT_UNIT_KERNEL_STACK_SIZE;
 
     if (u->is_user) {
-        const u64 user_stack_size = cfg->user_stack_size ? cfg->user_stack_size : stack_size;
+        const u64 raw_user_stack_size = cfg->user_stack_size ? cfg->user_stack_size : DEFAULT_UNIT_STACK_SIZE;
+        const u64 user_stack_size = (raw_user_stack_size + PAGE_SIZE - 1) & ~(PAGE_SIZE - 1);
 
         UserStackAllocator::StackSlot slot{};
-        if (!realm->address_space->stack_alloc().alloc(slot)) {
-            Log::warning("UnitManager: no user stack slots in realm %u", u->rid);
-            return false;
+        {
+            SpinlockGuard guard(realm->address_space->vm_lock());
+            if (!realm->address_space->stack_alloc().alloc(slot)) {
+                Log::warning("UnitManager: no user stack slots in realm %u", u->rid);
+                return false;
+            }
         }
-        u->user_stack_slot = slot.index;
 
-        const usize pages = (user_stack_size + 0xFFF) / 0x1000;
-        const phys_addr_t phys = kernel::memory::request_pages_phys(pages);
-        if (phys_null(phys)) {
+        if (user_stack_size == 0 || user_stack_size > slot.stack_size) {
+            SpinlockGuard guard(realm->address_space->vm_lock());
             realm->address_space->stack_alloc().free(slot.index);
             return false;
         }
 
-        const virt_addr_t hhdm = phys_to_virt(phys);
-        memset(virt_ptr(hhdm), 0, user_stack_size);
-
-        realm->address_space->page_table()->map_range(
-            slot.virt_base,
-            phys,
+        const i64 map_res = kernel::vm::mmap(
+            u,
+            virt_raw(slot.virt_base),
             user_stack_size,
-            (1ULL << PtFlag::Present) | (1ULL << PtFlag::ReadWrite) | (1ULL << PtFlag::UserSuper)
+            PROT_READ | PROT_WRITE,
+            MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED,
+            0,
+            0
         );
+        if (map_res < 0) {
+            SpinlockGuard guard(realm->address_space->vm_lock());
+            realm->address_space->stack_alloc().free(slot.index);
+            return false;
+        }
 
-        u->context.user_stack = hhdm;
-        u->context.user_stack_phys = phys;
+        u->user_stack_slot = slot.index;
+        u->context.user_stack = {};
+        u->context.user_stack_phys = {};
         u->context.user_stack_size = user_stack_size;
         u->context.user_stack_virt_base = slot.virt_base;
         u->context.user_stack_top = virt_from_raw(virt_raw(slot.virt_base) + user_stack_size);
@@ -233,8 +250,13 @@ bool UnitManager::setup_stacks(Unit* u, Realm* realm, const UnitConfig* cfg) {
     u->context.stack = kernel::memory::request_pages((stack_size + 0xFFF) / 0x1000);
     if (virt_null(u->context.stack)) {
         if (u->is_user) {
-            kernel::memory::free_pages_phys(u->context.user_stack_phys, (u->context.user_stack_size + 0xFFF) / 0x1000);
-            realm->address_space->stack_alloc().free(u->user_stack_slot);
+            (void)kernel::vm::munmap(u, virt_raw(u->context.user_stack_virt_base), u->context.user_stack_size);
+            {
+                SpinlockGuard guard(realm->address_space->vm_lock());
+                realm->address_space->stack_alloc().free(u->user_stack_slot);
+            }
+            u->context.user_stack_virt_base = {};
+            u->context.user_stack_size = 0;
         }
         return false;
     }
@@ -454,7 +476,7 @@ struct aux_entry {
  *       alignment, since the dynamic linker walks the aux vector starting right after `envp`'s
  *       null terminator.
  */
-static uptr write_aux_vector(const Unit* u, uptr sp, const AuxVectorInfo& aux) {
+static uptr write_aux_vector(Unit* u, uptr sp, const AuxVectorInfo& aux) {
     const aux_entry entries[] = {
         {AT_PHDR, aux.phdr_vaddr},
         {AT_PHENT, aux.phent},
@@ -614,18 +636,29 @@ void UnitManager::release_resources(Unit* u) {
         u->context.stack = {};
     }
 
+    Realm* r = u->parent;
+    PageTableManager* user_ptm = (r && r->address_space) ? r->address_space->page_table() : nullptr;
+
     if (u->is_user && u->tls_pages > 0) {
-        kernel::memory::unmap_range(virt_from_raw(u->tls_vaddr), u->tls_pages * PAGE_SIZE);
+        if (user_ptm) {
+            user_ptm->unmap_range(virt_from_raw(u->tls_vaddr), u->tls_pages * PAGE_SIZE);
+        }
         kernel::memory::free_pages_phys(u->tls_phys, u->tls_pages);
         u->tls_pages = 0;
     }
 
-    if (u->is_user && !virt_null(u->context.user_stack)) {
-        const usize pages = (u->context.user_stack_size + 0xFFF) / 0x1000;
-        kernel::memory::unmap_range(u->context.user_stack_virt_base, u->context.user_stack_size);
-        kernel::memory::free_pages_phys(u->context.user_stack_phys, pages);
-        if (Realm* r = u->parent) r->address_space->stack_alloc().free(u->user_stack_slot);
+    if (u->is_user && !virt_null(u->context.user_stack_virt_base) && u->context.user_stack_size > 0) {
+        if (r && r->address_space) {
+            (void)kernel::vm::munmap(u, virt_raw(u->context.user_stack_virt_base), u->context.user_stack_size);
+            {
+                SpinlockGuard guard(r->address_space->vm_lock());
+                r->address_space->stack_alloc().free(u->user_stack_slot);
+            }
+        }
         u->context.user_stack = {};
+        u->context.user_stack_phys = {};
+        u->context.user_stack_virt_base = {};
+        u->context.user_stack_size = 0;
     }
 }
 

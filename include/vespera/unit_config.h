@@ -24,6 +24,7 @@
 #include <vespera/types.h>
 
 #define PRIORITY_NONE 0
+constexpr size_t DEFAULT_UNIT_KERNEL_STACK_SIZE = 64 * 1024; // 64KB
 constexpr size_t DEFAULT_UNIT_STACK_SIZE = 8 * 1024 * 1024; // 8MB
 static constexpr usize TLS_REGION_SIZE = 4 * 1024 * 1024;
 
@@ -47,13 +48,13 @@ struct UnitConfig {
     const char* name = "unnamed_unit";
     u8 cpu_id = 0;
     u8 priority = 0;
-    u64 stack_size = DEFAULT_UNIT_STACK_SIZE;
+    u64 stack_size = DEFAULT_UNIT_KERNEL_STACK_SIZE;
     HandleId* initial_handles = nullptr;
     u64 initial_handle_count = 0;
     bool is_idle = false;
     bool is_user = false;
     bool is_main_unit = false;
-    u64 user_stack_size = 0;
+    u64 user_stack_size = DEFAULT_UNIT_STACK_SIZE;
     bool auto_schedule = true;
     const char** argv = nullptr;
     const char** envp = nullptr;

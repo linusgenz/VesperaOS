@@ -25,6 +25,7 @@
 #include <uapi/vespera/signal.h>
 #include <units/unit.h>
 #include <vespera/interrupts.h>
+#include <vespera/mm/vm.h>
 #include <vespera/realm/realm_types.h>
 #include <vespera/signals.h>
 #include <vespera/types.h>
@@ -157,10 +158,13 @@ void signal_setup_userframe(
     TrapFrame* trap, void* fault_addr
 ) {
     const uptr stack_virt_base = virt_raw(u->context.user_stack_virt_base);
-    const uptr stack_hhdm_base = virt_raw(u->context.user_stack);
+    const uptr stack_virt_top = stack_virt_base + u->context.user_stack_size;
     const bool use_siginfo = action.flags & SA_SIGINFO;
 
     uptr usp = trap->rsp;
+    if (usp < stack_virt_base || usp > stack_virt_top) {
+        return;
+    }
 
     usp -= sizeof(SignalFrame);
     usp &= ~0xFULL;
@@ -189,8 +193,9 @@ void signal_setup_userframe(
     frame.signum = static_cast<i32>(sig);
     frame.was_deferred = !(action.flags & SA_NODEFER) ? 1u : 0u;
 
-    memcpy(reinterpret_cast<void*>(stack_hhdm_base + (frame_addr - stack_virt_base)),
-           &frame, sizeof(SignalFrame));
+    if (!kernel::vm::copy_to_unit_vm(u, frame_addr, &frame, sizeof(SignalFrame))) {
+        return;
+    }
 
     uptr siginfo_addr = 0;
     if (use_siginfo) {
@@ -205,14 +210,19 @@ void signal_setup_userframe(
         info.si_errno = 0;
         info.si_addr = fault_addr;
 
-        memcpy(reinterpret_cast<void*>(stack_hhdm_base + (siginfo_addr - stack_virt_base)),
-               &info, sizeof(siginfo_t));
+        if (!kernel::vm::copy_to_unit_vm(u, siginfo_addr, &info, sizeof(siginfo_t))) {
+            return;
+        }
     }
 
     usp -= sizeof(uptr);
-    if (usp < stack_virt_base) return;
-    *reinterpret_cast<uptr*>(stack_hhdm_base + (usp - stack_virt_base)) =
-        kernel::realm::SIGNAL_TRAMPOLINE_VADDR;
+    if (usp < stack_virt_base) {
+        return;
+    }
+    const uptr trampoline = kernel::realm::SIGNAL_TRAMPOLINE_VADDR;
+    if (!kernel::vm::copy_to_unit_vm(u, usp, &trampoline, sizeof(uptr))) {
+        return;
+    }
 
     trap->rsp = usp;
     trap->rip = use_siginfo
@@ -311,37 +321,38 @@ i64 signal_restore_frame(Unit* u) {
     TrapFrame* trap = &u->context.current_trap_frame;
     const uptr frame_addr = u->pending_signal_frame_addr;
     const uptr stack_virt_base = virt_raw(u->context.user_stack_virt_base);
-    const uptr stack_hhdm_base = virt_raw(u->context.user_stack);
 
     if (frame_addr < stack_virt_base ||
         frame_addr + sizeof(SignalFrame) > stack_virt_base + u->context.user_stack_size) {
         return -EFAULT;
     }
 
-    const uptr offset = frame_addr - stack_virt_base;
-    const auto* frame = reinterpret_cast<const SignalFrame*>(stack_hhdm_base + offset);
+    SignalFrame frame{};
+    if (!kernel::vm::copy_from_unit_vm(u, &frame, frame_addr, sizeof(SignalFrame))) {
+        return -EFAULT;
+    }
 
-    trap->rax = frame->rax;
-    trap->rbx = frame->rbx;
-    trap->rcx = frame->rcx;
-    trap->rdx = frame->rdx;
-    trap->rbp = frame->rbp;
-    trap->rsi = frame->rsi;
-    trap->rdi = frame->rdi;
-    trap->r8 = frame->r8;
-    trap->r9 = frame->r9;
-    trap->r10 = frame->r10;
-    trap->r11 = frame->r11;
-    trap->r12 = frame->r12;
-    trap->r13 = frame->r13;
-    trap->r14 = frame->r14;
-    trap->r15 = frame->r15;
-    trap->rip = frame->rip;
-    trap->rsp = frame->rsp;
-    trap->rflags = frame->rflags;
+    trap->rax = frame.rax;
+    trap->rbx = frame.rbx;
+    trap->rcx = frame.rcx;
+    trap->rdx = frame.rdx;
+    trap->rbp = frame.rbp;
+    trap->rsi = frame.rsi;
+    trap->rdi = frame.rdi;
+    trap->r8 = frame.r8;
+    trap->r9 = frame.r9;
+    trap->r10 = frame.r10;
+    trap->r11 = frame.r11;
+    trap->r12 = frame.r12;
+    trap->r13 = frame.r13;
+    trap->r14 = frame.r14;
+    trap->r15 = frame.r15;
+    trap->rip = frame.rip;
+    trap->rsp = frame.rsp;
+    trap->rflags = frame.rflags;
 
-    if (frame->was_deferred) {
-        u->signals_masked &= ~(1ULL << static_cast<u32>(frame->signum));
+    if (frame.was_deferred) {
+        u->signals_masked &= ~(1ULL << static_cast<u32>(frame.signum));
     }
 
     return -EINTR;

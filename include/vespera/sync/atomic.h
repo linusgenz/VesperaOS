@@ -59,13 +59,14 @@ typedef struct AtomicU8 {
     }
 
     bool compare_exchange(u8 *expected, u8 desired) {
-        u8 old = *expected;
+        const u8 exp = *expected;
+        u8 old = exp;
         asm volatile("lock cmpxchgb %2, %1"
                          : "=a"(old), "+m"(value)
                          : "r"(desired), "0"(old)
                          : "memory");
         *expected = old;
-        return old == *expected;
+        return old == exp;
     }
 
     AtomicU8& operator++() {
@@ -113,13 +114,14 @@ typedef struct AtomicU16 {
     }
 
     bool compare_exchange(u16 *expected, u16 desired) {
-        u16 old = *expected;
+        const u16 exp = *expected;
+        u16 old = exp;
         asm volatile("lock cmpxchgw %2, %1"
                          : "=a"(old), "+m"(value)
                          : "r"(desired), "0"(old)
                          : "memory");
         *expected = old;
-        return old == *expected;
+        return old == exp;
     }
 
     AtomicU16& operator++() {
@@ -166,13 +168,14 @@ typedef struct AtomicU32 {
     }
 
     bool compare_exchange(u32 *expected, u32 desired) {
-        u32 old = *expected;
+        const u32 exp = *expected;
+        u32 old = exp;
         asm volatile("lock cmpxchgl %2, %1"
                          : "=a"(old), "+m"(value)
                          : "r"(desired), "0"(old)
                          : "memory");
         *expected = old;
-        return old == *expected;
+        return old == exp;
     }
 
     AtomicU32& operator++() {
@@ -220,13 +223,14 @@ typedef struct AtomicU64 {
     }
 
     bool compare_exchange(u64 *expected, u64 desired) {
-        u64 old = *expected;
+        const u64 exp = *expected;
+        u64 old = exp;
         asm volatile("lock cmpxchgq %2, %1"
                          : "=a"(old), "+m"(value)
                          : "r"(desired), "0"(old)
                          : "memory");
         *expected = old;
-        return old == *expected;
+        return old == exp;
     }
 
     AtomicU64& operator++() {
@@ -301,5 +305,45 @@ typedef struct AtomicFlag {
         return old == exp;
     }
 } atomic_flag_t;
+
+// ---------------------------
+// Atomic pointer
+// ---------------------------
+
+template <typename T>
+struct AtomicPtr {
+    T* volatile value{nullptr};
+
+    void init(T* v = nullptr) {
+        value = v;
+    }
+
+    void store(T* v) {
+        asm volatile("xchgq %0, %1" : "+r"(v), "+m"(value) :: "memory");
+    }
+
+    [[nodiscard]] T* load() const {
+        T* v = nullptr;
+        asm volatile("movq %1, %0" : "=r"(v) : "m"(value) : "memory");
+        return v;
+    }
+
+    T* exchange(T* desired) {
+        T* old = desired;
+        asm volatile("xchgq %0, %1" : "+r"(old), "+m"(value) :: "memory");
+        return old;
+    }
+
+    bool compare_exchange(T** expected, T* desired) {
+        T* const exp = *expected;
+        T* old = exp;
+        asm volatile("lock cmpxchgq %2, %1"
+                     : "=a"(old), "+m"(value)
+                     : "r"(desired), "0"(old)
+                     : "memory");
+        *expected = old;
+        return old == exp;
+    }
+};
 
 #endif //VESPERAOS_ATOMIC_H

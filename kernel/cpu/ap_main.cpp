@@ -33,6 +33,8 @@ extern "C" void ap_main() {
 
     arch::x86_64::interrupts::apic::init(cpu_id);
 
+    cpu_manager::mark_cpu_online(cpu_id);
+
     kernel::scheduling::enable_on_cpu(cpu_id);
 
     kernel::SystemManager::system_panic("AP core returned from context switch", -KEAPRETURN);

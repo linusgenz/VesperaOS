@@ -82,6 +82,8 @@ namespace kernel::realm {
     void AddressSpace::release_vm_areas() {
         if (!page_table_) return;
 
+        TlbShootdownBatch batch(pml4_phys_);
+
         for (kernel::units::VmArea* vma = vm_areas_.head(); vma; vma = vma->next) {
             const bool is_anon = (vma->flags & MAP_ANONYMOUS) != 0;
             const bool has_backing = !is_anon && vma->backing_obj != nullptr;
@@ -92,22 +94,22 @@ namespace kernel::realm {
 
                 for (uptr a = start; a < end; a += PAGE_SIZE) {
                     const virt_addr_t va = virt_from_raw(a);
-                    if (const phys_addr_t phys = page_table_->get_physical_address_ignore_present(va); !
-                        phys_null(phys)) {
-                        page_table_->unmap_memory(va);
+                    if (const phys_addr_t phys = page_table_->unmap_memory_batched(va, batch); !phys_null(phys)) {
                         if (is_anon) {
-                            kernel::memory::free_page_phys(phys);
+                            batch.defer_free(phys);
                         }
                     }
                 }
             }
 
             if (has_backing) {
+                batch.flush();
                 vma->backing_obj->remove_mapping();
                 vma->backing_obj = nullptr;
             }
         }
 
+        batch.flush();
         vm_areas_.free_all();
     }
 

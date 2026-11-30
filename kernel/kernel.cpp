@@ -181,7 +181,7 @@ extern "C" [[noreturn]] void kernel_main(BootInfo* boot_info) {
         .name                 = "init",
         .cpu_id               = 0,
         .priority             = 10,
-        .stack_size           = DEFAULT_UNIT_STACK_SIZE,
+        .stack_size           = DEFAULT_UNIT_KERNEL_STACK_SIZE,
         .initial_handles      = nullptr,
         .initial_handle_count = 0,
         .is_idle              = false,

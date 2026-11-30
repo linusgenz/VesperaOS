@@ -55,7 +55,7 @@ namespace syscalls::internal {
             .name = "unit",  // generic name, maybe expose later
             .cpu_id = 5,
             .priority = caller->priority,
-            .stack_size = DEFAULT_UNIT_STACK_SIZE,
+            .stack_size = DEFAULT_UNIT_KERNEL_STACK_SIZE,
             .initial_handles = nullptr,
             .initial_handle_count = 0,
             .is_user = true,

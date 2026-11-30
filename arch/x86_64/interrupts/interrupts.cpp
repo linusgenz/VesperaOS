@@ -20,6 +20,7 @@
 #include "../kernel/units/unit.h"
 #include "../kernel/realm/realm.h"
 #include "vespera/mm/vm.h"
+#include "x86_64/tlb/tlb_shootdown.h"
 
 using kernel::debug::FaultContext;
 using kernel::debug::FaultType;
@@ -276,6 +277,10 @@ extern "C" void vespera_trap_handler(TrapFrame* tf) {
             arch::x86_64::interrupts::apic::send_eoi();
             break;
         }
+        case IRQ_TLB_SHOOTDOWN:
+            arch::x86_64::tlb::handle_shootdown_ipi();
+            arch::x86_64::interrupts::apic::send_eoi();
+            break;
 
         default:
             if (vec >= arch::x86_64::interrupts::idt::VECTOR_MIN && vec <= arch::x86_64::interrupts::idt::VECTOR_MAX &&

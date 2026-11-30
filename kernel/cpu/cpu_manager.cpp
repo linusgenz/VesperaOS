@@ -110,12 +110,44 @@ namespace cpu_manager {
                 continue;
             }
 
-            online_cpus++;
-            cpu_infos[i].state = CpuState::Online;
+            CpuState starting = CpuState::Starting;
+            __atomic_store(&cpu_infos[i].state, &starting, __ATOMIC_RELEASE);
             report->go = true;
 
             asm volatile("mfence" ::: "memory");
         }
+
+        // Wait until all started APs have enabled their LAPIC and marked themselves Online
+        // so that subsequent SMP operations (e.g. TLB shootdowns) never target an unready AP.
+        for (u32 i = 0; i < total_cpus; ++i) {
+            if (cpu_infos[i].is_bsp) {
+                continue;
+            }
+            CpuState st{};
+            __atomic_load(&cpu_infos[i].state, &st, __ATOMIC_ACQUIRE);
+            if (st != CpuState::Starting) {
+                continue;
+            }
+
+            int timeout = 0;
+            while (st != CpuState::Online && timeout++ < 100) {
+                kernel::time::sleep_ms(10);
+                __atomic_load(&cpu_infos[i].state, &st, __ATOMIC_ACQUIRE);
+            }
+
+            if (st != CpuState::Online) {
+                Log::warning("CPU %u (APIC %u) did not finish ap_main initialization", i, cpu_infos[i].apic_id);
+            }
+        }
+    }
+
+    void mark_cpu_online(const u32 cpu_id) {
+        if (cpu_id >= total_cpus) {
+            return;
+        }
+        CpuState online = CpuState::Online;
+        __atomic_store(&cpu_infos[cpu_id].state, &online, __ATOMIC_RELEASE);
+        __atomic_fetch_add(&online_cpus, 1, __ATOMIC_RELEASE);
     }
 
     void init_core(const CpuInfo* cpu) {
@@ -166,7 +198,7 @@ namespace cpu_manager {
     }
 
     u8 get_online_cpu_count() {
-        return online_cpus;
+        return __atomic_load_n(&online_cpus, __ATOMIC_ACQUIRE);
     }
 
     u8 get_total_cpu_count() {

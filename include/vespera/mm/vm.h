@@ -68,6 +68,18 @@ namespace kernel::vm {
 
     bool handle_page_fault(Unit* u, uptr fault_addr, u64 error_code);
 
+    /**
+     * @brief Copies @p len bytes from kernel memory into @p u's user address space,
+     *        faulting in lazy anonymous pages on demand.
+     */
+    [[nodiscard]] bool copy_to_unit_vm(Unit* u, uptr user_dst, const void* src, usize len);
+
+    /**
+     * @brief Copies @p len bytes from @p u's user address space into kernel memory,
+     *        faulting in lazy pages on demand.
+     */
+    [[nodiscard]] bool copy_from_unit_vm(Unit* u, void* dst, uptr user_src, usize len);
+
 } // namespace kernel::vm
 
 #endif // VESPERAOS_VESPERA_MM_VM_H

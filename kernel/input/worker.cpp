@@ -53,7 +53,7 @@ void initialize_input_bus() {
         .name = "input_bus",
         .cpu_id = 3,
         .priority = 5,
-        .stack_size = DEFAULT_UNIT_STACK_SIZE,
+        .stack_size = DEFAULT_UNIT_KERNEL_STACK_SIZE,
         .initial_handles = nullptr,
         .initial_handle_count = 0,
         .is_idle = false,

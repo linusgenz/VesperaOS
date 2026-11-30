@@ -84,6 +84,8 @@ namespace kernel::vm {
                 }
             }
 
+            TlbShootdownBatch batch(as->pml4_phys());
+
             kernel::units::VmArea* vma = as->vma_list().head();
             while (vma) {
                 kernel::units::VmArea* const next_vma = vma->next;
@@ -99,16 +101,18 @@ namespace kernel::vm {
 
                 for (uptr a = unmap_start; a < unmap_end; a += PAGE_SIZE) {
                     const virt_addr_t va = virt_from_raw(a);
-                    if (const phys_addr_t phys = ptm->get_physical_address_ignore_present(va); !phys_null(phys)) {
-                        ptm->unmap_memory(va);
+                    if (const phys_addr_t phys = ptm->unmap_memory_batched(va, batch); !phys_null(phys)) {
                         if (vma->flags & MAP_ANONYMOUS) {
-                            kernel::memory::free_page_phys(phys);
+                            batch.defer_free(phys);
                         }
                     }
                 }
 
                 if (vma->start >= base && vma_end <= end) {
                     if (!(vma->flags & MAP_ANONYMOUS) && vma->backing_obj) {
+                        // Ensure remote TLBs drop references before the backing
+                        // object's refcount can reach zero and free its frames.
+                        batch.flush();
                         vma->backing_obj->remove_mapping();
                     }
                     as->vma_list().remove(vma->start, vma->length);
@@ -139,6 +143,7 @@ namespace kernel::vm {
                 vma = next_vma;
             }
 
+            batch.flush();
             return 0;
         }
     } // namespace
@@ -256,7 +261,9 @@ namespace kernel::vm {
             for (usize i = 0; i < npages; i++) {
                 const phys_addr_t phys = backing_obj->get_page(page_offset + i * PAGE_SIZE);
                 if (phys_null(phys)) {
-                    for (usize j = 0; j < i; j++) ptm->unmap_memory(virt_from_raw(base + j * PAGE_SIZE));
+                    if (i > 0) {
+                        ptm->unmap_range(virt_from_raw(base), i * PAGE_SIZE);
+                    }
                     backing_obj->remove_mapping();
                     return -ENOMEM;
                 }
@@ -321,13 +328,14 @@ namespace kernel::vm {
             const uptr start = (addr + 0xFFF) & ~0xFFFULL;
             const uptr end = (as->heap_end() + 0xFFF) & ~0xFFFULL;
 
+            TlbShootdownBatch batch(as->pml4_phys());
             for (uptr a = start; a < end; a += PAGE_SIZE) {
                 const virt_addr_t vaddr = virt_from_raw(a);
-                if (const phys_addr_t phys = ptm->get_physical_address_ignore_present(vaddr); !phys_null(phys)) {
-                    ptm->unmap_memory(vaddr);
-                    kernel::memory::free_page_phys(phys);
+                if (const phys_addr_t phys = ptm->unmap_memory_batched(vaddr, batch); !phys_null(phys)) {
+                    batch.defer_free(phys);
                 }
             }
+            batch.flush();
 
             if (kernel::units::VmArea* vma = as->vma_list().find(addr, 0)) {
                 vma->length = addr - vma->start;
@@ -381,6 +389,8 @@ namespace kernel::vm {
             }
         }
 
+        TlbShootdownBatch batch(as->pml4_phys());
+
         kernel::units::VmArea* vma = as->vma_list().head();
         while (vma) {
             kernel::units::VmArea* const next_vma = vma->next;
@@ -407,7 +417,7 @@ namespace kernel::vm {
                 if (const phys_addr_t phys = ptm->get_physical_address_ignore_present(va); !phys_null(phys)) {
                     u64 pt_flags = (1ULL << UserSuper);
                     if (prot & PROT_WRITE) pt_flags |= (1ULL << ReadWrite);
-                    ptm->map_memory(va, phys, pt_flags, cache_mode, make_present);
+                    ptm->map_memory(va, phys, pt_flags, cache_mode, make_present, &batch);
                 }
             }
 
@@ -579,5 +589,94 @@ bool handle_page_fault(Unit* u, const uptr fault_addr, const u64 error_code) {
 
         if (backing) backing->remove_mapping();
         return success;
+    }
+
+    bool copy_to_unit_vm(Unit* u, const uptr user_dst, const void* src, const usize len) {
+        if (len == 0) {
+            return true;
+        }
+        if (!u || !u->is_user || !u->parent || !u->parent->address_space || !src) {
+            return false;
+        }
+        if (user_dst >= MMAP_END || len > MMAP_END - user_dst) {
+            return false;
+        }
+
+        auto* as = as_for(u);
+        const PageTableManager* ptm = as->page_table();
+        const auto* src_bytes = static_cast<const u8*>(src);
+
+        usize copied = 0;
+        while (copied < len) {
+            const uptr cur_va = user_dst + copied;
+            const uptr page_va = cur_va & ~(PAGE_SIZE - 1);
+            const usize page_off = cur_va & (PAGE_SIZE - 1);
+            usize chunk = PAGE_SIZE - page_off;
+            if (chunk > len - copied) {
+                chunk = len - copied;
+            }
+
+            phys_addr_t phys = ptm->get_physical_address(virt_from_raw(page_va));
+            if (phys_null(phys)) {
+                constexpr u64 PF_WRITE = 1ULL << 1;
+                if (!handle_page_fault(u, page_va, PF_WRITE)) {
+                    return false;
+                }
+                phys = ptm->get_physical_address(virt_from_raw(page_va));
+                if (phys_null(phys)) {
+                    return false;
+                }
+            }
+
+            auto* dst_hhdm = static_cast<u8*>(virt_ptr(phys_to_virt(phys))) + page_off;
+            memcpy(dst_hhdm, src_bytes + copied, chunk);
+            copied += chunk;
+        }
+
+        return true;
+    }
+
+    bool copy_from_unit_vm(Unit* u, void* dst, const uptr user_src, const usize len) {
+        if (len == 0) {
+            return true;
+        }
+        if (!u || !u->is_user || !u->parent || !u->parent->address_space || !dst) {
+            return false;
+        }
+        if (user_src >= MMAP_END || len > MMAP_END - user_src) {
+            return false;
+        }
+
+        auto* as = as_for(u);
+        const PageTableManager* ptm = as->page_table();
+        auto* dst_bytes = static_cast<u8*>(dst);
+
+        usize copied = 0;
+        while (copied < len) {
+            const uptr cur_va = user_src + copied;
+            const uptr page_va = cur_va & ~(PAGE_SIZE - 1);
+            const usize page_off = cur_va & (PAGE_SIZE - 1);
+            usize chunk = PAGE_SIZE - page_off;
+            if (chunk > len - copied) {
+                chunk = len - copied;
+            }
+
+            phys_addr_t phys = ptm->get_physical_address(virt_from_raw(page_va));
+            if (phys_null(phys)) {
+                if (!handle_page_fault(u, page_va, 0)) {
+                    return false;
+                }
+                phys = ptm->get_physical_address(virt_from_raw(page_va));
+                if (phys_null(phys)) {
+                    return false;
+                }
+            }
+
+            const auto* src_hhdm = static_cast<const u8*>(virt_ptr(phys_to_virt(phys))) + page_off;
+            memcpy(dst_bytes + copied, src_hhdm, chunk);
+            copied += chunk;
+        }
+
+        return true;
     }
 } // namespace kernel::vm

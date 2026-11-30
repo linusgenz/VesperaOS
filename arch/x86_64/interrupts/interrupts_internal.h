@@ -24,6 +24,7 @@ constexpr u8 IRQ_TIMER = 0x20;
 constexpr u8 IRQ_PANIC = 0xFE;
 constexpr u8 IRQ_COMMON_STUB = 0x31;
 constexpr u8 IRQ_YIELD = 0x23;
+constexpr u8 IRQ_TLB_SHOOTDOWN = 0xFD;
 
 extern "C" void (*isr_stub_table[256])();
 
