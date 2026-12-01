@@ -22,11 +22,11 @@
 #ifndef _STRINGS_H
 #define _STRINGS_H
 
+#include <stdlib.h>
+
 #ifdef __cplusplus
 extern "C" {
 #endif
-
-#include <stdlib.h>
 
 int strcasecmp(const char* s1, const char* s2);
 int strncasecmp(const char* s1, const char* s2, size_t n);
@@ -43,6 +43,5 @@ char* rindex(const char* s, int c);
 #ifdef __cplusplus
 } // extern "C"
 #endif
-
 
 #endif // _STRINGS_H

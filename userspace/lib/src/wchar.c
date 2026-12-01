@@ -21,6 +21,8 @@
 // along with VesperaOS. If not, see <https://www.gnu.org/licenses/>.
 
 #include <stdlib.h>
+#include <time.h>
+#include <wchar.h>
 
 size_t wcslen(const wchar_t* str) {
     size_t len = 0;
@@ -65,4 +67,49 @@ wchar_t *wcsrchr(const wchar_t *s, wchar_t c)
     const wchar_t *p;
     for (p=s+wcslen(s); p>=s && *p!=c; p--);
     return p>=s ? (wchar_t *)p : 0;
+}
+
+size_t wcsftime(wchar_t* __restrict__ wcs, size_t maxsize,
+                const wchar_t* __restrict__ format, const struct tm* __restrict__ timeptr) {
+    if (!wcs || maxsize == 0 || !format || !timeptr) {
+        return 0;
+    }
+
+    size_t fmt_mb_len = wcstombs(NULL, format, 0);
+    if (fmt_mb_len == (size_t)-1) {
+        return 0;
+    }
+
+    char* mb_fmt = (char*)malloc(fmt_mb_len + 1);
+    if (!mb_fmt) {
+        return 0;
+    }
+    wcstombs(mb_fmt, format, fmt_mb_len + 1);
+
+    size_t mb_buf_cap = maxsize * 4 + 1;
+    char* mb_out = (char*)malloc(mb_buf_cap);
+    if (!mb_out) {
+        free(mb_fmt);
+        return 0;
+    }
+
+    size_t n = strftime(mb_out, mb_buf_cap, mb_fmt, timeptr);
+    free(mb_fmt);
+    if (n == 0) {
+        free(mb_out);
+        if (maxsize > 0) {
+            wcs[0] = 0;
+        }
+        return 0;
+    }
+
+    size_t needed = mbstowcs(NULL, mb_out, 0);
+    if (needed == (size_t)-1 || needed >= maxsize) {
+        free(mb_out);
+        return 0;
+    }
+
+    size_t written = mbstowcs(wcs, mb_out, maxsize);
+    free(mb_out);
+    return (written == (size_t)-1) ? 0 : written;
 }

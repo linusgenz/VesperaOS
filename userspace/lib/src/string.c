@@ -400,3 +400,18 @@ char* stpcpy(char* __restrict__ dest, const char* __restrict__ src) {
     }
     return dest;
 }
+
+char* strsep(char** stringp, const char* delim) {
+    char* s = *stringp;
+    if (!s) {
+        return NULL;
+    }
+    char* end = s + strcspn(s, delim);
+    if (*end) {
+        *end++ = '\0';
+        *stringp = end;
+    } else {
+        *stringp = NULL;
+    }
+    return s;
+}

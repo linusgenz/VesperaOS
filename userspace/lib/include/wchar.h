@@ -54,6 +54,10 @@ extern "C" {
     wchar_t* wmemset(wchar_t* dest, wchar_t ch, size_t count);
     wchar_t *wcschr(const wchar_t *s, wchar_t c);
     wchar_t *wcsrchr(const wchar_t *s, wchar_t c);
+
+    struct tm;
+    size_t wcsftime(wchar_t* __restrict__ wcs, size_t maxsize,
+                    const wchar_t* __restrict__ format, const struct tm* __restrict__ timeptr);
 #ifdef __cplusplus
 }
 #endif

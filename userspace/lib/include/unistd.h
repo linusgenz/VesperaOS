@@ -280,6 +280,8 @@ int64_t sysconf(int name);
 
 int getpagesize(void);
 
+int gethostname(char* name, size_t len);
+
 #ifdef __cplusplus
 }
 #endif

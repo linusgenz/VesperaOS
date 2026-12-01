@@ -39,6 +39,7 @@ typedef uint64_t        sigset_t;
 #define SIGILL    4   /* Illegal instruction                               */
 #define SIGTRAP   5   /* Trace/breakpoint (reserved)                       */
 #define SIGABRT   6   /* Abort (reserved)                                  */
+#define SIGIOT    SIGABRT /* IOT trap (4.2 BSD, alias for SIGABRT)         */
 #define SIGBUS    7   /* Bus error                                         */
 #define SIGFPE    8   /* Floating-point exception                          */
 #define SIGKILL   9   /* Kill (cannot be caught)                           */
@@ -48,13 +49,24 @@ typedef uint64_t        sigset_t;
 #define SIGPIPE   13  /* Broken pipe                                       */
 #define SIGALRM   14  /* Alarm clock                                       */
 #define SIGTERM   15  /* Termination signal                                */
+#define SIGSTKFLT 16  /* Stack fault (reserved)                            */
 #define SIGCHLD   17  /* Child process exited                              */
+#define SIGCLD    SIGCHLD /* Same as SIGCHLD (System V)                    */
 #define SIGCONT   18  /* Continue stopped process                          */
+#define SIGSTOP   19  /* Stop, unblockable (reserved)                      */
 #define SIGTSTP   20  /* Stop from terminal (Ctrl-Z, can be caught)        */
 #define SIGTTIN   21  /* Background read from terminal (reserved)          */
 #define SIGTTOU   22  /* Background write to terminal (reserved)           */
-
-#define SIGSYS   31  /* Signal System Call                                */
+#define SIGURG    23  /* Urgent condition on socket (reserved)             */
+#define SIGXCPU   24  /* CPU limit exceeded (reserved)                     */
+#define SIGXFSZ   25  /* File size limit exceeded (reserved)               */
+#define SIGVTALRM 26  /* Virtual alarm clock (reserved)                    */
+#define SIGPROF   27  /* Profiling alarm clock (reserved)                  */
+#define SIGWINCH  28  /* Window size change (reserved)                     */
+#define SIGIO     29  /* I/O now possible (reserved)                       */
+#define SIGPOLL   SIGIO /* Pollable event occurred (System V)              */
+#define SIGPWR    30  /* Power failure restart (reserved)                  */
+#define SIGSYS    31  /* Bad system call (reserved)                        */
 
 #define NSIG      32  /* Number of supported signals                       */
 

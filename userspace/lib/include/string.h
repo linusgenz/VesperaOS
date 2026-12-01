@@ -27,6 +27,8 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include <strings.h>
+
 #ifdef __cplusplus
 extern "C" {
 
@@ -117,6 +119,8 @@ char* strtok(char* s, const char* delim);
 
 char* strtok_r(char* str, const char* delim, char** saveptr);
 
+char* strsep(char** stringp, const char* delim);
+
 /**
  * @brief Return the length of the maximum initial segment
    of S which contains only characters in ACCEPT.
@@ -145,9 +149,6 @@ char* strdup(const char* s);
    resultant string is terminated even if no null terminator
    appears before STRING[N].  */
 char* strndup(const char* s, size_t n);
-
-// From strings.h
-int strcasecmp(const char* s1, const char* s2);
 
 char* stpcpy(char* __restrict__ dest, const char* __restrict__ src);
 

@@ -113,6 +113,8 @@ struct tm* gmtime_r(const time_t* __restrict__ timep, struct tm* __restrict__ re
     result->tm_mon = mon;
     result->tm_mday = (int)t + 1;
     result->tm_isdst = 0;
+    result->tm_gmtoff = 0;
+    result->tm_zone = "UTC";
 
     return result;
 }
@@ -200,6 +202,8 @@ time_t mktime(struct tm* tm) {
 
     tm->tm_wday = (int)((days + 4) % 7);
     tm->tm_isdst = 0;
+    tm->tm_gmtoff = 0;
+    tm->tm_zone = "UTC";
 
     return (time_t)(days * 86400ULL + (uint64_t)tm->tm_hour * 3600ULL + (uint64_t)tm->tm_min * 60ULL +
                     (uint64_t)tm->tm_sec);
@@ -398,6 +402,12 @@ static size_t strftime_impl(char* s, size_t max, const char* fmt, const struct t
                 pos += n;
                 break;
             }
+            case 'Z':
+                if (!append_str(s, &pos, max, tm->tm_zone ? tm->tm_zone : "UTC")) return 0;
+                break;
+            case 'z':
+                if (!append_str(s, &pos, max, "+0000")) return 0;
+                break;
 
             default:
                 if (pos >= max - 1) return 0;
@@ -421,4 +431,30 @@ size_t strftime_unix(char* s, size_t max, const char* fmt, time_t t) {
     struct tm* tm = gmtime(&t);
     if (!tm) return 0;
     return strftime(s, max, fmt, tm);
+}
+
+char* asctime_r(const struct tm* __restrict__ tm, char* __restrict__ buf) {
+    if (!tm || !buf) return NULL;
+    const char* wday = (tm->tm_wday >= 0 && tm->tm_wday < 7) ? weekday_abbr[tm->tm_wday] : "???";
+    const char* mon = (tm->tm_mon >= 0 && tm->tm_mon < 12) ? month_abbr[tm->tm_mon] : "???";
+    snprintf(buf, 26, "%s %s %2d %02d:%02d:%02d %d\n",
+             wday, mon, tm->tm_mday, tm->tm_hour, tm->tm_min, tm->tm_sec, tm->tm_year + 1900);
+    return buf;
+}
+
+char* asctime(const struct tm* tm) {
+    static char buf[26];
+    return asctime_r(tm, buf);
+}
+
+char* ctime_r(const time_t* timep, char* buf) {
+    if (!timep || !buf) return NULL;
+    struct tm tm;
+    if (!localtime_r(timep, &tm)) return NULL;
+    return asctime_r(&tm, buf);
+}
+
+char* ctime(const time_t* timep) {
+    static char buf[26];
+    return ctime_r(timep, buf);
 }

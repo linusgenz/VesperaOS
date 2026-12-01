@@ -30,6 +30,10 @@
 #include "sys/types.h"
 #include "../internal/fd_table.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 int stat(const char *restrict path, struct stat *restrict buf) {
     if (!path || !buf) {
         errno = EINVAL;
@@ -64,6 +68,13 @@ int fstat(int fd, struct stat *buf) {
     return 0;
 }
 
+int stat64(const char *__restrict__ path, struct stat64 *__restrict__ buf) {
+    return stat(path, (struct stat *)buf);
+}
+
+int fstat64(int fd, struct stat64 *buf) {
+    return fstat(fd, (struct stat *)buf);
+}
 
 int mknodat(int dirfd, const char *pathname, mode_t mode, dev_t dev) {
     if (!pathname) {
@@ -133,3 +144,7 @@ int is_file(const char* path) {
     if (stat(path, &st) != 0) return 0;
     return st.v_node_type == VSTAT_TYPE_FILE;
 }
+
+#ifdef __cplusplus
+}
+#endif

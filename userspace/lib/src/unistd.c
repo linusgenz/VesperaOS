@@ -447,3 +447,26 @@ int64_t sysconf(int name) {
 int getpagesize(void) {
     return sysconf(_SC_PAGESIZE);
 }
+
+int gethostname(char* name, size_t len) {
+    static const char host[] = "vespera";
+    if (!name) {
+        errno = EFAULT;
+        return -1;
+    }
+    if (len == 0) {
+        errno = ENAMETOOLONG;
+        return -1;
+    }
+    size_t i = 0;
+    while (i + 1 < len && host[i] != '\0') {
+        name[i] = host[i];
+        i++;
+    }
+    name[i] = '\0';
+    if (host[i] != '\0') {
+        errno = ENAMETOOLONG;
+        return -1;
+    }
+    return 0;
+}

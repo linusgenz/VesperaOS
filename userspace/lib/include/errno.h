@@ -73,13 +73,21 @@ extern __thread int errno;
 #define ELOOP          40   // Too many symbolic links
 #define ETIME          62
 #define EPROTO         71   /* Protocol error */
-#define EAFNOSUPPORT   97   /* Address family not supported by protocol */
-#define ECONNREFUSED   111  /* Connection refused */
+#define ENOTSOCK       88   /* Socket operation on non-socket */
+#define EMSGSIZE       90   /* Message too long */
+#define EPROTOTYPE     91   /* Protocol wrong type for socket */
+#define ENOPROTOOPT    92   /* Protocol not available */
 #define EPROTONOSUPPORT 93  /* Protocol not supported */
-#define ENOPROTOOPT     92  /* Protocol not available */
-#define EPROTOTYPE      91  /* Protocol wrong type for socket */
-#define EAFNOSUPPORT    97  /* Address family not supported by protocol */
-#define EADDRINUSE      98  /* Address already in use */
+#define EOPNOTSUPP     95   /* Operation not supported on transport endpoint */
+#define ENOTSUP        EOPNOTSUPP
+#define EAFNOSUPPORT   97   /* Address family not supported by protocol */
+#define EADDRINUSE     98   /* Address already in use */
+#define EADDRNOTAVAIL  99   /* Cannot assign requested address */
+#define ECONNABORTED   103  /* Software caused connection abort */
+#define ECONNRESET     104  /* Connection reset by peer */
+#define EISCONN        106  /* Transport endpoint is already connected */
+#define ENOTCONN       107  /* Transport endpoint is not connected */
+#define ECONNREFUSED   111  /* Connection refused */
 
 // Custom or Extended Kernel/Internal Errors
 #define ENOMSG         42   // No message of desired type

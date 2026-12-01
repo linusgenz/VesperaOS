@@ -26,12 +26,31 @@
 #include <sysstd.h>
 #include <vespera/stat.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+#if defined(_GNU_SOURCE) || defined(_BSD_SOURCE) || defined(_DEFAULT_SOURCE)
+#ifndef S_IREAD
+#define S_IREAD  S_IRUSR
+#define S_IWRITE S_IWUSR
+#define S_IEXEC  S_IXUSR
+#endif
+#endif
+
 int stat(const char *__restrict__ path, struct stat *__restrict__ buf);
 int fstat(int fd, struct stat *buf);
 
 // TODO change this to lstat syscall when we have symlinks
 static inline int lstat(const char *__restrict__ path, struct stat *__restrict__ buf) {
     return stat(path, buf);
+}
+
+int stat64(const char *__restrict__ path, struct stat64 *__restrict__ buf);
+int fstat64(int fd, struct stat64 *buf);
+
+static inline int lstat64(const char *__restrict__ path, struct stat64 *__restrict__ buf) {
+    return stat64(path, buf);
 }
 
 /**
@@ -59,5 +78,10 @@ int chmod(const char *path, mode_t mode);
 int is_directory(const char* path);
 
 int is_file(const char* path);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif  // VESPLIB_STAT_H

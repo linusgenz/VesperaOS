@@ -1044,6 +1044,89 @@ int mbtowc(wchar_t *__restrict__ wc, const char *__restrict__ src, size_t n) {
     return -1;
 }
 
+size_t wcstombs(char *__restrict__ dest, const wchar_t *__restrict__ src, size_t n) {
+    if (!src) {
+        return 0;
+    }
+
+    size_t out_len = 0;
+    while (*src != 0) {
+        uint32_t wc = (uint32_t)*src;
+        char tmp[4];
+        size_t bytes = 0;
+
+        if (wc <= 0x7FU) {
+            tmp[0] = (char)wc;
+            bytes = 1;
+        } else if (wc <= 0x7FFU) {
+            tmp[0] = (char)(0xC0U | (wc >> 6));
+            tmp[1] = (char)(0x80U | (wc & 0x3FU));
+            bytes = 2;
+        } else if (wc >= 0xD800U && wc <= 0xDFFFU) {
+            errno = EILSEQ;
+            return (size_t)-1;
+        } else if (wc <= 0xFFFFU) {
+            tmp[0] = (char)(0xE0U | (wc >> 12));
+            tmp[1] = (char)(0x80U | ((wc >> 6) & 0x3FU));
+            tmp[2] = (char)(0x80U | (wc & 0x3FU));
+            bytes = 3;
+        } else if (wc <= 0x10FFFFU) {
+            tmp[0] = (char)(0xF0U | (wc >> 18));
+            tmp[1] = (char)(0x80U | ((wc >> 12) & 0x3FU));
+            tmp[2] = (char)(0x80U | ((wc >> 6) & 0x3FU));
+            tmp[3] = (char)(0x80U | (wc & 0x3FU));
+            bytes = 4;
+        } else {
+            errno = EILSEQ;
+            return (size_t)-1;
+        }
+
+        if (dest) {
+            if (out_len + bytes > n) {
+                break;
+            }
+            for (size_t i = 0; i < bytes; i++) {
+                dest[out_len + i] = tmp[i];
+            }
+        }
+        out_len += bytes;
+        src++;
+    }
+
+    if (dest && *src == 0 && out_len < n) {
+        dest[out_len] = '\0';
+    }
+    return out_len;
+}
+
+size_t mbstowcs(wchar_t *__restrict__ dest, const char *__restrict__ src, size_t n) {
+    if (!src) {
+        return 0;
+    }
+
+    size_t count = 0;
+    while (*src != '\0') {
+        if (dest && count >= n) {
+            break;
+        }
+        wchar_t wc = 0;
+        int len = mbtowc(&wc, src, MB_LEN_MAX);
+        if (len < 0) {
+            return (size_t)-1;
+        }
+        if (dest) {
+            dest[count] = wc;
+        }
+        count++;
+        src += (len > 0) ? len : 1;
+    }
+
+    if (dest && *src == '\0' && count < n) {
+        dest[count] = 0;
+    }
+    return count;
+}
+
 int posix_memalign(void **res, size_t align, size_t len)
 {
     if (align < sizeof(void *)) return EINVAL;
@@ -1051,6 +1134,106 @@ int posix_memalign(void **res, size_t align, size_t len)
     if (!mem) return errno;
     *res = mem;
     return 0;
+}
+
+char* realpath(const char* __restrict__ file_name, char* __restrict__ resolved_name) {
+    if (!file_name) {
+        errno = EINVAL;
+        return NULL;
+    }
+    if (file_name[0] == '\0') {
+        errno = ENOENT;
+        return NULL;
+    }
+
+    char combined[PATH_MAX];
+    const char* src = file_name;
+    size_t file_len = strlen(file_name);
+    bool trailing_slash = (file_len > 1 && file_name[file_len - 1] == '/');
+
+    if (file_name[0] != '/') {
+        if (!getcwd(combined, sizeof(combined))) {
+            return NULL;
+        }
+        size_t cwd_len = strlen(combined);
+        bool need_sep = (cwd_len == 0 || combined[cwd_len - 1] != '/');
+        if (cwd_len + (need_sep ? 1 : 0) + file_len >= sizeof(combined)) {
+            errno = ENAMETOOLONG;
+            return NULL;
+        }
+        if (need_sep) {
+            combined[cwd_len++] = '/';
+        }
+        memcpy(combined + cwd_len, file_name, file_len + 1);
+        src = combined;
+    }
+
+    char canonical[PATH_MAX];
+    size_t out_len = 0;
+    canonical[out_len++] = '/';
+
+    const char* p = src;
+    while (*p) {
+        while (*p == '/') {
+            p++;
+        }
+        if (*p == '\0') {
+            break;
+        }
+
+        const char* comp = p;
+        while (*p && *p != '/') {
+            p++;
+        }
+        size_t comp_len = (size_t)(p - comp);
+
+        if (comp_len == 1 && comp[0] == '.') {
+            continue;
+        }
+        if (comp_len == 2 && comp[0] == '.' && comp[1] == '.') {
+            if (out_len > 1) {
+                while (out_len > 1 && canonical[out_len - 1] != '/') {
+                    out_len--;
+                }
+                if (out_len > 1) {
+                    out_len--;
+                }
+            }
+            continue;
+        }
+
+        size_t add_sep = (out_len > 1) ? 1 : 0;
+        if (out_len + add_sep + comp_len >= sizeof(canonical)) {
+            errno = ENAMETOOLONG;
+            return NULL;
+        }
+        if (add_sep) {
+            canonical[out_len++] = '/';
+        }
+        memcpy(canonical + out_len, comp, comp_len);
+        out_len += comp_len;
+    }
+    canonical[out_len] = '\0';
+
+    struct stat st;
+    if (stat(canonical, &st) != 0) {
+        return NULL;
+    }
+    if (trailing_slash && !S_ISDIR(st.st_mode)) {
+        errno = ENOTDIR;
+        return NULL;
+    }
+
+    char* result = resolved_name;
+    if (!result) {
+        result = (char*)malloc(out_len + 1);
+        if (!result) {
+            errno = ENOMEM;
+            return NULL;
+        }
+    }
+    memcpy(result, canonical, out_len + 1);
+    return result;
 }
 
 

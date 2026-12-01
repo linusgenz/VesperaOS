@@ -97,7 +97,9 @@ extern "C" {
  * @see fscanf()
  * @see printf()
  */
-int sscanf(const char* str, const char* format, ...);
+int sscanf(const char* __restrict__ s, const char* __restrict__ format, ...);
+
+int vsscanf(const char* __restrict__ s, const char* __restrict__ format, va_list arg);
 
 /**
  * @brief Read formatted input from a file stream.
@@ -111,7 +113,13 @@ int sscanf(const char* str, const char* format, ...);
  * @see sscanf()
  * @see fgetc()
  */
-int fscanf(FILE* f, const char* format, ...);
+int fscanf(FILE* __restrict__ f, const char* __restrict__ format, ...);
+
+int vfscanf(FILE* __restrict__ f, const char* __restrict__ format, va_list arg);
+
+int scanf(const char* __restrict__ format, ...);
+
+int vscanf(const char* __restrict__ format, va_list arg);
 
 /**
  * @brief Write a single character to stdout.

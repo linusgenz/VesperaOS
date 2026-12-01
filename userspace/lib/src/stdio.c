@@ -490,36 +490,58 @@ done:
     return matches;
 }
 
-int sscanf(const char* str, const char* format, ...) {
+int vsscanf(const char* __restrict__ s, const char* __restrict__ format, va_list arg) {
+    return vsscanf_internal(s, format, arg);
+}
+
+int sscanf(const char* __restrict__ s, const char* __restrict__ format, ...) {
     va_list args;
     va_start(args, format);
-    int ret = vsscanf_internal(str, format, args);
+    int ret = vsscanf(s, format, args);
     va_end(args);
     return ret;
 }
 
-int fscanf(FILE* f, const char* format, ...) {
-    if (!f || !format) return -1;
+int vfscanf(FILE* __restrict__ f, const char* __restrict__ format, va_list arg) {
+    if (!f || !format) return EOF;
 
     char buf[1024];
     size_t pos = 0;
 
     while (pos < sizeof(buf) - 1) {
         int c = fgetc(f);
-        if (c == EOF) break;
+        if (c == EOF) {
+            if (pos == 0) return EOF;
+            break;
+        }
 
         buf[pos++] = (char)c;
 
-        if (isspace(c)) break;
+        if (c == '\n') break;
     }
 
     buf[pos] = '\0';
 
+    return vsscanf_internal(buf, format, arg);
+}
+
+int fscanf(FILE* __restrict__ f, const char* __restrict__ format, ...) {
     va_list args;
     va_start(args, format);
-    int ret = vsscanf_internal(buf, format, args);
+    int ret = vfscanf(f, format, args);
     va_end(args);
+    return ret;
+}
 
+int vscanf(const char* __restrict__ format, va_list arg) {
+    return vfscanf(stdin, format, arg);
+}
+
+int scanf(const char* __restrict__ format, ...) {
+    va_list args;
+    va_start(args, format);
+    int ret = vfscanf(stdin, format, args);
+    va_end(args);
     return ret;
 }
 

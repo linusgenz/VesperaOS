@@ -35,15 +35,17 @@ extern "C" {
 #define CLOCKS_PER_SEC  ((clock_t)1000000)
 
 struct tm {
-    int tm_sec;    ///< Seconds          [0, 60]
-    int tm_min;    ///< Minutes          [0, 59]
-    int tm_hour;   ///< Hours            [0, 23]
-    int tm_mday;   ///< Day of month     [1, 31]
-    int tm_mon;    ///< Month            [0, 11]  (0 = January)
-    int tm_year;   ///< Years since 1900
-    int tm_wday;   ///< Day of week      [0, 6]   (0 = Sunday)
-    int tm_yday;   ///< Day of year      [0, 365]
-    int tm_isdst;  ///< Daylight saving  (always 0 on VesperaOS)
+    int tm_sec;          ///< Seconds          [0, 60]
+    int tm_min;          ///< Minutes          [0, 59]
+    int tm_hour;         ///< Hours            [0, 23]
+    int tm_mday;         ///< Day of month     [1, 31]
+    int tm_mon;          ///< Month            [0, 11]  (0 = January)
+    int tm_year;         ///< Years since 1900
+    int tm_wday;         ///< Day of week      [0, 6]   (0 = Sunday)
+    int tm_yday;         ///< Day of year      [0, 365]
+    int tm_isdst;        ///< Daylight saving  (always 0 on VesperaOS)
+    long tm_gmtoff;      ///< Seconds east of UTC (0 on VesperaOS)
+    const char* tm_zone; ///< Timezone abbreviation ("UTC" on VesperaOS)
 };
 
 /**
@@ -151,6 +153,14 @@ time_t mktime(struct tm* tm);
 /* Return the `struct tm' representation of *TIMER in local time,
    using *TP to store the result.  */
 struct tm *localtime_r(const time_t *__restrict__ timer, struct tm *__restrict__ result);
+
+struct tm *gmtime_r(const time_t *__restrict__ timer, struct tm *__restrict__ result);
+
+char* asctime(const struct tm* tm);
+char* asctime_r(const struct tm* __restrict__ tm, char* __restrict__ buf);
+
+char* ctime(const time_t* timep);
+char* ctime_r(const time_t* timep, char* buf);
 
 /**
  * @brief Format a broken-down time into a string.
