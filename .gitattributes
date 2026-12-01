@@ -13,6 +13,9 @@ userspace/lib/wayland/**  -diff
 userspace/lib/libffi/**  linguist-vendored=true
 userspace/lib/libffi/**  -diff
 
+userspace/lib/libdrm/**  linguist-vendored=true
+userspace/lib/libdrm/**  -diff
+
 userspace/lib/mesa/**  linguist-vendored=true
 userspace/lib/mesa/**  -diff
 
