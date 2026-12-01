@@ -27,6 +27,7 @@ var stdlib_8h =
     [ "labs", "stdlib_8h.html#a3102965969578ae09e43dfc53996e90e", null ],
     [ "llabs", "stdlib_8h.html#a79e098ceca824091ed146f1c25c89dd9", null ],
     [ "malloc", "stdlib_8h.html#a9c36d0fe3ec4675cbffdc9b52f5fb399", null ],
+    [ "mbstowcs", "stdlib_8h.html#a7eac0960c3a61d535de461cc0f8fbf4c", null ],
     [ "mbtowc", "stdlib_8h.html#a5ef32b5a0609786de9363e1b5e1e60b8", null ],
     [ "mkstemp", "stdlib_8h.html#a166d1f9c85394d1086977e2ced6f357b", null ],
     [ "mkstemps", "stdlib_8h.html#ae54b702477b37bfc027b768c2cfb64b0", null ],
@@ -47,5 +48,6 @@ var stdlib_8h =
     [ "system", "stdlib_8h.html#a5e43287e1dd4097af9094206a00d8806", null ],
     [ "tmpnam", "stdlib_8h.html#aaff28d1d411bc932ad8120940f0d0c96", null ],
     [ "unsetenv", "stdlib_8h.html#a17a3a11d20a551951a4acbc3872b280c", null ],
+    [ "wcstombs", "stdlib_8h.html#a42f00a76feddbed456d2452d848e14e2", null ],
     [ "environ", "stdlib_8h.html#aa006daaf11f1e2e45a6ababaf463212b", null ]
 ];

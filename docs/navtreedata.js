@@ -73,15 +73,16 @@ var NAVTREEINDEX =
 "inttypes_8h.html#aef5a98227a6af5fde95353ed303cfd1e",
 "math_8h.html#a272efe09471faf7a3a40967247c7b670",
 "mman_8h.html#a6a982b48b8d3eb8eccd17e0d54ee5379",
-"semaphore_8h_source.html",
-"stella_8h.html#a3e36c40b534307ee38a1156bd9e2a09d",
-"structElf64__Shdr.html#a879406e9ddf2bd7e45346d430d0aaa44",
-"structfenv__t.html#ab03772ee9cd9515c9b1440042ab00c6f",
-"structmeminfo.html",
-"structstat64.html#a42cb8e6d13eb64069c6ee7011a893f4b",
-"sysmacros_8h.html#a8eab04e4786349d83493d6eb0fda7a37",
-"unit_8h_source.html",
-"userspace_2lib_2include_2sys_2stat_8h.html#a198a57e185e8a036ad06345623b84521"
+"resource_8h.html#a4b51fe84ca28cc38e33c78208f6f3bca",
+"stdlib_8h.html#a7fd89c82095df80e5e12d6b2834a2acc",
+"structElf32__Sym.html#abf8ff76884bc5e2acb5f7eb42f733c2e",
+"structfb__blit.html#a5f5bd464aa7e0724567de80ca9b36c59",
+"structlucifer__query__pci__info.html#ada4ffcb7fed405baa00000cc8e0f730c",
+"structsmart__nvme.html#a80fc76105182b1e1a8833ebf8060ec81",
+"structvbus__header.html#a666068928a5945825e6bba60bad68e85",
+"ucontext_8h_source.html",
+"userspace_2lib_2include_2signal_8h.html#a19103eb697d9a373dba3b285da607263",
+"wctype_8h.html#a1a490ebcefe66754efdd3e5e6d53c5ae"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronization';

@@ -10,9 +10,10 @@ var searchData=
   ['negative_5fsign_7',['negative_sign',['../structlconv.html#a40dbb1b1d7fdf4926145138f5d8f6f5f',1,'lconv']]],
   ['next_8',['next',['../structheap__seg.html#a628682b06341bbbd876a6e42656815c5',1,'heap_seg::next'],['../structlarge__seg.html#aedc3113af2d8caa0195a871a5cb0aa89',1,'large_seg::next']]],
   ['node_5ftype_9',['node_type',['../structlucifer__query__pci__info.html#af530d2a2f31f3ed654bac6c42fca07ae',1,'lucifer_query_pci_info']]],
-  ['num_5fconfigurations_10',['num_configurations',['../structusb__device__info.html#a658f0c25776da1300ff3e8dba6306332',1,'usb_device_info']]],
-  ['num_5fengines_11',['num_engines',['../structlucifer__query__engines.html#a64573d4ca0f30214156276e2aa002d38',1,'lucifer_query_engines']]],
-  ['num_5fhandles_12',['num_handles',['../structlucifer__exec.html#a0a49454c11bec611d81b73ebde70f281',1,'lucifer_exec']]],
-  ['num_5finterfaces_13',['num_interfaces',['../structusb__device__info.html#a97de9963b821072bbd8289e49577339b',1,'usb_device_info']]],
-  ['num_5fsyncs_14',['num_syncs',['../structlucifer__exec.html#acf16dcc1ef467fce5c8127591836331b',1,'lucifer_exec']]]
+  ['nodename_10',['nodename',['../structutsname.html#a0adf5436d5015d6408d0347684a4184e',1,'utsname']]],
+  ['num_5fconfigurations_11',['num_configurations',['../structusb__device__info.html#a658f0c25776da1300ff3e8dba6306332',1,'usb_device_info']]],
+  ['num_5fengines_12',['num_engines',['../structlucifer__query__engines.html#a64573d4ca0f30214156276e2aa002d38',1,'lucifer_query_engines']]],
+  ['num_5fhandles_13',['num_handles',['../structlucifer__exec.html#a0a49454c11bec611d81b73ebde70f281',1,'lucifer_exec']]],
+  ['num_5finterfaces_14',['num_interfaces',['../structusb__device__info.html#a97de9963b821072bbd8289e49577339b',1,'usb_device_info']]],
+  ['num_5fsyncs_15',['num_syncs',['../structlucifer__exec.html#acf16dcc1ef467fce5c8127591836331b',1,'lucifer_exec']]]
 ];

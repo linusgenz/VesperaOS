@@ -11,7 +11,7 @@ var searchData=
   ['vbus_5fmsg_5fsignal_8',['VBUS_MSG_SIGNAL',['../include_2uapi_2vespera_2vbus_8h.html#a04f0ca75be155f25ee0f896e1cdda5d7',1,'vbus.h']]],
   ['vendor_9',['vendor',['../structcpu__info.html#a2d4a49a68fd2deca48ad8d82ee9cbb4b',1,'cpu_info::vendor'],['../structdevinfo__t.html#a86a2af7798113146f1af914e8d70eeee',1,'devinfo_t::vendor']]],
   ['vendor_5fid_10',['vendor_id',['../structusb__device__info.html#a4beae365bf43ae6f678b2c9ed21381f7',1,'usb_device_info::vendor_id'],['../structlucifer__query__pci__info.html#a6541d4754816408a0333a16b6ff856a8',1,'lucifer_query_pci_info::vendor_id']]],
-  ['version_11',['version',['../structsmart__ata.html#addee1d410a4ac6a4d3d3deffaf63a1ae',1,'smart_ata']]],
+  ['version_11',['version',['../structutsname.html#acbd210b282a10423243acb647d3aeaec',1,'utsname::version'],['../structsmart__ata.html#addee1d410a4ac6a4d3d3deffaf63a1ae',1,'smart_ata::version'],['../structversion__info.html#a12f5ee801cde02f001d043e8c962cba4',1,'version_info::version']]],
   ['version_5fmajor_12',['version_major',['../structlucifer__version.html#a1c82769d3225a4d9c1032809d018feca',1,'lucifer_version']]],
   ['version_5fminor_13',['version_minor',['../structlucifer__version.html#a953dcd013ad024e57b32789e2e840447',1,'lucifer_version']]],
   ['version_5fpatchlevel_14',['version_patchlevel',['../structlucifer__version.html#a482840432f475f73b2f3816bc3c501d0',1,'lucifer_version']]],

@@ -65,8 +65,16 @@ var searchData=
   ['fp_5fsubnormal_62',['FP_SUBNORMAL',['../math_8h.html#adbc0a13ec75c05d238ca12ef1f8c6b2b',1,'math.h']]],
   ['fp_5fzero_63',['FP_ZERO',['../math_8h.html#a32eba50da417c9f303ba49583d5b9f40',1,'math.h']]],
   ['fpclassify_64',['fpclassify',['../math_8h.html#a6dad1ca35286e31c328c2b1f51f330c2',1,'math.h']]],
-  ['futex_5fabstime_65',['FUTEX_ABSTIME',['../include_2uapi_2vespera_2futex_8h.html#acf944a9bcc87f67ade56404ee9c1ae78',1,'futex.h']]],
-  ['futex_5fwait_66',['FUTEX_WAIT',['../include_2uapi_2vespera_2futex_8h.html#a4d9dd0962be215fe1d3e861c8bb4815b',1,'futex.h']]],
-  ['futex_5fwake_67',['FUTEX_WAKE',['../include_2uapi_2vespera_2futex_8h.html#a1830ac17170b47e0585aafbf58c079fd',1,'futex.h']]],
-  ['futex_5fwake_5fall_68',['FUTEX_WAKE_ALL',['../include_2uapi_2vespera_2futex_8h.html#a12bc5aff1e84d8d82ece23caf40d7bf2',1,'futex.h']]]
+  ['fpe_5ffltdiv_65',['FPE_FLTDIV',['../userspace_2lib_2include_2signal_8h.html#af9bde83d81419c42660d5963159e3b12',1,'signal.h']]],
+  ['fpe_5ffltinv_66',['FPE_FLTINV',['../userspace_2lib_2include_2signal_8h.html#a4616f880b63120a93c1e4ac6a7aa3dae',1,'signal.h']]],
+  ['fpe_5ffltovf_67',['FPE_FLTOVF',['../userspace_2lib_2include_2signal_8h.html#adb3c2df5b8d0979b8b26f89096a513b9',1,'signal.h']]],
+  ['fpe_5ffltres_68',['FPE_FLTRES',['../userspace_2lib_2include_2signal_8h.html#add5139f33bb657877bb88e2c2b2084ab',1,'signal.h']]],
+  ['fpe_5ffltsub_69',['FPE_FLTSUB',['../userspace_2lib_2include_2signal_8h.html#a72463f25ca7c74964873c79b4fc3009d',1,'signal.h']]],
+  ['fpe_5ffltund_70',['FPE_FLTUND',['../userspace_2lib_2include_2signal_8h.html#aa48a81252484098176287529607bd275',1,'signal.h']]],
+  ['fpe_5fintdiv_71',['FPE_INTDIV',['../userspace_2lib_2include_2signal_8h.html#abc24569f7a193eff6381dd2212464a0a',1,'signal.h']]],
+  ['fpe_5fintovf_72',['FPE_INTOVF',['../userspace_2lib_2include_2signal_8h.html#aa85ab73a55a64cf580afa3596c0d5a03',1,'signal.h']]],
+  ['futex_5fabstime_73',['FUTEX_ABSTIME',['../include_2uapi_2vespera_2futex_8h.html#acf944a9bcc87f67ade56404ee9c1ae78',1,'futex.h']]],
+  ['futex_5fwait_74',['FUTEX_WAIT',['../include_2uapi_2vespera_2futex_8h.html#a4d9dd0962be215fe1d3e861c8bb4815b',1,'futex.h']]],
+  ['futex_5fwake_75',['FUTEX_WAKE',['../include_2uapi_2vespera_2futex_8h.html#a1830ac17170b47e0585aafbf58c079fd',1,'futex.h']]],
+  ['futex_5fwake_5fall_76',['FUTEX_WAKE_ALL',['../include_2uapi_2vespera_2futex_8h.html#a12bc5aff1e84d8d82ece23caf40d7bf2',1,'futex.h']]]
 ];

@@ -16,5 +16,6 @@ var dir_9231d380b3b1b890f7cb1d03615c52d2 =
     [ "realm_info.h", "realm__info_8h.html", "realm__info_8h" ],
     [ "rtc.h", "rtc_8h.html", "rtc_8h" ],
     [ "thermal.h", "thermal_8h.html", "thermal_8h" ],
-    [ "unit_info.h", "unit__info_8h.html", "unit__info_8h" ]
+    [ "unit_info.h", "unit__info_8h.html", "unit__info_8h" ],
+    [ "version.h", "version_8h.html", "version_8h" ]
 ];

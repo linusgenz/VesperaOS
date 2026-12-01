@@ -6,6 +6,8 @@ var unistd_8h =
     [ "_OFF_T_DEFINED", "unistd_8h.html#acbb40bd4ce2958211a34781c63e824e3", null ],
     [ "_PID_T_DEFINED", "unistd_8h.html#ab5211a1ede20ce7d58f2e763a4ead657", null ],
     [ "_SC_CLK_TCK", "unistd_8h.html#a129b8a9d335ba00162af6827e7345c44", null ],
+    [ "_SC_GETGR_R_SIZE_MAX", "unistd_8h.html#a3a09df0472077531ce8cc558b3bee6e0", null ],
+    [ "_SC_GETPW_R_SIZE_MAX", "unistd_8h.html#a15f8be04c2d386c22be3ccb046fefdd0", null ],
     [ "_SC_NPROCESSORS_CONF", "unistd_8h.html#a1554b91d2fc511f1af82a5bceff296f5", null ],
     [ "_SC_NPROCESSORS_ONLN", "unistd_8h.html#a7693a1777dc1d08342c41999df282f13", null ],
     [ "_SC_OPEN_MAX", "unistd_8h.html#a62158756e8d115896b3a9e18e5de62e3", null ],

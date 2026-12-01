@@ -113,6 +113,7 @@ var annotated_dup =
     [ "meminfo", "structmeminfo.html", "structmeminfo" ],
     [ "mice_event", "structmice__event.html", "structmice__event" ],
     [ "msghdr", "structmsghdr.html", "structmsghdr" ],
+    [ "passwd", "structpasswd.html", "structpasswd" ],
     [ "pollfd", "structpollfd.html", "structpollfd" ],
     [ "pollhdl", "structpollhdl.html", "structpollhdl" ],
     [ "protoent", "structprotoent.html", "structprotoent" ],
@@ -129,7 +130,9 @@ var annotated_dup =
     [ "re_pattern_buffer", "structre__pattern__buffer.html", "structre__pattern__buffer" ],
     [ "realm_info", "structrealm__info.html", "structrealm__info" ],
     [ "regmatch_t", "structregmatch__t.html", "structregmatch__t" ],
+    [ "rlimit", "structrlimit.html", "structrlimit" ],
     [ "rtc_data", "structrtc__data.html", "structrtc__data" ],
+    [ "rusage", "structrusage.html", "structrusage" ],
     [ "sem_t", "structsem__t.html", "structsem__t" ],
     [ "servent", "structservent.html", "structservent" ],
     [ "sigaction", "structsigaction.html", "structsigaction" ],
@@ -164,6 +167,7 @@ var annotated_dup =
     [ "ucontext_t", "structucontext__t.html", "structucontext__t" ],
     [ "unit_info", "structunit__info.html", "structunit__info" ],
     [ "usb_device_info", "structusb__device__info.html", "structusb__device__info" ],
+    [ "utsname", "structutsname.html", "structutsname" ],
     [ "vbus_ac", "structvbus__ac.html", "structvbus__ac" ],
     [ "vbus_battery", "structvbus__battery.html", "structvbus__battery" ],
     [ "vbus_display_commit_t", "structvbus__display__commit__t.html", "structvbus__display__commit__t" ],
@@ -180,6 +184,7 @@ var annotated_dup =
     [ "vbus_orphaned", "structvbus__orphaned.html", "structvbus__orphaned" ],
     [ "vbus_payload_t", "unionvbus__payload__t.html", "unionvbus__payload__t" ],
     [ "vbus_subscribe_args", "structvbus__subscribe__args.html", "structvbus__subscribe__args" ],
+    [ "version_info", "structversion__info.html", "structversion__info" ],
     [ "winsize", "structwinsize.html", "structwinsize" ],
     [ "xucred", "structxucred.html", "structxucred" ]
 ];

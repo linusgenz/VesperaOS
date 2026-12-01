@@ -7,5 +7,6 @@ var searchData=
   ['unistd_2eh_4',['unistd.h',['../unistd_8h.html',1,'']]],
   ['unit_2eh_5',['unit.h',['../unit_8h.html',1,'']]],
   ['unit_5finfo_2eh_6',['unit_info.h',['../unit__info_8h.html',1,'']]],
-  ['urandom_2eh_7',['urandom.h',['../urandom_8h.html',1,'']]]
+  ['urandom_2eh_7',['urandom.h',['../urandom_8h.html',1,'']]],
+  ['utsname_2eh_8',['utsname.h',['../utsname_8h.html',1,'']]]
 ];

@@ -9,8 +9,10 @@ var searchData=
   ['tiocsctty_6',['TIOCSCTTY',['../ioctl__tty_8h.html#a6190b01427a76620b36670123372f442',1,'ioctl_tty.h']]],
   ['tolower_7',['tolower',['../ctype_8h.html#a422175620f52b1ca4dbc39d627296d83',1,'ctype.h']]],
   ['toupper_8',['toupper',['../ctype_8h.html#adda03014c30b02d7b496fce96f37951b',1,'ctype.h']]],
-  ['true_9',['true',['../stdbool_8h.html#a41f9c5fb8b08eb5dc3edce4dcb37fee7',1,'stdbool.h']]],
-  ['try_5fagain_10',['TRY_AGAIN',['../netdb_8h.html#aefda3c41e567de5717e579212109a355',1,'netdb.h']]],
-  ['tty_5fmode_5fcanonical_11',['TTY_MODE_CANONICAL',['../ioctl__tty_8h.html#a4cc06d2f4a6337c4702c46ff53ecf182',1,'ioctl_tty.h']]],
-  ['tty_5fmode_5fraw_12',['TTY_MODE_RAW',['../ioctl__tty_8h.html#ace6b2fe789d6bd8db3fc84e36554f31a',1,'ioctl_tty.h']]]
+  ['trap_5fbrkpt_9',['TRAP_BRKPT',['../userspace_2lib_2include_2signal_8h.html#a79fcb87a23520cade78f77a4dd3142c6',1,'signal.h']]],
+  ['trap_5ftrace_10',['TRAP_TRACE',['../userspace_2lib_2include_2signal_8h.html#a16042a25974d31a1aff6f09bb6a7358a',1,'signal.h']]],
+  ['true_11',['true',['../stdbool_8h.html#a41f9c5fb8b08eb5dc3edce4dcb37fee7',1,'stdbool.h']]],
+  ['try_5fagain_12',['TRY_AGAIN',['../netdb_8h.html#aefda3c41e567de5717e579212109a355',1,'netdb.h']]],
+  ['tty_5fmode_5fcanonical_13',['TTY_MODE_CANONICAL',['../ioctl__tty_8h.html#a4cc06d2f4a6337c4702c46ff53ecf182',1,'ioctl_tty.h']]],
+  ['tty_5fmode_5fraw_14',['TTY_MODE_RAW',['../ioctl__tty_8h.html#ace6b2fe789d6bd8db3fc84e36554f31a',1,'ioctl_tty.h']]]
 ];

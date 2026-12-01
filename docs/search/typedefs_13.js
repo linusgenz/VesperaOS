@@ -6,5 +6,6 @@ var searchData=
   ['vbus_5fheader_5ft_3',['vbus_header_t',['../include_2uapi_2vespera_2vbus_8h.html#a463577f0d0326140acc109fafcf0e178',1,'vbus.h']]],
   ['vbus_5flid_5ft_4',['vbus_lid_t',['../include_2uapi_2vespera_2vbus_8h.html#a37285d58ed95879f964254559c46e81f',1,'vbus.h']]],
   ['vbus_5forphaned_5ft_5',['vbus_orphaned_t',['../include_2uapi_2vespera_2vbus_8h.html#ad4ad922428e520375c45221ecae27c1a',1,'vbus.h']]],
-  ['vbus_5fsubscribe_5fargs_5ft_6',['vbus_subscribe_args_t',['../include_2uapi_2vespera_2vbus_8h.html#a5802eb43f914f7236421d7acb1e9cbd6',1,'vbus.h']]]
+  ['vbus_5fsubscribe_5fargs_5ft_6',['vbus_subscribe_args_t',['../include_2uapi_2vespera_2vbus_8h.html#a5802eb43f914f7236421d7acb1e9cbd6',1,'vbus.h']]],
+  ['version_5finfo_5ft_7',['version_info_t',['../version_8h.html#a195ad89cc910dc22b56263f8862e8aa9',1,'version.h']]]
 ];

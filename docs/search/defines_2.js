@@ -11,5 +11,8 @@ var searchData=
   ['betoh64_8',['betoh64',['../endian_8h.html#a2e2206e716f6773c98c1ab196aa219d7',1,'endian.h']]],
   ['big_5fendian_9',['BIG_ENDIAN',['../endian_8h.html#a23eb5e058a210efdde3d64e69679fafa',1,'endian.h']]],
   ['bufsiz_10',['BUFSIZ',['../stdio_8h.html#a72a591cf0a96cf23c63df5c78712dabe',1,'stdio.h']]],
-  ['byte_5forder_11',['BYTE_ORDER',['../endian_8h.html#a1771b7fb65ee640524d0052f229768c3',1,'endian.h']]]
+  ['bus_5fadraln_11',['BUS_ADRALN',['../userspace_2lib_2include_2signal_8h.html#a6ea334f3e9a67fbe0cce4c9738cc842a',1,'signal.h']]],
+  ['bus_5fadrerr_12',['BUS_ADRERR',['../userspace_2lib_2include_2signal_8h.html#a2343c7bb80913e6f8d69ae3cd7bd6273',1,'signal.h']]],
+  ['bus_5fobjerr_13',['BUS_OBJERR',['../userspace_2lib_2include_2signal_8h.html#a1b507e6736ff85de98cc1b0151f61d44',1,'signal.h']]],
+  ['byte_5forder_14',['BYTE_ORDER',['../endian_8h.html#a1771b7fb65ee640524d0052f229768c3',1,'endian.h']]]
 ];
