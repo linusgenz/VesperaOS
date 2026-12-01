@@ -12,7 +12,6 @@ var userspace_2lib_2include_2limits_8h =
     [ "LONG_MIN", "userspace_2lib_2include_2limits_8h.html#ae8a44c5a7436466221e0f3859d02420f", null ],
     [ "MB_LEN_MAX", "userspace_2lib_2include_2limits_8h.html#a88a1b2d6ac46174ac7b571dca5b1f274", null ],
     [ "PAGE_SIZE", "userspace_2lib_2include_2limits_8h.html#a7d467c1d283fdfa1f2081ba1e0d01b6e", null ],
-    [ "PATH_MAX", "userspace_2lib_2include_2limits_8h.html#ae688d728e1acdfe5988c7db45d6f0166", null ],
     [ "RE_DUP_MAX", "userspace_2lib_2include_2limits_8h.html#aa7d072d0a88c61d3692dc547ea27538e", null ],
     [ "SCHAR_MAX", "userspace_2lib_2include_2limits_8h.html#a8c13fdd8c2840edf0cb04a65297037bb", null ],
     [ "SCHAR_MIN", "userspace_2lib_2include_2limits_8h.html#aa05d197000ad5c143ada0fcd9379b236", null ],

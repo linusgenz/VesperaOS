@@ -93,6 +93,7 @@ $(function(){initNavTree('unit_8h.html','',''); });
 </div><!--header-->
 <div class="contents">
 <div class="textblock"><code>#include &lt;<a class="el" href="stdint_8h_source.html">stdint.h</a>&gt;</code><br />
+<code>#include &lt;<a class="el" href="unit__info_8h_source.html">vespera/dev/unit_info.h</a>&gt;</code><br />
 </div>
 <p><a href="unit_8h_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">
@@ -103,6 +104,8 @@ Functions</h2></td></tr>
 <tr class="memitem:ad8c8569c5bff39a4acccd50831cfb308" id="r_ad8c8569c5bff39a4acccd50831cfb308"><td class="memItemLeft" align="right" valign="top"><a class="el" href="stdint_8h.html#a996e72f71b11a5bb8b3b7b6936b1516d">int64_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad8c8569c5bff39a4acccd50831cfb308">join_unit</a> (<a class="el" href="realm_8h.html#ad4a7e3111654c8366cd31c6c5580883c">UnitID</a> unit_id, int *exit_code_out)</td></tr>
 <tr class="memdesc:ad8c8569c5bff39a4acccd50831cfb308"><td class="mdescLeft">&#160;</td><td class="mdescRight">Wait for a unit within the current realm to finish.  <br /></td></tr>
 <tr class="memitem:a9854b68736af3d488ff81cb5855e833a" id="r_a9854b68736af3d488ff81cb5855e833a"><td class="memItemLeft" align="right" valign="top"><a class="el" href="realm_8h.html#ad4a7e3111654c8366cd31c6c5580883c">UnitID</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9854b68736af3d488ff81cb5855e833a">get_unit_id</a> (void)</td></tr>
+<tr class="memitem:a30987e027df86fe7c7c5e188d3aef037" id="r_a30987e027df86fe7c7c5e188d3aef037"><td class="memItemLeft" align="right" valign="top"><a class="el" href="stdint_8h.html#a996e72f71b11a5bb8b3b7b6936b1516d">int64_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a30987e027df86fe7c7c5e188d3aef037">get_unit_info</a> (<a class="el" href="realm_8h.html#ad4a7e3111654c8366cd31c6c5580883c">UnitID</a> unit_id, <a class="el" href="unit__info_8h.html#a8faceb5edcb942d5b915fff8c42cd75f">unit_info_t</a> *info_out)</td></tr>
+<tr class="memdesc:a30987e027df86fe7c7c5e188d3aef037"><td class="mdescLeft">&#160;</td><td class="mdescRight">Query runtime metadata (including stack bounds) for a unit in the current realm.  <br /></td></tr>
 </table>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
 <a id="a9854b68736af3d488ff81cb5855e833a" name="a9854b68736af3d488ff81cb5855e833a"></a>
@@ -119,6 +122,37 @@ Functions</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+</div>
+</div>
+<a id="a30987e027df86fe7c7c5e188d3aef037" name="a30987e027df86fe7c7c5e188d3aef037"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a30987e027df86fe7c7c5e188d3aef037">&#9670;&#160;</a></span>get_unit_info()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="stdint_8h.html#a996e72f71b11a5bb8b3b7b6936b1516d">int64_t</a> get_unit_info </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="realm_8h.html#ad4a7e3111654c8366cd31c6c5580883c">UnitID</a></td>          <td class="paramname"><span class="paramname"><em>unit_id</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="unit__info_8h.html#a8faceb5edcb942d5b915fff8c42cd75f">unit_info_t</a> *</td>          <td class="paramname"><span class="paramname"><em>info_out</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Query runtime metadata (including stack bounds) for a unit in the current realm. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">unit_id</td><td>Target unit ID, or 0 for the calling unit. </td></tr>
+    <tr><td class="paramname">info_out</td><td>Output buffer populated by the kernel. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>0 on success, negative error code on failure. </dd></dl>
 
 </div>
 </div>

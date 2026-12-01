@@ -1,7 +1,7 @@
 var searchData=
 [
   ['page_5fsize_0',['PAGE_SIZE',['../userspace_2lib_2include_2limits_8h.html#a7d467c1d283fdfa1f2081ba1e0d01b6e',1,'limits.h']]],
-  ['path_5fmax_1',['PATH_MAX',['../userspace_2lib_2include_2limits_8h.html#ae688d728e1acdfe5988c7db45d6f0166',1,'PATH_MAX:&#160;limits.h'],['../include_2uapi_2vespera_2limits_8h.html#ae688d728e1acdfe5988c7db45d6f0166',1,'PATH_MAX:&#160;limits.h']]],
+  ['path_5fmax_1',['PATH_MAX',['../include_2uapi_2vespera_2limits_8h.html#ae688d728e1acdfe5988c7db45d6f0166',1,'limits.h']]],
   ['pdp_5fendian_2',['PDP_ENDIAN',['../endian_8h.html#a2026615c7441e0b093ff7389f46f7654',1,'endian.h']]],
   ['pf_5falg_3',['PF_ALG',['../include_2uapi_2vespera_2socket_8h.html#af15f4946f22313143183ea18e5f516ce',1,'socket.h']]],
   ['pf_5fappletalk_4',['PF_APPLETALK',['../include_2uapi_2vespera_2socket_8h.html#a911ba6ca52b83a1690352a176c4e9423',1,'socket.h']]],

@@ -92,17 +92,22 @@ $(function(){initNavTree('setjmp_8h.html','',''); });
   <div class="headertitle"><div class="title">setjmp.h File Reference</div></div>
 </div><!--header-->
 <div class="contents">
-
+<div class="textblock"><code>#include &lt;<a class="el" href="features_8h_source.html">features.h</a>&gt;</code><br />
+<code>#include &lt;<a class="el" href="userspace_2lib_2include_2signal_8h_source.html">signal.h</a>&gt;</code><br />
+</div>
 <p><a href="setjmp_8h_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
 <tr class="memitem:jmp_5Fbuf" id="r_jmp_5Fbuf"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structjmp__buf.html">jmp_buf</a></td></tr>
+<tr class="memitem:sigjmp_5Fbuf" id="r_sigjmp_5Fbuf"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structsigjmp__buf.html">sigjmp_buf</a></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
 <tr class="memitem:a0ea8f6bdb917bfa1c71ddf65f43730ca" id="r_a0ea8f6bdb917bfa1c71ddf65f43730ca"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0ea8f6bdb917bfa1c71ddf65f43730ca">setjmp</a> (<a class="el" href="structjmp__buf.html">jmp_buf</a> env)</td></tr>
 <tr class="memitem:a21e91fb62d130184fbd837bd49332517" id="r_a21e91fb62d130184fbd837bd49332517"><td class="memItemLeft" align="right" valign="top"><a class="el" href="features_8h.html#afdc60192553b70b37149691b71022d5a">_Noreturn</a> void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a21e91fb62d130184fbd837bd49332517">longjmp</a> (<a class="el" href="structjmp__buf.html">jmp_buf</a> env, int val)</td></tr>
+<tr class="memitem:a3202eb396cd2330f7da21b3e7a57015b" id="r_a3202eb396cd2330f7da21b3e7a57015b"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3202eb396cd2330f7da21b3e7a57015b">sigsetjmp</a> (<a class="el" href="structsigjmp__buf.html">sigjmp_buf</a> env, int savemask)</td></tr>
+<tr class="memitem:a828e0874b1f6fd1d9402fdca577bbb17" id="r_a828e0874b1f6fd1d9402fdca577bbb17"><td class="memItemLeft" align="right" valign="top"><a class="el" href="features_8h.html#afdc60192553b70b37149691b71022d5a">_Noreturn</a> void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a828e0874b1f6fd1d9402fdca577bbb17">siglongjmp</a> (<a class="el" href="structsigjmp__buf.html">sigjmp_buf</a> env, int val)</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>VesperaOS - operating system for the x86_64 architecture</p>
@@ -145,6 +150,48 @@ Functions</h2></td></tr>
           <td>(</td>
           <td class="paramtype"><a class="el" href="structjmp__buf.html">jmp_buf</a></td>          <td class="paramname"><span class="paramname"><em>env</em></span></td><td>)</td>
           <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a828e0874b1f6fd1d9402fdca577bbb17" name="a828e0874b1f6fd1d9402fdca577bbb17"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a828e0874b1f6fd1d9402fdca577bbb17">&#9670;&#160;</a></span>siglongjmp()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="features_8h.html#afdc60192553b70b37149691b71022d5a">_Noreturn</a> void siglongjmp </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="structsigjmp__buf.html">sigjmp_buf</a></td>          <td class="paramname"><span class="paramname"><em>env</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>val</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a3202eb396cd2330f7da21b3e7a57015b" name="a3202eb396cd2330f7da21b3e7a57015b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3202eb396cd2330f7da21b3e7a57015b">&#9670;&#160;</a></span>sigsetjmp()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int sigsetjmp </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="structsigjmp__buf.html">sigjmp_buf</a></td>          <td class="paramname"><span class="paramname"><em>env</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>savemask</em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">

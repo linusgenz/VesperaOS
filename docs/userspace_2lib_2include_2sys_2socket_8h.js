@@ -1,7 +1,7 @@
 var userspace_2lib_2include_2sys_2socket_8h =
 [
-    [ "accept", "userspace_2lib_2include_2sys_2socket_8h.html#af4d2d137d4550b60a59c1970f77064a8", null ],
-    [ "accept4", "userspace_2lib_2include_2sys_2socket_8h.html#a8ab4e6a9f0be731e01a30af2d87180de", null ],
+    [ "accept", "userspace_2lib_2include_2sys_2socket_8h.html#a379802285db4e9fbfc8cb3e53c622cda", null ],
+    [ "accept4", "userspace_2lib_2include_2sys_2socket_8h.html#ac070b35d1a1d41f1bbdde95af1e5e5ce", null ],
     [ "bind", "userspace_2lib_2include_2sys_2socket_8h.html#a82199bcd81894331533a25f08e172480", null ],
     [ "connect", "userspace_2lib_2include_2sys_2socket_8h.html#acdfd99b6c59c833776412fbb0c539efb", null ],
     [ "getsockopt", "userspace_2lib_2include_2sys_2socket_8h.html#ab81d992040a0b29b4f9fd20a263ab1d0", null ],

@@ -91,6 +91,7 @@ var sysstd_8h =
     [ "sys_timerfd_create", "sysstd_8h.html#a000348f318c2e6e090a9f6a6298c3974", null ],
     [ "sys_timerfd_settime", "sysstd_8h.html#a3cc58d602011b02cc0100883d3724433", null ],
     [ "sys_umount", "sysstd_8h.html#a30033bb9d09fb019a2e16651914dbf5c", null ],
+    [ "sys_unit_info", "sysstd_8h.html#a0c7bc4cac4a92c82db78ca37c8e7c18d", null ],
     [ "sys_unit_spawn", "sysstd_8h.html#a9b44c312453927c07afe69dcc7b1f191", null ],
     [ "sys_unlink", "sysstd_8h.html#a7195de760b75f180c04c5a41dd5a5960", null ],
     [ "sys_vbus_emit", "sysstd_8h.html#ad42939cdf0da93a0968534992380f70b", null ],

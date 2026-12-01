@@ -21,7 +21,7 @@ var searchData=
   ['controller_5fbusy_5ftime_5fmin_18',['controller_busy_time_min',['../structsmart__nvme.html#a2b0e86418c4af2f2261d03ccbec2b0ca',1,'smart_nvme']]],
   ['cookie_19',['cookie',['../structFILE.html#a8754cebd89b5da821909066d21cd15ea',1,'FILE']]],
   ['cores_20',['cores',['../structcpu__info.html#a4c54b8c625779bdb55ab47d0b827a31c',1,'cpu_info']]],
-  ['count_21',['count',['../structpthread__barrier__t.html#a790d5a9f17047e91dee9caf1bd99482c',1,'pthread_barrier_t']]],
+  ['count_21',['count',['../structpthread__barrier__t.html#a790d5a9f17047e91dee9caf1bd99482c',1,'pthread_barrier_t::count'],['../structsem__t.html#a09a8a21f6641ca9c029e62f1fcd70098',1,'sem_t::count']]],
   ['count_5fhandles_22',['count_handles',['../structdrm__syncobj__wait.html#a6f74bef62474a973b2b7888df519265a',1,'drm_syncobj_wait::count_handles'],['../structdrm__syncobj__timeline__wait.html#aedc9e3a20c1a4ebe187b29353df6f688',1,'drm_syncobj_timeline_wait::count_handles'],['../structdrm__syncobj__array.html#a375b75009f9c87ebd10cff96cf23be5a',1,'drm_syncobj_array::count_handles'],['../structdrm__syncobj__timeline__array.html#aa543e17a1e2a451155e4381553dd12d3',1,'drm_syncobj_timeline_array::count_handles']]],
   ['cpu_5fcaching_23',['cpu_caching',['../structlucifer__gem__create.html#ac50ce2b51ae5456027a20d734b18fe97',1,'lucifer_gem_create']]],
   ['cpu_5fcount_24',['cpu_count',['../structcpu__usage__info.html#a77efef4f9c11db9aad0002f23d6f88b7',1,'cpu_usage_info']]],

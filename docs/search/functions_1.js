@@ -2,8 +2,8 @@ var searchData=
 [
   ['abort_0',['abort',['../stdlib_8h.html#a44ecd701acbb30c8fd00a40c5d353a5e',1,'stdlib.h']]],
   ['abs_1',['abs',['../stdlib_8h.html#a182ab0d37b2885d8da8f6364fb6d37ec',1,'stdlib.h']]],
-  ['accept_2',['accept',['../userspace_2lib_2include_2sys_2socket_8h.html#af4d2d137d4550b60a59c1970f77064a8',1,'socket.h']]],
-  ['accept4_3',['accept4',['../userspace_2lib_2include_2sys_2socket_8h.html#a8ab4e6a9f0be731e01a30af2d87180de',1,'socket.h']]],
+  ['accept_2',['accept',['../userspace_2lib_2include_2sys_2socket_8h.html#a379802285db4e9fbfc8cb3e53c622cda',1,'socket.h']]],
+  ['accept4_3',['accept4',['../userspace_2lib_2include_2sys_2socket_8h.html#ac070b35d1a1d41f1bbdde95af1e5e5ce',1,'socket.h']]],
   ['access_4',['access',['../unistd_8h.html#aeff22ad09b35eda92f6c5632300b05da',1,'unistd.h']]],
   ['acos_5',['acos',['../math_8h.html#a4e018ffc1d7fe364834c7f9fd81e1047',1,'math.h']]],
   ['acosf_6',['acosf',['../math_8h.html#a5b64bb7d2ff6b39787e548c48ff7801f',1,'math.h']]],
