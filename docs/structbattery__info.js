@@ -1,9 +1,9 @@
 var structbattery__info =
 [
-    [ "capacity_warning", "structbattery__info.html#ab3f680ef8edeeaa02b3db01ab2942516", null ],
-    [ "design_capacity", "structbattery__info.html#a21cf45f34203412a6a34e3f6d2bc5f56", null ],
-    [ "design_voltage", "structbattery__info.html#ae9331285f301331d820c0207bf8fb55a", null ],
-    [ "last_full_capacity", "structbattery__info.html#a3b049fbc1a102f12bbd9f7bb8dbfa18c", null ],
+    [ "capacity_warning", "structbattery__info.html#aa6d96cd0621c5d5848c9575a029dc6a3", null ],
+    [ "design_capacity", "structbattery__info.html#ac4a5696d695abd75a8fc8bab07856b59", null ],
+    [ "design_voltage", "structbattery__info.html#ae7efc3e6f5dbb96f9405eadf4746ea39", null ],
+    [ "last_full_capacity", "structbattery__info.html#a2ac9672931a24c71300ec44141f16ee5", null ],
     [ "model", "structbattery__info.html#a35d5da5a6100a14598601f292b2956b4", null ],
     [ "oem", "structbattery__info.html#a4656736fb802340b1f5189a7d22dfa3c", null ],
     [ "serial", "structbattery__info.html#a34155cd3ad340753b4dbada0beda39f8", null ],

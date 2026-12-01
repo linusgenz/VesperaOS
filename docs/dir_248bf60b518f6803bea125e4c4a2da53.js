@@ -28,6 +28,7 @@ var dir_248bf60b518f6803bea125e4c4a2da53 =
     [ "fnmatch.h", "fnmatch_8h.html", "fnmatch_8h" ],
     [ "futex.h", "userspace_2lib_2include_2futex_8h.html", "userspace_2lib_2include_2futex_8h" ],
     [ "glob.h", "glob_8h.html", "glob_8h" ],
+    [ "ifaddrs.h", "ifaddrs_8h.html", "ifaddrs_8h" ],
     [ "inttypes.h", "inttypes_8h.html", "inttypes_8h" ],
     [ "libgen.h", "libgen_8h.html", "libgen_8h" ],
     [ "limits.h", "userspace_2lib_2include_2limits_8h.html", "userspace_2lib_2include_2limits_8h" ],

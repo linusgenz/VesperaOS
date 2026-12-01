@@ -132,10 +132,14 @@ Typedefs</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
-<tr class="memitem:aec1e54556dca3bd701d44395d34818dd" id="r_aec1e54556dca3bd701d44395d34818dd"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aec1e54556dca3bd701d44395d34818dd">sscanf</a> (const char *str, const char *format,...)</td></tr>
-<tr class="memdesc:aec1e54556dca3bd701d44395d34818dd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Read formatted input from a null-terminated string.  <br /></td></tr>
-<tr class="memitem:afcbffe326e16df540ec298ab884c8dd0" id="r_afcbffe326e16df540ec298ab884c8dd0"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afcbffe326e16df540ec298ab884c8dd0">fscanf</a> (<a class="el" href="structFILE.html">FILE</a> *f, const char *format,...)</td></tr>
-<tr class="memdesc:afcbffe326e16df540ec298ab884c8dd0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Read formatted input from a file stream.  <br /></td></tr>
+<tr class="memitem:a64f00f77e0477f5b37b0be49d70de846" id="r_a64f00f77e0477f5b37b0be49d70de846"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a64f00f77e0477f5b37b0be49d70de846">sscanf</a> (const char *__restrict__ s, const char *__restrict__ format,...)</td></tr>
+<tr class="memdesc:a64f00f77e0477f5b37b0be49d70de846"><td class="mdescLeft">&#160;</td><td class="mdescRight">Read formatted input from a null-terminated string.  <br /></td></tr>
+<tr class="memitem:a3852c8a5749f9b3843985294bfa26ce9" id="r_a3852c8a5749f9b3843985294bfa26ce9"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3852c8a5749f9b3843985294bfa26ce9">vsscanf</a> (const char *__restrict__ s, const char *__restrict__ format, <a class="el" href="alltypes_8h.html#af53f622e3b6c080daeb167c1955d7ec1">va_list</a> arg)</td></tr>
+<tr class="memitem:acd526187c902b88635cfed2500700ccf" id="r_acd526187c902b88635cfed2500700ccf"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acd526187c902b88635cfed2500700ccf">fscanf</a> (<a class="el" href="structFILE.html">FILE</a> *__restrict__ f, const char *__restrict__ format,...)</td></tr>
+<tr class="memdesc:acd526187c902b88635cfed2500700ccf"><td class="mdescLeft">&#160;</td><td class="mdescRight">Read formatted input from a file stream.  <br /></td></tr>
+<tr class="memitem:a6aa17f544153d9e556136af637c3220a" id="r_a6aa17f544153d9e556136af637c3220a"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6aa17f544153d9e556136af637c3220a">vfscanf</a> (<a class="el" href="structFILE.html">FILE</a> *__restrict__ f, const char *__restrict__ format, <a class="el" href="alltypes_8h.html#af53f622e3b6c080daeb167c1955d7ec1">va_list</a> arg)</td></tr>
+<tr class="memitem:a21bbec8c985a7954aebd82b38d52b622" id="r_a21bbec8c985a7954aebd82b38d52b622"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a21bbec8c985a7954aebd82b38d52b622">scanf</a> (const char *__restrict__ format,...)</td></tr>
+<tr class="memitem:ac7c3d20e8397fc139898332141cba468" id="r_ac7c3d20e8397fc139898332141cba468"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac7c3d20e8397fc139898332141cba468">vscanf</a> (const char *__restrict__ format, <a class="el" href="alltypes_8h.html#af53f622e3b6c080daeb167c1955d7ec1">va_list</a> arg)</td></tr>
 <tr class="memitem:af4de2514b7778805db3815e8dd6cf09a" id="r_af4de2514b7778805db3815e8dd6cf09a"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af4de2514b7778805db3815e8dd6cf09a">putchar</a> (int c)</td></tr>
 <tr class="memdesc:af4de2514b7778805db3815e8dd6cf09a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Write a single character to stdout.  <br /></td></tr>
 <tr class="memitem:ad41876f99f190c7488e64ef39c50a23f" id="r_ad41876f99f190c7488e64ef39c50a23f"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad41876f99f190c7488e64ef39c50a23f">puts</a> (const char *s)</td></tr>
@@ -198,7 +202,7 @@ Functions</h2></td></tr>
 <tr class="memdesc:a9663f11c16facdf9ccfc5a3b2b642340"><td class="mdescLeft">&#160;</td><td class="mdescRight">Close a directory handle.  <br /></td></tr>
 <tr class="memitem:a631b869910d96ac4b9103a0f4200ee18" id="r_a631b869910d96ac4b9103a0f4200ee18"><td class="memItemLeft" align="right" valign="top"><a class="el" href="alltypes_8h.html#aa9e017f700fef59e03bf6d5bc2e59a7e">ssize_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a631b869910d96ac4b9103a0f4200ee18">vreaddir</a> (<a class="el" href="stdlib_8h.html#a05c816d0e8245ff3a980866c04470d0d">DIR_HANDLE</a> handle, <a class="el" href="include_2uapi_2vespera_2dirent_8h.html#a6673e8f64ca9ebd7e26e6289dca06e87">dirent_t</a> *entry)</td></tr>
 <tr class="memdesc:a631b869910d96ac4b9103a0f4200ee18"><td class="mdescLeft">&#160;</td><td class="mdescRight">Read a directory entry.  <br /></td></tr>
-<tr class="memitem:a5dfb19177899f3e9b1d33e0bd3603b2a" id="r_a5dfb19177899f3e9b1d33e0bd3603b2a"><td class="memItemLeft" align="right" valign="top"><a class="el" href="stdlib_8h.html#a2dbf9050303df6c7facc0c5faed80d11">FILE_HANDLE</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5dfb19177899f3e9b1d33e0bd3603b2a">vopen</a> (const char *path, int <a class="el" href="ioctl__smart_8h.html#a687c73b55452210faa467db4d365a3ee">flags</a>)</td></tr>
+<tr class="memitem:a5dfb19177899f3e9b1d33e0bd3603b2a" id="r_a5dfb19177899f3e9b1d33e0bd3603b2a"><td class="memItemLeft" align="right" valign="top"><a class="el" href="stdlib_8h.html#a2dbf9050303df6c7facc0c5faed80d11">FILE_HANDLE</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5dfb19177899f3e9b1d33e0bd3603b2a">vopen</a> (const char *path, int <a class="el" href="ioctl__smart_8h.html#a1e87af3c18a2fd36c61faf89949bdc3f">flags</a>)</td></tr>
 <tr class="memdesc:a5dfb19177899f3e9b1d33e0bd3603b2a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Open a resource (generic handle).  <br /></td></tr>
 <tr class="memitem:a076357731627cd82688cf7d39191fd35" id="r_a076357731627cd82688cf7d39191fd35"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a076357731627cd82688cf7d39191fd35">vclose</a> (<a class="el" href="stdlib_8h.html#a2dbf9050303df6c7facc0c5faed80d11">FILE_HANDLE</a> handle)</td></tr>
 <tr class="memdesc:a076357731627cd82688cf7d39191fd35"><td class="mdescLeft">&#160;</td><td class="mdescRight">Close a generic handle.  <br /></td></tr>
@@ -1166,8 +1170,8 @@ Variables</h2></td></tr>
 
 </div>
 </div>
-<a id="afcbffe326e16df540ec298ab884c8dd0" name="afcbffe326e16df540ec298ab884c8dd0"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#afcbffe326e16df540ec298ab884c8dd0">&#9670;&#160;</a></span>fscanf()</h2>
+<a id="acd526187c902b88635cfed2500700ccf" name="acd526187c902b88635cfed2500700ccf"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#acd526187c902b88635cfed2500700ccf">&#9670;&#160;</a></span>fscanf()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1175,12 +1179,12 @@ Variables</h2></td></tr>
         <tr>
           <td class="memname">int fscanf </td>
           <td>(</td>
-          <td class="paramtype"><a class="el" href="structFILE.html">FILE</a> *</td>          <td class="paramname"><span class="paramname"><em>f</em></span>, </td>
+          <td class="paramtype"><a class="el" href="structFILE.html">FILE</a> *__restrict__</td>          <td class="paramname"><span class="paramname"><em>f</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const char *</td>          <td class="paramname"><span class="paramname"><em>format</em></span>, </td>
+          <td class="paramtype">const char *__restrict__</td>          <td class="paramname"><span class="paramname"><em>format</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -1200,7 +1204,7 @@ Variables</h2></td></tr>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Number of input items successfully matched and assigned, or <code>-1</code> on failure/EOF.</dd></dl>
-<dl class="section see"><dt>See also</dt><dd><a class="el" href="#aec1e54556dca3bd701d44395d34818dd" title="Read formatted input from a null-terminated string.">sscanf()</a> </dd>
+<dl class="section see"><dt>See also</dt><dd><a class="el" href="#a64f00f77e0477f5b37b0be49d70de846" title="Read formatted input from a null-terminated string.">sscanf()</a> </dd>
 <dd>
 <a class="el" href="#a2c4fad5f95f4c5242c3ea25d791df6e5" title="Read a single character from a file stream.">fgetc()</a> </dd></dl>
 
@@ -1614,6 +1618,27 @@ Variables</h2></td></tr>
 
 </div>
 </div>
+<a id="a21bbec8c985a7954aebd82b38d52b622" name="a21bbec8c985a7954aebd82b38d52b622"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a21bbec8c985a7954aebd82b38d52b622">&#9670;&#160;</a></span>scanf()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int scanf </td>
+          <td>(</td>
+          <td class="paramtype">const char *__restrict__</td>          <td class="paramname"><span class="paramname"><em>format</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>...</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a3b98887be482361fc5704cd98aabd094" name="a3b98887be482361fc5704cd98aabd094"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a3b98887be482361fc5704cd98aabd094">&#9670;&#160;</a></span>setvbuf()</h2>
 
@@ -1730,8 +1755,8 @@ Variables</h2></td></tr>
 
 </div>
 </div>
-<a id="aec1e54556dca3bd701d44395d34818dd" name="aec1e54556dca3bd701d44395d34818dd"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aec1e54556dca3bd701d44395d34818dd">&#9670;&#160;</a></span>sscanf()</h2>
+<a id="a64f00f77e0477f5b37b0be49d70de846" name="a64f00f77e0477f5b37b0be49d70de846"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a64f00f77e0477f5b37b0be49d70de846">&#9670;&#160;</a></span>sscanf()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1739,12 +1764,12 @@ Variables</h2></td></tr>
         <tr>
           <td class="memname">int sscanf </td>
           <td>(</td>
-          <td class="paramtype">const char *</td>          <td class="paramname"><span class="paramname"><em>str</em></span>, </td>
+          <td class="paramtype">const char *__restrict__</td>          <td class="paramname"><span class="paramname"><em>s</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const char *</td>          <td class="paramname"><span class="paramname"><em>format</em></span>, </td>
+          <td class="paramtype">const char *__restrict__</td>          <td class="paramname"><span class="paramname"><em>format</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -1764,7 +1789,7 @@ Variables</h2></td></tr>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Number of input items successfully matched and assigned, or <code>-1</code> on failure.</dd></dl>
-<dl class="section see"><dt>See also</dt><dd><a class="el" href="#afcbffe326e16df540ec298ab884c8dd0" title="Read formatted input from a file stream.">fscanf()</a> </dd>
+<dl class="section see"><dt>See also</dt><dd><a class="el" href="#acd526187c902b88635cfed2500700ccf" title="Read formatted input from a file stream.">fscanf()</a> </dd>
 <dd>
 <a class="el" href="#a55f3d956bb2ba20b5059e9e25484a47f" title="Formatted output to stdout.">printf()</a> </dd></dl>
 
@@ -1980,6 +2005,32 @@ Variables</h2></td></tr>
 
 </div>
 </div>
+<a id="a6aa17f544153d9e556136af637c3220a" name="a6aa17f544153d9e556136af637c3220a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6aa17f544153d9e556136af637c3220a">&#9670;&#160;</a></span>vfscanf()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int vfscanf </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="structFILE.html">FILE</a> *__restrict__</td>          <td class="paramname"><span class="paramname"><em>f</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const char *__restrict__</td>          <td class="paramname"><span class="paramname"><em>format</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="alltypes_8h.html#af53f622e3b6c080daeb167c1955d7ec1">va_list</a></td>          <td class="paramname"><span class="paramname"><em>arg</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a5dfb19177899f3e9b1d33e0bd3603b2a" name="a5dfb19177899f3e9b1d33e0bd3603b2a"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a5dfb19177899f3e9b1d33e0bd3603b2a">&#9670;&#160;</a></span>vopen()</h2>
 
@@ -2155,6 +2206,27 @@ Variables</h2></td></tr>
 
 </div>
 </div>
+<a id="ac7c3d20e8397fc139898332141cba468" name="ac7c3d20e8397fc139898332141cba468"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac7c3d20e8397fc139898332141cba468">&#9670;&#160;</a></span>vscanf()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int vscanf </td>
+          <td>(</td>
+          <td class="paramtype">const char *__restrict__</td>          <td class="paramname"><span class="paramname"><em>format</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="alltypes_8h.html#af53f622e3b6c080daeb167c1955d7ec1">va_list</a></td>          <td class="paramname"><span class="paramname"><em>arg</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a65926e55e94f64697275e8a0bc3760bb" name="a65926e55e94f64697275e8a0bc3760bb"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a65926e55e94f64697275e8a0bc3760bb">&#9670;&#160;</a></span>vsnprintf()</h2>
 
@@ -2219,6 +2291,32 @@ Variables</h2></td></tr>
           <td class="paramkey"></td>
           <td></td>
           <td class="paramtype"><a class="el" href="alltypes_8h.html#af53f622e3b6c080daeb167c1955d7ec1">va_list</a></td>          <td class="paramname"><span class="paramname"><em>args</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a3852c8a5749f9b3843985294bfa26ce9" name="a3852c8a5749f9b3843985294bfa26ce9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3852c8a5749f9b3843985294bfa26ce9">&#9670;&#160;</a></span>vsscanf()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int vsscanf </td>
+          <td>(</td>
+          <td class="paramtype">const char *__restrict__</td>          <td class="paramname"><span class="paramname"><em>s</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const char *__restrict__</td>          <td class="paramname"><span class="paramname"><em>format</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="alltypes_8h.html#af53f622e3b6c080daeb167c1955d7ec1">va_list</a></td>          <td class="paramname"><span class="paramname"><em>arg</em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">

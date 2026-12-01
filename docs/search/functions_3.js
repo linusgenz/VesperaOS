@@ -42,5 +42,7 @@ var searchData=
   ['cosl_39',['cosl',['../math_8h.html#aa36f72ba7da5167b4784b442c1d2fd97',1,'math.h']]],
   ['creat_40',['creat',['../userspace_2lib_2include_2fcntl_8h.html#a6a6f985cc61227f641f7cc75927b06fc',1,'creat(const char *path):&#160;fcntl.h'],['../stdio_8h.html#a6a6f985cc61227f641f7cc75927b06fc',1,'creat(const char *path):&#160;stdio.h']]],
   ['create_41',['create',['../stdio_8h.html#a0ca90f87a0b0045c83be0a7d9b252896',1,'stdio.h']]],
-  ['crep_5ffb_5fsize_42',['crep_fb_size',['../crepusculum__protocol_8h.html#ad9ec03cfa631f635869beb717396fb49',1,'crepusculum_protocol.h']]]
+  ['crep_5ffb_5fsize_42',['crep_fb_size',['../crepusculum__protocol_8h.html#ad9ec03cfa631f635869beb717396fb49',1,'crepusculum_protocol.h']]],
+  ['ctime_43',['ctime',['../userspace_2lib_2include_2time_8h.html#abca8b84f08203f72965378e8d58a2c51',1,'time.h']]],
+  ['ctime_5fr_44',['ctime_r',['../userspace_2lib_2include_2time_8h.html#a5b83b1d0de55a4e204af8fe3d6fd628e',1,'time.h']]]
 ];

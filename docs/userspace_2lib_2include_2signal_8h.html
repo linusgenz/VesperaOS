@@ -105,6 +105,7 @@ Macros</h2></td></tr>
 <tr class="memitem:a4c9c5284f8c8d146bd7a93d25017fc62" id="r_a4c9c5284f8c8d146bd7a93d25017fc62"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4c9c5284f8c8d146bd7a93d25017fc62">SIGILL</a>&#160;&#160;&#160;4   /* Illegal instruction                               */</td></tr>
 <tr class="memitem:aa2beb906ab1b46676e63823f4e773c38" id="r_aa2beb906ab1b46676e63823f4e773c38"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa2beb906ab1b46676e63823f4e773c38">SIGTRAP</a>&#160;&#160;&#160;5   /* Trace/breakpoint (reserved)                       */</td></tr>
 <tr class="memitem:aa86c630133e5b5174ac970227b273446" id="r_aa86c630133e5b5174ac970227b273446"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa86c630133e5b5174ac970227b273446">SIGABRT</a>&#160;&#160;&#160;6   /* Abort (reserved)                                  */</td></tr>
+<tr class="memitem:ab12271d5e5911f8a85dc7c3f0e2364c7" id="r_ab12271d5e5911f8a85dc7c3f0e2364c7"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab12271d5e5911f8a85dc7c3f0e2364c7">SIGIOT</a>&#160;&#160;&#160;<a class="el" href="#aa86c630133e5b5174ac970227b273446">SIGABRT</a> /* IOT trap (4.2 BSD, alias for <a class="el" href="#aa86c630133e5b5174ac970227b273446">SIGABRT</a>)         */</td></tr>
 <tr class="memitem:aead3d488474201acf18c4b63d91edc3c" id="r_aead3d488474201acf18c4b63d91edc3c"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aead3d488474201acf18c4b63d91edc3c">SIGBUS</a>&#160;&#160;&#160;7   /* Bus error                                         */</td></tr>
 <tr class="memitem:a7fbba29aec3e4a8daae12935299df92d" id="r_a7fbba29aec3e4a8daae12935299df92d"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7fbba29aec3e4a8daae12935299df92d">SIGFPE</a>&#160;&#160;&#160;8   /* Floating-point exception                          */</td></tr>
 <tr class="memitem:addd8dcd406ce514ab3b4f576a5343d42" id="r_addd8dcd406ce514ab3b4f576a5343d42"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#addd8dcd406ce514ab3b4f576a5343d42">SIGKILL</a>&#160;&#160;&#160;9   /* Kill (cannot be caught)                           */</td></tr>
@@ -114,12 +115,24 @@ Macros</h2></td></tr>
 <tr class="memitem:a57e9c8c5fa13bf86bc779a9f6f408b7c" id="r_a57e9c8c5fa13bf86bc779a9f6f408b7c"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a57e9c8c5fa13bf86bc779a9f6f408b7c">SIGPIPE</a>&#160;&#160;&#160;13  /* Broken <a class="el" href="unistd_8h.html#aa9164ba18a8c801ed4adf42ce9247ef9">pipe</a>                                       */</td></tr>
 <tr class="memitem:aa6946723c6b7a86ec3c33caaf832840b" id="r_aa6946723c6b7a86ec3c33caaf832840b"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa6946723c6b7a86ec3c33caaf832840b">SIGALRM</a>&#160;&#160;&#160;14  /* Alarm <a class="el" href="userspace_2lib_2include_2time_8h.html#ade863cfcca9ee19f20ca95796f8ddc1e">clock</a>                                       */</td></tr>
 <tr class="memitem:a682182a5e5f38fd61f4311501e9dac5d" id="r_a682182a5e5f38fd61f4311501e9dac5d"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a682182a5e5f38fd61f4311501e9dac5d">SIGTERM</a>&#160;&#160;&#160;15  /* Termination <a class="el" href="#a19103eb697d9a373dba3b285da607263">signal</a>                                */</td></tr>
+<tr class="memitem:a03612fcda4ab9671dfa7051e7b666fb6" id="r_a03612fcda4ab9671dfa7051e7b666fb6"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a03612fcda4ab9671dfa7051e7b666fb6">SIGSTKFLT</a>&#160;&#160;&#160;16  /* Stack fault (reserved)                            */</td></tr>
 <tr class="memitem:a0e63521a64cc8bc2b91d36a87d32c9f8" id="r_a0e63521a64cc8bc2b91d36a87d32c9f8"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0e63521a64cc8bc2b91d36a87d32c9f8">SIGCHLD</a>&#160;&#160;&#160;17  /* Child process exited                              */</td></tr>
+<tr class="memitem:a3d4973bb9e3b358d11a7592c127b7ec3" id="r_a3d4973bb9e3b358d11a7592c127b7ec3"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3d4973bb9e3b358d11a7592c127b7ec3">SIGCLD</a>&#160;&#160;&#160;<a class="el" href="#a0e63521a64cc8bc2b91d36a87d32c9f8">SIGCHLD</a> /* Same as <a class="el" href="#a0e63521a64cc8bc2b91d36a87d32c9f8">SIGCHLD</a> (System V)                    */</td></tr>
 <tr class="memitem:a024f43063003e753afc6cca1acd6e104" id="r_a024f43063003e753afc6cca1acd6e104"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a024f43063003e753afc6cca1acd6e104">SIGCONT</a>&#160;&#160;&#160;18  /* Continue stopped process                          */</td></tr>
+<tr class="memitem:a069e358bc9a864b7dc4fed2440eda14c" id="r_a069e358bc9a864b7dc4fed2440eda14c"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a069e358bc9a864b7dc4fed2440eda14c">SIGSTOP</a>&#160;&#160;&#160;19  /* Stop, unblockable (reserved)                      */</td></tr>
 <tr class="memitem:abe65c086e01f0d286b7a785a7e3cdd1a" id="r_abe65c086e01f0d286b7a785a7e3cdd1a"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abe65c086e01f0d286b7a785a7e3cdd1a">SIGTSTP</a>&#160;&#160;&#160;20  /* Stop from terminal (Ctrl-Z, can be caught)        */</td></tr>
 <tr class="memitem:a2c146e34a6b5a78dfba41cded3331181" id="r_a2c146e34a6b5a78dfba41cded3331181"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2c146e34a6b5a78dfba41cded3331181">SIGTTIN</a>&#160;&#160;&#160;21  /* Background <a class="el" href="unistd_8h.html#af32a16ad2dd9e48482f8f790db7dbbd2">read</a> from terminal (reserved)          */</td></tr>
 <tr class="memitem:a782864287613e2c5c030411fa9c5e9b1" id="r_a782864287613e2c5c030411fa9c5e9b1"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a782864287613e2c5c030411fa9c5e9b1">SIGTTOU</a>&#160;&#160;&#160;22  /* Background <a class="el" href="unistd_8h.html#abb39b21888372e95ad3e5c59b166f5c8">write</a> to terminal (reserved)           */</td></tr>
-<tr class="memitem:a8bacf9eb18fd539099c1bb4666c45d60" id="r_a8bacf9eb18fd539099c1bb4666c45d60"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8bacf9eb18fd539099c1bb4666c45d60">SIGSYS</a>&#160;&#160;&#160;31  /* Signal System Call                                */</td></tr>
+<tr class="memitem:ad9ff13149e36144a4ea28788948c34dd" id="r_ad9ff13149e36144a4ea28788948c34dd"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad9ff13149e36144a4ea28788948c34dd">SIGURG</a>&#160;&#160;&#160;23  /* Urgent condition on <a class="el" href="userspace_2lib_2include_2sys_2socket_8h.html#af4e0711877c45a41168ac677b0670ccd">socket</a> (reserved)             */</td></tr>
+<tr class="memitem:a7265cbba4972503c1c30a2e52a929874" id="r_a7265cbba4972503c1c30a2e52a929874"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7265cbba4972503c1c30a2e52a929874">SIGXCPU</a>&#160;&#160;&#160;24  /* CPU limit exceeded (reserved)                     */</td></tr>
+<tr class="memitem:a75440a7aa885a1052dfd3b4393fd9baa" id="r_a75440a7aa885a1052dfd3b4393fd9baa"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a75440a7aa885a1052dfd3b4393fd9baa">SIGXFSZ</a>&#160;&#160;&#160;25  /* File size limit exceeded (reserved)               */</td></tr>
+<tr class="memitem:a71403d2f5240e409e213060ea3301851" id="r_a71403d2f5240e409e213060ea3301851"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a71403d2f5240e409e213060ea3301851">SIGVTALRM</a>&#160;&#160;&#160;26  /* Virtual alarm <a class="el" href="userspace_2lib_2include_2time_8h.html#ade863cfcca9ee19f20ca95796f8ddc1e">clock</a> (reserved)                    */</td></tr>
+<tr class="memitem:ab6bd2a2ff7e58d45965ef257f96dfe65" id="r_ab6bd2a2ff7e58d45965ef257f96dfe65"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab6bd2a2ff7e58d45965ef257f96dfe65">SIGPROF</a>&#160;&#160;&#160;27  /* Profiling alarm <a class="el" href="userspace_2lib_2include_2time_8h.html#ade863cfcca9ee19f20ca95796f8ddc1e">clock</a> (reserved)                  */</td></tr>
+<tr class="memitem:a13ba0e7c4365813312eb4566907bce4f" id="r_a13ba0e7c4365813312eb4566907bce4f"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a13ba0e7c4365813312eb4566907bce4f">SIGWINCH</a>&#160;&#160;&#160;28  /* Window size change (reserved)                     */</td></tr>
+<tr class="memitem:a929c5eace94ce2e099c6fa732450ce86" id="r_a929c5eace94ce2e099c6fa732450ce86"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a929c5eace94ce2e099c6fa732450ce86">SIGIO</a>&#160;&#160;&#160;29  /* I/O now possible (reserved)                       */</td></tr>
+<tr class="memitem:a1614264a836d6a5642554775ef0134d0" id="r_a1614264a836d6a5642554775ef0134d0"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1614264a836d6a5642554775ef0134d0">SIGPOLL</a>&#160;&#160;&#160;<a class="el" href="#a929c5eace94ce2e099c6fa732450ce86">SIGIO</a> /* Pollable event occurred (System V)              */</td></tr>
+<tr class="memitem:a633dbd7dca7d839e6af0299bd4713f0a" id="r_a633dbd7dca7d839e6af0299bd4713f0a"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a633dbd7dca7d839e6af0299bd4713f0a">SIGPWR</a>&#160;&#160;&#160;30  /* Power failure restart (reserved)                  */</td></tr>
+<tr class="memitem:a8bacf9eb18fd539099c1bb4666c45d60" id="r_a8bacf9eb18fd539099c1bb4666c45d60"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8bacf9eb18fd539099c1bb4666c45d60">SIGSYS</a>&#160;&#160;&#160;31  /* Bad <a class="el" href="stdlib_8h.html#a5e43287e1dd4097af9094206a00d8806">system</a> call (reserved)                        */</td></tr>
 <tr class="memitem:ab83b88daaecc469d1edb90a527ab4a39" id="r_ab83b88daaecc469d1edb90a527ab4a39"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab83b88daaecc469d1edb90a527ab4a39">NSIG</a>&#160;&#160;&#160;32  /* Number of supported signals                       */</td></tr>
 <tr class="memitem:a3c330fbddd84bf34e65af370b11998d6" id="r_a3c330fbddd84bf34e65af370b11998d6"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3c330fbddd84bf34e65af370b11998d6">SIG_ERR</a>&#160;&#160;&#160;((void (*)(int))-1)  /* Error return from <a class="el" href="#a19103eb697d9a373dba3b285da607263">signal</a>()        */</td></tr>
 <tr class="memitem:a0d7738e964aaa862ce5b9a83e3246fff" id="r_a0d7738e964aaa862ce5b9a83e3246fff"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0d7738e964aaa862ce5b9a83e3246fff">sigemptyset</a>(s)</td></tr>
@@ -256,6 +269,20 @@ Variables</h2></td></tr>
 
 </div>
 </div>
+<a id="a3d4973bb9e3b358d11a7592c127b7ec3" name="a3d4973bb9e3b358d11a7592c127b7ec3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3d4973bb9e3b358d11a7592c127b7ec3">&#9670;&#160;</a></span>SIGCLD</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define SIGCLD&#160;&#160;&#160;<a class="el" href="#a0e63521a64cc8bc2b91d36a87d32c9f8">SIGCHLD</a> /* Same as <a class="el" href="#a0e63521a64cc8bc2b91d36a87d32c9f8">SIGCHLD</a> (System V)                    */</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a024f43063003e753afc6cca1acd6e104" name="a024f43063003e753afc6cca1acd6e104"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a024f43063003e753afc6cca1acd6e104">&#9670;&#160;</a></span>SIGCONT</h2>
 
@@ -384,6 +411,34 @@ Variables</h2></td></tr>
 
 </div>
 </div>
+<a id="a929c5eace94ce2e099c6fa732450ce86" name="a929c5eace94ce2e099c6fa732450ce86"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a929c5eace94ce2e099c6fa732450ce86">&#9670;&#160;</a></span>SIGIO</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define SIGIO&#160;&#160;&#160;29  /* I/O now possible (reserved)                       */</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ab12271d5e5911f8a85dc7c3f0e2364c7" name="ab12271d5e5911f8a85dc7c3f0e2364c7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab12271d5e5911f8a85dc7c3f0e2364c7">&#9670;&#160;</a></span>SIGIOT</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define SIGIOT&#160;&#160;&#160;<a class="el" href="#aa86c630133e5b5174ac970227b273446">SIGABRT</a> /* IOT trap (4.2 BSD, alias for <a class="el" href="#aa86c630133e5b5174ac970227b273446">SIGABRT</a>)         */</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a31b1a951ea99a5326ab6a9d321065d2e" name="a31b1a951ea99a5326ab6a9d321065d2e"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a31b1a951ea99a5326ab6a9d321065d2e">&#9670;&#160;</a></span>sigismember</h2>
 
@@ -434,6 +489,48 @@ Variables</h2></td></tr>
 
 </div>
 </div>
+<a id="a1614264a836d6a5642554775ef0134d0" name="a1614264a836d6a5642554775ef0134d0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1614264a836d6a5642554775ef0134d0">&#9670;&#160;</a></span>SIGPOLL</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define SIGPOLL&#160;&#160;&#160;<a class="el" href="#a929c5eace94ce2e099c6fa732450ce86">SIGIO</a> /* Pollable event occurred (System V)              */</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ab6bd2a2ff7e58d45965ef257f96dfe65" name="ab6bd2a2ff7e58d45965ef257f96dfe65"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab6bd2a2ff7e58d45965ef257f96dfe65">&#9670;&#160;</a></span>SIGPROF</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define SIGPROF&#160;&#160;&#160;27  /* Profiling alarm <a class="el" href="userspace_2lib_2include_2time_8h.html#ade863cfcca9ee19f20ca95796f8ddc1e">clock</a> (reserved)                  */</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a633dbd7dca7d839e6af0299bd4713f0a" name="a633dbd7dca7d839e6af0299bd4713f0a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a633dbd7dca7d839e6af0299bd4713f0a">&#9670;&#160;</a></span>SIGPWR</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define SIGPWR&#160;&#160;&#160;30  /* Power failure restart (reserved)                  */</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a62045b465be11891160d53c10861b16c" name="a62045b465be11891160d53c10861b16c"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a62045b465be11891160d53c10861b16c">&#9670;&#160;</a></span>SIGQUIT</h2>
 
@@ -462,6 +559,34 @@ Variables</h2></td></tr>
 
 </div>
 </div>
+<a id="a03612fcda4ab9671dfa7051e7b666fb6" name="a03612fcda4ab9671dfa7051e7b666fb6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a03612fcda4ab9671dfa7051e7b666fb6">&#9670;&#160;</a></span>SIGSTKFLT</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define SIGSTKFLT&#160;&#160;&#160;16  /* Stack fault (reserved)                            */</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a069e358bc9a864b7dc4fed2440eda14c" name="a069e358bc9a864b7dc4fed2440eda14c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a069e358bc9a864b7dc4fed2440eda14c">&#9670;&#160;</a></span>SIGSTOP</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define SIGSTOP&#160;&#160;&#160;19  /* Stop, unblockable (reserved)                      */</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a8bacf9eb18fd539099c1bb4666c45d60" name="a8bacf9eb18fd539099c1bb4666c45d60"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a8bacf9eb18fd539099c1bb4666c45d60">&#9670;&#160;</a></span>SIGSYS</h2>
 
@@ -469,7 +594,7 @@ Variables</h2></td></tr>
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">#define SIGSYS&#160;&#160;&#160;31  /* Signal System Call                                */</td>
+          <td class="memname">#define SIGSYS&#160;&#160;&#160;31  /* Bad <a class="el" href="stdlib_8h.html#a5e43287e1dd4097af9094206a00d8806">system</a> call (reserved)                        */</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -546,6 +671,20 @@ Variables</h2></td></tr>
 
 </div>
 </div>
+<a id="ad9ff13149e36144a4ea28788948c34dd" name="ad9ff13149e36144a4ea28788948c34dd"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad9ff13149e36144a4ea28788948c34dd">&#9670;&#160;</a></span>SIGURG</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define SIGURG&#160;&#160;&#160;23  /* Urgent condition on <a class="el" href="userspace_2lib_2include_2sys_2socket_8h.html#af4e0711877c45a41168ac677b0670ccd">socket</a> (reserved)             */</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a944a8250e34bfd7991123abd3436d8c0" name="a944a8250e34bfd7991123abd3436d8c0"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a944a8250e34bfd7991123abd3436d8c0">&#9670;&#160;</a></span>SIGUSR1</h2>
 
@@ -568,6 +707,62 @@ Variables</h2></td></tr>
       <table class="memname">
         <tr>
           <td class="memname">#define SIGUSR2&#160;&#160;&#160;12  /* User-defined <a class="el" href="#a19103eb697d9a373dba3b285da607263">signal</a> 2                             */</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a71403d2f5240e409e213060ea3301851" name="a71403d2f5240e409e213060ea3301851"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a71403d2f5240e409e213060ea3301851">&#9670;&#160;</a></span>SIGVTALRM</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define SIGVTALRM&#160;&#160;&#160;26  /* Virtual alarm <a class="el" href="userspace_2lib_2include_2time_8h.html#ade863cfcca9ee19f20ca95796f8ddc1e">clock</a> (reserved)                    */</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a13ba0e7c4365813312eb4566907bce4f" name="a13ba0e7c4365813312eb4566907bce4f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a13ba0e7c4365813312eb4566907bce4f">&#9670;&#160;</a></span>SIGWINCH</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define SIGWINCH&#160;&#160;&#160;28  /* Window size change (reserved)                     */</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a7265cbba4972503c1c30a2e52a929874" name="a7265cbba4972503c1c30a2e52a929874"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7265cbba4972503c1c30a2e52a929874">&#9670;&#160;</a></span>SIGXCPU</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define SIGXCPU&#160;&#160;&#160;24  /* CPU limit exceeded (reserved)                     */</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a75440a7aa885a1052dfd3b4393fd9baa" name="a75440a7aa885a1052dfd3b4393fd9baa"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a75440a7aa885a1052dfd3b4393fd9baa">&#9670;&#160;</a></span>SIGXFSZ</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define SIGXFSZ&#160;&#160;&#160;25  /* File size limit exceeded (reserved)               */</td>
         </tr>
       </table>
 </div><div class="memdoc">

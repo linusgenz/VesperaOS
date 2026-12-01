@@ -1,12 +1,12 @@
 var structvbus__battery =
 [
-    [ "_pad", "structvbus__battery.html#a3d5f3b1baa9e7325ebecb9dcc38ee447", null ],
-    [ "charging", "structvbus__battery.html#aeeef5e3629b6f4143880cc0dfab930a9", null ],
-    [ "critical", "structvbus__battery.html#a40ca3173dae209e763df9cd328d77dc9", null ],
-    [ "full_capacity_mwh", "structvbus__battery.html#a0a94efd86d4f38580cfdc1a8b6b9d37c", null ],
-    [ "index", "structvbus__battery.html#a6fd125675c82c4fe289698fee50f10d6", null ],
-    [ "percent", "structvbus__battery.html#a47cbbd21c0348907414b4d0f6fa0e14e", null ],
-    [ "present", "structvbus__battery.html#a52b532af60ee185b7e6d0b6ac2e08628", null ],
-    [ "rate_mw", "structvbus__battery.html#a48eb71bcd8af03a21577d8e13704c1d5", null ],
-    [ "remaining_mwh", "structvbus__battery.html#a1908bc97d00a056dca3290a96ffc0aa8", null ]
+    [ "_pad", "structvbus__battery.html#ab282e0f63fca68280c7ec0916cd3956c", null ],
+    [ "charging", "structvbus__battery.html#a00dde74c4468e6579efc19e542b0425e", null ],
+    [ "critical", "structvbus__battery.html#a82024c16cbd5bc7dd7cee9621f44ef56", null ],
+    [ "full_capacity_mwh", "structvbus__battery.html#aee518be622750de2d3cf8cb2f4439b27", null ],
+    [ "index", "structvbus__battery.html#ae077c323e85ae43e96c8936fc2f92b75", null ],
+    [ "percent", "structvbus__battery.html#ac9cae7c9046e84eaed252363f41b7311", null ],
+    [ "present", "structvbus__battery.html#a49a90b2299b743df067a6270d76f4ccf", null ],
+    [ "rate_mw", "structvbus__battery.html#ae244308c706f18a235cf822a1b08d3b1", null ],
+    [ "remaining_mwh", "structvbus__battery.html#a84af754f8e8205a4d639b5801ea34667", null ]
 ];

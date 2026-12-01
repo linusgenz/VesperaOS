@@ -1,11 +1,11 @@
 var structdrm__syncobj__timeline__wait =
 [
-    [ "count_handles", "structdrm__syncobj__timeline__wait.html#aedc9e3a20c1a4ebe187b29353df6f688", null ],
-    [ "deadline_nsec", "structdrm__syncobj__timeline__wait.html#aa733f79885b6c0fe436c798e78401356", null ],
-    [ "first_signaled", "structdrm__syncobj__timeline__wait.html#a787146b2ff3dd5bb62c8b018001d7ed0", null ],
-    [ "flags", "structdrm__syncobj__timeline__wait.html#afc0409e1149feabef52ed843f1caa934", null ],
-    [ "handles", "structdrm__syncobj__timeline__wait.html#ad2b27498f2b712a65216f0e44a1382fe", null ],
-    [ "pad", "structdrm__syncobj__timeline__wait.html#abade6eac0c7064be85d144c937c6adac", null ],
-    [ "points", "structdrm__syncobj__timeline__wait.html#aba8d6fd8c5edbe17ae6ca342ecdf7b7f", null ],
-    [ "timeout_nsec", "structdrm__syncobj__timeline__wait.html#a85d1e4f111008ee6963bc50252db2728", null ]
+    [ "count_handles", "structdrm__syncobj__timeline__wait.html#a02c670a82b44fe4b4aaab1ecb9804d5c", null ],
+    [ "deadline_nsec", "structdrm__syncobj__timeline__wait.html#a04dd3961e555642b4aa257a596572bc8", null ],
+    [ "first_signaled", "structdrm__syncobj__timeline__wait.html#a0d43ce7bc6c69ad7813da7d5af04b612", null ],
+    [ "flags", "structdrm__syncobj__timeline__wait.html#a168a809a790f9302d45b58e3baf1b415", null ],
+    [ "handles", "structdrm__syncobj__timeline__wait.html#aa19b755c38fa6962b8eaa0cd2ef50daa", null ],
+    [ "pad", "structdrm__syncobj__timeline__wait.html#a418142307ef5e9b9cb1345f9816d4868", null ],
+    [ "points", "structdrm__syncobj__timeline__wait.html#a8a30dca5cf186429632e5282c3e5e1a4", null ],
+    [ "timeout_nsec", "structdrm__syncobj__timeline__wait.html#af12979b27ce9a917be4dccf12c4adf3c", null ]
 ];

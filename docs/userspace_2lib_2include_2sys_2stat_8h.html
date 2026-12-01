@@ -103,6 +103,9 @@ Functions</h2></td></tr>
 <tr class="memitem:af33f7e02d6b1207d62997105df0d9b32" id="r_af33f7e02d6b1207d62997105df0d9b32"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af33f7e02d6b1207d62997105df0d9b32">stat</a> (const char *__restrict__ path, struct stat *__restrict__ buf)</td></tr>
 <tr class="memitem:a198a57e185e8a036ad06345623b84521" id="r_a198a57e185e8a036ad06345623b84521"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a198a57e185e8a036ad06345623b84521">fstat</a> (int fd, struct <a class="el" href="structstat.html">stat</a> *buf)</td></tr>
 <tr class="memitem:a7e3146ccba85636f297b73467b45f5f9" id="r_a7e3146ccba85636f297b73467b45f5f9"><td class="memItemLeft" align="right" valign="top">static int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7e3146ccba85636f297b73467b45f5f9">lstat</a> (const char *__restrict__ path, struct <a class="el" href="structstat.html">stat</a> *__restrict__ buf)</td></tr>
+<tr class="memitem:a55f07aed1fadee04e338faee8077f02b" id="r_a55f07aed1fadee04e338faee8077f02b"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a55f07aed1fadee04e338faee8077f02b">stat64</a> (const char *__restrict__ path, struct stat64 *__restrict__ buf)</td></tr>
+<tr class="memitem:a626576cbd5fb9e1d581d7edb6836c4ce" id="r_a626576cbd5fb9e1d581d7edb6836c4ce"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a626576cbd5fb9e1d581d7edb6836c4ce">fstat64</a> (int fd, struct <a class="el" href="structstat64.html">stat64</a> *buf)</td></tr>
+<tr class="memitem:a8b8f53fcec229413d1b9ad49adfad462" id="r_a8b8f53fcec229413d1b9ad49adfad462"><td class="memItemLeft" align="right" valign="top">static int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8b8f53fcec229413d1b9ad49adfad462">lstat64</a> (const char *__restrict__ path, struct <a class="el" href="structstat64.html">stat64</a> *__restrict__ buf)</td></tr>
 <tr class="memitem:aee98bbe743c2d14dbaa67f01c3fb9ed5" id="r_aee98bbe743c2d14dbaa67f01c3fb9ed5"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aee98bbe743c2d14dbaa67f01c3fb9ed5">mkdir</a> (const char *pathname, <a class="el" href="alltypes_8h.html#a4509add91f8e7bf695ce1c157da37527">mode_t</a> mode)</td></tr>
 <tr class="memdesc:aee98bbe743c2d14dbaa67f01c3fb9ed5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Create a new directory.  <br /></td></tr>
 <tr class="memitem:ae92589973c691560ce2a6a97043872cf" id="r_ae92589973c691560ce2a6a97043872cf"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae92589973c691560ce2a6a97043872cf">mknod</a> (const char *pathname, <a class="el" href="alltypes_8h.html#a4509add91f8e7bf695ce1c157da37527">mode_t</a> mode, <a class="el" href="include_2uapi_2vespera_2types_8h.html#a25ab4acd63db23ce8ebc580b48d6c32f">dev_t</a> dev)</td></tr>
@@ -150,6 +153,27 @@ Functions</h2></td></tr>
           <td class="paramkey"></td>
           <td></td>
           <td class="paramtype">struct <a class="el" href="structstat.html">stat</a> *</td>          <td class="paramname"><span class="paramname"><em>buf</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a626576cbd5fb9e1d581d7edb6836c4ce" name="a626576cbd5fb9e1d581d7edb6836c4ce"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a626576cbd5fb9e1d581d7edb6836c4ce">&#9670;&#160;</a></span>fstat64()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int fstat64 </td>
+          <td>(</td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>fd</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">struct <a class="el" href="structstat64.html">stat64</a> *</td>          <td class="paramname"><span class="paramname"><em>buf</em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -208,6 +232,35 @@ Functions</h2></td></tr>
           <td class="paramkey"></td>
           <td></td>
           <td class="paramtype">struct <a class="el" href="structstat.html">stat</a> *__restrict__</td>          <td class="paramname"><span class="paramname"><em>buf</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a8b8f53fcec229413d1b9ad49adfad462" name="a8b8f53fcec229413d1b9ad49adfad462"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8b8f53fcec229413d1b9ad49adfad462">&#9670;&#160;</a></span>lstat64()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">int lstat64 </td>
+          <td>(</td>
+          <td class="paramtype">const char *__restrict__</td>          <td class="paramname"><span class="paramname"><em>path</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">struct <a class="el" href="structstat64.html">stat64</a> *__restrict__</td>          <td class="paramname"><span class="paramname"><em>buf</em></span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -374,6 +427,27 @@ Functions</h2></td></tr>
           <td class="paramkey"></td>
           <td></td>
           <td class="paramtype">struct stat *__restrict__</td>          <td class="paramname"><span class="paramname"><em>buf</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a55f07aed1fadee04e338faee8077f02b" name="a55f07aed1fadee04e338faee8077f02b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a55f07aed1fadee04e338faee8077f02b">&#9670;&#160;</a></span>stat64()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int stat64 </td>
+          <td>(</td>
+          <td class="paramtype">const char *__restrict__</td>          <td class="paramname"><span class="paramname"><em>path</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">struct stat64 *__restrict__</td>          <td class="paramname"><span class="paramname"><em>buf</em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">

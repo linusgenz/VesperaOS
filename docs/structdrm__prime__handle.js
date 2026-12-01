@@ -1,6 +1,6 @@
 var structdrm__prime__handle =
 [
-    [ "fd", "structdrm__prime__handle.html#aad2b55beca219ec1cdaecd0bc7cdb8a7", null ],
-    [ "flags", "structdrm__prime__handle.html#ae62714fe5f5d42974f9b58501087a94d", null ],
-    [ "handle", "structdrm__prime__handle.html#a0c8eb8ebe7eb4d9178dfbf92c5d76f64", null ]
+    [ "fd", "structdrm__prime__handle.html#a4f5f1e3052ed0870739dbbb60310c8ad", null ],
+    [ "flags", "structdrm__prime__handle.html#ab8682606c13d7e3fc62e63b88cccb2cf", null ],
+    [ "handle", "structdrm__prime__handle.html#a96915d1ee5099426cf0bd377f7ff8436", null ]
 ];

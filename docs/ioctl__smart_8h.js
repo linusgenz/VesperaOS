@@ -20,10 +20,10 @@ var ioctl__smart_8h =
       [ "SMART_DRIVER_ATA", "ioctl__smart_8h.html#abcc9e6bcf7ee2d9a509faf60a5087a44acbf78631e633f01a414fd9b7e3a47730", null ]
     ] ],
     [ "__attribute__", "ioctl__smart_8h.html#a196cda52d434f758bfedffcc33b442ab", null ],
-    [ "current", "ioctl__smart_8h.html#aad208c2841c850a17d4907aecc675ebc", null ],
-    [ "flags", "ioctl__smart_8h.html#a687c73b55452210faa467db4d365a3ee", null ],
-    [ "id", "ioctl__smart_8h.html#a06b0c1fe0b3340c9767270a44106fff3", null ],
-    [ "raw", "ioctl__smart_8h.html#abe325f0467b3b798739b62c4246019cc", null ],
-    [ "threshold", "ioctl__smart_8h.html#adf2aa66759fbad0b6b6a1f6d355bbbfa", null ],
-    [ "worst", "ioctl__smart_8h.html#a08037e0ec1e487b545f67c117edb390f", null ]
+    [ "current", "ioctl__smart_8h.html#a50f63c1ee4d6aebea66e795845c5aba5", null ],
+    [ "flags", "ioctl__smart_8h.html#a1e87af3c18a2fd36c61faf89949bdc3f", null ],
+    [ "id", "ioctl__smart_8h.html#a1e6927fa1486224044e568f9c370519b", null ],
+    [ "raw", "ioctl__smart_8h.html#aa3869a4a70ea287ada657e07773d4616", null ],
+    [ "threshold", "ioctl__smart_8h.html#acebd8775c10986a082360135a65f7efe", null ],
+    [ "worst", "ioctl__smart_8h.html#a1121d5508956225f27afbf267574f810", null ]
 ];

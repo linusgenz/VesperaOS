@@ -34,6 +34,7 @@ var stdlib_8h =
     [ "qsort", "stdlib_8h.html#a9a3f08ab3e633d7ba74925aeb907ba53", null ],
     [ "rand", "stdlib_8h.html#ae23144bcbb8e3742b00eb687c36654d1", null ],
     [ "realloc", "stdlib_8h.html#a0f723f009d0b6f246530cbbac3ec1dd4", null ],
+    [ "realpath", "stdlib_8h.html#ad82b2a152ab6ae39632e760c186a827a", null ],
     [ "setenv", "stdlib_8h.html#a1c8b16a3abcb4dc450a0a62b42c554dd", null ],
     [ "srand", "stdlib_8h.html#a83a727cc697aea22e24cad5f39198dd2", null ],
     [ "strtod", "stdlib_8h.html#ab017280f95ea769b9422688105f02653", null ],

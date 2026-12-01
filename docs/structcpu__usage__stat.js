@@ -1,7 +1,7 @@
 var structcpu__usage__stat =
 [
-    [ "cpu_id", "structcpu__usage__stat.html#aa6c2624fa06ce58cc9efc5e7358e7720", null ],
-    [ "idle_cycles", "structcpu__usage__stat.html#a93cbceecc8a138b99525c48988b88db0", null ],
-    [ "total_cycles", "structcpu__usage__stat.html#ac670c44a2835318aaac2025e8702165a", null ],
-    [ "usage_percent", "structcpu__usage__stat.html#aafb9ce588b00be8978b707ce164728eb", null ]
+    [ "cpu_id", "structcpu__usage__stat.html#ab5ca4273330b09bc55848819c49228c8", null ],
+    [ "idle_cycles", "structcpu__usage__stat.html#ae3290a11f48262dbdf494f9603d9b8b1", null ],
+    [ "total_cycles", "structcpu__usage__stat.html#a748767b31a7b279128f92c05a3e9be83", null ],
+    [ "usage_percent", "structcpu__usage__stat.html#a2d74b20722cbfd9cee904faf303b0e8b", null ]
 ];

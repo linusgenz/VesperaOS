@@ -97,80 +97,80 @@ $(function(){initNavTree('structdrm__syncobj__eventfd.html','','structdrm__synco
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
-<tr class="memitem:a731dbba763858d2c6d6baa5b506d15fa" id="r_a731dbba763858d2c6d6baa5b506d15fa"><td class="memItemLeft" align="right" valign="top"><a class="el" href="tmp_8h.html#a10e94b422ef0c20dcdec20d31a1f5049">u32</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a731dbba763858d2c6d6baa5b506d15fa">handle</a></td></tr>
-<tr class="memitem:a363f77fedb1c6856584511d2b9b9f592" id="r_a363f77fedb1c6856584511d2b9b9f592"><td class="memItemLeft" align="right" valign="top"><a class="el" href="tmp_8h.html#a10e94b422ef0c20dcdec20d31a1f5049">u32</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a363f77fedb1c6856584511d2b9b9f592">flags</a></td></tr>
-<tr class="memitem:ad661236059f4cf70536bdb166b013dd1" id="r_ad661236059f4cf70536bdb166b013dd1"><td class="memItemLeft" align="right" valign="top"><a class="el" href="tmp_8h.html#ad758b7a5c3f18ed79d2fcd23d9f16357">u64</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad661236059f4cf70536bdb166b013dd1">point</a></td></tr>
-<tr class="memitem:af9f533cd0a003c0c6d5e54defc541ebb" id="r_af9f533cd0a003c0c6d5e54defc541ebb"><td class="memItemLeft" align="right" valign="top"><a class="el" href="tmp_8h.html#a9e3ad5f8e752f01d926ce122d5a5285e">i32</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af9f533cd0a003c0c6d5e54defc541ebb">fd</a></td></tr>
-<tr class="memitem:ab82ddc16f56ada5eb317b3b43b669b46" id="r_ab82ddc16f56ada5eb317b3b43b669b46"><td class="memItemLeft" align="right" valign="top"><a class="el" href="tmp_8h.html#a10e94b422ef0c20dcdec20d31a1f5049">u32</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab82ddc16f56ada5eb317b3b43b669b46">pad</a></td></tr>
+<tr class="memitem:a57f105078cdc5892056e50d96cabb75c" id="r_a57f105078cdc5892056e50d96cabb75c"><td class="memItemLeft" align="right" valign="top"><a class="el" href="stdint_8h.html#a435d1572bf3f880d55459d9805097f62">uint32_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a57f105078cdc5892056e50d96cabb75c">handle</a></td></tr>
+<tr class="memitem:ab02509522b2391ac5b4bdaed852e7220" id="r_ab02509522b2391ac5b4bdaed852e7220"><td class="memItemLeft" align="right" valign="top"><a class="el" href="stdint_8h.html#a435d1572bf3f880d55459d9805097f62">uint32_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab02509522b2391ac5b4bdaed852e7220">flags</a></td></tr>
+<tr class="memitem:af79f50287567896b1a1ade46254df937" id="r_af79f50287567896b1a1ade46254df937"><td class="memItemLeft" align="right" valign="top"><a class="el" href="stdint_8h.html#aaa5d1cd013383c889537491c3cfd9aad">uint64_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af79f50287567896b1a1ade46254df937">point</a></td></tr>
+<tr class="memitem:a5c1ce6836681f84d06303a5bddd98a74" id="r_a5c1ce6836681f84d06303a5bddd98a74"><td class="memItemLeft" align="right" valign="top"><a class="el" href="stdint_8h.html#a32f2e37ee053cf2ce8ca28d1f74630e5">int32_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5c1ce6836681f84d06303a5bddd98a74">fd</a></td></tr>
+<tr class="memitem:a647e68230f4f00106467f3b48a1171ed" id="r_a647e68230f4f00106467f3b48a1171ed"><td class="memItemLeft" align="right" valign="top"><a class="el" href="stdint_8h.html#a435d1572bf3f880d55459d9805097f62">uint32_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a647e68230f4f00106467f3b48a1171ed">pad</a></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>struct <a class="el" href="structdrm__syncobj__eventfd.html">drm_syncobj_eventfd</a> @handle: syncobj handle. @flags: Zero to wait for the point to be signalled, or &amp;DRM_SYNCOBJ_WAIT_FLAGS_WAIT_AVAILABLE to wait for a fence to be available for the point. @point: syncobj timeline point (set to zero for binary syncobjs). @fd: Existing eventfd to sent events to. @pad: Must be zero.</p>
 <p>Register an eventfd to be signalled by a syncobj. The eventfd counter will be incremented by one. </p>
 </div><a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
-<a id="af9f533cd0a003c0c6d5e54defc541ebb" name="af9f533cd0a003c0c6d5e54defc541ebb"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#af9f533cd0a003c0c6d5e54defc541ebb">&#9670;&#160;</a></span>fd</h2>
+<a id="a5c1ce6836681f84d06303a5bddd98a74" name="a5c1ce6836681f84d06303a5bddd98a74"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5c1ce6836681f84d06303a5bddd98a74">&#9670;&#160;</a></span>fd</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="tmp_8h.html#a9e3ad5f8e752f01d926ce122d5a5285e">i32</a> drm_syncobj_eventfd::fd</td>
+          <td class="memname"><a class="el" href="stdint_8h.html#a32f2e37ee053cf2ce8ca28d1f74630e5">int32_t</a> drm_syncobj_eventfd::fd</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
 </div>
 </div>
-<a id="a363f77fedb1c6856584511d2b9b9f592" name="a363f77fedb1c6856584511d2b9b9f592"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a363f77fedb1c6856584511d2b9b9f592">&#9670;&#160;</a></span>flags</h2>
+<a id="ab02509522b2391ac5b4bdaed852e7220" name="ab02509522b2391ac5b4bdaed852e7220"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab02509522b2391ac5b4bdaed852e7220">&#9670;&#160;</a></span>flags</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="tmp_8h.html#a10e94b422ef0c20dcdec20d31a1f5049">u32</a> drm_syncobj_eventfd::flags</td>
+          <td class="memname"><a class="el" href="stdint_8h.html#a435d1572bf3f880d55459d9805097f62">uint32_t</a> drm_syncobj_eventfd::flags</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
 </div>
 </div>
-<a id="a731dbba763858d2c6d6baa5b506d15fa" name="a731dbba763858d2c6d6baa5b506d15fa"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a731dbba763858d2c6d6baa5b506d15fa">&#9670;&#160;</a></span>handle</h2>
+<a id="a57f105078cdc5892056e50d96cabb75c" name="a57f105078cdc5892056e50d96cabb75c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a57f105078cdc5892056e50d96cabb75c">&#9670;&#160;</a></span>handle</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="tmp_8h.html#a10e94b422ef0c20dcdec20d31a1f5049">u32</a> drm_syncobj_eventfd::handle</td>
+          <td class="memname"><a class="el" href="stdint_8h.html#a435d1572bf3f880d55459d9805097f62">uint32_t</a> drm_syncobj_eventfd::handle</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
 </div>
 </div>
-<a id="ab82ddc16f56ada5eb317b3b43b669b46" name="ab82ddc16f56ada5eb317b3b43b669b46"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ab82ddc16f56ada5eb317b3b43b669b46">&#9670;&#160;</a></span>pad</h2>
+<a id="a647e68230f4f00106467f3b48a1171ed" name="a647e68230f4f00106467f3b48a1171ed"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a647e68230f4f00106467f3b48a1171ed">&#9670;&#160;</a></span>pad</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="tmp_8h.html#a10e94b422ef0c20dcdec20d31a1f5049">u32</a> drm_syncobj_eventfd::pad</td>
+          <td class="memname"><a class="el" href="stdint_8h.html#a435d1572bf3f880d55459d9805097f62">uint32_t</a> drm_syncobj_eventfd::pad</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
 </div>
 </div>
-<a id="ad661236059f4cf70536bdb166b013dd1" name="ad661236059f4cf70536bdb166b013dd1"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ad661236059f4cf70536bdb166b013dd1">&#9670;&#160;</a></span>point</h2>
+<a id="af79f50287567896b1a1ade46254df937" name="af79f50287567896b1a1ade46254df937"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af79f50287567896b1a1ade46254df937">&#9670;&#160;</a></span>point</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="tmp_8h.html#ad758b7a5c3f18ed79d2fcd23d9f16357">u64</a> drm_syncobj_eventfd::point</td>
+          <td class="memname"><a class="el" href="stdint_8h.html#aaa5d1cd013383c889537491c3cfd9aad">uint64_t</a> drm_syncobj_eventfd::point</td>
         </tr>
       </table>
 </div><div class="memdoc">

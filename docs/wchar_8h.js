@@ -5,6 +5,7 @@ var wchar_8h =
     [ "wcschr", "wchar_8h.html#ac6ead98687966ae909a6fb01af553183", null ],
     [ "wcscmp", "wchar_8h.html#ab361438866831d03563fbb430c1514c5", null ],
     [ "wcscpy", "wchar_8h.html#a79dfa042809689b5192467b09d6be486", null ],
+    [ "wcsftime", "wchar_8h.html#a11e29da8def7f6d0b71cacc3064128a2", null ],
     [ "wcslen", "wchar_8h.html#ae41a8f32addba50cbb4187c0eb257f73", null ],
     [ "wcsncmp", "wchar_8h.html#a422e6bb262f249f2d71b6a2d77408038", null ],
     [ "wcsncpy", "wchar_8h.html#abfa3c32d6f89da0df683f437af671d78", null ],

@@ -115,7 +115,7 @@ Functions</h2></td></tr>
 <tr class="memdesc:af887d9123c9066c821f5ad8014dab534"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set CLOCK_REALTIME.  <br /></td></tr>
 <tr class="memitem:a8cd8e52a299d81cb4ab074de1e300f85" id="r_a8cd8e52a299d81cb4ab074de1e300f85"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8cd8e52a299d81cb4ab074de1e300f85">nanosleep</a> (const <a class="el" href="include_2uapi_2vespera_2time_8h.html#aa0b51754d79d4eac2b53e1c6ae364c43">timespec_t</a> *req, <a class="el" href="include_2uapi_2vespera_2time_8h.html#aa0b51754d79d4eac2b53e1c6ae364c43">timespec_t</a> *rem)</td></tr>
 <tr class="memdesc:a8cd8e52a299d81cb4ab074de1e300f85"><td class="mdescLeft">&#160;</td><td class="mdescRight">Suspend execution for at least *req time.  <br /></td></tr>
-<tr class="memitem:a4facc4ca231f1105f76b09518e86349d" id="r_a4facc4ca231f1105f76b09518e86349d"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4facc4ca231f1105f76b09518e86349d">clock_nanosleep</a> (<a class="el" href="alltypes_8h.html#a6dcac6a5cea7d9c842145e1444d91e22">clockid_t</a> clk_id, int <a class="el" href="ioctl__smart_8h.html#a687c73b55452210faa467db4d365a3ee">flags</a>, const <a class="el" href="include_2uapi_2vespera_2time_8h.html#aa0b51754d79d4eac2b53e1c6ae364c43">timespec_t</a> *req, <a class="el" href="include_2uapi_2vespera_2time_8h.html#aa0b51754d79d4eac2b53e1c6ae364c43">timespec_t</a> *rem)</td></tr>
+<tr class="memitem:a4facc4ca231f1105f76b09518e86349d" id="r_a4facc4ca231f1105f76b09518e86349d"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4facc4ca231f1105f76b09518e86349d">clock_nanosleep</a> (<a class="el" href="alltypes_8h.html#a6dcac6a5cea7d9c842145e1444d91e22">clockid_t</a> clk_id, int <a class="el" href="ioctl__smart_8h.html#a1e87af3c18a2fd36c61faf89949bdc3f">flags</a>, const <a class="el" href="include_2uapi_2vespera_2time_8h.html#aa0b51754d79d4eac2b53e1c6ae364c43">timespec_t</a> *req, <a class="el" href="include_2uapi_2vespera_2time_8h.html#aa0b51754d79d4eac2b53e1c6ae364c43">timespec_t</a> *rem)</td></tr>
 <tr class="memdesc:a4facc4ca231f1105f76b09518e86349d"><td class="mdescLeft">&#160;</td><td class="mdescRight">High-precision sleep against a specific clock.  <br /></td></tr>
 <tr class="memitem:a256986714323ce15d6c80ae1fcd5495b" id="r_a256986714323ce15d6c80ae1fcd5495b"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a256986714323ce15d6c80ae1fcd5495b">usleep</a> (<a class="el" href="stdint_8h.html#aaa5d1cd013383c889537491c3cfd9aad">uint64_t</a> usec)</td></tr>
 <tr class="memitem:a99ef1cb2c789827dd5db3886dccf9067" id="r_a99ef1cb2c789827dd5db3886dccf9067"><td class="memItemLeft" align="right" valign="top"><a class="el" href="include_2uapi_2vespera_2types_8h.html#a7f5991675a84025dc7c24754a9b257c0">time_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a99ef1cb2c789827dd5db3886dccf9067">time</a> (<a class="el" href="include_2uapi_2vespera_2types_8h.html#a7f5991675a84025dc7c24754a9b257c0">time_t</a> *tloc)</td></tr>
@@ -131,6 +131,11 @@ Functions</h2></td></tr>
 <tr class="memitem:afc0e3f373a3ea00b37714f1b621ae0b1" id="r_afc0e3f373a3ea00b37714f1b621ae0b1"><td class="memItemLeft" align="right" valign="top"><a class="el" href="include_2uapi_2vespera_2types_8h.html#a7f5991675a84025dc7c24754a9b257c0">time_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afc0e3f373a3ea00b37714f1b621ae0b1">mktime</a> (struct <a class="el" href="structtm.html">tm</a> *<a class="el" href="structtm.html">tm</a>)</td></tr>
 <tr class="memdesc:afc0e3f373a3ea00b37714f1b621ae0b1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert a broken-down UTC time back to a Unix timestamp.  <br /></td></tr>
 <tr class="memitem:af621fade89a49e103f7bd547f1b5ff14" id="r_af621fade89a49e103f7bd547f1b5ff14"><td class="memItemLeft" align="right" valign="top">struct <a class="el" href="structtm.html">tm</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af621fade89a49e103f7bd547f1b5ff14">localtime_r</a> (const <a class="el" href="include_2uapi_2vespera_2types_8h.html#a7f5991675a84025dc7c24754a9b257c0">time_t</a> *__restrict__ timer, struct <a class="el" href="structtm.html">tm</a> *__restrict__ result)</td></tr>
+<tr class="memitem:a65986ebb152c5ab90b4a029b34dacfa4" id="r_a65986ebb152c5ab90b4a029b34dacfa4"><td class="memItemLeft" align="right" valign="top">struct <a class="el" href="structtm.html">tm</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a65986ebb152c5ab90b4a029b34dacfa4">gmtime_r</a> (const <a class="el" href="include_2uapi_2vespera_2types_8h.html#a7f5991675a84025dc7c24754a9b257c0">time_t</a> *__restrict__ timer, struct <a class="el" href="structtm.html">tm</a> *__restrict__ result)</td></tr>
+<tr class="memitem:af872b30a27fec91a34d340f2bec3795f" id="r_af872b30a27fec91a34d340f2bec3795f"><td class="memItemLeft" align="right" valign="top">char *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af872b30a27fec91a34d340f2bec3795f">asctime</a> (const struct <a class="el" href="structtm.html">tm</a> *<a class="el" href="structtm.html">tm</a>)</td></tr>
+<tr class="memitem:af8de17e0424ab851d41f889585aeb115" id="r_af8de17e0424ab851d41f889585aeb115"><td class="memItemLeft" align="right" valign="top">char *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af8de17e0424ab851d41f889585aeb115">asctime_r</a> (const struct <a class="el" href="structtm.html">tm</a> *__restrict__ <a class="el" href="structtm.html">tm</a>, char *__restrict__ buf)</td></tr>
+<tr class="memitem:abca8b84f08203f72965378e8d58a2c51" id="r_abca8b84f08203f72965378e8d58a2c51"><td class="memItemLeft" align="right" valign="top">char *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abca8b84f08203f72965378e8d58a2c51">ctime</a> (const <a class="el" href="include_2uapi_2vespera_2types_8h.html#a7f5991675a84025dc7c24754a9b257c0">time_t</a> *timep)</td></tr>
+<tr class="memitem:a5b83b1d0de55a4e204af8fe3d6fd628e" id="r_a5b83b1d0de55a4e204af8fe3d6fd628e"><td class="memItemLeft" align="right" valign="top">char *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5b83b1d0de55a4e204af8fe3d6fd628e">ctime_r</a> (const <a class="el" href="include_2uapi_2vespera_2types_8h.html#a7f5991675a84025dc7c24754a9b257c0">time_t</a> *timep, char *buf)</td></tr>
 <tr class="memitem:a49a1866c7618fef74c0cc900be1f1c45" id="r_a49a1866c7618fef74c0cc900be1f1c45"><td class="memItemLeft" align="right" valign="top"><a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a49a1866c7618fef74c0cc900be1f1c45">strftime</a> (char *s, <a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a> max, const char *fmt, const struct <a class="el" href="structtm.html">tm</a> *<a class="el" href="structtm.html">tm</a>)</td></tr>
 <tr class="memdesc:a49a1866c7618fef74c0cc900be1f1c45"><td class="mdescLeft">&#160;</td><td class="mdescRight">Format a broken-down time into a string.  <br /></td></tr>
 <tr class="memitem:a12f4f72041531ca95837d525961dc777" id="r_a12f4f72041531ca95837d525961dc777"><td class="memItemLeft" align="right" valign="top"><a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a12f4f72041531ca95837d525961dc777">strftime_unix</a> (char *s, <a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a> max, const char *fmt, <a class="el" href="include_2uapi_2vespera_2types_8h.html#a7f5991675a84025dc7c24754a9b257c0">time_t</a> t)</td></tr>
@@ -152,6 +157,44 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
+<a id="af872b30a27fec91a34d340f2bec3795f" name="af872b30a27fec91a34d340f2bec3795f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af872b30a27fec91a34d340f2bec3795f">&#9670;&#160;</a></span>asctime()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">char * asctime </td>
+          <td>(</td>
+          <td class="paramtype">const struct <a class="el" href="structtm.html">tm</a> *</td>          <td class="paramname"><span class="paramname"><em>tm</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="af8de17e0424ab851d41f889585aeb115" name="af8de17e0424ab851d41f889585aeb115"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af8de17e0424ab851d41f889585aeb115">&#9670;&#160;</a></span>asctime_r()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">char * asctime_r </td>
+          <td>(</td>
+          <td class="paramtype">const struct <a class="el" href="structtm.html">tm</a> *__restrict__</td>          <td class="paramname"><span class="paramname"><em>tm</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">char *__restrict__</td>          <td class="paramname"><span class="paramname"><em>buf</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="ade863cfcca9ee19f20ca95796f8ddc1e" name="ade863cfcca9ee19f20ca95796f8ddc1e"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ade863cfcca9ee19f20ca95796f8ddc1e">&#9670;&#160;</a></span>clock()</h2>
 
@@ -279,6 +322,44 @@ Functions</h2></td></tr>
 
 </div>
 </div>
+<a id="abca8b84f08203f72965378e8d58a2c51" name="abca8b84f08203f72965378e8d58a2c51"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abca8b84f08203f72965378e8d58a2c51">&#9670;&#160;</a></span>ctime()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">char * ctime </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="include_2uapi_2vespera_2types_8h.html#a7f5991675a84025dc7c24754a9b257c0">time_t</a> *</td>          <td class="paramname"><span class="paramname"><em>timep</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a5b83b1d0de55a4e204af8fe3d6fd628e" name="a5b83b1d0de55a4e204af8fe3d6fd628e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5b83b1d0de55a4e204af8fe3d6fd628e">&#9670;&#160;</a></span>ctime_r()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">char * ctime_r </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="include_2uapi_2vespera_2types_8h.html#a7f5991675a84025dc7c24754a9b257c0">time_t</a> *</td>          <td class="paramname"><span class="paramname"><em>timep</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">char *</td>          <td class="paramname"><span class="paramname"><em>buf</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a780ca0a18ad4b4e6501eca77626dd2a1" name="a780ca0a18ad4b4e6501eca77626dd2a1"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a780ca0a18ad4b4e6501eca77626dd2a1">&#9670;&#160;</a></span>difftime()</h2>
 
@@ -325,6 +406,27 @@ Functions</h2></td></tr>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Pointer to a statically allocated struct tm, or NULL on error. The returned pointer is overwritten on each call. </dd></dl>
+
+</div>
+</div>
+<a id="a65986ebb152c5ab90b4a029b34dacfa4" name="a65986ebb152c5ab90b4a029b34dacfa4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a65986ebb152c5ab90b4a029b34dacfa4">&#9670;&#160;</a></span>gmtime_r()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">struct <a class="el" href="structtm.html">tm</a> * gmtime_r </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="include_2uapi_2vespera_2types_8h.html#a7f5991675a84025dc7c24754a9b257c0">time_t</a> *__restrict__</td>          <td class="paramname"><span class="paramname"><em>timer</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">struct <a class="el" href="structtm.html">tm</a> *__restrict__</td>          <td class="paramname"><span class="paramname"><em>result</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
 
 </div>
 </div>

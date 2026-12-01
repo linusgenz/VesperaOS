@@ -42,6 +42,7 @@ var unistd_8h =
     [ "getegid", "unistd_8h.html#a3e7c694d68b4e62c1f275612d30b6d9d", null ],
     [ "geteuid", "unistd_8h.html#a8b9a6dcf4e1d237f5607256dad93e26a", null ],
     [ "getgid", "unistd_8h.html#a58ca281cc6931c62e6a85e2edb5b4b49", null ],
+    [ "gethostname", "unistd_8h.html#a97682b5596c36bcac6dd87ffd4ebd085", null ],
     [ "getpagesize", "unistd_8h.html#a638757347bd9bf886b3d442b98033cf1", null ],
     [ "getpid", "unistd_8h.html#ac61b207337ca21b3b309593fd1a0cb82", null ],
     [ "getuid", "unistd_8h.html#a2f517436c22ef73337d3de4920908c6c", null ],

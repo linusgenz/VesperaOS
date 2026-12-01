@@ -1,5 +1,5 @@
 var structvbus__lid =
 [
-    [ "_pad", "structvbus__lid.html#a77be469deba56e2d3f948139090a1cdf", null ],
-    [ "open", "structvbus__lid.html#aaa1791405f167208b6f634ba31966b6b", null ]
+    [ "_pad", "structvbus__lid.html#a4f355e1652aa94a743ca55c267fcf07e", null ],
+    [ "open", "structvbus__lid.html#af40184f8fbc62d0ada70c62701d4ab2f", null ]
 ];

@@ -1,7 +1,7 @@
 var structpollhdl =
 [
-    [ "_pad", "structpollhdl.html#a28663a180682d5678a817937c12d7004", null ],
-    [ "events", "structpollhdl.html#a3d431e3cce00196507242f04753c583d", null ],
-    [ "hdl", "structpollhdl.html#ae7a5cc68d60cc8d9d2d79c310da4e5a5", null ],
-    [ "revents", "structpollhdl.html#a7e1e11d9654dfc6110a492c45fa63be7", null ]
+    [ "_pad", "structpollhdl.html#ad0e17b8dd58c1bebcd9c81d40583efd2", null ],
+    [ "events", "structpollhdl.html#a31c08e371b09f2d79d7c88d31d26ed58", null ],
+    [ "hdl", "structpollhdl.html#a4885e3a3cee896078d1059ed2e2095fa", null ],
+    [ "revents", "structpollhdl.html#a66c11c953c5b9f7b1a2705ae86af1428", null ]
 ];

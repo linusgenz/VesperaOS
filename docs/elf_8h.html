@@ -102,6 +102,8 @@ Classes</h2></td></tr>
 <tr class="memitem:Elf64_5FEhdr" id="r_Elf64_5FEhdr"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structElf64__Ehdr.html">Elf64_Ehdr</a></td></tr>
 <tr class="memitem:Elf32_5FSym" id="r_Elf32_5FSym"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structElf32__Sym.html">Elf32_Sym</a></td></tr>
 <tr class="memitem:Elf64_5FSym" id="r_Elf64_5FSym"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structElf64__Sym.html">Elf64_Sym</a></td></tr>
+<tr class="memitem:Elf32_5FShdr" id="r_Elf32_5FShdr"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structElf32__Shdr.html">Elf32_Shdr</a></td></tr>
+<tr class="memitem:Elf64_5FShdr" id="r_Elf64_5FShdr"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structElf64__Shdr.html">Elf64_Shdr</a></td></tr>
 <tr class="memitem:Elf32_5Fauxv_5Ft" id="r_Elf32_5Fauxv_5Ft"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structElf32__auxv__t.html">Elf32_auxv_t</a></td></tr>
 <tr class="memitem:Elf64_5Fauxv_5Ft" id="r_Elf64_5Fauxv_5Ft"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structElf64__auxv__t.html">Elf64_auxv_t</a></td></tr>
 <tr class="memitem:Elf32_5FRela" id="r_Elf32_5FRela"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structElf32__Rela.html">Elf32_Rela</a></td></tr>
@@ -114,6 +116,49 @@ Classes</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 id="header-define-members" class="groupheader"><a id="define-members" name="define-members"></a>
 Macros</h2></td></tr>
 <tr class="memitem:ae407130db14180c6737390604ba7c1fe" id="r_ae407130db14180c6737390604ba7c1fe"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae407130db14180c6737390604ba7c1fe">EI_NIDENT</a>&#160;&#160;&#160;(16)</td></tr>
+<tr class="memitem:a1566f4c14cff9f4b539b00af54d62dbb" id="r_a1566f4c14cff9f4b539b00af54d62dbb"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1566f4c14cff9f4b539b00af54d62dbb">SHT_NULL</a>&#160;&#160;&#160;0       /* Section header table entry unused */</td></tr>
+<tr class="memitem:a4bff22edbae51353ba9b3572d424b91a" id="r_a4bff22edbae51353ba9b3572d424b91a"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4bff22edbae51353ba9b3572d424b91a">SHT_PROGBITS</a>&#160;&#160;&#160;1       /* Program <a class="el" href="epoll_8h.html#a025468670f2e33f63ddf537a9922007e">data</a> */</td></tr>
+<tr class="memitem:a4add7784e43ec3d3b9c09d3ffc476a81" id="r_a4add7784e43ec3d3b9c09d3ffc476a81"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4add7784e43ec3d3b9c09d3ffc476a81">SHT_SYMTAB</a>&#160;&#160;&#160;2       /* Symbol table */</td></tr>
+<tr class="memitem:af4b916dc4ca5016fb5c374068002a532" id="r_af4b916dc4ca5016fb5c374068002a532"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af4b916dc4ca5016fb5c374068002a532">SHT_STRTAB</a>&#160;&#160;&#160;3       /* String table */</td></tr>
+<tr class="memitem:abf2fc2781a2869352c2ffa0555f34118" id="r_abf2fc2781a2869352c2ffa0555f34118"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abf2fc2781a2869352c2ffa0555f34118">SHT_RELA</a>&#160;&#160;&#160;4       /* Relocation entries with addends */</td></tr>
+<tr class="memitem:a446fd322326bea21373453c80c3f7925" id="r_a446fd322326bea21373453c80c3f7925"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a446fd322326bea21373453c80c3f7925">SHT_HASH</a>&#160;&#160;&#160;5       /* Symbol hash table */</td></tr>
+<tr class="memitem:a3a9278d12cf2c9e7eaca87688d0a6e37" id="r_a3a9278d12cf2c9e7eaca87688d0a6e37"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3a9278d12cf2c9e7eaca87688d0a6e37">SHT_DYNAMIC</a>&#160;&#160;&#160;6       /* Dynamic linking information */</td></tr>
+<tr class="memitem:a65506a79f0e972c851851af7b1008d94" id="r_a65506a79f0e972c851851af7b1008d94"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a65506a79f0e972c851851af7b1008d94">SHT_NOTE</a>&#160;&#160;&#160;7       /* Notes */</td></tr>
+<tr class="memitem:a820ff00317949be2ea1fd634a17dc13e" id="r_a820ff00317949be2ea1fd634a17dc13e"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a820ff00317949be2ea1fd634a17dc13e">SHT_NOBITS</a>&#160;&#160;&#160;8       /* Program space with no <a class="el" href="epoll_8h.html#a025468670f2e33f63ddf537a9922007e">data</a> (bss) */</td></tr>
+<tr class="memitem:a2aea2ed985f81f13a157fe2da02a621a" id="r_a2aea2ed985f81f13a157fe2da02a621a"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2aea2ed985f81f13a157fe2da02a621a">SHT_REL</a>&#160;&#160;&#160;9       /* Relocation entries, no addends */</td></tr>
+<tr class="memitem:ace0ce008ff50406077a9450174fe55a5" id="r_ace0ce008ff50406077a9450174fe55a5"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ace0ce008ff50406077a9450174fe55a5">SHT_SHLIB</a>&#160;&#160;&#160;10      /* Reserved */</td></tr>
+<tr class="memitem:aa9949aedf49107f6a07e618d5d791d40" id="r_aa9949aedf49107f6a07e618d5d791d40"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa9949aedf49107f6a07e618d5d791d40">SHT_DYNSYM</a>&#160;&#160;&#160;11      /* Dynamic linker symbol table */</td></tr>
+<tr class="memitem:aa0269f148b09419d27be6289b4ce026f" id="r_aa0269f148b09419d27be6289b4ce026f"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa0269f148b09419d27be6289b4ce026f">SHT_INIT_ARRAY</a>&#160;&#160;&#160;14      /* Array of constructors */</td></tr>
+<tr class="memitem:a09b4d64e68fc2a9ac211589c377ed76a" id="r_a09b4d64e68fc2a9ac211589c377ed76a"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a09b4d64e68fc2a9ac211589c377ed76a">SHT_FINI_ARRAY</a>&#160;&#160;&#160;15      /* Array of destructors */</td></tr>
+<tr class="memitem:aa7326ce59e1988302584ba6ac9772c32" id="r_aa7326ce59e1988302584ba6ac9772c32"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa7326ce59e1988302584ba6ac9772c32">SHT_PREINIT_ARRAY</a>&#160;&#160;&#160;16      /* Array of pre-constructors */</td></tr>
+<tr class="memitem:adc7eaa3939293c6e4b422f96107b4824" id="r_adc7eaa3939293c6e4b422f96107b4824"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#adc7eaa3939293c6e4b422f96107b4824">SHT_GROUP</a>&#160;&#160;&#160;17      /* Section group */</td></tr>
+<tr class="memitem:a1ab74ecc44225e3741a171a962d79318" id="r_a1ab74ecc44225e3741a171a962d79318"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1ab74ecc44225e3741a171a962d79318">SHT_SYMTAB_SHNDX</a>&#160;&#160;&#160;18      /* Extended section indices */</td></tr>
+<tr class="memitem:aae2a8efe4506329582ee7fb58b4cda26" id="r_aae2a8efe4506329582ee7fb58b4cda26"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aae2a8efe4506329582ee7fb58b4cda26">SHT_RELR</a>&#160;&#160;&#160;19            /* RELR relative relocations */</td></tr>
+<tr class="memitem:a25749e57904d1af1528ae9fa5a395855" id="r_a25749e57904d1af1528ae9fa5a395855"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a25749e57904d1af1528ae9fa5a395855">SHT_NUM</a>&#160;&#160;&#160;20      /* Number of defined types.  */</td></tr>
+<tr class="memitem:a2d9f45d04de3206e60504ba38c0f3704" id="r_a2d9f45d04de3206e60504ba38c0f3704"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2d9f45d04de3206e60504ba38c0f3704">SHT_LOOS</a>&#160;&#160;&#160;0x60000000  /* Start OS-specific.  */</td></tr>
+<tr class="memitem:a2f26fa392b4f1ea98a4790b362f30da9" id="r_a2f26fa392b4f1ea98a4790b362f30da9"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2f26fa392b4f1ea98a4790b362f30da9">SHT_GNU_ATTRIBUTES</a>&#160;&#160;&#160;0x6ffffff5  /* Object attributes.  */</td></tr>
+<tr class="memitem:a89e9bfe6cd343f5a148bfacf211ca4ff" id="r_a89e9bfe6cd343f5a148bfacf211ca4ff"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a89e9bfe6cd343f5a148bfacf211ca4ff">SHT_GNU_HASH</a>&#160;&#160;&#160;0x6ffffff6  /* GNU-style hash table.  */</td></tr>
+<tr class="memitem:a260914eeaefd1ac2dc9e3dd51ba44895" id="r_a260914eeaefd1ac2dc9e3dd51ba44895"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a260914eeaefd1ac2dc9e3dd51ba44895">SHT_GNU_LIBLIST</a>&#160;&#160;&#160;0x6ffffff7  /* Prelink library list */</td></tr>
+<tr class="memitem:a23d46e54723a2407b3433ca5c54c4da7" id="r_a23d46e54723a2407b3433ca5c54c4da7"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a23d46e54723a2407b3433ca5c54c4da7">SHT_CHECKSUM</a>&#160;&#160;&#160;0x6ffffff8  /* Checksum for DSO content.  */</td></tr>
+<tr class="memitem:a26cef31b1c7dd99ec65f14a280f681e0" id="r_a26cef31b1c7dd99ec65f14a280f681e0"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a26cef31b1c7dd99ec65f14a280f681e0">SHT_LOSUNW</a>&#160;&#160;&#160;0x6ffffffa  /* Sun-specific low bound.  */</td></tr>
+<tr class="memitem:a8d9310c059bb6468463c578f46e609fb" id="r_a8d9310c059bb6468463c578f46e609fb"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8d9310c059bb6468463c578f46e609fb">SHT_SUNW_move</a>&#160;&#160;&#160;0x6ffffffa</td></tr>
+<tr class="memitem:a0db64294b05f1bfb41e9976c1b600f22" id="r_a0db64294b05f1bfb41e9976c1b600f22"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0db64294b05f1bfb41e9976c1b600f22">SHT_SUNW_COMDAT</a>&#160;&#160;&#160;0x6ffffffb</td></tr>
+<tr class="memitem:ac8502ffa6877799721ca16b5c648ea19" id="r_ac8502ffa6877799721ca16b5c648ea19"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac8502ffa6877799721ca16b5c648ea19">SHT_SUNW_syminfo</a>&#160;&#160;&#160;0x6ffffffc</td></tr>
+<tr class="memitem:a4fba652d51f945fbb25b1bb51149dc4a" id="r_a4fba652d51f945fbb25b1bb51149dc4a"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4fba652d51f945fbb25b1bb51149dc4a">SHT_GNU_verdef</a>&#160;&#160;&#160;0x6ffffffd  /* Version definition section.  */</td></tr>
+<tr class="memitem:a959c7480e7b12fa0badf6960063364dd" id="r_a959c7480e7b12fa0badf6960063364dd"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a959c7480e7b12fa0badf6960063364dd">SHT_GNU_verneed</a>&#160;&#160;&#160;0x6ffffffe  /* Version needs section.  */</td></tr>
+<tr class="memitem:a8cef21956c96f7dc48a9808e3207dd76" id="r_a8cef21956c96f7dc48a9808e3207dd76"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8cef21956c96f7dc48a9808e3207dd76">SHT_GNU_versym</a>&#160;&#160;&#160;0x6fffffff  /* Version symbol table.  */</td></tr>
+<tr class="memitem:ae9be883658cc4a7d6f522dda8b936278" id="r_ae9be883658cc4a7d6f522dda8b936278"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae9be883658cc4a7d6f522dda8b936278">SHT_HISUNW</a>&#160;&#160;&#160;0x6fffffff  /* Sun-specific high bound.  */</td></tr>
+<tr class="memitem:a2a9e29d9c4d226409b09300a5da2f4e9" id="r_a2a9e29d9c4d226409b09300a5da2f4e9"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2a9e29d9c4d226409b09300a5da2f4e9">SHT_HIOS</a>&#160;&#160;&#160;0x6fffffff  /* End OS-specific type */</td></tr>
+<tr class="memitem:a5180feedae655c854f46e4f7f8b0d75a" id="r_a5180feedae655c854f46e4f7f8b0d75a"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5180feedae655c854f46e4f7f8b0d75a">SHT_LOPROC</a>&#160;&#160;&#160;0x70000000  /* Start of processor-specific */</td></tr>
+<tr class="memitem:a9be8a10dd9e8859bec0b640038890d51" id="r_a9be8a10dd9e8859bec0b640038890d51"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9be8a10dd9e8859bec0b640038890d51">SHT_HIPROC</a>&#160;&#160;&#160;0x7fffffff  /* End of processor-specific */</td></tr>
+<tr class="memitem:a65191e50120fb55adb41cce8ee010915" id="r_a65191e50120fb55adb41cce8ee010915"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a65191e50120fb55adb41cce8ee010915">SHT_LOUSER</a>&#160;&#160;&#160;0x80000000  /* Start of application-specific */</td></tr>
+<tr class="memitem:ae46f05b4c63b841f74e2d349d777a688" id="r_ae46f05b4c63b841f74e2d349d777a688"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae46f05b4c63b841f74e2d349d777a688">SHT_HIUSER</a>&#160;&#160;&#160;0x8fffffff  /* End of application-specific */</td></tr>
+<tr class="memitem:a52e5d1fe22f9be1ee049f70f8905e229" id="r_a52e5d1fe22f9be1ee049f70f8905e229"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a52e5d1fe22f9be1ee049f70f8905e229">ELF32_ST_BIND</a>(val)</td></tr>
+<tr class="memitem:aeeca9ca82c92b46ff2758cfd5b7ff9dc" id="r_aeeca9ca82c92b46ff2758cfd5b7ff9dc"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aeeca9ca82c92b46ff2758cfd5b7ff9dc">ELF32_ST_TYPE</a>(val)</td></tr>
+<tr class="memitem:abc4e291764a8281f7a0e2dab4b5a7a6e" id="r_abc4e291764a8281f7a0e2dab4b5a7a6e"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abc4e291764a8281f7a0e2dab4b5a7a6e">ELF32_ST_INFO</a>(<a class="el" href="userspace_2lib_2include_2sys_2socket_8h.html#a82199bcd81894331533a25f08e172480">bind</a>,  type)</td></tr>
+<tr class="memitem:a941018cf7c0ca6765de082bd68390197" id="r_a941018cf7c0ca6765de082bd68390197"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a941018cf7c0ca6765de082bd68390197">ELF64_ST_BIND</a>(val)</td></tr>
+<tr class="memitem:aeb367cce0d389e82aba7a21c7ebdce98" id="r_aeb367cce0d389e82aba7a21c7ebdce98"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aeb367cce0d389e82aba7a21c7ebdce98">ELF64_ST_TYPE</a>(val)</td></tr>
+<tr class="memitem:a3e3404b8adf465a8b34921c9dc0626ab" id="r_a3e3404b8adf465a8b34921c9dc0626ab"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3e3404b8adf465a8b34921c9dc0626ab">ELF64_ST_INFO</a>(<a class="el" href="userspace_2lib_2include_2sys_2socket_8h.html#a82199bcd81894331533a25f08e172480">bind</a>,  type)</td></tr>
 <tr class="memitem:a5a14b1234094272355977c59e351a14f" id="r_a5a14b1234094272355977c59e351a14f"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5a14b1234094272355977c59e351a14f">EM_NONE</a>&#160;&#160;&#160;0</td></tr>
 <tr class="memitem:a19b0cea9b063bb97e84b0931ebc7d699" id="r_a19b0cea9b063bb97e84b0931ebc7d699"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a19b0cea9b063bb97e84b0931ebc7d699">EM_M32</a>&#160;&#160;&#160;1</td></tr>
 <tr class="memitem:a3d33cb376c76e9fb077ddf5389f8f8b8" id="r_a3d33cb376c76e9fb077ddf5389f8f8b8"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3d33cb376c76e9fb077ddf5389f8f8b8">EM_SPARC</a>&#160;&#160;&#160;2</td></tr>
@@ -698,7 +743,7 @@ Typedefs</h2></td></tr>
       </table>
 </div><div class="memdoc">
 <b>Value:</b><div class="fragment"><div class="line">(<a class="code hl_define" href="#a280cb54c0f85be9800cfbdc9b9f5699a">DT_ADDRRNGHI</a> - (tag))  <span class="comment">/* Reverse order! */</span></div>
-<div class="ttc" id="aelf_8h_html_a280cb54c0f85be9800cfbdc9b9f5699a"><div class="ttname"><a href="#a280cb54c0f85be9800cfbdc9b9f5699a">DT_ADDRRNGHI</a></div><div class="ttdeci">#define DT_ADDRRNGHI</div><div class="ttdef"><b>Definition</b> elf.h:424</div></div>
+<div class="ttc" id="aelf_8h_html_a280cb54c0f85be9800cfbdc9b9f5699a"><div class="ttname"><a href="#a280cb54c0f85be9800cfbdc9b9f5699a">DT_ADDRRNGHI</a></div><div class="ttdeci">#define DT_ADDRRNGHI</div><div class="ttdef"><b>Definition</b> elf.h:505</div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -1628,6 +1673,65 @@ Typedefs</h2></td></tr>
 </div><!-- fragment -->
 </div>
 </div>
+<a id="a52e5d1fe22f9be1ee049f70f8905e229" name="a52e5d1fe22f9be1ee049f70f8905e229"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a52e5d1fe22f9be1ee049f70f8905e229">&#9670;&#160;</a></span>ELF32_ST_BIND</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define ELF32_ST_BIND</td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>val</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<b>Value:</b><div class="fragment"><div class="line">(((<span class="keywordtype">unsigned</span> char) (val)) &gt;&gt; 4)</div>
+</div><!-- fragment -->
+</div>
+</div>
+<a id="abc4e291764a8281f7a0e2dab4b5a7a6e" name="abc4e291764a8281f7a0e2dab4b5a7a6e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abc4e291764a8281f7a0e2dab4b5a7a6e">&#9670;&#160;</a></span>ELF32_ST_INFO</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define ELF32_ST_INFO</td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em><a class="el" href="userspace_2lib_2include_2sys_2socket_8h.html#a82199bcd81894331533a25f08e172480">bind</a></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>type</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<b>Value:</b><div class="fragment"><div class="line">(((<a class="code hl_function" href="userspace_2lib_2include_2sys_2socket_8h.html#a82199bcd81894331533a25f08e172480">bind</a>) &lt;&lt; 4) + ((type) &amp; 0xf))</div>
+<div class="ttc" id="auserspace_2lib_2include_2sys_2socket_8h_html_a82199bcd81894331533a25f08e172480"><div class="ttname"><a href="userspace_2lib_2include_2sys_2socket_8h.html#a82199bcd81894331533a25f08e172480">bind</a></div><div class="ttdeci">int bind(int sockfd, const struct sockaddr *addr, socklen_t addrlen)</div></div>
+</div><!-- fragment -->
+</div>
+</div>
+<a id="aeeca9ca82c92b46ff2758cfd5b7ff9dc" name="aeeca9ca82c92b46ff2758cfd5b7ff9dc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aeeca9ca82c92b46ff2758cfd5b7ff9dc">&#9670;&#160;</a></span>ELF32_ST_TYPE</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define ELF32_ST_TYPE</td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>val</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<b>Value:</b><div class="fragment"><div class="line">((val) &amp; 0xf)</div>
+</div><!-- fragment -->
+</div>
+</div>
 <a id="a9a8d04995d4d2211c875981bcff7f540" name="a9a8d04995d4d2211c875981bcff7f540"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a9a8d04995d4d2211c875981bcff7f540">&#9670;&#160;</a></span>ELF64_R_INFO</h2>
 
@@ -1684,6 +1788,67 @@ Typedefs</h2></td></tr>
       </table>
 </div><div class="memdoc">
 <b>Value:</b><div class="fragment"><div class="line">((i) &amp; 0xffffffff)</div>
+</div><!-- fragment -->
+</div>
+</div>
+<a id="a941018cf7c0ca6765de082bd68390197" name="a941018cf7c0ca6765de082bd68390197"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a941018cf7c0ca6765de082bd68390197">&#9670;&#160;</a></span>ELF64_ST_BIND</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define ELF64_ST_BIND</td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>val</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<b>Value:</b><div class="fragment"><div class="line"><a class="code hl_define" href="#a52e5d1fe22f9be1ee049f70f8905e229">ELF32_ST_BIND</a> (val)</div>
+<div class="ttc" id="aelf_8h_html_a52e5d1fe22f9be1ee049f70f8905e229"><div class="ttname"><a href="#a52e5d1fe22f9be1ee049f70f8905e229">ELF32_ST_BIND</a></div><div class="ttdeci">#define ELF32_ST_BIND(val)</div><div class="ttdef"><b>Definition</b> elf.h:194</div></div>
+</div><!-- fragment -->
+</div>
+</div>
+<a id="a3e3404b8adf465a8b34921c9dc0626ab" name="a3e3404b8adf465a8b34921c9dc0626ab"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3e3404b8adf465a8b34921c9dc0626ab">&#9670;&#160;</a></span>ELF64_ST_INFO</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define ELF64_ST_INFO</td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em><a class="el" href="userspace_2lib_2include_2sys_2socket_8h.html#a82199bcd81894331533a25f08e172480">bind</a></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>type</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<b>Value:</b><div class="fragment"><div class="line"><a class="code hl_define" href="#abc4e291764a8281f7a0e2dab4b5a7a6e">ELF32_ST_INFO</a> ((<a class="code hl_function" href="userspace_2lib_2include_2sys_2socket_8h.html#a82199bcd81894331533a25f08e172480">bind</a>), (type))</div>
+<div class="ttc" id="aelf_8h_html_abc4e291764a8281f7a0e2dab4b5a7a6e"><div class="ttname"><a href="#abc4e291764a8281f7a0e2dab4b5a7a6e">ELF32_ST_INFO</a></div><div class="ttdeci">#define ELF32_ST_INFO(bind, type)</div><div class="ttdef"><b>Definition</b> elf.h:196</div></div>
+</div><!-- fragment -->
+</div>
+</div>
+<a id="aeb367cce0d389e82aba7a21c7ebdce98" name="aeb367cce0d389e82aba7a21c7ebdce98"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aeb367cce0d389e82aba7a21c7ebdce98">&#9670;&#160;</a></span>ELF64_ST_TYPE</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define ELF64_ST_TYPE</td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>val</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<b>Value:</b><div class="fragment"><div class="line"><a class="code hl_define" href="#aeeca9ca82c92b46ff2758cfd5b7ff9dc">ELF32_ST_TYPE</a> (val)</div>
+<div class="ttc" id="aelf_8h_html_aeeca9ca82c92b46ff2758cfd5b7ff9dc"><div class="ttname"><a href="#aeeca9ca82c92b46ff2758cfd5b7ff9dc">ELF32_ST_TYPE</a></div><div class="ttdeci">#define ELF32_ST_TYPE(val)</div><div class="ttdef"><b>Definition</b> elf.h:195</div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -3625,6 +3790,524 @@ Typedefs</h2></td></tr>
       <table class="memname">
         <tr>
           <td class="memname">#define SHN_XINDEX&#160;&#160;&#160;0xffff      /* Index is in extra table.  */</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a23d46e54723a2407b3433ca5c54c4da7" name="a23d46e54723a2407b3433ca5c54c4da7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a23d46e54723a2407b3433ca5c54c4da7">&#9670;&#160;</a></span>SHT_CHECKSUM</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define SHT_CHECKSUM&#160;&#160;&#160;0x6ffffff8  /* Checksum for DSO content.  */</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a3a9278d12cf2c9e7eaca87688d0a6e37" name="a3a9278d12cf2c9e7eaca87688d0a6e37"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3a9278d12cf2c9e7eaca87688d0a6e37">&#9670;&#160;</a></span>SHT_DYNAMIC</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define SHT_DYNAMIC&#160;&#160;&#160;6       /* Dynamic linking information */</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="aa9949aedf49107f6a07e618d5d791d40" name="aa9949aedf49107f6a07e618d5d791d40"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa9949aedf49107f6a07e618d5d791d40">&#9670;&#160;</a></span>SHT_DYNSYM</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define SHT_DYNSYM&#160;&#160;&#160;11      /* Dynamic linker symbol table */</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a09b4d64e68fc2a9ac211589c377ed76a" name="a09b4d64e68fc2a9ac211589c377ed76a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a09b4d64e68fc2a9ac211589c377ed76a">&#9670;&#160;</a></span>SHT_FINI_ARRAY</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define SHT_FINI_ARRAY&#160;&#160;&#160;15      /* Array of destructors */</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a2f26fa392b4f1ea98a4790b362f30da9" name="a2f26fa392b4f1ea98a4790b362f30da9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2f26fa392b4f1ea98a4790b362f30da9">&#9670;&#160;</a></span>SHT_GNU_ATTRIBUTES</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define SHT_GNU_ATTRIBUTES&#160;&#160;&#160;0x6ffffff5  /* Object attributes.  */</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a89e9bfe6cd343f5a148bfacf211ca4ff" name="a89e9bfe6cd343f5a148bfacf211ca4ff"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a89e9bfe6cd343f5a148bfacf211ca4ff">&#9670;&#160;</a></span>SHT_GNU_HASH</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define SHT_GNU_HASH&#160;&#160;&#160;0x6ffffff6  /* GNU-style hash table.  */</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a260914eeaefd1ac2dc9e3dd51ba44895" name="a260914eeaefd1ac2dc9e3dd51ba44895"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a260914eeaefd1ac2dc9e3dd51ba44895">&#9670;&#160;</a></span>SHT_GNU_LIBLIST</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define SHT_GNU_LIBLIST&#160;&#160;&#160;0x6ffffff7  /* Prelink library list */</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a4fba652d51f945fbb25b1bb51149dc4a" name="a4fba652d51f945fbb25b1bb51149dc4a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4fba652d51f945fbb25b1bb51149dc4a">&#9670;&#160;</a></span>SHT_GNU_verdef</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define SHT_GNU_verdef&#160;&#160;&#160;0x6ffffffd  /* Version definition section.  */</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a959c7480e7b12fa0badf6960063364dd" name="a959c7480e7b12fa0badf6960063364dd"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a959c7480e7b12fa0badf6960063364dd">&#9670;&#160;</a></span>SHT_GNU_verneed</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define SHT_GNU_verneed&#160;&#160;&#160;0x6ffffffe  /* Version needs section.  */</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a8cef21956c96f7dc48a9808e3207dd76" name="a8cef21956c96f7dc48a9808e3207dd76"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8cef21956c96f7dc48a9808e3207dd76">&#9670;&#160;</a></span>SHT_GNU_versym</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define SHT_GNU_versym&#160;&#160;&#160;0x6fffffff  /* Version symbol table.  */</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="adc7eaa3939293c6e4b422f96107b4824" name="adc7eaa3939293c6e4b422f96107b4824"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#adc7eaa3939293c6e4b422f96107b4824">&#9670;&#160;</a></span>SHT_GROUP</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define SHT_GROUP&#160;&#160;&#160;17      /* Section group */</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a446fd322326bea21373453c80c3f7925" name="a446fd322326bea21373453c80c3f7925"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a446fd322326bea21373453c80c3f7925">&#9670;&#160;</a></span>SHT_HASH</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define SHT_HASH&#160;&#160;&#160;5       /* Symbol hash table */</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a2a9e29d9c4d226409b09300a5da2f4e9" name="a2a9e29d9c4d226409b09300a5da2f4e9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2a9e29d9c4d226409b09300a5da2f4e9">&#9670;&#160;</a></span>SHT_HIOS</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define SHT_HIOS&#160;&#160;&#160;0x6fffffff  /* End OS-specific type */</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a9be8a10dd9e8859bec0b640038890d51" name="a9be8a10dd9e8859bec0b640038890d51"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9be8a10dd9e8859bec0b640038890d51">&#9670;&#160;</a></span>SHT_HIPROC</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define SHT_HIPROC&#160;&#160;&#160;0x7fffffff  /* End of processor-specific */</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ae9be883658cc4a7d6f522dda8b936278" name="ae9be883658cc4a7d6f522dda8b936278"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae9be883658cc4a7d6f522dda8b936278">&#9670;&#160;</a></span>SHT_HISUNW</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define SHT_HISUNW&#160;&#160;&#160;0x6fffffff  /* Sun-specific high bound.  */</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ae46f05b4c63b841f74e2d349d777a688" name="ae46f05b4c63b841f74e2d349d777a688"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae46f05b4c63b841f74e2d349d777a688">&#9670;&#160;</a></span>SHT_HIUSER</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define SHT_HIUSER&#160;&#160;&#160;0x8fffffff  /* End of application-specific */</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="aa0269f148b09419d27be6289b4ce026f" name="aa0269f148b09419d27be6289b4ce026f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa0269f148b09419d27be6289b4ce026f">&#9670;&#160;</a></span>SHT_INIT_ARRAY</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define SHT_INIT_ARRAY&#160;&#160;&#160;14      /* Array of constructors */</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a2d9f45d04de3206e60504ba38c0f3704" name="a2d9f45d04de3206e60504ba38c0f3704"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2d9f45d04de3206e60504ba38c0f3704">&#9670;&#160;</a></span>SHT_LOOS</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define SHT_LOOS&#160;&#160;&#160;0x60000000  /* Start OS-specific.  */</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a5180feedae655c854f46e4f7f8b0d75a" name="a5180feedae655c854f46e4f7f8b0d75a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5180feedae655c854f46e4f7f8b0d75a">&#9670;&#160;</a></span>SHT_LOPROC</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define SHT_LOPROC&#160;&#160;&#160;0x70000000  /* Start of processor-specific */</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a26cef31b1c7dd99ec65f14a280f681e0" name="a26cef31b1c7dd99ec65f14a280f681e0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a26cef31b1c7dd99ec65f14a280f681e0">&#9670;&#160;</a></span>SHT_LOSUNW</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define SHT_LOSUNW&#160;&#160;&#160;0x6ffffffa  /* Sun-specific low bound.  */</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a65191e50120fb55adb41cce8ee010915" name="a65191e50120fb55adb41cce8ee010915"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a65191e50120fb55adb41cce8ee010915">&#9670;&#160;</a></span>SHT_LOUSER</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define SHT_LOUSER&#160;&#160;&#160;0x80000000  /* Start of application-specific */</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a820ff00317949be2ea1fd634a17dc13e" name="a820ff00317949be2ea1fd634a17dc13e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a820ff00317949be2ea1fd634a17dc13e">&#9670;&#160;</a></span>SHT_NOBITS</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define SHT_NOBITS&#160;&#160;&#160;8       /* Program space with no <a class="el" href="epoll_8h.html#a025468670f2e33f63ddf537a9922007e">data</a> (bss) */</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a65506a79f0e972c851851af7b1008d94" name="a65506a79f0e972c851851af7b1008d94"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a65506a79f0e972c851851af7b1008d94">&#9670;&#160;</a></span>SHT_NOTE</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define SHT_NOTE&#160;&#160;&#160;7       /* Notes */</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a1566f4c14cff9f4b539b00af54d62dbb" name="a1566f4c14cff9f4b539b00af54d62dbb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1566f4c14cff9f4b539b00af54d62dbb">&#9670;&#160;</a></span>SHT_NULL</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define SHT_NULL&#160;&#160;&#160;0       /* Section header table entry unused */</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a25749e57904d1af1528ae9fa5a395855" name="a25749e57904d1af1528ae9fa5a395855"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a25749e57904d1af1528ae9fa5a395855">&#9670;&#160;</a></span>SHT_NUM</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define SHT_NUM&#160;&#160;&#160;20      /* Number of defined types.  */</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="aa7326ce59e1988302584ba6ac9772c32" name="aa7326ce59e1988302584ba6ac9772c32"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa7326ce59e1988302584ba6ac9772c32">&#9670;&#160;</a></span>SHT_PREINIT_ARRAY</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define SHT_PREINIT_ARRAY&#160;&#160;&#160;16      /* Array of pre-constructors */</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a4bff22edbae51353ba9b3572d424b91a" name="a4bff22edbae51353ba9b3572d424b91a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4bff22edbae51353ba9b3572d424b91a">&#9670;&#160;</a></span>SHT_PROGBITS</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define SHT_PROGBITS&#160;&#160;&#160;1       /* Program <a class="el" href="epoll_8h.html#a025468670f2e33f63ddf537a9922007e">data</a> */</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a2aea2ed985f81f13a157fe2da02a621a" name="a2aea2ed985f81f13a157fe2da02a621a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2aea2ed985f81f13a157fe2da02a621a">&#9670;&#160;</a></span>SHT_REL</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define SHT_REL&#160;&#160;&#160;9       /* Relocation entries, no addends */</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="abf2fc2781a2869352c2ffa0555f34118" name="abf2fc2781a2869352c2ffa0555f34118"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abf2fc2781a2869352c2ffa0555f34118">&#9670;&#160;</a></span>SHT_RELA</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define SHT_RELA&#160;&#160;&#160;4       /* Relocation entries with addends */</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="aae2a8efe4506329582ee7fb58b4cda26" name="aae2a8efe4506329582ee7fb58b4cda26"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aae2a8efe4506329582ee7fb58b4cda26">&#9670;&#160;</a></span>SHT_RELR</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define SHT_RELR&#160;&#160;&#160;19            /* RELR relative relocations */</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ace0ce008ff50406077a9450174fe55a5" name="ace0ce008ff50406077a9450174fe55a5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ace0ce008ff50406077a9450174fe55a5">&#9670;&#160;</a></span>SHT_SHLIB</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define SHT_SHLIB&#160;&#160;&#160;10      /* Reserved */</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="af4b916dc4ca5016fb5c374068002a532" name="af4b916dc4ca5016fb5c374068002a532"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af4b916dc4ca5016fb5c374068002a532">&#9670;&#160;</a></span>SHT_STRTAB</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define SHT_STRTAB&#160;&#160;&#160;3       /* String table */</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a0db64294b05f1bfb41e9976c1b600f22" name="a0db64294b05f1bfb41e9976c1b600f22"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0db64294b05f1bfb41e9976c1b600f22">&#9670;&#160;</a></span>SHT_SUNW_COMDAT</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define SHT_SUNW_COMDAT&#160;&#160;&#160;0x6ffffffb</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a8d9310c059bb6468463c578f46e609fb" name="a8d9310c059bb6468463c578f46e609fb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8d9310c059bb6468463c578f46e609fb">&#9670;&#160;</a></span>SHT_SUNW_move</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define SHT_SUNW_move&#160;&#160;&#160;0x6ffffffa</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ac8502ffa6877799721ca16b5c648ea19" name="ac8502ffa6877799721ca16b5c648ea19"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac8502ffa6877799721ca16b5c648ea19">&#9670;&#160;</a></span>SHT_SUNW_syminfo</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define SHT_SUNW_syminfo&#160;&#160;&#160;0x6ffffffc</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a4add7784e43ec3d3b9c09d3ffc476a81" name="a4add7784e43ec3d3b9c09d3ffc476a81"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4add7784e43ec3d3b9c09d3ffc476a81">&#9670;&#160;</a></span>SHT_SYMTAB</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define SHT_SYMTAB&#160;&#160;&#160;2       /* Symbol table */</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a1ab74ecc44225e3741a171a962d79318" name="a1ab74ecc44225e3741a171a962d79318"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1ab74ecc44225e3741a171a962d79318">&#9670;&#160;</a></span>SHT_SYMTAB_SHNDX</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define SHT_SYMTAB_SHNDX&#160;&#160;&#160;18      /* Extended section indices */</td>
         </tr>
       </table>
 </div><div class="memdoc">

@@ -113,13 +113,41 @@ Public Attributes</h2></td></tr>
 <tr class="memdesc:af54a60971d2d85fa034ed059d086b20f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Real group ID for the new process (0 = inherit).  <br /></td></tr>
 <tr class="memitem:a916db22eee9c8109e7c05c03e36f9f24" id="r_a916db22eee9c8109e7c05c03e36f9f24"><td class="memItemLeft" align="right" valign="top">char *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a916db22eee9c8109e7c05c03e36f9f24">home</a></td></tr>
 <tr class="memdesc:a916db22eee9c8109e7c05c03e36f9f24"><td class="mdescLeft">&#160;</td><td class="mdescRight">Optional home directory (sets initial cwd if provided).  <br /></td></tr>
+<tr class="memitem:a07c2250cd8fe133be67663f15fb18815" id="r_a07c2250cd8fe133be67663f15fb18815"><td class="memItemLeft" align="right" valign="top"><a class="el" href="stdint_8h.html#aaa5d1cd013383c889537491c3cfd9aad">uint64_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a07c2250cd8fe133be67663f15fb18815">stdin_handle</a></td></tr>
+<tr class="memdesc:a07c2250cd8fe133be67663f15fb18815"><td class="mdescLeft">&#160;</td><td class="mdescRight">Replace HANDLE_STDIN in child (0 = inherit TTY).  <br /></td></tr>
+<tr class="memitem:a590eaf0cd97d9600496924188b155684" id="r_a590eaf0cd97d9600496924188b155684"><td class="memItemLeft" align="right" valign="top"><a class="el" href="stdint_8h.html#aaa5d1cd013383c889537491c3cfd9aad">uint64_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a590eaf0cd97d9600496924188b155684">stdout_handle</a></td></tr>
+<tr class="memdesc:a590eaf0cd97d9600496924188b155684"><td class="mdescLeft">&#160;</td><td class="mdescRight">Replace HANDLE_STDOUT in child (0 = inherit TTY).  <br /></td></tr>
+<tr class="memitem:a756b93a071ec72a35015022d85ab8b17" id="r_a756b93a071ec72a35015022d85ab8b17"><td class="memItemLeft" align="right" valign="top"><a class="el" href="stdint_8h.html#aaa5d1cd013383c889537491c3cfd9aad">uint64_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a756b93a071ec72a35015022d85ab8b17">stderr_handle</a></td></tr>
+<tr class="memdesc:a756b93a071ec72a35015022d85ab8b17"><td class="mdescLeft">&#160;</td><td class="mdescRight">Replace HANDLE_STDERR in child (0 = inherit TTY).  <br /></td></tr>
+<tr class="memitem:ad5659e6dcb23acfb894f7a23ba988923" id="r_ad5659e6dcb23acfb894f7a23ba988923"><td class="memItemLeft" align="right" valign="top"><a class="el" href="stdint_8h.html#aba7bc1797add20fe3efdf37ced1182c5">uint8_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad5659e6dcb23acfb894f7a23ba988923">bg_realm</a></td></tr>
+<tr class="memdesc:ad5659e6dcb23acfb894f7a23ba988923"><td class="mdescLeft">&#160;</td><td class="mdescRight">If set true, detach from controlling tty.  <br /></td></tr>
+<tr class="memitem:a908c484116d68247e23b4b4f647efc91" id="r_a908c484116d68247e23b4b4f647efc91"><td class="memItemLeft" align="right" valign="top"><a class="el" href="stdint_8h.html#a435d1572bf3f880d55459d9805097f62">uint32_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a908c484116d68247e23b4b4f647efc91">uid</a></td></tr>
+<tr class="memdesc:a908c484116d68247e23b4b4f647efc91"><td class="mdescLeft">&#160;</td><td class="mdescRight">Real user ID for the new process (0 = inherit).  <br /></td></tr>
+<tr class="memitem:aa7041fbe4b7d23fd0725d539bd835e2c" id="r_aa7041fbe4b7d23fd0725d539bd835e2c"><td class="memItemLeft" align="right" valign="top"><a class="el" href="stdint_8h.html#a435d1572bf3f880d55459d9805097f62">uint32_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa7041fbe4b7d23fd0725d539bd835e2c">gid</a></td></tr>
+<tr class="memdesc:aa7041fbe4b7d23fd0725d539bd835e2c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Real group ID for the new process (0 = inherit).  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Optional configuration for sys_spawn. Pass nullptr to get default behavior (inherit TTY stdin/stdout/stderr).</p>
 <p>Handle IDs refer to handles in the CALLING realm. Use 0 to mean "use default" for each field. </p>
 </div><a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
+<a id="ad5659e6dcb23acfb894f7a23ba988923" name="ad5659e6dcb23acfb894f7a23ba988923"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad5659e6dcb23acfb894f7a23ba988923">&#9670;&#160;</a></span>bg_realm <span class="overload">[1/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="stdint_8h.html#aba7bc1797add20fe3efdf37ced1182c5">uint8_t</a> spawn_config::bg_realm</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>If set true, detach from controlling tty. </p>
+
+</div>
+</div>
 <a id="aea54dcebbf797298e07b5140f070124c" name="aea54dcebbf797298e07b5140f070124c"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aea54dcebbf797298e07b5140f070124c">&#9670;&#160;</a></span>bg_realm</h2>
+<h2 class="memtitle"><span class="permalink"><a href="#aea54dcebbf797298e07b5140f070124c">&#9670;&#160;</a></span>bg_realm <span class="overload">[2/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -134,8 +162,24 @@ Public Attributes</h2></td></tr>
 
 </div>
 </div>
+<a id="aa7041fbe4b7d23fd0725d539bd835e2c" name="aa7041fbe4b7d23fd0725d539bd835e2c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa7041fbe4b7d23fd0725d539bd835e2c">&#9670;&#160;</a></span>gid <span class="overload">[1/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="stdint_8h.html#a435d1572bf3f880d55459d9805097f62">uint32_t</a> spawn_config::gid</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Real group ID for the new process (0 = inherit). </p>
+
+</div>
+</div>
 <a id="af54a60971d2d85fa034ed059d086b20f" name="af54a60971d2d85fa034ed059d086b20f"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#af54a60971d2d85fa034ed059d086b20f">&#9670;&#160;</a></span>gid</h2>
+<h2 class="memtitle"><span class="permalink"><a href="#af54a60971d2d85fa034ed059d086b20f">&#9670;&#160;</a></span>gid <span class="overload">[2/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -182,8 +226,24 @@ Public Attributes</h2></td></tr>
 
 </div>
 </div>
+<a id="a756b93a071ec72a35015022d85ab8b17" name="a756b93a071ec72a35015022d85ab8b17"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a756b93a071ec72a35015022d85ab8b17">&#9670;&#160;</a></span>stderr_handle <span class="overload">[1/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="stdint_8h.html#aaa5d1cd013383c889537491c3cfd9aad">uint64_t</a> spawn_config::stderr_handle</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Replace HANDLE_STDERR in child (0 = inherit TTY). </p>
+
+</div>
+</div>
 <a id="a0d906d3f2d76462dbd246effb1da77bb" name="a0d906d3f2d76462dbd246effb1da77bb"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a0d906d3f2d76462dbd246effb1da77bb">&#9670;&#160;</a></span>stderr_handle</h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a0d906d3f2d76462dbd246effb1da77bb">&#9670;&#160;</a></span>stderr_handle <span class="overload">[2/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -198,8 +258,24 @@ Public Attributes</h2></td></tr>
 
 </div>
 </div>
+<a id="a07c2250cd8fe133be67663f15fb18815" name="a07c2250cd8fe133be67663f15fb18815"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a07c2250cd8fe133be67663f15fb18815">&#9670;&#160;</a></span>stdin_handle <span class="overload">[1/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="stdint_8h.html#aaa5d1cd013383c889537491c3cfd9aad">uint64_t</a> spawn_config::stdin_handle</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Replace HANDLE_STDIN in child (0 = inherit TTY). </p>
+
+</div>
+</div>
 <a id="a6817aea8d966b929bbaa98c5c2446ffd" name="a6817aea8d966b929bbaa98c5c2446ffd"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a6817aea8d966b929bbaa98c5c2446ffd">&#9670;&#160;</a></span>stdin_handle</h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a6817aea8d966b929bbaa98c5c2446ffd">&#9670;&#160;</a></span>stdin_handle <span class="overload">[2/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -214,8 +290,24 @@ Public Attributes</h2></td></tr>
 
 </div>
 </div>
+<a id="a590eaf0cd97d9600496924188b155684" name="a590eaf0cd97d9600496924188b155684"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a590eaf0cd97d9600496924188b155684">&#9670;&#160;</a></span>stdout_handle <span class="overload">[1/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="stdint_8h.html#aaa5d1cd013383c889537491c3cfd9aad">uint64_t</a> spawn_config::stdout_handle</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Replace HANDLE_STDOUT in child (0 = inherit TTY). </p>
+
+</div>
+</div>
 <a id="ac8e9737e99fec8e2734c93b72a9a9ded" name="ac8e9737e99fec8e2734c93b72a9a9ded"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ac8e9737e99fec8e2734c93b72a9a9ded">&#9670;&#160;</a></span>stdout_handle</h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ac8e9737e99fec8e2734c93b72a9a9ded">&#9670;&#160;</a></span>stdout_handle <span class="overload">[2/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -230,8 +322,24 @@ Public Attributes</h2></td></tr>
 
 </div>
 </div>
+<a id="a908c484116d68247e23b4b4f647efc91" name="a908c484116d68247e23b4b4f647efc91"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a908c484116d68247e23b4b4f647efc91">&#9670;&#160;</a></span>uid <span class="overload">[1/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="stdint_8h.html#a435d1572bf3f880d55459d9805097f62">uint32_t</a> spawn_config::uid</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Real user ID for the new process (0 = inherit). </p>
+
+</div>
+</div>
 <a id="a2e6c0763c8a87bd13cbb5617de66e97d" name="a2e6c0763c8a87bd13cbb5617de66e97d"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a2e6c0763c8a87bd13cbb5617de66e97d">&#9670;&#160;</a></span>uid</h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a2e6c0763c8a87bd13cbb5617de66e97d">&#9670;&#160;</a></span>uid <span class="overload">[2/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">

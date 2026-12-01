@@ -52,5 +52,8 @@ var searchData=
   ['msg_5fcmsg_5fcloexec_49',['MSG_CMSG_CLOEXEC',['../include_2uapi_2vespera_2socket_8h.html#aa986e954543bb20abe6ed04ad6e513b9',1,'socket.h']]],
   ['msg_5fctrunc_50',['MSG_CTRUNC',['../include_2uapi_2vespera_2socket_8h.html#aa3261137c1a29fee864922e392f5c46f',1,'socket.h']]],
   ['msg_5fdontwait_51',['MSG_DONTWAIT',['../include_2uapi_2vespera_2socket_8h.html#ab18d3d439e4a9c8d0f73e7166e8eb376',1,'socket.h']]],
-  ['msg_5fnosignal_52',['MSG_NOSIGNAL',['../include_2uapi_2vespera_2socket_8h.html#a9f55d0e90dc8cc6b2287312435cdde48',1,'socket.h']]]
+  ['msg_5fnosignal_52',['MSG_NOSIGNAL',['../include_2uapi_2vespera_2socket_8h.html#a9f55d0e90dc8cc6b2287312435cdde48',1,'socket.h']]],
+  ['msg_5foob_53',['MSG_OOB',['../userspace_2lib_2include_2sys_2socket_8h.html#a99bc202592bac1adbd525f47b359b722',1,'socket.h']]],
+  ['msg_5fpeek_54',['MSG_PEEK',['../userspace_2lib_2include_2sys_2socket_8h.html#a60c35b1016d0d87fe1066ea817acad98',1,'socket.h']]],
+  ['msg_5fwaitall_55',['MSG_WAITALL',['../userspace_2lib_2include_2sys_2socket_8h.html#a0c0fac4635e91ca9d839e20a09d3989e',1,'socket.h']]]
 ];

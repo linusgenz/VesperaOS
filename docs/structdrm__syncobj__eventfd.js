@@ -1,8 +1,8 @@
 var structdrm__syncobj__eventfd =
 [
-    [ "fd", "structdrm__syncobj__eventfd.html#af9f533cd0a003c0c6d5e54defc541ebb", null ],
-    [ "flags", "structdrm__syncobj__eventfd.html#a363f77fedb1c6856584511d2b9b9f592", null ],
-    [ "handle", "structdrm__syncobj__eventfd.html#a731dbba763858d2c6d6baa5b506d15fa", null ],
-    [ "pad", "structdrm__syncobj__eventfd.html#ab82ddc16f56ada5eb317b3b43b669b46", null ],
-    [ "point", "structdrm__syncobj__eventfd.html#ad661236059f4cf70536bdb166b013dd1", null ]
+    [ "fd", "structdrm__syncobj__eventfd.html#a5c1ce6836681f84d06303a5bddd98a74", null ],
+    [ "flags", "structdrm__syncobj__eventfd.html#ab02509522b2391ac5b4bdaed852e7220", null ],
+    [ "handle", "structdrm__syncobj__eventfd.html#a57f105078cdc5892056e50d96cabb75c", null ],
+    [ "pad", "structdrm__syncobj__eventfd.html#a647e68230f4f00106467f3b48a1171ed", null ],
+    [ "point", "structdrm__syncobj__eventfd.html#af79f50287567896b1a1ade46254df937", null ]
 ];

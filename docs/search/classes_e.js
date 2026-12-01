@@ -14,11 +14,13 @@ var searchData=
   ['sockaddr_11',['sockaddr',['../structsockaddr.html',1,'']]],
   ['sockaddr_5fin_12',['sockaddr_in',['../structsockaddr__in.html',1,'']]],
   ['sockaddr_5fin6_13',['sockaddr_in6',['../structsockaddr__in6.html',1,'']]],
-  ['sockaddr_5fun_14',['sockaddr_un',['../structsockaddr__un.html',1,'']]],
-  ['spawn_5fconfig_15',['spawn_config',['../structspawn__config.html',1,'']]],
-  ['stack_5ft_16',['stack_t',['../structstack__t.html',1,'']]],
-  ['stat_17',['stat',['../structstat.html',1,'']]],
-  ['stella_5fcolor_5ft_18',['stella_color_t',['../structstella__color__t.html',1,'']]],
-  ['stella_5fconfig_19',['stella_config',['../structstella__config.html',1,'']]],
-  ['sysinfo_20',['sysinfo',['../structsysinfo.html',1,'']]]
+  ['sockaddr_5fstorage_14',['sockaddr_storage',['../structsockaddr__storage.html',1,'']]],
+  ['sockaddr_5fun_15',['sockaddr_un',['../structsockaddr__un.html',1,'']]],
+  ['spawn_5fconfig_16',['spawn_config',['../structspawn__config.html',1,'']]],
+  ['stack_5ft_17',['stack_t',['../structstack__t.html',1,'']]],
+  ['stat_18',['stat',['../structstat.html',1,'']]],
+  ['stat64_19',['stat64',['../structstat64.html',1,'']]],
+  ['stella_5fcolor_5ft_20',['stella_color_t',['../structstella__color__t.html',1,'']]],
+  ['stella_5fconfig_21',['stella_config',['../structstella__config.html',1,'']]],
+  ['sysinfo_22',['sysinfo',['../structsysinfo.html',1,'']]]
 ];

@@ -47,9 +47,9 @@ var searchData=
   ['ntohl_44',['ntohl',['../in_8h.html#a84000e0b0345e8bee94fc96c7457f6ab',1,'in.h']]],
   ['ntohs_45',['ntohs',['../in_8h.html#abc281d6d0b8d5d6336263eeb2129deff',1,'in.h']]],
   ['null_46',['NULL',['../stddef_8h.html#a070d2ce7b6bb7e5c05602aa8c308d0c4',1,'stddef.h']]],
-  ['num_5fconfigurations_47',['num_configurations',['../structusb__device__info.html#a18e5d2888c081b12a42ee813fcdc8010',1,'usb_device_info']]],
+  ['num_5fconfigurations_47',['num_configurations',['../structusb__device__info.html#a658f0c25776da1300ff3e8dba6306332',1,'usb_device_info']]],
   ['num_5fengines_48',['num_engines',['../structlucifer__query__engines.html#a64573d4ca0f30214156276e2aa002d38',1,'lucifer_query_engines']]],
   ['num_5fhandles_49',['num_handles',['../structlucifer__exec.html#a0a49454c11bec611d81b73ebde70f281',1,'lucifer_exec']]],
-  ['num_5finterfaces_50',['num_interfaces',['../structusb__device__info.html#aadaa4148b1fdfa0996764ae3149e2233',1,'usb_device_info']]],
+  ['num_5finterfaces_50',['num_interfaces',['../structusb__device__info.html#a97de9963b821072bbd8289e49577339b',1,'usb_device_info']]],
   ['num_5fsyncs_51',['num_syncs',['../structlucifer__exec.html#acf16dcc1ef467fce5c8127591836331b',1,'lucifer_exec']]]
 ];

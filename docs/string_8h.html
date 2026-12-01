@@ -94,6 +94,7 @@ $(function(){initNavTree('string_8h.html','',''); });
 <div class="contents">
 <div class="textblock"><code>#include &lt;<a class="el" href="stddef_8h_source.html">stddef.h</a>&gt;</code><br />
 <code>#include &lt;<a class="el" href="stdint_8h_source.html">stdint.h</a>&gt;</code><br />
+<code>#include &lt;<a class="el" href="strings_8h_source.html">strings.h</a>&gt;</code><br />
 </div>
 <p><a href="string_8h_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">
@@ -134,6 +135,7 @@ Functions</h2></td></tr>
 <tr class="memitem:aae31fe06f71db8f18c36217994842ab9" id="r_aae31fe06f71db8f18c36217994842ab9"><td class="memItemLeft" align="right" valign="top">char *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aae31fe06f71db8f18c36217994842ab9">strtok</a> (char *s, const char *delim)</td></tr>
 <tr class="memdesc:aae31fe06f71db8f18c36217994842ab9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Split a string into tokens using a delimiter.  <br /></td></tr>
 <tr class="memitem:a3a94cced5881b5d080b7e14305a5b38a" id="r_a3a94cced5881b5d080b7e14305a5b38a"><td class="memItemLeft" align="right" valign="top">char *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3a94cced5881b5d080b7e14305a5b38a">strtok_r</a> (char *str, const char *delim, char **saveptr)</td></tr>
+<tr class="memitem:a098b232e1cfa2b0ce1d94b7ad0440cbb" id="r_a098b232e1cfa2b0ce1d94b7ad0440cbb"><td class="memItemLeft" align="right" valign="top">char *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a098b232e1cfa2b0ce1d94b7ad0440cbb">strsep</a> (char **stringp, const char *delim)</td></tr>
 <tr class="memitem:a900a0edfa51f601d479244f7451cedd1" id="r_a900a0edfa51f601d479244f7451cedd1"><td class="memItemLeft" align="right" valign="top"><a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a900a0edfa51f601d479244f7451cedd1">strspn</a> (const char *s, const char *<a class="el" href="userspace_2lib_2include_2sys_2socket_8h.html#a379802285db4e9fbfc8cb3e53c622cda">accept</a>)</td></tr>
 <tr class="memdesc:a900a0edfa51f601d479244f7451cedd1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return the length of the maximum initial segment of S which contains only characters in ACCEPT.  <br /></td></tr>
 <tr class="memitem:aeb6c449e5d77477c057abf00eaaf88fe" id="r_aeb6c449e5d77477c057abf00eaaf88fe"><td class="memItemLeft" align="right" valign="top"><a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aeb6c449e5d77477c057abf00eaaf88fe">strcspn</a> (const char *s, const char *reject)</td></tr>
@@ -144,7 +146,6 @@ Functions</h2></td></tr>
 <tr class="memitem:acee9691164f481ba669f8656b1a47e49" id="r_acee9691164f481ba669f8656b1a47e49"><td class="memItemLeft" align="right" valign="top"><a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acee9691164f481ba669f8656b1a47e49">strlcpy</a> (char *dest, const char *src, <a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a> size)</td></tr>
 <tr class="memitem:a5ffaef3fc3f7ddb9856ccd4bcb79e9bc" id="r_a5ffaef3fc3f7ddb9856ccd4bcb79e9bc"><td class="memItemLeft" align="right" valign="top">char *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5ffaef3fc3f7ddb9856ccd4bcb79e9bc">strdup</a> (const char *s)</td></tr>
 <tr class="memitem:ae1dd96623292aa543d16c28d1b6ce211" id="r_ae1dd96623292aa543d16c28d1b6ce211"><td class="memItemLeft" align="right" valign="top">char *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae1dd96623292aa543d16c28d1b6ce211">strndup</a> (const char *s, <a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a> n)</td></tr>
-<tr class="memitem:a706b36f3a672f84685576723c3928baa" id="r_a706b36f3a672f84685576723c3928baa"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a706b36f3a672f84685576723c3928baa">strcasecmp</a> (const char *s1, const char *s2)</td></tr>
 <tr class="memitem:a32d0c8ef07d91f908bcad850e14d752c" id="r_a32d0c8ef07d91f908bcad850e14d752c"><td class="memItemLeft" align="right" valign="top">char *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a32d0c8ef07d91f908bcad850e14d752c">stpcpy</a> (char *__restrict__ dest, const char *__restrict__ src)</td></tr>
 </table>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
@@ -358,27 +359,6 @@ Functions</h2></td></tr>
           <td class="paramkey"></td>
           <td></td>
           <td class="paramtype">const char *__restrict__</td>          <td class="paramname"><span class="paramname"><em>src</em></span>&#160;)</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a id="a706b36f3a672f84685576723c3928baa" name="a706b36f3a672f84685576723c3928baa"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a706b36f3a672f84685576723c3928baa">&#9670;&#160;</a></span>strcasecmp()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">int strcasecmp </td>
-          <td>(</td>
-          <td class="paramtype">const char *</td>          <td class="paramname"><span class="paramname"><em>s1</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">const char *</td>          <td class="paramname"><span class="paramname"><em>s2</em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -749,6 +729,27 @@ Functions</h2></td></tr>
           <td class="paramkey"></td>
           <td></td>
           <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>c</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a098b232e1cfa2b0ce1d94b7ad0440cbb" name="a098b232e1cfa2b0ce1d94b7ad0440cbb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a098b232e1cfa2b0ce1d94b7ad0440cbb">&#9670;&#160;</a></span>strsep()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">char * strsep </td>
+          <td>(</td>
+          <td class="paramtype">char **</td>          <td class="paramname"><span class="paramname"><em>stringp</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const char *</td>          <td class="paramname"><span class="paramname"><em>delim</em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">

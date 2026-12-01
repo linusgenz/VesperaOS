@@ -1,6 +1,7 @@
 var include_2uapi_2vespera_2stat_8h =
 [
     [ "stat", "structstat.html", "structstat" ],
+    [ "stat64", "structstat64.html", "structstat64" ],
     [ "S_IFBLK", "include_2uapi_2vespera_2stat_8h.html#a5c5b74a1cb1a1ae83572500b94e1938f", null ],
     [ "S_IFCHR", "include_2uapi_2vespera_2stat_8h.html#aef3a1d1ba22c83e30b5c834dd343b2a8", null ],
     [ "S_IFDIR", "include_2uapi_2vespera_2stat_8h.html#a11fb0652b963a735f3377eb1c9239f2d", null ],
