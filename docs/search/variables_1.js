@@ -7,8 +7,16 @@ var searchData=
   ['active_5freaders_4',['active_readers',['../structpthread__rwlock__t.html#a0f9b9e1f6af2da73f2a909103814ea3c',1,'pthread_rwlock_t']]],
   ['active_5fwriter_5',['active_writer',['../structpthread__rwlock__t.html#a290911bac11d36133634e52f9d2666fd',1,'pthread_rwlock_t']]],
   ['addr_6',['addr',['../structlarge__seg.html#aaa681d5c790748892a94f9125f3d0335',1,'large_seg::addr'],['../structlucifer__vm__bind.html#a319d0acf1877967e7d5a8a2666bb0fab',1,'lucifer_vm_bind::addr']]],
-  ['attr_5fcount_7',['attr_count',['../structsmart__ata.html#add2ad18f79f2f777097e3f580c64164a',1,'smart_ata']]],
-  ['attrs_8',['attrs',['../structsmart__ata.html#a0b5c5aa270acd92e6491d20aedb439cb',1,'smart_ata']]],
-  ['available_5fspare_9',['available_spare',['../structsmart__nvme.html#aaa6691381633f8db518e47bf1b44fbcb',1,'smart_nvme']]],
-  ['available_5fspare_5fthreshold_10',['available_spare_threshold',['../structsmart__nvme.html#a222462382dd213257b76d76446f3f645',1,'smart_nvme']]]
+  ['ai_5faddr_7',['ai_addr',['../structaddrinfo.html#a2a6343a77144ee3079f6e9e0b66c715c',1,'addrinfo']]],
+  ['ai_5faddrlen_8',['ai_addrlen',['../structaddrinfo.html#a9daf21cacb22c0d7077a17f19d1083b6',1,'addrinfo']]],
+  ['ai_5fcanonname_9',['ai_canonname',['../structaddrinfo.html#a2a824b95c7720aacf8c166b43e912ec3',1,'addrinfo']]],
+  ['ai_5ffamily_10',['ai_family',['../structaddrinfo.html#af8ba790dc4c689a8b38c947924afe3ee',1,'addrinfo']]],
+  ['ai_5fflags_11',['ai_flags',['../structaddrinfo.html#ad0b4d4a9e417a5971162cba19597fcc3',1,'addrinfo']]],
+  ['ai_5fnext_12',['ai_next',['../structaddrinfo.html#ac8d379469addd7ebbb7cd8f9656268d2',1,'addrinfo']]],
+  ['ai_5fprotocol_13',['ai_protocol',['../structaddrinfo.html#a70984f8a57396a9cb6593bc6c030a06c',1,'addrinfo']]],
+  ['ai_5fsocktype_14',['ai_socktype',['../structaddrinfo.html#a2b71233551bb3d551ad76ddd27ced896',1,'addrinfo']]],
+  ['attr_5fcount_15',['attr_count',['../structsmart__ata.html#add2ad18f79f2f777097e3f580c64164a',1,'smart_ata']]],
+  ['attrs_16',['attrs',['../structsmart__ata.html#a0b5c5aa270acd92e6491d20aedb439cb',1,'smart_ata']]],
+  ['available_5fspare_17',['available_spare',['../structsmart__nvme.html#aaa6691381633f8db518e47bf1b44fbcb',1,'smart_nvme']]],
+  ['available_5fspare_5fthreshold_18',['available_spare_threshold',['../structsmart__nvme.html#a222462382dd213257b76d76446f3f645',1,'smart_nvme']]]
 ];

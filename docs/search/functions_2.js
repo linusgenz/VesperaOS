@@ -11,6 +11,9 @@ var searchData=
   ['borderbottom_8',['borderBottom',['../classstella_1_1Widget.html#af7ea42a9f37ecd9b17ebfc07602ed7ff',1,'stella::Widget']]],
   ['bordertop_9',['borderTop',['../classstella_1_1Widget.html#aea8ad7b8bd6fd6d57fc242f9117b616e',1,'stella::Widget']]],
   ['bsearch_10',['bsearch',['../stdlib_8h.html#ae447b9b80b4bff022d1e0f1fa7a36984',1,'stdlib.h']]],
-  ['button_11',['Button',['../classstella_1_1Button.html#abb3c733b1ffd45edcb98ab069cd40f93',1,'stella::Button']]],
-  ['bzero_12',['bzero',['../strings_8h.html#a59505af7f1c47ff01fdb944801642033',1,'strings.h']]]
+  ['bswap_5f16_11',['bswap_16',['../byteswap_8h.html#a7816b820be13f140862356d38675f98e',1,'byteswap.h']]],
+  ['bswap_5f32_12',['bswap_32',['../byteswap_8h.html#aa53beff24130cbb31e79f9ec0717ae8b',1,'byteswap.h']]],
+  ['bswap_5f64_13',['bswap_64',['../byteswap_8h.html#a5325f6c64ce9a23fbe3881714d095c24',1,'byteswap.h']]],
+  ['button_14',['Button',['../classstella_1_1Button.html#abb3c733b1ffd45edcb98ab069cd40f93',1,'stella::Button']]],
+  ['bzero_15',['bzero',['../strings_8h.html#a59505af7f1c47ff01fdb944801642033',1,'strings.h']]]
 ];

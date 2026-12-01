@@ -111,7 +111,6 @@ Classes</h2></td></tr>
 <tr class="memitem:pthread_5Fbarrier_5Ft" id="r_pthread_5Fbarrier_5Ft"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structpthread__barrier__t.html">pthread_barrier_t</a></td></tr>
 <tr class="memitem:pthread_5Fbarrierattr_5Ft" id="r_pthread_5Fbarrierattr_5Ft"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structpthread__barrierattr__t.html">pthread_barrierattr_t</a></td></tr>
 <tr class="memitem:pthread_5Fonce_5Ft" id="r_pthread_5Fonce_5Ft"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structpthread__once__t.html">pthread_once_t</a></td></tr>
-<tr class="memitem:pthread_5Fkey_5Ft" id="r_pthread_5Fkey_5Ft"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structpthread__key__t.html">pthread_key_t</a></td></tr>
 <tr class="memitem:pthread_5Frwlock_5Ft" id="r_pthread_5Frwlock_5Ft"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structpthread__rwlock__t.html">pthread_rwlock_t</a></td></tr>
 <tr class="memitem:pthread_5Frwlockattr_5Ft" id="r_pthread_5Frwlockattr_5Ft"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structpthread__rwlockattr__t.html">pthread_rwlockattr_t</a></td></tr>
 </table><table class="memberdecls">
@@ -140,7 +139,7 @@ Typedefs</h2></td></tr>
 <tr class="memitem:af934567049ed9319a17997a6f7835d02" id="r_af934567049ed9319a17997a6f7835d02"><td class="memItemLeft" align="right" valign="top">typedef struct pthread_barrier_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af934567049ed9319a17997a6f7835d02">pthread_barrier_t</a></td></tr>
 <tr class="memitem:a6744e32e5740e28add08c813199ca4bc" id="r_a6744e32e5740e28add08c813199ca4bc"><td class="memItemLeft" align="right" valign="top">typedef struct pthread_barrierattr_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6744e32e5740e28add08c813199ca4bc">pthread_barrierattr_t</a></td></tr>
 <tr class="memitem:a4ad68f069d9729ab5d471a285d8c2cf0" id="r_a4ad68f069d9729ab5d471a285d8c2cf0"><td class="memItemLeft" align="right" valign="top">typedef struct pthread_once_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4ad68f069d9729ab5d471a285d8c2cf0">pthread_once_t</a></td></tr>
-<tr class="memitem:a93036196ce59dc628daa003a20169dc5" id="r_a93036196ce59dc628daa003a20169dc5"><td class="memItemLeft" align="right" valign="top">typedef struct pthread_key_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a93036196ce59dc628daa003a20169dc5">pthread_key_t</a></td></tr>
+<tr class="memitem:a7d1b3f674a2ecb1b07d85b87dd8fe7d6" id="r_a7d1b3f674a2ecb1b07d85b87dd8fe7d6"><td class="memItemLeft" align="right" valign="top">typedef unsigned int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7d1b3f674a2ecb1b07d85b87dd8fe7d6">pthread_key_t</a></td></tr>
 <tr class="memitem:a16085b82bfaf749d8573285d98188958" id="r_a16085b82bfaf749d8573285d98188958"><td class="memItemLeft" align="right" valign="top">typedef struct pthread_rwlock_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a16085b82bfaf749d8573285d98188958">pthread_rwlock_t</a></td></tr>
 <tr class="memitem:a87a0f2a67e73adadc2179d5fdfcbcaee" id="r_a87a0f2a67e73adadc2179d5fdfcbcaee"><td class="memItemLeft" align="right" valign="top">typedef struct pthread_rwlockattr_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a87a0f2a67e73adadc2179d5fdfcbcaee">pthread_rwlockattr_t</a></td></tr>
 </table><table class="memberdecls">
@@ -188,10 +187,10 @@ Functions</h2></td></tr>
 <tr class="memitem:ae8ef9b4e2d7feaa1a28159991e7433ac" id="r_ae8ef9b4e2d7feaa1a28159991e7433ac"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae8ef9b4e2d7feaa1a28159991e7433ac">pthread_barrier_destroy</a> (<a class="el" href="structpthread__barrier__t.html">pthread_barrier_t</a> *barrier)</td></tr>
 <tr class="memitem:a85f92053b4d12aa94927b364b5b757d9" id="r_a85f92053b4d12aa94927b364b5b757d9"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a85f92053b4d12aa94927b364b5b757d9">pthread_barrier_wait</a> (<a class="el" href="structpthread__barrier__t.html">pthread_barrier_t</a> *barrier)</td></tr>
 <tr class="memitem:a196103ac97710dad7a93fd6c188cc999" id="r_a196103ac97710dad7a93fd6c188cc999"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a196103ac97710dad7a93fd6c188cc999">pthread_once</a> (<a class="el" href="structpthread__once__t.html">pthread_once_t</a> *once_control, void(*init_routine)(void))</td></tr>
-<tr class="memitem:af4b7ced8ecff505380fe8216244a3764" id="r_af4b7ced8ecff505380fe8216244a3764"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af4b7ced8ecff505380fe8216244a3764">pthread_key_create</a> (<a class="el" href="structpthread__key__t.html">pthread_key_t</a> *key, void(*destructor)(void *))</td></tr>
-<tr class="memitem:aee96306dc79294927ee840bb4de2244b" id="r_aee96306dc79294927ee840bb4de2244b"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aee96306dc79294927ee840bb4de2244b">pthread_key_delete</a> (<a class="el" href="structpthread__key__t.html">pthread_key_t</a> key)</td></tr>
-<tr class="memitem:a2187333dd46ce08d9d2e044f79fad705" id="r_a2187333dd46ce08d9d2e044f79fad705"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2187333dd46ce08d9d2e044f79fad705">pthread_setspecific</a> (<a class="el" href="structpthread__key__t.html">pthread_key_t</a> key, const void *value)</td></tr>
-<tr class="memitem:acdf9f73a16ea40eba1bc174d38e76ca5" id="r_acdf9f73a16ea40eba1bc174d38e76ca5"><td class="memItemLeft" align="right" valign="top">void *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acdf9f73a16ea40eba1bc174d38e76ca5">pthread_getspecific</a> (<a class="el" href="structpthread__key__t.html">pthread_key_t</a> key)</td></tr>
+<tr class="memitem:af4b7ced8ecff505380fe8216244a3764" id="r_af4b7ced8ecff505380fe8216244a3764"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af4b7ced8ecff505380fe8216244a3764">pthread_key_create</a> (<a class="el" href="#a7d1b3f674a2ecb1b07d85b87dd8fe7d6">pthread_key_t</a> *key, void(*destructor)(void *))</td></tr>
+<tr class="memitem:aee96306dc79294927ee840bb4de2244b" id="r_aee96306dc79294927ee840bb4de2244b"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aee96306dc79294927ee840bb4de2244b">pthread_key_delete</a> (<a class="el" href="#a7d1b3f674a2ecb1b07d85b87dd8fe7d6">pthread_key_t</a> key)</td></tr>
+<tr class="memitem:a2187333dd46ce08d9d2e044f79fad705" id="r_a2187333dd46ce08d9d2e044f79fad705"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2187333dd46ce08d9d2e044f79fad705">pthread_setspecific</a> (<a class="el" href="#a7d1b3f674a2ecb1b07d85b87dd8fe7d6">pthread_key_t</a> key, const void *value)</td></tr>
+<tr class="memitem:acdf9f73a16ea40eba1bc174d38e76ca5" id="r_acdf9f73a16ea40eba1bc174d38e76ca5"><td class="memItemLeft" align="right" valign="top">void *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acdf9f73a16ea40eba1bc174d38e76ca5">pthread_getspecific</a> (<a class="el" href="#a7d1b3f674a2ecb1b07d85b87dd8fe7d6">pthread_key_t</a> key)</td></tr>
 <tr class="memitem:a1596a13569ec35ee66cc867586fd643d" id="r_a1596a13569ec35ee66cc867586fd643d"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1596a13569ec35ee66cc867586fd643d">pthread_rwlock_init</a> (<a class="el" href="structpthread__rwlock__t.html">pthread_rwlock_t</a> *rwlock, const <a class="el" href="structpthread__rwlockattr__t.html">pthread_rwlockattr_t</a> *attr)</td></tr>
 <tr class="memitem:a79839f0f4f4a768bf6d218faf377c209" id="r_a79839f0f4f4a768bf6d218faf377c209"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a79839f0f4f4a768bf6d218faf377c209">pthread_rwlock_destroy</a> (<a class="el" href="structpthread__rwlock__t.html">pthread_rwlock_t</a> *rwlock)</td></tr>
 <tr class="memitem:acc16fb32464b480d31bc69cce4e206c9" id="r_acc16fb32464b480d31bc69cce4e206c9"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acc16fb32464b480d31bc69cce4e206c9">pthread_rwlock_rdlock</a> (<a class="el" href="structpthread__rwlock__t.html">pthread_rwlock_t</a> *rwlock)</td></tr>
@@ -427,14 +426,14 @@ Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="a93036196ce59dc628daa003a20169dc5" name="a93036196ce59dc628daa003a20169dc5"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a93036196ce59dc628daa003a20169dc5">&#9670;&#160;</a></span>pthread_key_t</h2>
+<a id="a7d1b3f674a2ecb1b07d85b87dd8fe7d6" name="a7d1b3f674a2ecb1b07d85b87dd8fe7d6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7d1b3f674a2ecb1b07d85b87dd8fe7d6">&#9670;&#160;</a></span>pthread_key_t</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">typedef struct pthread_key_t pthread_key_t</td>
+          <td class="memname">typedef unsigned int <a class="el" href="#a7d1b3f674a2ecb1b07d85b87dd8fe7d6">pthread_key_t</a></td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -1104,7 +1103,7 @@ Functions</h2></td></tr>
         <tr>
           <td class="memname">void * pthread_getspecific </td>
           <td>(</td>
-          <td class="paramtype"><a class="el" href="structpthread__key__t.html">pthread_key_t</a></td>          <td class="paramname"><span class="paramname"><em>key</em></span></td><td>)</td>
+          <td class="paramtype"><a class="el" href="#a7d1b3f674a2ecb1b07d85b87dd8fe7d6">pthread_key_t</a></td>          <td class="paramname"><span class="paramname"><em>key</em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>
@@ -1142,7 +1141,7 @@ Functions</h2></td></tr>
         <tr>
           <td class="memname">int pthread_key_create </td>
           <td>(</td>
-          <td class="paramtype"><a class="el" href="structpthread__key__t.html">pthread_key_t</a> *</td>          <td class="paramname"><span class="paramname"><em>key</em></span>, </td>
+          <td class="paramtype"><a class="el" href="#a7d1b3f674a2ecb1b07d85b87dd8fe7d6">pthread_key_t</a> *</td>          <td class="paramname"><span class="paramname"><em>key</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -1163,7 +1162,7 @@ Functions</h2></td></tr>
         <tr>
           <td class="memname">int pthread_key_delete </td>
           <td>(</td>
-          <td class="paramtype"><a class="el" href="structpthread__key__t.html">pthread_key_t</a></td>          <td class="paramname"><span class="paramname"><em>key</em></span></td><td>)</td>
+          <td class="paramtype"><a class="el" href="#a7d1b3f674a2ecb1b07d85b87dd8fe7d6">pthread_key_t</a></td>          <td class="paramname"><span class="paramname"><em>key</em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>
@@ -1527,7 +1526,7 @@ Functions</h2></td></tr>
         <tr>
           <td class="memname">int pthread_setspecific </td>
           <td>(</td>
-          <td class="paramtype"><a class="el" href="structpthread__key__t.html">pthread_key_t</a></td>          <td class="paramname"><span class="paramname"><em>key</em></span>, </td>
+          <td class="paramtype"><a class="el" href="#a7d1b3f674a2ecb1b07d85b87dd8fe7d6">pthread_key_t</a></td>          <td class="paramname"><span class="paramname"><em>key</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>

@@ -1,12 +1,24 @@
 var searchData=
 [
-  ['thermal_5finfo_0',['thermal_info',['../structthermal__info.html',1,'']]],
-  ['thermal_5fzone_1',['thermal_zone',['../structthermal__zone.html',1,'']]],
-  ['timer_2',['Timer',['../classstella_1_1Timer.html',1,'stella']]],
-  ['timespec_3',['timespec',['../structtimespec.html',1,'']]],
-  ['timeval_4',['timeval',['../structtimeval.html',1,'']]],
-  ['timezone_5',['timezone',['../structtimezone.html',1,'']]],
-  ['tm_6',['tm',['../structtm.html',1,'']]],
-  ['tty_5fmode_5ft_7',['tty_mode_t',['../structtty__mode__t.html',1,'']]],
-  ['tty_5fsize_5ft_8',['tty_size_t',['../structtty__size__t.html',1,'']]]
+  ['sem_5ft_0',['sem_t',['../structsem__t.html',1,'']]],
+  ['servent_1',['servent',['../structservent.html',1,'']]],
+  ['sigaction_2',['sigaction',['../structsigaction.html',1,'']]],
+  ['siginfo_5ft_3',['siginfo_t',['../structsiginfo__t.html',1,'']]],
+  ['sigjmp_5fbuf_4',['sigjmp_buf',['../structsigjmp__buf.html',1,'']]],
+  ['signalfd_5fsiginfo_5',['signalfd_siginfo',['../structsignalfd__siginfo.html',1,'']]],
+  ['smart_5fata_6',['smart_ata',['../structsmart__ata.html',1,'']]],
+  ['smart_5fattribute_7',['smart_attribute',['../structsmart__attribute.html',1,'']]],
+  ['smart_5fcommon_8',['smart_common',['../structsmart__common.html',1,'']]],
+  ['smart_5fnvme_9',['smart_nvme',['../structsmart__nvme.html',1,'']]],
+  ['smart_5fraw_10',['smart_raw',['../structsmart__raw.html',1,'']]],
+  ['sockaddr_11',['sockaddr',['../structsockaddr.html',1,'']]],
+  ['sockaddr_5fin_12',['sockaddr_in',['../structsockaddr__in.html',1,'']]],
+  ['sockaddr_5fin6_13',['sockaddr_in6',['../structsockaddr__in6.html',1,'']]],
+  ['sockaddr_5fun_14',['sockaddr_un',['../structsockaddr__un.html',1,'']]],
+  ['spawn_5fconfig_15',['spawn_config',['../structspawn__config.html',1,'']]],
+  ['stack_5ft_16',['stack_t',['../structstack__t.html',1,'']]],
+  ['stat_17',['stat',['../structstat.html',1,'']]],
+  ['stella_5fcolor_5ft_18',['stella_color_t',['../structstella__color__t.html',1,'']]],
+  ['stella_5fconfig_19',['stella_config',['../structstella__config.html',1,'']]],
+  ['sysinfo_20',['sysinfo',['../structsysinfo.html',1,'']]]
 ];

@@ -47,8 +47,9 @@ var searchData=
   ['lroundf_44',['lroundf',['../math_8h.html#a4e4ebd0523a1eed730cf33fd343f487c',1,'math.h']]],
   ['lroundl_45',['lroundl',['../math_8h.html#ab69d4a2869a1b4c3ef2ea27aba0c0436',1,'math.h']]],
   ['lseek_46',['lseek',['../unistd_8h.html#a8bd74caed008a66808d92d57fa74d9f6',1,'unistd.h']]],
-  ['lstat_47',['lstat',['../userspace_2lib_2include_2sys_2stat_8h.html#a7e3146ccba85636f297b73467b45f5f9',1,'stat.h']]],
-  ['lua_5fget_5ftable_5fbool_48',['lua_get_table_bool',['../luautil_8h.html#ae279728b842721214bb327cdd0ed4ce8',1,'luautil.h']]],
-  ['lua_5fget_5ftable_5fint_49',['lua_get_table_int',['../luautil_8h.html#ad95574c52e25d88bb6c4a4c0277fc78c',1,'luautil.h']]],
-  ['lua_5fget_5ftable_5fstring_50',['lua_get_table_string',['../luautil_8h.html#af8201cb04fc4ea3b4441478c3b46ceaa',1,'luautil.h']]]
+  ['lseek64_47',['lseek64',['../unistd_8h.html#a80fbb49a506d5ebb2869beee8c4933e2',1,'unistd.h']]],
+  ['lstat_48',['lstat',['../userspace_2lib_2include_2sys_2stat_8h.html#a7e3146ccba85636f297b73467b45f5f9',1,'stat.h']]],
+  ['lua_5fget_5ftable_5fbool_49',['lua_get_table_bool',['../luautil_8h.html#ae279728b842721214bb327cdd0ed4ce8',1,'luautil.h']]],
+  ['lua_5fget_5ftable_5fint_50',['lua_get_table_int',['../luautil_8h.html#ad95574c52e25d88bb6c4a4c0277fc78c',1,'luautil.h']]],
+  ['lua_5fget_5ftable_5fstring_51',['lua_get_table_string',['../luautil_8h.html#af8201cb04fc4ea3b4441478c3b46ceaa',1,'luautil.h']]]
 ];

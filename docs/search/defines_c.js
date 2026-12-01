@@ -3,7 +3,17 @@ var searchData=
   ['name_5fmax_0',['NAME_MAX',['../include_2uapi_2vespera_2limits_8h.html#ac64541bdd81c961304b9babef1402640',1,'limits.h']]],
   ['nan_1',['NAN',['../math_8h.html#a8abfcc76130f3f991d124dd22d7e69bc',1,'math.h']]],
   ['ngreg_2',['NGREG',['../ucontext_8h.html#a3e7d7ee6876f3f9f387960d4cc50c41d',1,'ucontext.h']]],
-  ['noreturn_3',['NORETURN',['../stdlib_8h.html#aa1728270d73c5d1598de1fd691762eb1',1,'stdlib.h']]],
-  ['nsig_4',['NSIG',['../userspace_2lib_2include_2signal_8h.html#ab83b88daaecc469d1edb90a527ab4a39',1,'signal.h']]],
-  ['null_5',['NULL',['../stddef_8h.html#a070d2ce7b6bb7e5c05602aa8c308d0c4',1,'stddef.h']]]
+  ['ni_5fdgram_3',['NI_DGRAM',['../netdb_8h.html#ac8270b4222f6d9ebf05cba519b48be49',1,'netdb.h']]],
+  ['ni_5fmaxhost_4',['NI_MAXHOST',['../netdb_8h.html#aebc53e498b2434654a1d44070d9ccd40',1,'netdb.h']]],
+  ['ni_5fmaxserv_5',['NI_MAXSERV',['../netdb_8h.html#aefdeadf85356cc2fa0870d86a6055eb1',1,'netdb.h']]],
+  ['ni_5fnamereqd_6',['NI_NAMEREQD',['../netdb_8h.html#a21bd81bf080250b73395a02e70a4212e',1,'netdb.h']]],
+  ['ni_5fnofqdn_7',['NI_NOFQDN',['../netdb_8h.html#ae58777c663bd21ceafae51b23ba493ca',1,'netdb.h']]],
+  ['ni_5fnumerichost_8',['NI_NUMERICHOST',['../netdb_8h.html#a62f12304e7a43038f40cd579ad57829f',1,'netdb.h']]],
+  ['ni_5fnumericserv_9',['NI_NUMERICSERV',['../netdb_8h.html#af6d346aae7109d19b9ccab7c510a3cad',1,'netdb.h']]],
+  ['no_5faddress_10',['NO_ADDRESS',['../netdb_8h.html#aea7ce8caa883f094af0b74a01a86e031',1,'netdb.h']]],
+  ['no_5fdata_11',['NO_DATA',['../netdb_8h.html#a68de9030c39965958f08402f7d452ad9',1,'netdb.h']]],
+  ['no_5frecovery_12',['NO_RECOVERY',['../netdb_8h.html#a92b3de98da10bac7363111d35bce2fe7',1,'netdb.h']]],
+  ['noreturn_13',['NORETURN',['../stdlib_8h.html#aa1728270d73c5d1598de1fd691762eb1',1,'stdlib.h']]],
+  ['nsig_14',['NSIG',['../userspace_2lib_2include_2signal_8h.html#ab83b88daaecc469d1edb90a527ab4a39',1,'signal.h']]],
+  ['null_15',['NULL',['../stddef_8h.html#a070d2ce7b6bb7e5c05602aa8c308d0c4',1,'stddef.h']]]
 ];

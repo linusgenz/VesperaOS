@@ -1,11 +1,14 @@
 var dir_248bf60b518f6803bea125e4c4a2da53 =
 [
+    [ "arpa", "dir_e3a6001100e0279c3b088bed28354520.html", "dir_e3a6001100e0279c3b088bed28354520" ],
     [ "bits", "dir_5243f7c5a7248a6160dbd9c77ae73972.html", "dir_5243f7c5a7248a6160dbd9c77ae73972" ],
     [ "gpu", "dir_449a6334fdb4a10f500bdf5dfaa38b7b.html", "dir_449a6334fdb4a10f500bdf5dfaa38b7b" ],
     [ "jpeg", "dir_360327f5f81a46906102c67b7d80d0bd.html", "dir_360327f5f81a46906102c67b7d80d0bd" ],
+    [ "netinet", "dir_ecc612d5cb721f5adeb3820f37e239b1.html", "dir_ecc612d5cb721f5adeb3820f37e239b1" ],
     [ "sys", "dir_699c0620a471c520d0efc35d8d04f138.html", "dir_699c0620a471c520d0efc35d8d04f138" ],
     [ "alloca.h", "alloca_8h.html", "alloca_8h" ],
     [ "assert.h", "assert_8h.html", "assert_8h" ],
+    [ "byteswap.h", "byteswap_8h.html", "byteswap_8h" ],
     [ "channel.h", "channel_8h.html", "channel_8h" ],
     [ "chronos.h", "userspace_2lib_2include_2chronos_8h.html", "userspace_2lib_2include_2chronos_8h" ],
     [ "crepusculum_protocol.h", "crepusculum__protocol_8h.html", "crepusculum__protocol_8h" ],
@@ -35,7 +38,7 @@ var dir_248bf60b518f6803bea125e4c4a2da53 =
     [ "math.h", "math_8h.html", "math_8h" ],
     [ "memory.h", "memory_8h.html", "memory_8h" ],
     [ "mount.h", "userspace_2lib_2include_2mount_8h.html", "userspace_2lib_2include_2mount_8h" ],
-    [ "netdb.h", "netdb_8h.html", null ],
+    [ "netdb.h", "netdb_8h.html", "netdb_8h" ],
     [ "poll.h", "userspace_2lib_2include_2poll_8h.html", "userspace_2lib_2include_2poll_8h" ],
     [ "power.h", "userspace_2lib_2include_2power_8h.html", "userspace_2lib_2include_2power_8h" ],
     [ "pthread.h", "pthread_8h.html", "pthread_8h" ],

@@ -1,12 +1,19 @@
 var searchData=
 [
-  ['fb_5fblit_0',['fb_blit',['../structfb__blit.html',1,'']]],
-  ['fb_5fclear_1',['fb_clear',['../structfb__clear.html',1,'']]],
-  ['fb_5fcursor_5fimage_2',['fb_cursor_image',['../structfb__cursor__image.html',1,'']]],
-  ['fb_5fcursor_5fpos_3',['fb_cursor_pos',['../structfb__cursor__pos.html',1,'']]],
-  ['fb_5finfo_4',['fb_info',['../structfb__info.html',1,'']]],
-  ['fb_5frect_5',['fb_rect',['../structfb__rect.html',1,'']]],
-  ['fb_5frect_5foutline_6',['fb_rect_outline',['../structfb__rect__outline.html',1,'']]],
-  ['fenv_5ft_7',['fenv_t',['../structfenv__t.html',1,'']]],
-  ['file_8',['FILE',['../structFILE.html',1,'']]]
+  ['elf32_5fauxv_5ft_0',['Elf32_auxv_t',['../structElf32__auxv__t.html',1,'']]],
+  ['elf32_5fdyn_1',['Elf32_Dyn',['../structElf32__Dyn.html',1,'']]],
+  ['elf32_5fehdr_2',['Elf32_Ehdr',['../structElf32__Ehdr.html',1,'']]],
+  ['elf32_5fphdr_3',['Elf32_Phdr',['../structElf32__Phdr.html',1,'']]],
+  ['elf32_5frela_4',['Elf32_Rela',['../structElf32__Rela.html',1,'']]],
+  ['elf32_5fsym_5',['Elf32_Sym',['../structElf32__Sym.html',1,'']]],
+  ['elf64_5fauxv_5ft_6',['Elf64_auxv_t',['../structElf64__auxv__t.html',1,'']]],
+  ['elf64_5fdyn_7',['Elf64_Dyn',['../structElf64__Dyn.html',1,'']]],
+  ['elf64_5fehdr_8',['Elf64_Ehdr',['../structElf64__Ehdr.html',1,'']]],
+  ['elf64_5fphdr_9',['Elf64_Phdr',['../structElf64__Phdr.html',1,'']]],
+  ['elf64_5frela_10',['Elf64_Rela',['../structElf64__Rela.html',1,'']]],
+  ['elf64_5fsym_11',['Elf64_Sym',['../structElf64__Sym.html',1,'']]],
+  ['elf_5fdyn_5fscan_5fresult_5ft_12',['elf_dyn_scan_result_t',['../structelf__dyn__scan__result__t.html',1,'']]],
+  ['elf_5floaded_5fobject_13',['elf_loaded_object',['../structelf__loaded__object.html',1,'']]],
+  ['epoll_5fdata_14',['epoll_data',['../unionepoll__data.html',1,'']]],
+  ['epoll_5fevent_15',['epoll_event',['../structepoll__event.html',1,'']]]
 ];

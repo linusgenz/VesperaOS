@@ -64,23 +64,23 @@ var NAVTREE =
 var NAVTREEINDEX =
 [
 "alloca_8h.html",
-"crepusculum__protocol_8h.html#a266333671c6faaee3a55431bd624f57fac8b515bb25ca1a4decf5ce194539f029",
-"elf_8h.html#a813d71f2e87f1c5cf856b510bb8e62ff",
-"errno_8h.html#ab887181dacee705fdcc1bb1be392e167",
-"globals_q.html",
-"include_2uapi_2vespera_2signalfd_8h_source.html",
-"inttypes_8h.html#a0b8d24b9dbf4750f0ec602c836f525ec",
-"jpeg_8h.html#a202329ecc20fb330676eca4fc96da992ada72ecd2a44535911bd4bb6afe38405b",
-"math_8h.html#a8dae5db278571472fb894f5b900a2cc5",
-"pthread_8h.html#a532b31c11a9d87663053c5342400758c",
-"stdio_8h.html#a6a6f985cc61227f641f7cc75927b06fc",
-"strings_8h.html#a63a8201d6dffde1a760889ef66a7a13c",
-"structdrm__syncobj__wait.html#ada6ae83a20f0dda83db0ffd067620cf8",
-"structlucifer__query__pci__info.html#aaa702eead53d2b7fe1e27818859f6da1",
-"structstat.html#a0ed9092fa6c77a3251b9b9a4738ef84f",
-"sys_2syslog_8h_source.html",
-"unit_8h.html#ad8c8569c5bff39a4acccd50831cfb308",
-"userspace_2lib_2include_2time_8h.html#a4facc4ca231f1105f76b09518e86349d"
+"crepusculum__protocol_8h.html#a0bd05fe153def971ae1eea1be42229b8",
+"elf_8h.html#a7d016d26d92115537252e6ec3bfc2298",
+"errno_8h.html#a97f59fa1a5a2f61b792c1b9dfc218072",
+"globals_j.html",
+"include_2uapi_2vespera_2limits_8h_source.html",
+"include_2uapi_2vespera_2vbus_8h.html#a4a5394b9fd56618bf906181f6c6c0143",
+"ioctl__smart_8h.html#aeccb85e30c85aa4c214d3d1cb37d1026",
+"math_8h.html#a5e9e29217f6ec61105a4520ec5942225",
+"namespacestella.html#afccac33b6508265b2f0406931e73c463acfaec9e5157616d5dbaf9dd8447ba4df",
+"stdint_8h.html#a4b8971e411b88166747d2a3c2425eaee",
+"stella_8h.html#adbeead9b4a4a84a8dc51d89840951445",
+"structcpu__usage__stat.html#aa6c2624fa06ce58cc9efc5e7358e7720",
+"structjpeg__save__options__t.html#ad2b0c13b97e9ebd7cf4939078068f3a6",
+"structservent.html#a379e36da163ba55b73d770a27bb2430b",
+"structvbus__display__configure__t.html#a8a5f77b5a6fe0fbb6f19173cdeb6022e",
+"tmp_8h.html#a2aa42fb64b3c48d300fbb273d1e0d64f",
+"userspace_2lib_2include_2poll_8h_source.html"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronization';

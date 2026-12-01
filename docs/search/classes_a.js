@@ -1,9 +1,27 @@
 var searchData=
 [
-  ['max_5falign_5ft_0',['max_align_t',['../structmax__align__t.html',1,'']]],
-  ['mbstate_5ft_1',['mbstate_t',['../structmbstate__t.html',1,'']]],
-  ['mcontext_5ft_2',['mcontext_t',['../structmcontext__t.html',1,'']]],
-  ['meminfo_3',['meminfo',['../structmeminfo.html',1,'']]],
-  ['mice_5fevent_4',['mice_event',['../structmice__event.html',1,'']]],
-  ['msghdr_5',['msghdr',['../structmsghdr.html',1,'']]]
+  ['label_0',['Label',['../classstella_1_1Label.html',1,'stella']]],
+  ['large_5fseg_1',['large_seg',['../structlarge__seg.html',1,'']]],
+  ['lconv_2',['lconv',['../structlconv.html',1,'']]],
+  ['lucifer_5fengine_5fclass_5finstance_3',['lucifer_engine_class_instance',['../structlucifer__engine__class__instance.html',1,'']]],
+  ['lucifer_5fexec_4',['lucifer_exec',['../structlucifer__exec.html',1,'']]],
+  ['lucifer_5fgem_5fclose_5',['lucifer_gem_close',['../structlucifer__gem__close.html',1,'']]],
+  ['lucifer_5fgem_5fcreate_6',['lucifer_gem_create',['../structlucifer__gem__create.html',1,'']]],
+  ['lucifer_5fgem_5fget_5ftiling_7',['lucifer_gem_get_tiling',['../structlucifer__gem__get__tiling.html',1,'']]],
+  ['lucifer_5fgem_5fmadvise_8',['lucifer_gem_madvise',['../structlucifer__gem__madvise.html',1,'']]],
+  ['lucifer_5fgem_5fmmap_5foffset_9',['lucifer_gem_mmap_offset',['../structlucifer__gem__mmap__offset.html',1,'']]],
+  ['lucifer_5fgem_5fset_5fcaching_10',['lucifer_gem_set_caching',['../structlucifer__gem__set__caching.html',1,'']]],
+  ['lucifer_5fgem_5fset_5ftiling_11',['lucifer_gem_set_tiling',['../structlucifer__gem__set__tiling.html',1,'']]],
+  ['lucifer_5fgem_5fuserptr_12',['lucifer_gem_userptr',['../structlucifer__gem__userptr.html',1,'']]],
+  ['lucifer_5fquery_13',['lucifer_query',['../structlucifer__query.html',1,'']]],
+  ['lucifer_5fquery_5fconfig_14',['lucifer_query_config',['../structlucifer__query__config.html',1,'']]],
+  ['lucifer_5fquery_5fengines_15',['lucifer_query_engines',['../structlucifer__query__engines.html',1,'']]],
+  ['lucifer_5fquery_5fmem_5fregions_16',['lucifer_query_mem_regions',['../structlucifer__query__mem__regions.html',1,'']]],
+  ['lucifer_5fquery_5fpci_5finfo_17',['lucifer_query_pci_info',['../structlucifer__query__pci__info.html',1,'']]],
+  ['lucifer_5fquery_5ftopology_18',['lucifer_query_topology',['../structlucifer__query__topology.html',1,'']]],
+  ['lucifer_5fsync_19',['lucifer_sync',['../structlucifer__sync.html',1,'']]],
+  ['lucifer_5fversion_20',['lucifer_version',['../structlucifer__version.html',1,'']]],
+  ['lucifer_5fvm_5fbind_21',['lucifer_vm_bind',['../structlucifer__vm__bind.html',1,'']]],
+  ['lucifer_5fvm_5fcreate_22',['lucifer_vm_create',['../structlucifer__vm__create.html',1,'']]],
+  ['lucifer_5fvm_5fdestroy_23',['lucifer_vm_destroy',['../structlucifer__vm__destroy.html',1,'']]]
 ];

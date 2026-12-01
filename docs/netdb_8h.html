@@ -92,8 +92,710 @@ $(function(){initNavTree('netdb_8h.html','',''); });
   <div class="headertitle"><div class="title">netdb.h File Reference</div></div>
 </div><!--header-->
 <div class="contents">
-
+<div class="textblock"><code>#include &lt;<a class="el" href="in_8h_source.html">netinet/in.h</a>&gt;</code><br />
+<code>#include &lt;<a class="el" href="stdint_8h_source.html">stdint.h</a>&gt;</code><br />
+<code>#include &lt;<a class="el" href="userspace_2lib_2include_2sys_2socket_8h_source.html">sys/socket.h</a>&gt;</code><br />
+</div>
 <p><a href="netdb_8h_source.html">Go to the source code of this file.</a></p>
+<table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
+Classes</h2></td></tr>
+<tr class="memitem:addrinfo" id="r_addrinfo"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structaddrinfo.html">addrinfo</a></td></tr>
+<tr class="memitem:hostent" id="r_hostent"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structhostent.html">hostent</a></td></tr>
+<tr class="memitem:servent" id="r_servent"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structservent.html">servent</a></td></tr>
+<tr class="memitem:protoent" id="r_protoent"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structprotoent.html">protoent</a></td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-define-members" class="groupheader"><a id="define-members" name="define-members"></a>
+Macros</h2></td></tr>
+<tr class="memitem:a4d04a8261523c8f3473946257c12ce5b" id="r_a4d04a8261523c8f3473946257c12ce5b"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4d04a8261523c8f3473946257c12ce5b">h_addr</a>&#160;&#160;&#160;h_addr_list[0]</td></tr>
+<tr class="memitem:aec9e92ed53442d64cbc9b68d92ad970b" id="r_aec9e92ed53442d64cbc9b68d92ad970b"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aec9e92ed53442d64cbc9b68d92ad970b">AI_PASSIVE</a>&#160;&#160;&#160;0x0001</td></tr>
+<tr class="memitem:ab2912e6cffeb2353df550f10bbe64cf4" id="r_ab2912e6cffeb2353df550f10bbe64cf4"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab2912e6cffeb2353df550f10bbe64cf4">AI_CANONNAME</a>&#160;&#160;&#160;0x0002</td></tr>
+<tr class="memitem:a2a7070b38894743c536630b2ab25dcef" id="r_a2a7070b38894743c536630b2ab25dcef"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2a7070b38894743c536630b2ab25dcef">AI_NUMERICHOST</a>&#160;&#160;&#160;0x0004</td></tr>
+<tr class="memitem:abbc1e064042dab1058c40d9cd1fc63f0" id="r_abbc1e064042dab1058c40d9cd1fc63f0"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abbc1e064042dab1058c40d9cd1fc63f0">AI_V4MAPPED</a>&#160;&#160;&#160;0x0008</td></tr>
+<tr class="memitem:a1813fe6d7b10af5ea92ec03bd65ca39d" id="r_a1813fe6d7b10af5ea92ec03bd65ca39d"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1813fe6d7b10af5ea92ec03bd65ca39d">AI_ALL</a>&#160;&#160;&#160;0x0010</td></tr>
+<tr class="memitem:abe581892df09df05b21fee09e1584659" id="r_abe581892df09df05b21fee09e1584659"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abe581892df09df05b21fee09e1584659">AI_ADDRCONFIG</a>&#160;&#160;&#160;0x0020</td></tr>
+<tr class="memitem:a8739abe7bcb9470bcdb021e869b2a76f" id="r_a8739abe7bcb9470bcdb021e869b2a76f"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8739abe7bcb9470bcdb021e869b2a76f">AI_NUMERICSERV</a>&#160;&#160;&#160;0x0400</td></tr>
+<tr class="memitem:a62f12304e7a43038f40cd579ad57829f" id="r_a62f12304e7a43038f40cd579ad57829f"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a62f12304e7a43038f40cd579ad57829f">NI_NUMERICHOST</a>&#160;&#160;&#160;0x01</td></tr>
+<tr class="memitem:af6d346aae7109d19b9ccab7c510a3cad" id="r_af6d346aae7109d19b9ccab7c510a3cad"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af6d346aae7109d19b9ccab7c510a3cad">NI_NUMERICSERV</a>&#160;&#160;&#160;0x02</td></tr>
+<tr class="memitem:ae58777c663bd21ceafae51b23ba493ca" id="r_ae58777c663bd21ceafae51b23ba493ca"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae58777c663bd21ceafae51b23ba493ca">NI_NOFQDN</a>&#160;&#160;&#160;0x04</td></tr>
+<tr class="memitem:a21bd81bf080250b73395a02e70a4212e" id="r_a21bd81bf080250b73395a02e70a4212e"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a21bd81bf080250b73395a02e70a4212e">NI_NAMEREQD</a>&#160;&#160;&#160;0x08</td></tr>
+<tr class="memitem:ac8270b4222f6d9ebf05cba519b48be49" id="r_ac8270b4222f6d9ebf05cba519b48be49"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac8270b4222f6d9ebf05cba519b48be49">NI_DGRAM</a>&#160;&#160;&#160;0x10</td></tr>
+<tr class="memitem:aebc53e498b2434654a1d44070d9ccd40" id="r_aebc53e498b2434654a1d44070d9ccd40"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aebc53e498b2434654a1d44070d9ccd40">NI_MAXHOST</a>&#160;&#160;&#160;255</td></tr>
+<tr class="memitem:aefdeadf85356cc2fa0870d86a6055eb1" id="r_aefdeadf85356cc2fa0870d86a6055eb1"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aefdeadf85356cc2fa0870d86a6055eb1">NI_MAXSERV</a>&#160;&#160;&#160;32</td></tr>
+<tr class="memitem:a3f3b38f2ac6688612a0fd20f3e6210be" id="r_a3f3b38f2ac6688612a0fd20f3e6210be"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3f3b38f2ac6688612a0fd20f3e6210be">EAI_BADFLAGS</a>&#160;&#160;&#160;(-1)</td></tr>
+<tr class="memitem:a0bb00f48d6ba1e8c55b7d85c8e3a19a7" id="r_a0bb00f48d6ba1e8c55b7d85c8e3a19a7"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0bb00f48d6ba1e8c55b7d85c8e3a19a7">EAI_NONAME</a>&#160;&#160;&#160;(-2)</td></tr>
+<tr class="memitem:a7a0f2f10f8778fe201a68932d18434e5" id="r_a7a0f2f10f8778fe201a68932d18434e5"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7a0f2f10f8778fe201a68932d18434e5">EAI_AGAIN</a>&#160;&#160;&#160;(-3)</td></tr>
+<tr class="memitem:acfc712115bf29357d33472da2209dc15" id="r_acfc712115bf29357d33472da2209dc15"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acfc712115bf29357d33472da2209dc15">EAI_FAIL</a>&#160;&#160;&#160;(-4)</td></tr>
+<tr class="memitem:a1d195add54c14a8903441848fb2f7da6" id="r_a1d195add54c14a8903441848fb2f7da6"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1d195add54c14a8903441848fb2f7da6">EAI_FAMILY</a>&#160;&#160;&#160;(-6)</td></tr>
+<tr class="memitem:a110777c2c99dab32101324b3b1dd1df5" id="r_a110777c2c99dab32101324b3b1dd1df5"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a110777c2c99dab32101324b3b1dd1df5">EAI_SOCKTYPE</a>&#160;&#160;&#160;(-7)</td></tr>
+<tr class="memitem:ac7f08e3ee3c38f7c869beb5a44c9f651" id="r_ac7f08e3ee3c38f7c869beb5a44c9f651"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac7f08e3ee3c38f7c869beb5a44c9f651">EAI_SERVICE</a>&#160;&#160;&#160;(-8)</td></tr>
+<tr class="memitem:a33d8eb0c89167f95dcdaf23386631174" id="r_a33d8eb0c89167f95dcdaf23386631174"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a33d8eb0c89167f95dcdaf23386631174">EAI_MEMORY</a>&#160;&#160;&#160;(-10)</td></tr>
+<tr class="memitem:a8e864fa95f26341c27127deb6237c88c" id="r_a8e864fa95f26341c27127deb6237c88c"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8e864fa95f26341c27127deb6237c88c">EAI_SYSTEM</a>&#160;&#160;&#160;(-11)</td></tr>
+<tr class="memitem:a01d6798d308152b919a0b9f998bbd336" id="r_a01d6798d308152b919a0b9f998bbd336"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a01d6798d308152b919a0b9f998bbd336">EAI_OVERFLOW</a>&#160;&#160;&#160;(-12)</td></tr>
+<tr class="memitem:ab7112bbe219185a9726405d4c5ce9886" id="r_ab7112bbe219185a9726405d4c5ce9886"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab7112bbe219185a9726405d4c5ce9886">HOST_NOT_FOUND</a>&#160;&#160;&#160;1</td></tr>
+<tr class="memitem:aefda3c41e567de5717e579212109a355" id="r_aefda3c41e567de5717e579212109a355"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aefda3c41e567de5717e579212109a355">TRY_AGAIN</a>&#160;&#160;&#160;2</td></tr>
+<tr class="memitem:a92b3de98da10bac7363111d35bce2fe7" id="r_a92b3de98da10bac7363111d35bce2fe7"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a92b3de98da10bac7363111d35bce2fe7">NO_RECOVERY</a>&#160;&#160;&#160;3</td></tr>
+<tr class="memitem:a68de9030c39965958f08402f7d452ad9" id="r_a68de9030c39965958f08402f7d452ad9"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a68de9030c39965958f08402f7d452ad9">NO_DATA</a>&#160;&#160;&#160;4</td></tr>
+<tr class="memitem:aea7ce8caa883f094af0b74a01a86e031" id="r_aea7ce8caa883f094af0b74a01a86e031"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aea7ce8caa883f094af0b74a01a86e031">NO_ADDRESS</a>&#160;&#160;&#160;<a class="el" href="#a68de9030c39965958f08402f7d452ad9">NO_DATA</a></td></tr>
+<tr class="memitem:aedff2feafd8d4c4c1d3fba3f28fb682c" id="r_aedff2feafd8d4c4c1d3fba3f28fb682c"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aedff2feafd8d4c4c1d3fba3f28fb682c">h_errno</a>&#160;&#160;&#160;(*<a class="el" href="#a902a5fd3a1ea42657fbf57a7a93e29c7">__h_errno_location</a>())</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
+Functions</h2></td></tr>
+<tr class="memitem:a902a5fd3a1ea42657fbf57a7a93e29c7" id="r_a902a5fd3a1ea42657fbf57a7a93e29c7"><td class="memItemLeft" align="right" valign="top">int *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a902a5fd3a1ea42657fbf57a7a93e29c7">__h_errno_location</a> (void)</td></tr>
+<tr class="memitem:abeb8ffb7bc0d6aa1983accca0882cd28" id="r_abeb8ffb7bc0d6aa1983accca0882cd28"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abeb8ffb7bc0d6aa1983accca0882cd28">getaddrinfo</a> (const char *__restrict__ node, const char *__restrict__ service, const struct <a class="el" href="structaddrinfo.html">addrinfo</a> *__restrict__ hints, struct <a class="el" href="structaddrinfo.html">addrinfo</a> **__restrict__ res)</td></tr>
+<tr class="memitem:a497edc3ed9f307063042216924b5e07a" id="r_a497edc3ed9f307063042216924b5e07a"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a497edc3ed9f307063042216924b5e07a">freeaddrinfo</a> (struct <a class="el" href="structaddrinfo.html">addrinfo</a> *res)</td></tr>
+<tr class="memitem:a8033b3171adc399803161694ea422c4f" id="r_a8033b3171adc399803161694ea422c4f"><td class="memItemLeft" align="right" valign="top">const char *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8033b3171adc399803161694ea422c4f">gai_strerror</a> (int errcode)</td></tr>
+<tr class="memitem:aee1063fd1e0af2b67b4a1056b04aa9bf" id="r_aee1063fd1e0af2b67b4a1056b04aa9bf"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aee1063fd1e0af2b67b4a1056b04aa9bf">getnameinfo</a> (const struct <a class="el" href="structsockaddr.html">sockaddr</a> *__restrict__ sa, <a class="el" href="alltypes_8h.html#afb1a61946c13fc19c32b18be7c506d65">socklen_t</a> salen, char *__restrict__ host, <a class="el" href="alltypes_8h.html#afb1a61946c13fc19c32b18be7c506d65">socklen_t</a> hostlen, char *__restrict__ serv, <a class="el" href="alltypes_8h.html#afb1a61946c13fc19c32b18be7c506d65">socklen_t</a> servlen, int <a class="el" href="ioctl__smart_8h.html#a687c73b55452210faa467db4d365a3ee">flags</a>)</td></tr>
+<tr class="memitem:ad2df09663e36f8f790d61a02810a3395" id="r_ad2df09663e36f8f790d61a02810a3395"><td class="memItemLeft" align="right" valign="top">struct <a class="el" href="structhostent.html">hostent</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad2df09663e36f8f790d61a02810a3395">gethostbyname</a> (const char *name)</td></tr>
+<tr class="memitem:abc814e466a52976528f93ae5d062ff6a" id="r_abc814e466a52976528f93ae5d062ff6a"><td class="memItemLeft" align="right" valign="top">struct <a class="el" href="structhostent.html">hostent</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abc814e466a52976528f93ae5d062ff6a">gethostbyaddr</a> (const void *addr, <a class="el" href="alltypes_8h.html#afb1a61946c13fc19c32b18be7c506d65">socklen_t</a> len, int type)</td></tr>
+<tr class="memitem:a9d976afa60cead1e7f82bad149626b7f" id="r_a9d976afa60cead1e7f82bad149626b7f"><td class="memItemLeft" align="right" valign="top">struct <a class="el" href="structservent.html">servent</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9d976afa60cead1e7f82bad149626b7f">getservbyname</a> (const char *name, const char *proto)</td></tr>
+<tr class="memitem:a3173746d8bc19a57e57d76f5f8abe5fd" id="r_a3173746d8bc19a57e57d76f5f8abe5fd"><td class="memItemLeft" align="right" valign="top">struct <a class="el" href="structprotoent.html">protoent</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3173746d8bc19a57e57d76f5f8abe5fd">getprotobyname</a> (const char *name)</td></tr>
+</table>
+<a name="doc-define-members" id="doc-define-members"></a><h2 id="header-doc-define-members" class="groupheader">Macro Definition Documentation</h2>
+<a id="abe581892df09df05b21fee09e1584659" name="abe581892df09df05b21fee09e1584659"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abe581892df09df05b21fee09e1584659">&#9670;&#160;</a></span>AI_ADDRCONFIG</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define AI_ADDRCONFIG&#160;&#160;&#160;0x0020</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a1813fe6d7b10af5ea92ec03bd65ca39d" name="a1813fe6d7b10af5ea92ec03bd65ca39d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1813fe6d7b10af5ea92ec03bd65ca39d">&#9670;&#160;</a></span>AI_ALL</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define AI_ALL&#160;&#160;&#160;0x0010</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ab2912e6cffeb2353df550f10bbe64cf4" name="ab2912e6cffeb2353df550f10bbe64cf4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab2912e6cffeb2353df550f10bbe64cf4">&#9670;&#160;</a></span>AI_CANONNAME</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define AI_CANONNAME&#160;&#160;&#160;0x0002</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a2a7070b38894743c536630b2ab25dcef" name="a2a7070b38894743c536630b2ab25dcef"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2a7070b38894743c536630b2ab25dcef">&#9670;&#160;</a></span>AI_NUMERICHOST</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define AI_NUMERICHOST&#160;&#160;&#160;0x0004</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a8739abe7bcb9470bcdb021e869b2a76f" name="a8739abe7bcb9470bcdb021e869b2a76f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8739abe7bcb9470bcdb021e869b2a76f">&#9670;&#160;</a></span>AI_NUMERICSERV</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define AI_NUMERICSERV&#160;&#160;&#160;0x0400</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="aec9e92ed53442d64cbc9b68d92ad970b" name="aec9e92ed53442d64cbc9b68d92ad970b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aec9e92ed53442d64cbc9b68d92ad970b">&#9670;&#160;</a></span>AI_PASSIVE</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define AI_PASSIVE&#160;&#160;&#160;0x0001</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="abbc1e064042dab1058c40d9cd1fc63f0" name="abbc1e064042dab1058c40d9cd1fc63f0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abbc1e064042dab1058c40d9cd1fc63f0">&#9670;&#160;</a></span>AI_V4MAPPED</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define AI_V4MAPPED&#160;&#160;&#160;0x0008</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a7a0f2f10f8778fe201a68932d18434e5" name="a7a0f2f10f8778fe201a68932d18434e5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7a0f2f10f8778fe201a68932d18434e5">&#9670;&#160;</a></span>EAI_AGAIN</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define EAI_AGAIN&#160;&#160;&#160;(-3)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a3f3b38f2ac6688612a0fd20f3e6210be" name="a3f3b38f2ac6688612a0fd20f3e6210be"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3f3b38f2ac6688612a0fd20f3e6210be">&#9670;&#160;</a></span>EAI_BADFLAGS</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define EAI_BADFLAGS&#160;&#160;&#160;(-1)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="acfc712115bf29357d33472da2209dc15" name="acfc712115bf29357d33472da2209dc15"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#acfc712115bf29357d33472da2209dc15">&#9670;&#160;</a></span>EAI_FAIL</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define EAI_FAIL&#160;&#160;&#160;(-4)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a1d195add54c14a8903441848fb2f7da6" name="a1d195add54c14a8903441848fb2f7da6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1d195add54c14a8903441848fb2f7da6">&#9670;&#160;</a></span>EAI_FAMILY</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define EAI_FAMILY&#160;&#160;&#160;(-6)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a33d8eb0c89167f95dcdaf23386631174" name="a33d8eb0c89167f95dcdaf23386631174"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a33d8eb0c89167f95dcdaf23386631174">&#9670;&#160;</a></span>EAI_MEMORY</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define EAI_MEMORY&#160;&#160;&#160;(-10)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a0bb00f48d6ba1e8c55b7d85c8e3a19a7" name="a0bb00f48d6ba1e8c55b7d85c8e3a19a7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0bb00f48d6ba1e8c55b7d85c8e3a19a7">&#9670;&#160;</a></span>EAI_NONAME</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define EAI_NONAME&#160;&#160;&#160;(-2)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a01d6798d308152b919a0b9f998bbd336" name="a01d6798d308152b919a0b9f998bbd336"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a01d6798d308152b919a0b9f998bbd336">&#9670;&#160;</a></span>EAI_OVERFLOW</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define EAI_OVERFLOW&#160;&#160;&#160;(-12)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ac7f08e3ee3c38f7c869beb5a44c9f651" name="ac7f08e3ee3c38f7c869beb5a44c9f651"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac7f08e3ee3c38f7c869beb5a44c9f651">&#9670;&#160;</a></span>EAI_SERVICE</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define EAI_SERVICE&#160;&#160;&#160;(-8)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a110777c2c99dab32101324b3b1dd1df5" name="a110777c2c99dab32101324b3b1dd1df5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a110777c2c99dab32101324b3b1dd1df5">&#9670;&#160;</a></span>EAI_SOCKTYPE</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define EAI_SOCKTYPE&#160;&#160;&#160;(-7)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a8e864fa95f26341c27127deb6237c88c" name="a8e864fa95f26341c27127deb6237c88c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8e864fa95f26341c27127deb6237c88c">&#9670;&#160;</a></span>EAI_SYSTEM</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define EAI_SYSTEM&#160;&#160;&#160;(-11)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a4d04a8261523c8f3473946257c12ce5b" name="a4d04a8261523c8f3473946257c12ce5b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4d04a8261523c8f3473946257c12ce5b">&#9670;&#160;</a></span>h_addr</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define h_addr&#160;&#160;&#160;h_addr_list[0]</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="aedff2feafd8d4c4c1d3fba3f28fb682c" name="aedff2feafd8d4c4c1d3fba3f28fb682c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aedff2feafd8d4c4c1d3fba3f28fb682c">&#9670;&#160;</a></span>h_errno</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define h_errno&#160;&#160;&#160;(*<a class="el" href="#a902a5fd3a1ea42657fbf57a7a93e29c7">__h_errno_location</a>())</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ab7112bbe219185a9726405d4c5ce9886" name="ab7112bbe219185a9726405d4c5ce9886"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab7112bbe219185a9726405d4c5ce9886">&#9670;&#160;</a></span>HOST_NOT_FOUND</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define HOST_NOT_FOUND&#160;&#160;&#160;1</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ac8270b4222f6d9ebf05cba519b48be49" name="ac8270b4222f6d9ebf05cba519b48be49"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac8270b4222f6d9ebf05cba519b48be49">&#9670;&#160;</a></span>NI_DGRAM</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define NI_DGRAM&#160;&#160;&#160;0x10</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="aebc53e498b2434654a1d44070d9ccd40" name="aebc53e498b2434654a1d44070d9ccd40"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aebc53e498b2434654a1d44070d9ccd40">&#9670;&#160;</a></span>NI_MAXHOST</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define NI_MAXHOST&#160;&#160;&#160;255</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="aefdeadf85356cc2fa0870d86a6055eb1" name="aefdeadf85356cc2fa0870d86a6055eb1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aefdeadf85356cc2fa0870d86a6055eb1">&#9670;&#160;</a></span>NI_MAXSERV</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define NI_MAXSERV&#160;&#160;&#160;32</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a21bd81bf080250b73395a02e70a4212e" name="a21bd81bf080250b73395a02e70a4212e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a21bd81bf080250b73395a02e70a4212e">&#9670;&#160;</a></span>NI_NAMEREQD</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define NI_NAMEREQD&#160;&#160;&#160;0x08</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ae58777c663bd21ceafae51b23ba493ca" name="ae58777c663bd21ceafae51b23ba493ca"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae58777c663bd21ceafae51b23ba493ca">&#9670;&#160;</a></span>NI_NOFQDN</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define NI_NOFQDN&#160;&#160;&#160;0x04</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a62f12304e7a43038f40cd579ad57829f" name="a62f12304e7a43038f40cd579ad57829f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a62f12304e7a43038f40cd579ad57829f">&#9670;&#160;</a></span>NI_NUMERICHOST</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define NI_NUMERICHOST&#160;&#160;&#160;0x01</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="af6d346aae7109d19b9ccab7c510a3cad" name="af6d346aae7109d19b9ccab7c510a3cad"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af6d346aae7109d19b9ccab7c510a3cad">&#9670;&#160;</a></span>NI_NUMERICSERV</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define NI_NUMERICSERV&#160;&#160;&#160;0x02</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="aea7ce8caa883f094af0b74a01a86e031" name="aea7ce8caa883f094af0b74a01a86e031"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aea7ce8caa883f094af0b74a01a86e031">&#9670;&#160;</a></span>NO_ADDRESS</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define NO_ADDRESS&#160;&#160;&#160;<a class="el" href="#a68de9030c39965958f08402f7d452ad9">NO_DATA</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a68de9030c39965958f08402f7d452ad9" name="a68de9030c39965958f08402f7d452ad9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a68de9030c39965958f08402f7d452ad9">&#9670;&#160;</a></span>NO_DATA</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define NO_DATA&#160;&#160;&#160;4</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a92b3de98da10bac7363111d35bce2fe7" name="a92b3de98da10bac7363111d35bce2fe7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a92b3de98da10bac7363111d35bce2fe7">&#9670;&#160;</a></span>NO_RECOVERY</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define NO_RECOVERY&#160;&#160;&#160;3</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="aefda3c41e567de5717e579212109a355" name="aefda3c41e567de5717e579212109a355"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aefda3c41e567de5717e579212109a355">&#9670;&#160;</a></span>TRY_AGAIN</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define TRY_AGAIN&#160;&#160;&#160;2</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
+<a id="a902a5fd3a1ea42657fbf57a7a93e29c7" name="a902a5fd3a1ea42657fbf57a7a93e29c7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a902a5fd3a1ea42657fbf57a7a93e29c7">&#9670;&#160;</a></span>__h_errno_location()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int * __h_errno_location </td>
+          <td>(</td>
+          <td class="paramtype">void</td>          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a497edc3ed9f307063042216924b5e07a" name="a497edc3ed9f307063042216924b5e07a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a497edc3ed9f307063042216924b5e07a">&#9670;&#160;</a></span>freeaddrinfo()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void freeaddrinfo </td>
+          <td>(</td>
+          <td class="paramtype">struct <a class="el" href="structaddrinfo.html">addrinfo</a> *</td>          <td class="paramname"><span class="paramname"><em>res</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a8033b3171adc399803161694ea422c4f" name="a8033b3171adc399803161694ea422c4f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8033b3171adc399803161694ea422c4f">&#9670;&#160;</a></span>gai_strerror()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">const char * gai_strerror </td>
+          <td>(</td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>errcode</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="abeb8ffb7bc0d6aa1983accca0882cd28" name="abeb8ffb7bc0d6aa1983accca0882cd28"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abeb8ffb7bc0d6aa1983accca0882cd28">&#9670;&#160;</a></span>getaddrinfo()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int getaddrinfo </td>
+          <td>(</td>
+          <td class="paramtype">const char *__restrict__</td>          <td class="paramname"><span class="paramname"><em>node</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const char *__restrict__</td>          <td class="paramname"><span class="paramname"><em>service</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const struct <a class="el" href="structaddrinfo.html">addrinfo</a> *__restrict__</td>          <td class="paramname"><span class="paramname"><em>hints</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">struct <a class="el" href="structaddrinfo.html">addrinfo</a> **__restrict__</td>          <td class="paramname"><span class="paramname"><em>res</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="abc814e466a52976528f93ae5d062ff6a" name="abc814e466a52976528f93ae5d062ff6a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abc814e466a52976528f93ae5d062ff6a">&#9670;&#160;</a></span>gethostbyaddr()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">struct <a class="el" href="structhostent.html">hostent</a> * gethostbyaddr </td>
+          <td>(</td>
+          <td class="paramtype">const void *</td>          <td class="paramname"><span class="paramname"><em>addr</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="alltypes_8h.html#afb1a61946c13fc19c32b18be7c506d65">socklen_t</a></td>          <td class="paramname"><span class="paramname"><em>len</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>type</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ad2df09663e36f8f790d61a02810a3395" name="ad2df09663e36f8f790d61a02810a3395"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad2df09663e36f8f790d61a02810a3395">&#9670;&#160;</a></span>gethostbyname()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">struct <a class="el" href="structhostent.html">hostent</a> * gethostbyname </td>
+          <td>(</td>
+          <td class="paramtype">const char *</td>          <td class="paramname"><span class="paramname"><em>name</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="aee1063fd1e0af2b67b4a1056b04aa9bf" name="aee1063fd1e0af2b67b4a1056b04aa9bf"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aee1063fd1e0af2b67b4a1056b04aa9bf">&#9670;&#160;</a></span>getnameinfo()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int getnameinfo </td>
+          <td>(</td>
+          <td class="paramtype">const struct <a class="el" href="structsockaddr.html">sockaddr</a> *__restrict__</td>          <td class="paramname"><span class="paramname"><em>sa</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="alltypes_8h.html#afb1a61946c13fc19c32b18be7c506d65">socklen_t</a></td>          <td class="paramname"><span class="paramname"><em>salen</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">char *__restrict__</td>          <td class="paramname"><span class="paramname"><em>host</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="alltypes_8h.html#afb1a61946c13fc19c32b18be7c506d65">socklen_t</a></td>          <td class="paramname"><span class="paramname"><em>hostlen</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">char *__restrict__</td>          <td class="paramname"><span class="paramname"><em>serv</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="alltypes_8h.html#afb1a61946c13fc19c32b18be7c506d65">socklen_t</a></td>          <td class="paramname"><span class="paramname"><em>servlen</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>flags</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a3173746d8bc19a57e57d76f5f8abe5fd" name="a3173746d8bc19a57e57d76f5f8abe5fd"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3173746d8bc19a57e57d76f5f8abe5fd">&#9670;&#160;</a></span>getprotobyname()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">struct <a class="el" href="structprotoent.html">protoent</a> * getprotobyname </td>
+          <td>(</td>
+          <td class="paramtype">const char *</td>          <td class="paramname"><span class="paramname"><em>name</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a9d976afa60cead1e7f82bad149626b7f" name="a9d976afa60cead1e7f82bad149626b7f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9d976afa60cead1e7f82bad149626b7f">&#9670;&#160;</a></span>getservbyname()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">struct <a class="el" href="structservent.html">servent</a> * getservbyname </td>
+          <td>(</td>
+          <td class="paramtype">const char *</td>          <td class="paramname"><span class="paramname"><em>name</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const char *</td>          <td class="paramname"><span class="paramname"><em>proto</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 </div><!-- contents -->
 </div><!-- doc-content -->
 <div id="page-nav" class="page-nav-panel">

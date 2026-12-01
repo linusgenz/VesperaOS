@@ -1,7 +1,10 @@
 var searchData=
 [
-  ['dirent_2eh_0',['dirent.h',['../include_2uapi_2vespera_2dirent_8h.html',1,'(Global Namespace)'],['../userspace_2lib_2include_2dirent_8h.html',1,'(Global Namespace)']]],
-  ['dlfcn_2eh_1',['dlfcn.h',['../dlfcn_8h.html',1,'']]],
-  ['dma_2dbuf_2eh_2',['dma-buf.h',['../include_2uapi_2vespera_2dev_2dma-buf_8h.html',1,'(Global Namespace)'],['../userspace_2lib_2include_2dma-buf_8h.html',1,'(Global Namespace)']]],
-  ['drm_2eh_3',['drm.h',['../drm_8h.html',1,'']]]
+  ['capabilities_2eh_0',['capabilities.h',['../capabilities_8h.html',1,'']]],
+  ['channel_2eh_1',['channel.h',['../channel_8h.html',1,'']]],
+  ['chronos_2eh_2',['chronos.h',['../include_2uapi_2vespera_2chronos_8h.html',1,'(Global Namespace)'],['../userspace_2lib_2include_2chronos_8h.html',1,'(Global Namespace)']]],
+  ['cpuinfo_2eh_3',['cpuinfo.h',['../cpuinfo_8h.html',1,'']]],
+  ['cpustat_2eh_4',['cpustat.h',['../cpustat_8h.html',1,'']]],
+  ['crepusculum_5fprotocol_2eh_5',['crepusculum_protocol.h',['../crepusculum__protocol_8h.html',1,'']]],
+  ['ctype_2eh_6',['ctype.h',['../ctype_8h.html',1,'']]]
 ];
