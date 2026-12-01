@@ -1,5 +1,20 @@
 global setjmp
 global longjmp
+global sigsetjmp
+extern __sigsetjmp_save_mask
+
+; int sigsetjmp(sigjmp_buf env, int savemask)
+; Stores savemask at offset 64 (right after jmp_buf), optionally saves the
+; signal mask via __sigsetjmp_save_mask, and tail-jumps into setjmp so the
+; caller's exact RSP, RIP, and callee-saved registers are captured.
+sigsetjmp:
+    mov dword [rdi + 64], esi  ; env->savemask = savemask
+    test esi, esi
+    jz setjmp                  ; savemask == 0 -> tail-call setjmp(rdi)
+    push rdi                   ; align RSP to 16 bytes & preserve env pointer
+    call __sigsetjmp_save_mask ; saves current sigmask into env->sigmask
+    pop rdi                    ; restore caller's RSP and env pointer
+    jmp setjmp                 ; tail-call setjmp(rdi)
 
 ; int setjmp(jmp_buf env)
 setjmp:

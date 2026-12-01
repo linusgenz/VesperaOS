@@ -36,7 +36,7 @@ extern "C" {
 #endif
 
 // Matches _SC_OPEN_MAX's current placeholder value in unistd.c. TODO expose max open handles
-#define FD_TABLE_MAX 256
+#define FD_TABLE_MAX 1024
 
 void fd_table_init(void);
 

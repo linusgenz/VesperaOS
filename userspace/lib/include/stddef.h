@@ -40,8 +40,10 @@ typedef __WINT_TYPE__ wint_t;
 
 /* NULL */
 #ifndef NULL
-#ifdef __cplusplus
+#if defined(__cplusplus) && __cplusplus >= 201103L
 #define NULL nullptr
+#elif defined(__cplusplus)
+#define NULL __null
 #else
 #define NULL ((void*)0)
 #endif

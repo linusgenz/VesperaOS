@@ -24,7 +24,7 @@
 #ifndef _LIMITS_H
 #define _LIMITS_H
 
-#define PATH_MAX 4096
+#include <vespera/limits.h>
 
 #define PAGE_SIZE 4096
 

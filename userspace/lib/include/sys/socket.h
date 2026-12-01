@@ -24,6 +24,10 @@
 #include "bits/alltypes.h"
 #include <vespera/socket.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 int socket(int domain, int type, int protocol);
 
 int socketpair(int domain, int type, int protocol, int sv[2]);
@@ -32,9 +36,9 @@ int bind(int sockfd, const struct sockaddr *addr, socklen_t addrlen);
 
 int listen(int sockfd, int backlog);
 
-int accept4(int sockfd, struct sockaddr *restrict addr, socklen_t *restrict addrlen, int flags);
+int accept4(int sockfd, struct sockaddr *__restrict__ addr, socklen_t *__restrict__ addrlen, int flags);
 
-int accept(int sockfd, struct sockaddr *restrict addr, socklen_t *restrict addrlen);
+int accept(int sockfd, struct sockaddr *__restrict__ addr, socklen_t *__restrict__ addrlen);
 
 int connect(int sockfd, const struct sockaddr *addr, socklen_t addrlen);
 
@@ -43,5 +47,9 @@ ssize_t recvmsg(int sockfd, struct msghdr *msg, int flags);
 ssize_t sendmsg(int sockfd, const struct msghdr *msg, int flags);
 
 int getsockopt(int sockfd, int level, int optname, void *optval, socklen_t *optlen);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif //_SYS_SOCKET_H

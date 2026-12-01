@@ -24,9 +24,11 @@
 #ifndef _SETJMP_H
 #define _SETJMP_H
 
+#include <features.h>
+#include <signal.h>
+
 #ifdef __cplusplus
 extern "C" {
-
 #endif
 
     /* jmp_buf structure for x86-64
@@ -43,6 +45,13 @@ extern "C" {
         unsigned long rip;      /* Return address */
     } jmp_buf[1];
 
+    /* sigjmp_buf embeds jmp_buf at offset 0 so sigsetjmp() can tail-call setjmp(). */
+    typedef struct {
+        jmp_buf  jb;
+        int      savemask;
+        sigset_t sigmask;
+    } sigjmp_buf[1];
+
     /* Save the current execution context
      * Returns 0 when first called
      * Returns non-zero value when returning via longjmp
@@ -55,6 +64,11 @@ extern "C" {
      */
     _Noreturn void longjmp(jmp_buf env, int val);
 
+    /* Save execution context and optionally the current signal mask. */
+    int sigsetjmp(sigjmp_buf env, int savemask);
+
+    /* Restore execution context and (if saved) the signal mask. */
+    _Noreturn void siglongjmp(sigjmp_buf env, int val);
 
 #ifdef __cplusplus
 }

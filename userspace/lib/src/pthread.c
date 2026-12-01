@@ -59,9 +59,13 @@ static void run_tsd_destructors(void);
  * Threads
  * ----------------------------------------------------------------------- */
 
+#define PTHREAD_DEFAULT_GUARD_SIZE 4096u
+
 int pthread_attr_init(pthread_attr_t* attr) {
     if (!attr) return EINVAL;
+    attr->stack_addr = NULL;
     attr->stack_size = 0;
+    attr->guard_size = PTHREAD_DEFAULT_GUARD_SIZE;
     attr->detached = PTHREAD_CREATE_JOINABLE;
     return 0;
 }
@@ -83,6 +87,25 @@ int pthread_attr_getstacksize(const pthread_attr_t* attr, size_t* stacksize) {
     return 0;
 }
 
+int pthread_attr_getstack(const pthread_attr_t* attr, void** stackaddr, size_t* stacksize) {
+    if (!attr || !stackaddr || !stacksize) return EINVAL;
+    *stackaddr = attr->stack_addr;
+    *stacksize = attr->stack_size;
+    return 0;
+}
+
+int pthread_attr_setguardsize(pthread_attr_t* attr, size_t guardsize) {
+    if (!attr) return EINVAL;
+    attr->guard_size = guardsize;
+    return 0;
+}
+
+int pthread_attr_getguardsize(const pthread_attr_t* attr, size_t* guardsize) {
+    if (!attr || !guardsize) return EINVAL;
+    *guardsize = attr->guard_size;
+    return 0;
+}
+
 int pthread_attr_setdetachstate(pthread_attr_t* attr, int detachstate) {
     if (!attr) return EINVAL;
     attr->detached = detachstate;
@@ -95,6 +118,32 @@ int pthread_attr_getdetachstate(const pthread_attr_t* attr, int* detachstate) {
     return 0;
 }
 
+int pthread_getattr_np(pthread_t thread, pthread_attr_t* attr) {
+    if (!thread || !attr) return EINVAL;
+
+    struct __pthread_cb* cb = thread;
+    const UnitID uid = __atomic_load_n(&cb->unit, __ATOMIC_ACQUIRE);
+
+    unit_info_t info;
+    memset(&info, 0, sizeof(info));
+    const int64_t ret = get_unit_info(uid, &info);
+    if (ret < 0) {
+        return (int)(-ret);
+    }
+
+    attr->stack_addr = (void*)(uintptr_t)info.user_stack_start;
+    attr->stack_size = (info.user_stack_end >= info.user_stack_start)
+                           ? (size_t)(info.user_stack_end - info.user_stack_start)
+                           : 0;
+    attr->guard_size = PTHREAD_DEFAULT_GUARD_SIZE;
+
+    pthread_mutex_lock(&g_detach_lock);
+    attr->detached = cb->detached;
+    pthread_mutex_unlock(&g_detach_lock);
+
+    return 0;
+}
+
 #define PTHREAD_DEFAULT_STACK_SIZE (2u * 1024u * 1024u)
 
 /* Entry point actually passed to spawn_unit. Runs on the new unit, calls the
@@ -103,7 +152,7 @@ int pthread_attr_getdetachstate(const pthread_attr_t* attr, int* detachstate) {
 static void pthread_trampoline(uint64_t arg_ptr) {
     struct __pthread_cb* cb = (struct __pthread_cb*)(uintptr_t)arg_ptr;
 
-    cb->unit = get_unit_id();
+    __atomic_store_n(&cb->unit, get_unit_id(), __ATOMIC_RELEASE);
     tls_self = cb;
 
     void* result = cb->start_routine(cb->arg);
@@ -137,6 +186,7 @@ int pthread_create(
     struct __pthread_cb* cb = malloc(sizeof(struct __pthread_cb));
     if (!cb) return ENOMEM;
 
+    cb->unit = 0;
     cb->start_routine = start_routine;
     cb->arg = arg;
     cb->retval = NULL;
@@ -156,6 +206,7 @@ int pthread_create(
         return err ? err : EAGAIN;
     }
 
+    __atomic_store_n(&cb->unit, unit, __ATOMIC_RELEASE);
     *thread = cb;
     return 0;
 }

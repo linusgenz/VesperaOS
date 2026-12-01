@@ -20,13 +20,6 @@
 //
 // You should have received a copy of the GNU General Public License
 // along with VesperaOS. If not, see <https://www.gnu.org/licenses/>.
-//
-// POSIX fcntl.h compatibility shim, implemented on top of sysstd.h and
-// vespera/fflags.h. Exists primarily to satisfy third-party ports (e.g.
-// Mesa, zlib, expat) that expect a standard <fcntl.h>. Only the subset
-// of POSIX fcntl semantics that has a real equivalent in the VesperaOS
-// syscall surface is implemented; the rest is stubbed and documented
-// below.
 
 #ifndef FCNTL_H
 #define FCNTL_H

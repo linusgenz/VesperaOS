@@ -131,6 +131,7 @@
 #define SYSCALL_CHRONOS_SUMMARY 322
 
 #define SYSCALL_JOIN_UNIT 323
+#define SYSCALL_UNIT_INFO 324
 
 
 int64_t syscall(
@@ -539,7 +540,7 @@ int64_t sys_eventfd2(uint64_t arg0, uint64_t arg1, uint64_t, uint64_t, uint64_t,
 }
 
 int64_t sys_timerfd_create(uint64_t arg0, uint64_t arg1, uint64_t, uint64_t, uint64_t, uint64_t) {
-    return syscall(SYSCALL_EVENTFD2, arg0, arg1, 0, 0, 0, 0);
+    return syscall(SYSCALL_TIMERFD_CREATE, arg0, arg1, 0, 0, 0, 0);
 }
 
 int64_t sys_timerfd_settime(uint64_t arg0, uint64_t arg1, uint64_t arg2, uint64_t arg3, uint64_t, uint64_t) {
@@ -548,4 +549,8 @@ int64_t sys_timerfd_settime(uint64_t arg0, uint64_t arg1, uint64_t arg2, uint64_
 
 int64_t sys_signalfd4(uint64_t arg0, uint64_t arg1, uint64_t arg2, uint64_t arg3, uint64_t, uint64_t) {
     return syscall(SYSCALL_SIGNALFD4, arg0, arg1, arg2, arg3, 0, 0);
+}
+
+int64_t sys_unit_info(uint64_t arg0, uint64_t arg1, uint64_t, uint64_t, uint64_t, uint64_t) {
+    return syscall(SYSCALL_UNIT_INFO, arg0, arg1, 0, 0, 0, 0);
 }

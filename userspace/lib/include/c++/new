@@ -19,15 +19,6 @@
 //
 // You should have received a copy of the GNU General Public License
 // along with VesperaOS. If not, see <https://www.gnu.org/licenses/>.
-//
-// Provides:
-//   std::nothrow_t / std::nothrow
-//   std::align_val_t                        (C++17)
-//   std::destroying_delete_t                (C++20)
-//   std::launder                            (C++17)
-//   std::hardware_{destructive,constructive}_interference_size  (C++17)
-//   Placement new / delete                  (non-replaceable, defined here)
-//   Global operator new / delete            (replaceable, implemented via malloc/free)
 
 #ifndef _NEW_H
 #define _NEW_H
@@ -35,6 +26,34 @@
 #include <stddef.h>     // size_t
 #include <stdint.h>     // uintptr_t (needed for aligned allocation)
 #include <stdlib.h>     // malloc, free
+
+#if __cplusplus < 201703L
+
+namespace std {
+
+struct nothrow_t {};
+extern const nothrow_t nothrow;
+
+} // namespace std
+
+/* Placement new / delete (non-replaceable, standard C++98) */
+inline void* operator new  (size_t, void* p) throw() { return p; }
+inline void* operator new[](size_t, void* p) throw() { return p; }
+inline void  operator delete  (void*, void*) throw() {}
+inline void  operator delete[](void*, void*) throw() {}
+
+/* Replaceable global operator new / delete (defined in libvesp++ or overridden) */
+void* operator new  (size_t size);
+void* operator new[](size_t size);
+void* operator new  (size_t size, const std::nothrow_t&) throw();
+void* operator new[](size_t size, const std::nothrow_t&) throw();
+
+void  operator delete  (void* ptr) throw();
+void  operator delete[](void* ptr) throw();
+void  operator delete  (void* ptr, const std::nothrow_t&) throw();
+void  operator delete[](void* ptr, const std::nothrow_t&) throw();
+
+#else // __cplusplus >= 201703L
 
 // ═════════════════════════════════════════════════════════════════════════════
 // std:: types and constants
@@ -231,5 +250,7 @@ inline void operator delete[](void* ptr, std::align_val_t al,
                                const std::nothrow_t&) noexcept {
     ::operator delete(ptr, al);
 }
+
+#endif // __cplusplus >= 201703L
 
 #endif // VESPERAOS_NEW_H

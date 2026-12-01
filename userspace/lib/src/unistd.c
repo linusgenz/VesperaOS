@@ -304,9 +304,7 @@ int chdir(const char* path) {
 // ---------------------------------------------------------------------
 
 pid_t getpid(void) {
-    // VesperaOS has no separate pid concept; realm ID is the closest
-    // analogue and is what sys_get_unid() reports for the caller.
-    int64_t ret = sys_get_unid(0, 0, 0, 0, 0, 0);
+    int64_t ret = sys_getrid(0, 0, 0, 0, 0, 0);
     if (ret < 0) {
         errno = (int)(-ret);
         return (pid_t)-1;

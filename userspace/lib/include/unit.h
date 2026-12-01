@@ -23,6 +23,7 @@
 #define VESPLIB_UNIT_H
 
 #include <stdint.h>
+#include <vespera/dev/unit_info.h>
 
 typedef uint64_t UnitID;
 typedef uint64_t RealmID;
@@ -50,5 +51,14 @@ int64_t join_unit(UnitID unit_id, int* exit_code_out);
 
 
 UnitID get_unit_id(void);
+
+/**
+ * @brief Query runtime metadata (including stack bounds) for a unit in the current realm.
+ *
+ * @param unit_id  Target unit ID, or 0 for the calling unit.
+ * @param info_out Output buffer populated by the kernel.
+ * @return 0 on success, negative error code on failure.
+ */
+int64_t get_unit_info(UnitID unit_id, unit_info_t* info_out);
 
 #endif //VESPLIB_UNIT_H
