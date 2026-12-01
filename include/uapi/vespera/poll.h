@@ -30,10 +30,10 @@
 #define POLLNVAL 0x20
 
 typedef struct pollhdl {
-    i64 hdl;
-    i16 events; // POLLIN | POLLOUT
-    i16 revents;
-    i32 _pad;
+    int64_t hdl;
+    int16_t events; // POLLIN | POLLOUT
+    int16_t revents;
+    int32_t _pad;
 } pollhdl_t;
 
 #endif  // VESPERAOS_POLL_H

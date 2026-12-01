@@ -36,28 +36,28 @@ enum
 
 struct signalfd_siginfo
 {
-    u32 ssi_signo;
-    i32 ssi_errno;
-    i32 ssi_code;
-    u32 ssi_pid;
-    u32 ssi_uid;
-    i32 ssi_fd;
-    u32 ssi_tid;
-    u32 ssi_band;
-    u32 ssi_overrun;
-    u32 ssi_trapno;
-    i32 ssi_status;
-    i32 ssi_int;
-    u64 ssi_ptr;
-    u64 ssi_utime;
-    u64 ssi_stime;
-    u64 ssi_addr;
-    u16 ssi_addr_lsb;
-    u16 __pad2;
-    i32 ssi_syscall;
-    u64 ssi_call_addr;
-    u32 ssi_arch;
-    u8 __pad[28];
+    uint32_t ssi_signo;
+    int32_t ssi_errno;
+    int32_t ssi_code;
+    uint32_t ssi_pid;
+    uint32_t ssi_uid;
+    int32_t ssi_fd;
+    uint32_t ssi_tid;
+    uint32_t ssi_band;
+    uint32_t ssi_overrun;
+    uint32_t ssi_trapno;
+    int32_t ssi_status;
+    int32_t ssi_int;
+    uint64_t ssi_ptr;
+    uint64_t ssi_utime;
+    uint64_t ssi_stime;
+    uint64_t ssi_addr;
+    uint16_t ssi_addr_lsb;
+    uint16_t __pad2;
+    int32_t ssi_syscall;
+    uint64_t ssi_call_addr;
+    uint32_t ssi_arch;
+    uint8_t __pad[28];
 };
 
 #endif //VESPERAOS_UAPI_SIGNALFD_H

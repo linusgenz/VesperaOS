@@ -29,7 +29,7 @@
 #define THERMAL_MAX_ZONES 8u
 
 /// Source of a thermal measurement.
-typedef enum thermal_source : u32 {
+typedef enum thermal_source : uint32_t {
     THERMAL_SOURCE_MSR = 0,     ///< Intel Package Thermal MSR (IA32_PACKAGE_THERM_STATUS)
     THERMAL_SOURCE_ACPI = 1,    ///< ACPI ThermalZone _TMP method
 } thermal_source_t;
@@ -37,15 +37,15 @@ typedef enum thermal_source : u32 {
 /// Per-zone thermal snapshot.
 typedef struct thermal_zone {
     char name[16];            ///< Human-readable zone name, e.g. "pkg0", "tz0" (null-terminated)
-    u32 temp_mc;              ///< Current temperature in milli-Celsius
-    u32 crit_mc;              ///< Critical trip-point in milli-Celsius (0 = not available)
+    uint32_t temp_mc;              ///< Current temperature in milli-Celsius
+    uint32_t crit_mc;              ///< Critical trip-point in milli-Celsius (0 = not available)
     thermal_source_t source;  ///< How this value was obtained
-    u32 _pad;                 ///< Explicit padding — reserved, must be zero
+    uint32_t _pad;                 ///< Explicit padding — reserved, must be zero
 } thermal_zone_t;
 
 /// Aggregate thermal snapshot for all detected zones.
 typedef struct thermal_info {
-    u32 zone_count;           ///< Number of valid entries in zones[]
+    uint32_t zone_count;           ///< Number of valid entries in zones[]
     thermal_zone_t zones[THERMAL_MAX_ZONES];  ///< Per-zone data (up to THERMAL_MAX_ZONES)
 } thermal_info_t;
 

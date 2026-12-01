@@ -30,20 +30,20 @@
 #define BAT_STATE_CRITICAL     (1 << 2)
 
 typedef struct battery_status {
-    u32  state;               // BAT_STATE_* flags
-    u32  present_rate;        // current draw in mW (0xFFFFFFFF = unknown)
-    u32  remaining_capacity;  // mWh remaining (0xFFFFFFFF = unknown)
-    u32  present_voltage;     // mV
-    u8   percent;             // 0–100  (255 = unknown)
-    u8   present;             // 1 if battery is physically present
-    u8   _pad[2];
+    uint32_t  state;               // BAT_STATE_* flags
+    uint32_t  present_rate;        // current draw in mW (0xFFFFFFFF = unknown)
+    uint32_t  remaining_capacity;  // mWh remaining (0xFFFFFFFF = unknown)
+    uint32_t  present_voltage;     // mV
+    uint8_t   percent;             // 0–100  (255 = unknown)
+    uint8_t   present;             // 1 if battery is physically present
+    uint8_t   _pad[2];
 } battery_status_t;
 
 typedef struct battery_info {
-    u32  design_capacity;     // mWh
-    u32  last_full_capacity;  // mWh
-    u32  design_voltage;      // mV
-    u32  capacity_warning;    // mWh – ACPI low-battery threshold
+    uint32_t  design_capacity;     // mWh
+    uint32_t  last_full_capacity;  // mWh
+    uint32_t  design_voltage;      // mV
+    uint32_t  capacity_warning;    // mWh – ACPI low-battery threshold
     char model[32];
     char serial[32];
     char type[8];             // e.g. "LION", "NIMH"

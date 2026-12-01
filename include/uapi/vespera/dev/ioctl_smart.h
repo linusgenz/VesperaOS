@@ -33,60 +33,60 @@ typedef enum SmartDriverType {
 
 typedef struct smart_common {
     SmartDriverType driver_type;
-    u8 temperature_celsius;
-    u64 power_on_hours;
-    u8 health_ok;
-    u8 critical_warning_raw;
+    uint8_t temperature_celsius;
+    uint64_t power_on_hours;
+    uint8_t health_ok;
+    uint8_t critical_warning_raw;
 } smart_common_t;
 
 typedef struct smart_nvme {
-    u8 critical_warning_raw;
-    u8 available_spare;            // 0-100%
-    u8 available_spare_threshold;  // 0-100%
-    u8 percentage_used;            // 0-255%
-    u8 temperature_celsius;
-    u8 temperature_sensor[8];  // Celsius, 0 = not available/existing
+    uint8_t critical_warning_raw;
+    uint8_t available_spare;            // 0-100%
+    uint8_t available_spare_threshold;  // 0-100%
+    uint8_t percentage_used;            // 0-255%
+    uint8_t temperature_celsius;
+    uint8_t temperature_sensor[8];  // Celsius, 0 = not available/existing
 
-    u64 data_units_read;
-    u64 data_units_written;
-    u64 host_read_commands;
-    u64 host_write_commands;
-    u64 controller_busy_time_min;
-    u64 power_cycles;
-    u64 power_on_hours;
-    u64 unsafe_shutdowns;
-    u64 media_errors;
-    u64 error_log_entries;
+    uint64_t data_units_read;
+    uint64_t data_units_written;
+    uint64_t host_read_commands;
+    uint64_t host_write_commands;
+    uint64_t controller_busy_time_min;
+    uint64_t power_cycles;
+    uint64_t power_on_hours;
+    uint64_t unsafe_shutdowns;
+    uint64_t media_errors;
+    uint64_t error_log_entries;
 
-    u32 warning_temp_time_min;
-    u32 critical_temp_time_min;
+    uint32_t warning_temp_time_min;
+    uint32_t critical_temp_time_min;
 } smart_nvme_t;
 
 typedef struct smart_attribute {
-    u8 id;
-    u16 flags;
-    u8 current;
-    u8 worst;
-    u8 threshold;
-    u8 raw[6];
+    uint8_t id;
+    uint16_t flags;
+    uint8_t current;
+    uint8_t worst;
+    uint8_t threshold;
+    uint8_t raw[6];
 } __attribute__((packed)) smart_attribute_t;
 
 typedef struct smart_ata {
-    u16 version;
-    u8 attr_count;
+    uint16_t version;
+    uint8_t attr_count;
     smart_attribute_t attrs[30];
 
-    u8 temperature_celsius;
-    u64 power_on_hours;
-    u32 power_cycles;
-    u32 reallocated_sectors;
-    u32 pending_sectors;
-    u32 uncorrectable_sectors;
-    u8 health_ok;
+    uint8_t temperature_celsius;
+    uint64_t power_on_hours;
+    uint32_t power_cycles;
+    uint32_t reallocated_sectors;
+    uint32_t pending_sectors;
+    uint32_t uncorrectable_sectors;
+    uint8_t health_ok;
 } smart_ata_t;
 
 typedef struct smart_raw {
-    u8 data[512];
+    uint8_t data[512];
 } smart_raw_t;
 
 #define IOCTL_SMART_GET_RAW    IOR('S', 0x01, smart_raw_t)

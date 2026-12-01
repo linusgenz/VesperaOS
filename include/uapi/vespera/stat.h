@@ -102,19 +102,35 @@ struct stat {
     off_t     st_size;      ///< Total size, in bytes
     blksize_t st_blksize;   ///< Block size for filesystem I/O
     blkcnt_t  st_blocks;    ///< Number of 512B blocks allocated
-    u64       st_atime;
-    u64       st_mtime;
-    u64       st_ctime; // TODO, not filled currently
+    uint64_t       st_atime;
+    uint64_t       st_mtime;
+    uint64_t       st_ctime; // TODO, not filled currently
 
     struct timespec st_atim;  ///< Time of last access
     struct timespec st_mtim;  ///< Time of last modification
     struct timespec st_ctim;  ///< Time of last status change
 
     /* VesperaOS-spezifische Erweiterungen (am Ende platziert, um POSIX nicht zu stören) */
-    u8   v_node_type;  ///< VSTAT_TYPE_*
-    u8   _v_pad[3];
-    u32  v_flags;      ///< VSTAT_FLAG_* bitmask
-    u32  v_crtime;     ///< Creation time (Unix seconds)
+    uint8_t   v_node_type;  ///< VSTAT_TYPE_*
+    uint8_t   _v_pad[3];
+    uint32_t  v_flags;      ///< VSTAT_FLAG_* bitmask
+    uint32_t  v_crtime;     ///< Creation time (Unix seconds)
+};
+
+struct stat64 {
+    dev_t     st_dev;
+    ino_t     st_ino;
+    mode_t    st_mode;
+    nlink_t   st_nlink;
+    uid_t     st_uid;
+    gid_t     st_gid;
+    dev_t     st_rdev;
+    off_t     st_size;
+    blksize_t st_blksize;
+    blkcnt_t  st_blocks;
+    struct timespec st_atim;
+    struct timespec st_mtim;
+    struct timespec st_ctim;
 };
 
 #endif  // VESPERAOS_STAT_H

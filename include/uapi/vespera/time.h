@@ -28,19 +28,19 @@
  * @brief Represents a point in time with nanosecond precision.
  */
 typedef struct timespec {
-    i64 tv_sec;   ///< Seconds
-    i64 tv_nsec;  ///< Nanoseconds (0–999999999)
+    int64_t tv_sec;   ///< Seconds
+    int64_t tv_nsec;  ///< Nanoseconds (0–999999999)
 } timespec_t;
 
 typedef struct timeval {
-    i64 tv_sec;   ///< seconds
-    i64 tv_usec;  ///< microseconds [0, 999'999]
+    int64_t tv_sec;   ///< seconds
+    int64_t tv_usec;  ///< microseconds [0, 999'999]
 } timeval_t;
 
 /**
  * @brief Clock source identifiers for sys_clock_gettime.
  */
-typedef i32 clockid_t;
+typedef int32_t clockid_t;
 
 #define TIMER_ABSTIME 1
 

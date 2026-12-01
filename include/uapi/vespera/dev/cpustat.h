@@ -33,10 +33,10 @@
  * All values are snapshots taken at the time of collection.
  */
 typedef struct cpu_usage_stat {
-    u32 cpu_id;         ///< Logical CPU ID
-    u32 usage_percent;  ///< CPU usage in percent (0–100)
-    u64 total_cycles;   ///< Total number of CPU cycles
-    u64 idle_cycles;    ///< Number of idle CPU cycles
+    uint32_t cpu_id;         ///< Logical CPU ID
+    uint32_t usage_percent;  ///< CPU usage in percent (0–100)
+    uint64_t total_cycles;   ///< Total number of CPU cycles
+    uint64_t idle_cycles;    ///< Number of idle CPU cycles
 } cpu_usage_stat_t;
 
 /**
@@ -46,7 +46,7 @@ typedef struct cpu_usage_stat {
  * total number of CPUs present in the system.
  */
 typedef struct cpu_usage_info {
-    u32 cpu_count;                         ///< Number of active CPUs
+    uint32_t cpu_count;                         ///< Number of active CPUs
     cpu_usage_stat_t cpus[MAX_CPU_CORES];  ///< Per-CPU statistics array
 } cpu_usage_info_t;
 

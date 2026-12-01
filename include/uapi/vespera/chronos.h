@@ -28,18 +28,18 @@
 #define CHRONOS_LABEL_MAX   48u
 #define CHRONOS_MAX_EVENTS 1048u
 
-#define CHRONOS_SOURCE_KERNEL  ((u8)0)
-#define CHRONOS_SOURCE_USER    ((u8)1)
+#define CHRONOS_SOURCE_KERNEL  ((uint8_t)0)
+#define CHRONOS_SOURCE_USER    ((uint8_t)1)
 
 typedef struct chronos_event {
     char phase[CHRONOS_PHASE_MAX]; /**< Subsystem / phase name, NUL-terminated */
     char label[CHRONOS_LABEL_MAX]; /**< Checkpoint label,       NUL-terminated */
-    u64 ts_ns; /**< Nanoseconds since system boot           */
-    u64 delta_ns; /**< Delta to previous event of same emitter */
-    u32 cpu_id; /**< CPU that recorded this event            */
-    u32 realm_id; /**< 0 = kernel, >0 = userspace realm ID     */
-    u8 source; /**< CHRONOS_SOURCE_KERNEL / _USER           */
-    u8 _pad[7];
+    uint64_t ts_ns; /**< Nanoseconds since system boot           */
+    uint64_t delta_ns; /**< Delta to previous event of same emitter */
+    uint32_t cpu_id; /**< CPU that recorded this event            */
+    uint32_t realm_id; /**< 0 = kernel, >0 = userspace realm ID     */
+    uint8_t source; /**< CHRONOS_SOURCE_KERNEL / _USER           */
+    uint8_t _pad[7];
 } chronos_event_t;
 
 typedef struct chronos_user_checkpoint {
@@ -56,7 +56,7 @@ namespace chronos {
     using Event = chronos_event_t;
     using UserCheckpoint = chronos_user_checkpoint_t;
 
-    enum class EventSource : u8 {
+    enum class EventSource : uint8_t {
         Kernel = CHRONOS_SOURCE_KERNEL,
         User = CHRONOS_SOURCE_USER,
     };

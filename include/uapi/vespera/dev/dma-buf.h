@@ -26,7 +26,7 @@ struct dma_buf_sync {
      * DMA_BUF_SYNC_RW:
      *     An alias for DMA_BUF_SYNC_READ | DMA_BUF_SYNC_WRITE.
      */
-    u64 flags;
+    uint64_t flags;
 };
 
 struct dma_buf_export_sync_file {
@@ -46,9 +46,9 @@ struct dma_buf_export_sync_file {
      * If both DMA_BUF_SYNC_WRITE and DMA_BUF_SYNC_READ are set, this
      * is equivalent to just DMA_BUF_SYNC_WRITE.
      */
-    u32 flags;
+    uint32_t flags;
     /** @fd: Returned sync file descriptor */
-    i32 fd;
+    int32_t fd;
 };
 
 struct dma_buf_import_sync_file {
@@ -66,9 +66,9 @@ struct dma_buf_import_sync_file {
      * write fence.  All subsequent implicitly synchronized access to
      * this dma-buf will wait on this fence.
      */
-    u32 flags;
+    uint32_t flags;
     /** @fd: Sync file descriptor */
-    i32 fd;
+    int32_t fd;
 };
 
 #define DMA_BUF_SYNC_READ      (1 << 0)
@@ -85,8 +85,8 @@ struct dma_buf_import_sync_file {
 #define DMA_BUF_IOCTL_SYNC	_IOW(DMA_BUF_BASE, 0, struct dma_buf_sync)
 
 #define DMA_BUF_SET_NAME	_IOW(DMA_BUF_BASE, 1, const char *)
-#define DMA_BUF_SET_NAME_A	_IOW(DMA_BUF_BASE, 1, u32)
-#define DMA_BUF_SET_NAME_B	_IOW(DMA_BUF_BASE, 1, u64)
+#define DMA_BUF_SET_NAME_A	_IOW(DMA_BUF_BASE, 1, uint32_t)
+#define DMA_BUF_SET_NAME_B	_IOW(DMA_BUF_BASE, 1, uint64_t)
 #define DMA_BUF_IOCTL_EXPORT_SYNC_FILE	_IOWR(DMA_BUF_BASE, 2, struct dma_buf_export_sync_file)
 #define DMA_BUF_IOCTL_IMPORT_SYNC_FILE	_IOW(DMA_BUF_BASE, 3, struct dma_buf_import_sync_file)
 

@@ -33,29 +33,29 @@
 
 typedef struct usb_device_info {
     // Bus topology
-    u8 bus_number;
-    u8 slot_id;
-    u8 port_num;
-    u8 speed;  // USB_SPEED_* above
+    uint8_t bus_number;
+    uint8_t slot_id;
+    uint8_t port_num;
+    uint8_t speed;  // USB_SPEED_* above
 
-    u8 b_device_class;
-    u8 b_device_subclass;
-    u8 b_device_protocol;
-    u8 b_max_packet_size0;
+    uint8_t b_device_class;
+    uint8_t b_device_subclass;
+    uint8_t b_device_protocol;
+    uint8_t b_max_packet_size0;
 
-    u16 vendor_id;   // idVendor
-    u16 product_id;  // idProduct
-    u16 bcd_device;  // bcdDevice  (e.g. 0x0200 → "2.00")
-    u16 bcd_usb;     // bcdUSB     (e.g. 0x0300 → USB 3.0)
+    uint16_t vendor_id;   // idVendor
+    uint16_t product_id;  // idProduct
+    uint16_t bcd_device;  // bcdDevice  (e.g. 0x0200 → "2.00")
+    uint16_t bcd_usb;     // bcdUSB     (e.g. 0x0300 → USB 3.0)
 
-    u8 num_configurations;
-    u8 num_interfaces;
+    uint8_t num_configurations;
+    uint8_t num_interfaces;
 
-    u8 b_configuration_value;
-    u8 bm_attributes;
-    u8 b_max_power;
+    uint8_t b_configuration_value;
+    uint8_t bm_attributes;
+    uint8_t b_max_power;
 
-    u8 _pad[3];
+    uint8_t _pad[3];
 } usb_device_info_t;
 
 #define IOCTL_USB_GET_DEVICE_INFO IOR('U', 0x00, usb_device_info_t)

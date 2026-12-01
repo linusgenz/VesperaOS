@@ -48,10 +48,10 @@ typedef enum mice_button {
 
 typedef struct mice_event {
     mice_event_type type;   // Which kind of event (see MICE_EVENT_*)
-    u32 buttons;            // MICE_BTN_* bitmask — full state after this event
-    i32 dx;                 // Relative X delta   (MOVE only,   positive = right)
-    i32 dy;                 // Relative Y delta   (MOVE only,   positive = down)
-    i32 scroll;             // Scroll wheel delta (SCROLL only, positive = away from user)
+    uint32_t buttons;            // MICE_BTN_* bitmask — full state after this event
+    int32_t dx;                 // Relative X delta   (MOVE only,   positive = right)
+    int32_t dy;                 // Relative Y delta   (MOVE only,   positive = down)
+    int32_t scroll;             // Scroll wheel delta (SCROLL only, positive = away from user)
     mice_button button_id;  // Which button changed (BUTTON only)
 } mice_event;
 

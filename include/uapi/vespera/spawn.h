@@ -31,13 +31,13 @@
  * Use 0 to mean "use default" for each field.
  */
 typedef struct spawn_config {
-    u64 stdin_handle;   ///< Replace HANDLE_STDIN  in child (0 = inherit TTY)
-    u64 stdout_handle;  ///< Replace HANDLE_STDOUT in child (0 = inherit TTY)
-    u64 stderr_handle;  ///< Replace HANDLE_STDERR in child (0 = inherit TTY)
-    u8  bg_realm;       ///< If set true, detach from controlling tty
+    uint64_t stdin_handle;   ///< Replace HANDLE_STDIN  in child (0 = inherit TTY)
+    uint64_t stdout_handle;  ///< Replace HANDLE_STDOUT in child (0 = inherit TTY)
+    uint64_t stderr_handle;  ///< Replace HANDLE_STDERR in child (0 = inherit TTY)
+    uint8_t  bg_realm;       ///< If set true, detach from controlling tty
     char* realm_name;   ///< Optional explicit name for the new realm
-    u32 uid;            ///< Real user ID for the new process (0 = inherit)
-    u32 gid;            ///< Real group ID for the new process (0 = inherit)
+    uint32_t uid;            ///< Real user ID for the new process (0 = inherit)
+    uint32_t gid;            ///< Real group ID for the new process (0 = inherit)
     char* home;         ///< Optional home directory (sets initial cwd if provided)
 } spawn_config_t;
 

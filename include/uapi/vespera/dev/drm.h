@@ -27,33 +27,33 @@
 #include "../fcntl.h"
 
 struct drm_syncobj_create {
-    u32 handle;
+    uint32_t handle;
 #define DRM_SYNCOBJ_CREATE_SIGNALED (1 << 0)
-    u32 flags;
+    uint32_t flags;
 };
 
 struct drm_syncobj_destroy {
-    u32 handle;
-    u32 pad;
+    uint32_t handle;
+    uint32_t pad;
 };
 
 #define DRM_SYNCOBJ_FD_TO_HANDLE_FLAGS_IMPORT_SYNC_FILE (1 << 0)
 #define DRM_SYNCOBJ_HANDLE_TO_FD_FLAGS_EXPORT_SYNC_FILE (1 << 0)
 struct drm_syncobj_handle {
-    u32 handle;
-    u32 flags;
+    uint32_t handle;
+    uint32_t flags;
 
-    i32 fd;
-    u32 pad;
+    int32_t fd;
+    uint32_t pad;
 };
 
 struct drm_syncobj_transfer {
-    u32 src_handle;
-    u32 dst_handle;
-    u64 src_point;
-    u64 dst_point;
-    u32 flags;
-    u32 pad;
+    uint32_t src_handle;
+    uint32_t dst_handle;
+    uint64_t src_point;
+    uint64_t dst_point;
+    uint32_t flags;
+    uint32_t pad;
 };
 
 #define DRM_SYNCOBJ_WAIT_FLAGS_WAIT_ALL (1 << 0)
@@ -61,13 +61,13 @@ struct drm_syncobj_transfer {
 #define DRM_SYNCOBJ_WAIT_FLAGS_WAIT_AVAILABLE (1 << 2) /* wait for time point to become available */
 #define DRM_SYNCOBJ_WAIT_FLAGS_WAIT_DEADLINE (1 << 3) /* set fence deadline to deadline_nsec */
 struct drm_syncobj_wait {
-    u64 handles;
+    uint64_t handles;
     /* absolute timeout */
-    i64 timeout_nsec;
-    u32 count_handles;
-    u32 flags;
-    u32 first_signaled; /* only valid when not waiting all */
-    u32 pad;
+    int64_t timeout_nsec;
+    uint32_t count_handles;
+    uint32_t flags;
+    uint32_t first_signaled; /* only valid when not waiting all */
+    uint32_t pad;
     /**
      * @deadline_nsec - fence deadline hint
      *
@@ -75,19 +75,19 @@ struct drm_syncobj_wait {
      * fence(s) if the DRM_SYNCOBJ_WAIT_FLAGS_WAIT_DEADLINE flag is
      * set.
      */
-    u64 deadline_nsec;
+    uint64_t deadline_nsec;
 };
 
 struct drm_syncobj_timeline_wait {
-    u64 handles;
+    uint64_t handles;
     /* wait on specific timeline point for every handles*/
-    u64 points;
+    uint64_t points;
     /* absolute timeout */
-    i64 timeout_nsec;
-    u32 count_handles;
-    u32 flags;
-    u32 first_signaled; /* only valid when not waiting all */
-    u32 pad;
+    int64_t timeout_nsec;
+    uint32_t count_handles;
+    uint32_t flags;
+    uint32_t first_signaled; /* only valid when not waiting all */
+    uint32_t pad;
     /**
      * @deadline_nsec - fence deadline hint
      *
@@ -95,7 +95,7 @@ struct drm_syncobj_timeline_wait {
      * fence(s) if the DRM_SYNCOBJ_WAIT_FLAGS_WAIT_DEADLINE flag is
      * set.
      */
-    u64 deadline_nsec;
+    uint64_t deadline_nsec;
 };
 
 /**
@@ -112,38 +112,38 @@ struct drm_syncobj_timeline_wait {
  * be incremented by one.
  */
 struct drm_syncobj_eventfd {
-    u32 handle;
-    u32 flags;
-    u64 point;
-    i32 fd;
-    u32 pad;
+    uint32_t handle;
+    uint32_t flags;
+    uint64_t point;
+    int32_t fd;
+    uint32_t pad;
 };
 
 
 struct drm_syncobj_array {
-    u64 handles;
-    u32 count_handles;
-    u32 pad;
+    uint64_t handles;
+    uint32_t count_handles;
+    uint32_t pad;
 };
 
 #define DRM_SYNCOBJ_QUERY_FLAGS_LAST_SUBMITTED (1 << 0) /* last available point on timeline syncobj */
 struct drm_syncobj_timeline_array {
-    u64 handles;
-    u64 points;
-    u32 count_handles;
-    u32 flags;
+    uint64_t handles;
+    uint64_t points;
+    uint32_t count_handles;
+    uint32_t flags;
 };
 
 #define DRM_RDWR O_RDWR
 #define DRM_CLOEXEC O_CLOEXEC
 struct drm_prime_handle {
-    u32 handle;
+    uint32_t handle;
 
     /** Flags.. only applicable for handle->fd */
-    u32 flags;
+    uint32_t flags;
 
     /** Returned dmabuf file descriptor */
-    u64 fd;
+    uint64_t fd;
 };
 
 #define DRM_IOCTL_BASE          'd'

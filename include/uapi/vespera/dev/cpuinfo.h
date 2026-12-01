@@ -36,9 +36,9 @@
 typedef struct cpu_info {
     char vendor[13]; ///< CPU vendor string (null-terminated)
     char brand[49];  ///< CPU brand string (null-terminated)
-    u64 features;    ///< CPU features bitfield
-    u8 cores;        ///< usable cores (should be equal to total_cores)
-    u8 total_cores;  ///< total cores
+    uint64_t features;    ///< CPU features bitfield
+    uint8_t cores;        ///< usable cores (should be equal to total_cores)
+    uint8_t total_cores;  ///< total cores
 } cpu_info_t;
 
 #endif //VESPERAOS_UAPI_CPUINFO_H

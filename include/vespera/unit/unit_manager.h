@@ -55,6 +55,7 @@ class UnitManager {
     static void list();
 
     static Result<usize> get_status(void* manager_ref, void* buffer, usize size, usize offset);
+    static Result<usize> get_info(UnitId id, RealmId caller_rid, void* buffer, usize size);
 
    private:
     static constexpr usize MAX_UNITS = 256;
