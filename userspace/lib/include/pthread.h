@@ -92,10 +92,9 @@ typedef struct pthread_once_t {
     uint32_t state; /* 0 = not run, 1 = running, 2 = done */
 } pthread_once_t;
 
-typedef struct pthread_key_t {
-    unsigned int slot;
-    uint32_t seq;
-} pthread_key_t;
+/* Packed key: bits 0..7 = slot (0..127), bits 8..30 = 23-bit generation,
+ * bit 31 = 0 so (int)key is always non-negative (POSIX/Linux compatibility). */
+typedef unsigned int pthread_key_t;
 
 typedef struct pthread_rwlock_t {
     pthread_mutex_t lock;      /* guards the fields below */

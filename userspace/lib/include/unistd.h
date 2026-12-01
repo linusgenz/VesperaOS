@@ -85,6 +85,11 @@ typedef int pid_t;
 typedef int64_t off_t;
 #endif
 
+#ifndef _OFF64_T_DEFINED
+#define _OFF64_T_DEFINED
+typedef int64_t off64_t;
+#endif
+
 #ifndef _UID_T_DEFINED
 #define _UID_T_DEFINED
 typedef uint32_t uid_t;
@@ -127,6 +132,8 @@ int close(int fd);
  */
 off_t lseek(int fd, off_t offset, int whence);
 
+off64_t lseek64(int fd, off64_t offset, int whence);
+
 /**
  * @brief Remove a file.
  * @return 0 on success, -1 on error (errno set).
@@ -154,6 +161,8 @@ int access(const char* path, int mode);
  * @return 0 on success, -1 on error (errno set).
  */
 int ftruncate(int fd, off_t length);
+
+int ftruncate64(int fd, off64_t length);
 
 /**
  * @brief Flush a handle to backing storage.

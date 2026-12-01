@@ -662,10 +662,33 @@ int pthread_once(pthread_once_t* once_control, void (*init_routine)(void)) {
 
 #define PTHREAD_KEYS_MAX 128
 #define PTHREAD_DESTRUCTOR_ITERATIONS 4
+#define PTHREAD_KEY_SLOT_MASK 0xFFu
+#define PTHREAD_KEY_GEN_SHIFT 8u
+#define PTHREAD_KEY_GEN_MASK  0x7FFFFFu
+
+static inline pthread_key_t pthread_key_pack(unsigned int slot, uint32_t gen) {
+    return (pthread_key_t)(((gen & PTHREAD_KEY_GEN_MASK) << PTHREAD_KEY_GEN_SHIFT) |
+                           (slot & PTHREAD_KEY_SLOT_MASK));
+}
+
+static inline unsigned int pthread_key_slot(pthread_key_t key) {
+    return (unsigned int)(key & PTHREAD_KEY_SLOT_MASK);
+}
+
+static inline uint32_t pthread_key_gen(pthread_key_t key) {
+    return (uint32_t)((key >> PTHREAD_KEY_GEN_SHIFT) & PTHREAD_KEY_GEN_MASK);
+}
+
+static uint32_t pthread_key_next_gen(uint32_t* slot_gen) {
+    uint32_t next = (__atomic_load_n(slot_gen, __ATOMIC_RELAXED) + 1u) & PTHREAD_KEY_GEN_MASK;
+    if (next == 0) next = 1u;
+    __atomic_store_n(slot_gen, next, __ATOMIC_RELEASE);
+    return next;
+}
 
 static void (*g_key_destructors[PTHREAD_KEYS_MAX])(void*);
 static int g_key_used[PTHREAD_KEYS_MAX];
-static uint64_t g_key_generation[PTHREAD_KEYS_MAX];
+static uint32_t g_key_generation[PTHREAD_KEYS_MAX];
 static pthread_mutex_t g_key_lock = PTHREAD_MUTEX_INITIALIZER;
 
 /* Per-thread values and the generation each was written under — both
@@ -682,10 +705,9 @@ int pthread_key_create(pthread_key_t* key, void (*destructor)(void*)) {
             g_key_used[i] = 1;
             g_key_destructors[i] = destructor;
 
-            const uint32_t new_gen = __atomic_fetch_add(&g_key_generation[i], 1, __ATOMIC_RELEASE) + 1;
+            const uint32_t new_gen = pthread_key_next_gen(&g_key_generation[i]);
 
-            key->slot = i;
-            key->seq = new_gen;
+            *key = pthread_key_pack(i, new_gen);
             pthread_mutex_unlock(&g_key_lock);
 
             tls_key_values[i] = NULL;
@@ -698,51 +720,57 @@ int pthread_key_create(pthread_key_t* key, void (*destructor)(void*)) {
 }
 
 int pthread_key_delete(pthread_key_t key) {
-    if (key.slot >= PTHREAD_KEYS_MAX) return EINVAL;
+    const unsigned int slot = pthread_key_slot(key);
+    const uint32_t seq = pthread_key_gen(key);
+    if (slot >= PTHREAD_KEYS_MAX) return EINVAL;
 
     pthread_mutex_lock(&g_key_lock);
 
-    if (__atomic_load_n(&g_key_generation[key.slot], __ATOMIC_RELAXED) != key.seq || !g_key_used[key.slot]) {
+    if (__atomic_load_n(&g_key_generation[slot], __ATOMIC_RELAXED) != seq || !g_key_used[slot]) {
         pthread_mutex_unlock(&g_key_lock);
         return EINVAL;
     }
 
-    g_key_used[key.slot] = 0;
-    g_key_destructors[key.slot] = NULL;
+    g_key_used[slot] = 0;
+    g_key_destructors[slot] = NULL;
 
-    __atomic_fetch_add(&g_key_generation[key.slot], 1, __ATOMIC_RELEASE);
+    (void)pthread_key_next_gen(&g_key_generation[slot]);
 
     pthread_mutex_unlock(&g_key_lock);
     return 0;
 }
 
 int pthread_setspecific(pthread_key_t key, const void* value) {
-    if (key.slot >= PTHREAD_KEYS_MAX) return EINVAL;
+    const unsigned int slot = pthread_key_slot(key);
+    const uint32_t seq = pthread_key_gen(key);
+    if (slot >= PTHREAD_KEYS_MAX) return EINVAL;
 
-    const uint32_t cur_gen = __atomic_load_n(&g_key_generation[key.slot], __ATOMIC_ACQUIRE);
-    if (key.seq != cur_gen) {
+    const uint32_t cur_gen = __atomic_load_n(&g_key_generation[slot], __ATOMIC_ACQUIRE);
+    if (seq != cur_gen) {
         return EINVAL;
     }
 
-    tls_key_values[key.slot] = (void*)value;
-    tls_key_gen[key.slot] = cur_gen;
+    tls_key_values[slot] = (void*)value;
+    tls_key_gen[slot] = cur_gen;
     return 0;
 }
 
 void* pthread_getspecific(pthread_key_t key) {
-    if (key.slot >= PTHREAD_KEYS_MAX) return NULL;
+    const unsigned int slot = pthread_key_slot(key);
+    const uint32_t seq = pthread_key_gen(key);
+    if (slot >= PTHREAD_KEYS_MAX) return NULL;
 
-    const uint32_t cur_gen = __atomic_load_n(&g_key_generation[key.slot], __ATOMIC_ACQUIRE);
-    if (key.seq != cur_gen) {
+    const uint32_t cur_gen = __atomic_load_n(&g_key_generation[slot], __ATOMIC_ACQUIRE);
+    if (seq != cur_gen) {
         /* Stale handle, POSIX behavior for an invalid key is undefined */
         return NULL;
     }
 
-    if (tls_key_gen[key.slot] != cur_gen) {
+    if (tls_key_gen[slot] != cur_gen) {
         return NULL;
     }
 
-    return tls_key_values[key.slot];
+    return tls_key_values[slot];
 }
 
 /* Runs every key's destructor for the calling thread's non-NULL values. */

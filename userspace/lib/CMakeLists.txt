@@ -23,9 +23,6 @@ set(SIMD_X86_DIR "${CMAKE_CURRENT_SOURCE_DIR}/libjpeg/simd/x86_64")
 set(VESPERA_UAPI_INCLUDE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../include/uapi/")
 
 set(CMAKE_SYSTEM_NAME Generic)
-set(CMAKE_C_COMPILER_TARGET x86_64-vespera-elf)
-set(CMAKE_CXX_COMPILER_TARGET x86_64-vespera-elf)
-set(CMAKE_SYSROOT ${VESPERA_SYSROOT})
 
 string(TIMESTAMP BUILD_DATE "%Y%m%d")
 add_compile_definitions(BUILD_DEF="${BUILD_DATE}")
@@ -42,24 +39,10 @@ if(NOT DEFINED VESPERA_SYSROOT)
     endif()
 endif()
 get_filename_component(VESPERA_SYSROOT "${VESPERA_SYSROOT}" ABSOLUTE)
+set(ENV{VESPERA_SYSROOT} "${VESPERA_SYSROOT}")
+
 message(STATUS "vesplib – sysroot: ${VESPERA_SYSROOT}")
-
-if(VESPERA_COMPILER STREQUAL "clang")
-    execute_process(
-            COMMAND ${CMAKE_C_COMPILER} -print-resource-dir
-            OUTPUT_VARIABLE COMPILER_RESOURCE_DIR
-            OUTPUT_STRIP_TRAILING_WHITESPACE
-    )
-    set(COMPILER_BUILTIN_INCLUDE "${COMPILER_RESOURCE_DIR}/include")
-elseif(VESPERA_COMPILER STREQUAL "gcc")
-    execute_process(
-            COMMAND ${CMAKE_C_COMPILER} -print-file-name=include
-            OUTPUT_VARIABLE COMPILER_BUILTIN_INCLUDE
-            OUTPUT_STRIP_TRAILING_WHITESPACE
-    )
-endif()
-
-message(STATUS "Compiler Builtin Include Dir: ${COMPILER_BUILTIN_INCLUDE}")
+set(CMAKE_SYSROOT ${VESPERA_SYSROOT})
 
 file(MAKE_DIRECTORY
         ${VESPERA_SYSROOT}/usr/include
@@ -102,13 +85,20 @@ add_custom_target(sysroot_headers
         COMMENT "Installing headers into sysroot"
 )
 
+add_subdirectory(libffi)
+add_subdirectory(zlib)
+
+set(WAYLAND_BUILD_SCANNER ON)
+set(WAYLAND_BUILD_LIBRARIES ON)
+set(WAYLAND_PROTOCOLS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/wayland/wayland-protocols" CACHE PATH "Path to wayland-protocols")
+add_subdirectory(wayland/wayland)
+add_subdirectory(wayland/wayland-protocols)
+
 add_subdirectory(lua lua_build)
 add_subdirectory(readline)
 add_subdirectory(lvespera)
 add_subdirectory(ld)
 add_subdirectory(mesa mesa_build)
-add_subdirectory(vespera-gl-offscreen)
-add_subdirectory(gl_offscreen_test)
 add_subdirectory(libdrm)
 
 # ────────────────────────────────────────────────────────────────
@@ -156,7 +146,7 @@ set(LIB_SOURCES
         src/errno.c
         src/channel.c
         src/exec.c
-        src/malloc.c
+        #  src/malloc.c
         src/realm.c
         src/reboot.c
         src/stdio.c
@@ -168,6 +158,7 @@ set(LIB_SOURCES
         src/mount.c
         src/time.c
         src/signal.c
+        src/sigsetjmp.c
         src/locale.c
         src/vbus.c
         src/wchar.c
@@ -177,12 +168,14 @@ set(LIB_SOURCES
         src/unistd.c
         src/fcntl.c
         src/pthread.c
+        src/semaphore.c
         src/sched.c
         src/strings.c
         src/dirent.c
         src/libgen.c
         src/iswctype.c
         src/poll.c
+        src/netdb.c
         src/inttypes.c
 
         src/bits/fenv.c
@@ -196,6 +189,12 @@ set(LIB_SOURCES
         src/sys/syslog.c
         src/sys/sysinfo.c
         src/sys/file.c
+        src/sys/epoll.c
+        src/sys/socket.c
+        src/sys/socket_msg.c
+        src/sys/timerfd.c
+        src/sys/eventfd.c
+        src/sys/signalfd.c
 
         src/internal/fd_table.c
         src/internal/internal.c
@@ -207,6 +206,11 @@ set(LIB_SOURCES
         src/regex/regexec.c
         src/regex/tre-mem.c
         src/regex/fnmatch.c
+
+        src/oldmalloc/malloc.c
+        src/oldmalloc/aligned_alloc.c
+        src/oldmalloc/malloc_usable_size.c
+        src/oldmalloc/calloc.c
 
         ${LIBJPEG_SRC}/jcapimin.c
         ${LIBJPEG_SRC}/jdapimin.c
@@ -324,6 +328,7 @@ set_target_properties(vesplib PROPERTIES
 
 target_include_directories(vesplib PUBLIC
         ${CMAKE_CURRENT_SOURCE_DIR}/include
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/internal
         ${VESPERA_UAPI_INCLUDE_DIR}
         ${CMAKE_CURRENT_SOURCE_DIR}/libjpeg/include
         ${CMAKE_CURRENT_SOURCE_DIR}/${LIBJPEG_SRC}
@@ -406,7 +411,6 @@ add_library(dso_handle_stub OBJECT ${CMAKE_CURRENT_SOURCE_DIR}/src/c++/dso_handl
 #   interpreter binary (system-level; higher-level apps in VesperaApps)
 # ────────────────────────────────────────────────────────────────
 set(COMMON_C_FLAGS
-        -target x86_64-vespera-elf
         -nostdlib -nostdinc
         -fno-stack-protector -fPIE -g -O2 -Wall
         --sysroot=${VESPERA_SYSROOT}
@@ -429,7 +433,7 @@ target_include_directories(lua_bin PRIVATE
 target_link_libraries(lua_bin PRIVATE lua lvespera readline vesplib)
 
 set(USER_LD_FLAGS
-        "-nostdlib -target x86_64-unknown-linux-gnu -fno-stack-protector -pie -Wl,--no-dynamic-linker \
+        "-nostdlib -fno-stack-protector -pie -Wl,--no-dynamic-linker \
      --sysroot=${VESPERA_SYSROOT} -L${VESPERA_SYSROOT}/usr/lib"
 )
 
@@ -461,31 +465,26 @@ install(DIRECTORY   ${CMAKE_CURRENT_SOURCE_DIR}/../usr/
         COMPONENT   runtime
 )
 
-# ────────────────────────────────────────────────────────────────
-# LVGL sysroot install
-# ────────────────────────────────────────────────────────────────
-add_custom_target(sysroot_install_lvgl ALL
-        DEPENDS lvgl_project
-        COMMAND ${CMAKE_COMMAND} -E make_directory ${VESPERA_SYSROOT}/usr/lib
-        COMMAND ${CMAKE_COMMAND} -E copy_if_different
-        ${LVGL_BINARY_DIR}/lib/liblvgl.a
-        ${VESPERA_SYSROOT}/usr/lib/liblvgl.a
-        COMMENT "Installing LVGL into sysroot"
-)
-
 add_dependencies(mesa_root sysroot_headers)
 add_dependencies(lua sysroot_headers)
 add_dependencies(lua_bin sysroot_headers)
 add_dependencies(libreadline sysroot_headers)
 add_dependencies(lvespera sysroot_headers)
 add_dependencies(vesplib sysroot_headers)
+add_dependencies(libffi sysroot_headers)
+add_dependencies(wayland-server sysroot_headers)
+add_dependencies(wayland-client sysroot_headers)
+add_dependencies(wayland-client sysroot_headers)
+add_dependencies(wayland-protocols-code sysroot_headers)
 
 # sysroot_install — build all libs and populate the sysroot.
 add_custom_target(sysroot_install
         DEPENDS
         vesplib vesplib_cpp crt0_obj
-        lua lua_bin lvespera ld_vespera drm::drm mesa_root
-        sysroot_install_readline vespera_gl_offscreen_test
+        zlib lua lua_bin lvespera ld_vespera # drm::drm
+        mesa_root sysroot_install_readline
+        libffi wayland/wayland-server wayland/wayland-client wayland/wayland-protocols
+        wayland-protocols-code
 
         # Link crt0 into a staging file first, then copy_if_different so downstream
         # targets are not invalidated when the content has not actually changed.

@@ -104,6 +104,10 @@ off_t lseek(int fd, off_t offset, int whence) {
     return (off_t)ret;
 }
 
+off64_t lseek64(int fd, off64_t offset, int whence) {
+    return lseek(fd, offset, whence);
+}
+
 int unlink(const char* path) {
     int64_t ret = sys_unlink((uint64_t)(uintptr_t)path, 0, 0, 0, 0, 0);
     if (ret < 0) {
@@ -152,6 +156,11 @@ int ftruncate(int fd, off_t length) {
     }
     return 0;
 }
+
+int ftruncate64(int fd, off64_t length) {
+    return ftruncate(fd, (off_t)length);
+}
+
 
 int fsync(int fd) {
     // No-op: VesperaOS has no explicit flush/sync syscall exposed to
