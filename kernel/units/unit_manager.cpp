@@ -112,6 +112,26 @@ Result<usize> UnitManager::get_status(void* manager_ref, void* buffer, usize siz
     return Result<usize>::ok(sizeof(unit_info_t));
 }
 
+Result<usize> UnitManager::get_info(const UnitId id, const RealmId caller_rid, void* buffer, const usize size) {
+    if (!buffer || size < sizeof(unit_info_t)) {
+        return Error::Inval;
+    }
+
+    SpinlockGuard g(global_lock_);
+
+    for (auto& u : units_) {
+        if (!u.active || u.id != id) {
+            continue;
+        }
+        if (u.rid != caller_rid) {
+            return Error::Acces;
+        }
+        return get_status(&u, buffer, size, 0);
+    }
+
+    return Error::Srch;
+}
+
 Unit* UnitManager::create(const RealmId realm_id, const unit_entry_t entry, void* arg, const UnitConfig* cfg) {
     if (!cfg || !entry) return nullptr;
 

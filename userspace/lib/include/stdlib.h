@@ -258,6 +258,10 @@ void* bsearch(const void* key,
 
 int mbtowc(wchar_t *__restrict__ wc, const char *__restrict__ src, size_t n);
 
+size_t wcstombs(char *__restrict__ dest, const wchar_t *__restrict__ src, size_t n);
+
+size_t mbstowcs(wchar_t *__restrict__ dest, const char *__restrict__ src, size_t n);
+
 void *aligned_alloc(size_t align, size_t len);
 
 int posix_memalign(void **memptr, size_t alignment, size_t size);

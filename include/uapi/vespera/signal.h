@@ -28,14 +28,14 @@
 #define SIG_IGN ((void(*)(int))1) /* Ignore signal                     */
 
 typedef struct {
-     int si_signo;
-     int si_code;
-     int si_errno;
-     union {
-          void *si_addr;
-          int   si_status;
-          int   si_pid;
-     };
+     int   si_signo;
+     int   si_code;
+     int   si_errno;
+     pid_t si_pid;
+     uid_t si_uid;
+     int   si_status;
+     long  si_band;
+     void *si_addr;
 } siginfo_t;
 
 struct sigaction {

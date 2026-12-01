@@ -24,21 +24,18 @@
 #ifndef VESPERAOS_INTEL_BCS_H
 #define VESPERAOS_INTEL_BCS_H
 
-#include <vespera/devices/device_info.h>
-#include <vespera/graphics/IRenderDriver.h>
 #include <vespera/mm/addr.h>
 #include <vespera/sync/atomic.h>
-#include "../../gpu_blt_queue.h"
 #include "bcs_regs.h"
 #include <gpu/intel/regs/gt_interrupt_regs.h>
-#include "../core/intel_forcewake.h"
 #include <vespera/graphics/display_types.h>
 #include <gpu/intel/core/intel_engine.h>
+
+#include "gpu/gpu_blt_queue.h"
 
 struct KernelDevice;
 
 namespace gpu::intel::bcs {
-
     // =========================================================================
     // ForceWake — Blitter domain (RCS has its own FORCEWAKE_RENDER pair, see
     // intel_rcs.h; the ack bit itself is shared, see intel_forcewake.h).
@@ -79,8 +76,8 @@ namespace gpu::intel::bcs {
 
     enum class TileMode : u8 {
         Linear = 0,
-        X = 1,
-        Y = 2,
+        X      = 1,
+        Y      = 2,
     };
 
     struct GpuFramebuffer {
@@ -119,7 +116,7 @@ namespace gpu::intel::bcs {
     // =========================================================================
 
     class IntelBcs final : public core::IntelEngine {
-       public:
+    public:
         explicit IntelBcs(core::IntelGpuDevice& device);
 
         IntelBcs(const IntelBcs&) = delete;
@@ -165,6 +162,7 @@ namespace gpu::intel::bcs {
         static constexpr u32 lo32(u64 v) {
             return static_cast<u32>(v);
         }
+
         static constexpr u32 hi32(u64 v) {
             return static_cast<u32>(v >> 32);
         }
@@ -240,7 +238,6 @@ namespace gpu::intel::bcs {
 
         static u32 tile_mode_to_tiling(TileMode mode);
     };
-
-}  // namespace blt
+} // namespace blt
 
 #endif  // VESPERAOS_INTEL_BCS_H

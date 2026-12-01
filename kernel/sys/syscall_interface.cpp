@@ -138,6 +138,7 @@ void install_syscalls() {
     syscall_table[SYSCALL_TIMERFD_CREATE] = syscalls::internal::sys_timerfd_create;
     syscall_table[SYSCALL_TIMERFD_SETTIME] = syscalls::internal::sys_timerfd_settime;
     syscall_table[SYSCALL_SIGNALFD4] = syscalls::internal::sys_signalfd4;
+    syscall_table[SYSCALL_UNIT_INFO] = syscalls::internal::sys_unit_info;
 }
 
 extern "C" i64 syscall_handler(u64 num, u64 arg0, u64 arg1, u64 arg2, u64 arg3, u64 arg4, u64 arg5) {

@@ -34,6 +34,7 @@ class VersionDevice final : public CharDevice {
     int release(CharFile* cf) override;
     isize read(CharFile* cf, void* buffer, usize count, usize offset) override;
     isize write(CharFile* cf, const void* buffer, usize count) override;
+    int ioctl(CharFile* cf, u32 request, void* arg) override;
 };
 
 #endif  // VESPERAOS_VERSION_H

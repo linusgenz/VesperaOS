@@ -432,6 +432,9 @@ int64_t sysconf(int name) {
             // table is the actual limiting resource now, not a
             // per-realm handle table cap.
             return FD_TABLE_MAX;
+        case _SC_GETGR_R_SIZE_MAX:
+        case _SC_GETPW_R_SIZE_MAX:
+            return 1024;
         case _SC_PHYS_PAGES:
             if (sysinfo(&info) < 0) {
                 return -1;

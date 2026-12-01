@@ -58,6 +58,8 @@ extern "C" {
 #define _SC_NPROCESSORS_CONF _SC_NPROCESSORS_ONLN
 #define _SC_CLK_TCK      3
 #define _SC_OPEN_MAX     4
+#define _SC_GETGR_R_SIZE_MAX 69
+#define _SC_GETPW_R_SIZE_MAX 70
 #define _SC_PHYS_PAGES   85
 
 // access() mode bits

@@ -24,9 +24,25 @@
 #include "version.h"
 
 #include <klib/string.h>
+#include <kversion.h>
+#include <sys/user_copy.h>
+#include <uapi/vespera/dev/version.h>
 #include <vespera/mm/memory.h>
 
-#include <kversion.h>
+namespace {
+    constexpr version_info_t VERSION_INFO{
+        .major    = VERSION_MAJOR,
+        .minor    = VERSION_MINOR,
+        .patch    = VERSION_PATCH,
+        .sysname  = "VesperaOS",
+        .release  = VERSION_RELEASE,
+        .version  = "#1 SMP '" VERSION_NAME "' +" VERSION_BUILD,
+        .machine  = "x86_64",
+        .stage    = VERSION_STAGE,
+        .build    = VERSION_BUILD,
+        .codename = VERSION_NAME,
+    };
+}  // namespace
 
 VersionDevice::VersionDevice()
     : CharDevice(BusType::VIRTUAL) {
@@ -40,17 +56,40 @@ int VersionDevice::release(CharFile*) {
     return 0;
 }
 
-isize VersionDevice::read(CharFile*, void* buffer, const usize count, usize) {
+isize VersionDevice::read(CharFile*, void* buffer, const usize count, const usize offset) {
     if (!buffer || count == 0) return -EINVAL;
 
     const char* ver = get_kernel_version();
-    usize len = strlen(ver);
-    if (count < len) len = count;
+    const usize len = strlen(ver);
+    if (offset >= len) {
+        return 0;
+    }
 
-    memcpy(buffer, ver, len);
-    return static_cast<isize>(len);
+    usize to_copy = len - offset;
+    if (count < to_copy) {
+        to_copy = count;
+    }
+
+    memcpy(buffer, ver + offset, to_copy);
+    return static_cast<isize>(to_copy);
 }
 
 isize VersionDevice::write(CharFile*, const void*, usize) {
     return -EUNSUPPORTED;  // why would you write on the version device lol
+}
+
+int VersionDevice::ioctl(CharFile*, const u32 request, void* arg) {
+    switch (request) {
+        case IOCTL_VERSION_GET: {
+            if (!arg) {
+                return -EINVAL;
+            }
+            if (!syscalls::copy_to_user(arg, &VERSION_INFO, sizeof(VERSION_INFO))) {
+                return -EFAULT;
+            }
+            return 0;
+        }
+        default:
+            return -ENOTTY;
+    }
 }

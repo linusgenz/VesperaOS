@@ -22,7 +22,7 @@
 
 #include <acpi/madt.h>
 #include <vespera/time.h>
-#include "../../include/vespera/time/callback_timer.h"
+#include <vespera/time/callback_timer.h>
 #include <arch/x86_64/apic.h>
 
 namespace kernel::time::sleep_timer {
