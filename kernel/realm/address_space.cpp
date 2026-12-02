@@ -72,6 +72,7 @@ namespace kernel::realm {
         if (!page_table_) return;
 
         release_vm_areas();
+        page_table_->unmap_memory(virt_from_raw(TRAMPOLINE_VADDR));
         page_table_->destroy_userspace();
 
         delete page_table_;
