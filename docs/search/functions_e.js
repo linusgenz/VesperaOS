@@ -13,9 +13,10 @@ var searchData=
   ['nexttoward_10',['nexttoward',['../math_8h.html#a88c2886f457a141b96e2091b2c6a558e',1,'math.h']]],
   ['nexttowardf_11',['nexttowardf',['../math_8h.html#adf2bc5dcd6490d93f56d56b100d81286',1,'math.h']]],
   ['nexttowardl_12',['nexttowardl',['../math_8h.html#a4d36c9cff098c7211e9743d8bb237a37',1,'math.h']]],
-  ['noborder_13',['noBorder',['../classstella_1_1Widget.html#ad6991b1f04d505928c2aaa3914b5dd19',1,'stella::Widget']]],
-  ['noscroll_14',['noScroll',['../classstella_1_1Widget.html#a9e6949deb72f972dc533054a3f6a5bc2',1,'stella::Widget']]],
-  ['now_5fms_15',['now_ms',['../stella_8h.html#a3a4e8ad96a6a4ba6ab131d66d843543f',1,'stella.h']]],
-  ['ntohl_16',['ntohl',['../in_8h.html#a84000e0b0345e8bee94fc96c7457f6ab',1,'in.h']]],
-  ['ntohs_17',['ntohs',['../in_8h.html#abc281d6d0b8d5d6336263eeb2129deff',1,'in.h']]]
+  ['nl_5flanginfo_13',['nl_langinfo',['../langinfo_8h.html#a8bcac5618ca298a4fb96bb6ac6bf08dc',1,'langinfo.h']]],
+  ['noborder_14',['noBorder',['../classstella_1_1Widget.html#ad6991b1f04d505928c2aaa3914b5dd19',1,'stella::Widget']]],
+  ['noscroll_15',['noScroll',['../classstella_1_1Widget.html#a9e6949deb72f972dc533054a3f6a5bc2',1,'stella::Widget']]],
+  ['now_5fms_16',['now_ms',['../stella_8h.html#a3a4e8ad96a6a4ba6ab131d66d843543f',1,'stella.h']]],
+  ['ntohl_17',['ntohl',['../in_8h.html#a84000e0b0345e8bee94fc96c7457f6ab',1,'in.h']]],
+  ['ntohs_18',['ntohs',['../in_8h.html#abc281d6d0b8d5d6336263eeb2129deff',1,'in.h']]]
 ];

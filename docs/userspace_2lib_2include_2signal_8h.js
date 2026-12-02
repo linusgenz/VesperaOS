@@ -1,5 +1,6 @@
 var userspace_2lib_2include_2signal_8h =
 [
+    [ "_NSIG", "userspace_2lib_2include_2signal_8h.html#a275020780cb70a8b0cba8db5accc5d19", null ],
     [ "BUS_ADRALN", "userspace_2lib_2include_2signal_8h.html#a6ea334f3e9a67fbe0cce4c9738cc842a", null ],
     [ "BUS_ADRERR", "userspace_2lib_2include_2signal_8h.html#a2343c7bb80913e6f8d69ae3cd7bd6273", null ],
     [ "BUS_OBJERR", "userspace_2lib_2include_2signal_8h.html#a1b507e6736ff85de98cc1b0151f61d44", null ],
@@ -71,6 +72,8 @@ var userspace_2lib_2include_2signal_8h =
     [ "SIGPROF", "userspace_2lib_2include_2signal_8h.html#ab6bd2a2ff7e58d45965ef257f96dfe65", null ],
     [ "SIGPWR", "userspace_2lib_2include_2signal_8h.html#a633dbd7dca7d839e6af0299bd4713f0a", null ],
     [ "SIGQUIT", "userspace_2lib_2include_2signal_8h.html#a62045b465be11891160d53c10861b16c", null ],
+    [ "SIGRTMAX", "userspace_2lib_2include_2signal_8h.html#a5336d2c76af22b10373e3dd28fb3b0f0", null ],
+    [ "SIGRTMIN", "userspace_2lib_2include_2signal_8h.html#ae89f9a1282bd2d1b2a2b310c12ea16a5", null ],
     [ "SIGSEGV", "userspace_2lib_2include_2signal_8h.html#ae20b4f7171a09516ea73c9d2745bd596", null ],
     [ "SIGSTKFLT", "userspace_2lib_2include_2signal_8h.html#a03612fcda4ab9671dfa7051e7b666fb6", null ],
     [ "SIGSTOP", "userspace_2lib_2include_2signal_8h.html#a069e358bc9a864b7dc4fed2440eda14c", null ],
@@ -95,5 +98,6 @@ var userspace_2lib_2include_2signal_8h =
     [ "raise", "userspace_2lib_2include_2signal_8h.html#a350675984ca13ce9b056e69098bda5c6", null ],
     [ "sigaction", "userspace_2lib_2include_2signal_8h.html#a48bea74f6d051a781511dffc7eb929ac", null ],
     [ "sigprocmask", "userspace_2lib_2include_2signal_8h.html#a4dd5b9fcd37738ca43f64d773e3e9775", null ],
+    [ "sigsuspend", "userspace_2lib_2include_2signal_8h.html#ae5f92586ad50092a7813465eeef792c0", null ],
     [ "signal", "userspace_2lib_2include_2signal_8h.html#a19103eb697d9a373dba3b285da607263", null ]
 ];

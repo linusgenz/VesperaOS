@@ -32,5 +32,6 @@ var searchData=
   ['trunc_29',['trunc',['../math_8h.html#a55f84b6115c8851582e231e8bf41a6e9',1,'math.h']]],
   ['truncf_30',['truncf',['../math_8h.html#a211ef0b6530cfa92bdb1c2304cccf622',1,'math.h']]],
   ['truncl_31',['truncl',['../math_8h.html#a8387043929aba46cedaeb18030827aa9',1,'math.h']]],
-  ['tty_5fget_5fsize_32',['tty_get_size',['../termios_8h.html#acf1b231a5a7579fc576dc2fb8f4d6c6f',1,'termios.h']]]
+  ['tty_5fget_5fsize_32',['tty_get_size',['../termios_8h.html#acf1b231a5a7579fc576dc2fb8f4d6c6f',1,'termios.h']]],
+  ['tzset_33',['tzset',['../userspace_2lib_2include_2time_8h.html#a7089a565743ec7206aa9de50705b2041',1,'time.h']]]
 ];

@@ -199,6 +199,7 @@ Functions</h2></td></tr>
 <tr class="memitem:a065b618f7b786ed9bc7dddef4490cefb" id="r_a065b618f7b786ed9bc7dddef4490cefb"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a065b618f7b786ed9bc7dddef4490cefb">pthread_rwlock_trywrlock</a> (<a class="el" href="structpthread__rwlock__t.html">pthread_rwlock_t</a> *rwlock)</td></tr>
 <tr class="memitem:a7d3b987d99117fc10c4ef97230011983" id="r_a7d3b987d99117fc10c4ef97230011983"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7d3b987d99117fc10c4ef97230011983">pthread_rwlock_unlock</a> (<a class="el" href="structpthread__rwlock__t.html">pthread_rwlock_t</a> *rwlock)</td></tr>
 <tr class="memitem:ac2530d4faf68aaab3605c92ea8e78a03" id="r_ac2530d4faf68aaab3605c92ea8e78a03"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac2530d4faf68aaab3605c92ea8e78a03">pthread_sigmask</a> (int how, const <a class="el" href="userspace_2lib_2include_2signal_8h.html#ae770e87ab143e8ad7feaf75b78a89718">sigset_t</a> *set, <a class="el" href="userspace_2lib_2include_2signal_8h.html#ae770e87ab143e8ad7feaf75b78a89718">sigset_t</a> *oset)</td></tr>
+<tr class="memitem:a5aafacc071cdfafd0eb992004dee3e62" id="r_a5aafacc071cdfafd0eb992004dee3e62"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5aafacc071cdfafd0eb992004dee3e62">pthread_kill</a> (<a class="el" href="#aca4ab9ca0c90890039daa506684cf205">pthread_t</a> thread, int sig)</td></tr>
 </table>
 <a name="doc-define-members" id="doc-define-members"></a><h2 id="header-doc-define-members" class="groupheader">Macro Definition Documentation</h2>
 <a id="a822c63bc662ad86cfb2dcec50edbb42b" name="a822c63bc662ad86cfb2dcec50edbb42b"></a>
@@ -1164,6 +1165,27 @@ Functions</h2></td></tr>
           <td>(</td>
           <td class="paramtype"><a class="el" href="#a7d1b3f674a2ecb1b07d85b87dd8fe7d6">pthread_key_t</a></td>          <td class="paramname"><span class="paramname"><em>key</em></span></td><td>)</td>
           <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a5aafacc071cdfafd0eb992004dee3e62" name="a5aafacc071cdfafd0eb992004dee3e62"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5aafacc071cdfafd0eb992004dee3e62">&#9670;&#160;</a></span>pthread_kill()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int pthread_kill </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="#aca4ab9ca0c90890039daa506684cf205">pthread_t</a></td>          <td class="paramname"><span class="paramname"><em>thread</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>sig</em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">

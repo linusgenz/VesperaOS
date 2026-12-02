@@ -112,10 +112,12 @@ Macros</h2></td></tr>
 <tr class="memdesc:a57028962c2a7c0c802ca6613492f2ef3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Mapping flags for mmap.  <br /></td></tr>
 <tr class="memitem:a398ef47a991a44389aa9818c98a28d24" id="r_a398ef47a991a44389aa9818c98a28d24"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a398ef47a991a44389aa9818c98a28d24">MAP_PRIVATE</a>&#160;&#160;&#160;0x02</td></tr>
 <tr class="memdesc:a398ef47a991a44389aa9818c98a28d24"><td class="mdescLeft">&#160;</td><td class="mdescRight">Changes are private to this process.  <br /></td></tr>
-<tr class="memitem:ae4f86bff73414c5fc08c058f957212f0" id="r_ae4f86bff73414c5fc08c058f957212f0"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae4f86bff73414c5fc08c058f957212f0">MAP_ANONYMOUS</a>&#160;&#160;&#160;0x20</td></tr>
-<tr class="memdesc:ae4f86bff73414c5fc08c058f957212f0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Mapping is not backed by a file.  <br /></td></tr>
 <tr class="memitem:a387ec707b30c5e78cf20a14517a63b96" id="r_a387ec707b30c5e78cf20a14517a63b96"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a387ec707b30c5e78cf20a14517a63b96">MAP_FIXED</a>&#160;&#160;&#160;0x10</td></tr>
 <tr class="memdesc:a387ec707b30c5e78cf20a14517a63b96"><td class="mdescLeft">&#160;</td><td class="mdescRight">Use exactly the address requested (dangerous).  <br /></td></tr>
+<tr class="memitem:ae4f86bff73414c5fc08c058f957212f0" id="r_ae4f86bff73414c5fc08c058f957212f0"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae4f86bff73414c5fc08c058f957212f0">MAP_ANONYMOUS</a>&#160;&#160;&#160;0x20</td></tr>
+<tr class="memdesc:ae4f86bff73414c5fc08c058f957212f0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Mapping is not backed by a file.  <br /></td></tr>
+<tr class="memitem:ad1c6c22db4e0baa46eea82f3170c1e79" id="r_ad1c6c22db4e0baa46eea82f3170c1e79"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad1c6c22db4e0baa46eea82f3170c1e79">MAP_NORESERVE</a>&#160;&#160;&#160;0x4000</td></tr>
+<tr class="memdesc:ad1c6c22db4e0baa46eea82f3170c1e79"><td class="mdescLeft">&#160;</td><td class="mdescRight">Do not reserve swap space for this mapping.  <br /></td></tr>
 <tr class="memitem:a8523dcf952f6ff059a3bed717e4f1296" id="r_a8523dcf952f6ff059a3bed717e4f1296"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8523dcf952f6ff059a3bed717e4f1296">MAP_FAILED</a>&#160;&#160;&#160;((void*)-1)</td></tr>
 <tr class="memdesc:a8523dcf952f6ff059a3bed717e4f1296"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return value on failure.  <br /></td></tr>
 <tr class="memitem:aec65c6c4c9adf80f22eb745a10a92dc8" id="r_aec65c6c4c9adf80f22eb745a10a92dc8"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aec65c6c4c9adf80f22eb745a10a92dc8">MADV_NORMAL</a>&#160;&#160;&#160;0</td></tr>
@@ -144,6 +146,7 @@ Functions</h2></td></tr>
 <tr class="memitem:ac1842269384644cb3cf52919b6a0c014" id="r_ac1842269384644cb3cf52919b6a0c014"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac1842269384644cb3cf52919b6a0c014">madvise</a> (void *addr, <a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a> length, int advice)</td></tr>
 <tr class="memitem:af9989368c37ebcbda0353c7217d3f054" id="r_af9989368c37ebcbda0353c7217d3f054"><td class="memItemLeft" align="right" valign="top">void *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af9989368c37ebcbda0353c7217d3f054">mremap</a> (void *old_address, <a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a> old_size, <a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a> new_size, int <a class="el" href="ioctl__smart_8h.html#a1e87af3c18a2fd36c61faf89949bdc3f">flags</a>,...)</td></tr>
 <tr class="memitem:abef113c04cdf88b279b9d4204a63d448" id="r_abef113c04cdf88b279b9d4204a63d448"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abef113c04cdf88b279b9d4204a63d448">msync</a> (void *addr, <a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a> length, int <a class="el" href="ioctl__smart_8h.html#a1e87af3c18a2fd36c61faf89949bdc3f">flags</a>)</td></tr>
+<tr class="memitem:aa993d6878e7ecb9cb565e8bea3523776" id="r_aa993d6878e7ecb9cb565e8bea3523776"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa993d6878e7ecb9cb565e8bea3523776">mincore</a> (void *addr, <a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a> length, unsigned char *vec)</td></tr>
 </table>
 <a name="doc-define-members" id="doc-define-members"></a><h2 id="header-doc-define-members" class="groupheader">Macro Definition Documentation</h2>
 <a id="adef2b7285968a843b78ba48fcd4d8c03" name="adef2b7285968a843b78ba48fcd4d8c03"></a>
@@ -271,6 +274,22 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Use exactly the address requested (dangerous). </p>
+
+</div>
+</div>
+<a id="ad1c6c22db4e0baa46eea82f3170c1e79" name="ad1c6c22db4e0baa46eea82f3170c1e79"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad1c6c22db4e0baa46eea82f3170c1e79">&#9670;&#160;</a></span>MAP_NORESERVE</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define MAP_NORESERVE&#160;&#160;&#160;0x4000</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Do not reserve swap space for this mapping. </p>
 
 </div>
 </div>
@@ -463,6 +482,32 @@ Functions</h2></td></tr>
           <td class="paramkey"></td>
           <td></td>
           <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>advice</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="aa993d6878e7ecb9cb565e8bea3523776" name="aa993d6878e7ecb9cb565e8bea3523776"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa993d6878e7ecb9cb565e8bea3523776">&#9670;&#160;</a></span>mincore()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int mincore </td>
+          <td>(</td>
+          <td class="paramtype">void *</td>          <td class="paramname"><span class="paramname"><em>addr</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a></td>          <td class="paramname"><span class="paramname"><em>length</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">unsigned char *</td>          <td class="paramname"><span class="paramname"><em>vec</em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">

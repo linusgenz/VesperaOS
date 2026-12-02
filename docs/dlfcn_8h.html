@@ -110,6 +110,8 @@ Macros</h2></td></tr>
 <tr class="memdesc:a233010260f7e61c5dab09e2bca10a590"><td class="mdescLeft">&#160;</td><td class="mdescRight">Keep the library's symbols local to the handle (default).  <br /></td></tr>
 <tr class="memitem:ace65454279c135fe5e6168d456c31263" id="r_ace65454279c135fe5e6168d456c31263"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ace65454279c135fe5e6168d456c31263">RTLD_GLOBAL</a>&#160;&#160;&#160;0x0004</td></tr>
 <tr class="memdesc:ace65454279c135fe5e6168d456c31263"><td class="mdescLeft">&#160;</td><td class="mdescRight">Make the library's symbols available to other libraries.  <br /></td></tr>
+<tr class="memitem:a58d13c5dcabbb85848fa97b446086247" id="r_a58d13c5dcabbb85848fa97b446086247"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a58d13c5dcabbb85848fa97b446086247">RTLD_DEFAULT</a>&#160;&#160;&#160;((void*)0)</td></tr>
+<tr class="memitem:a51d4212b17b1edeb2fc5a48c7c497267" id="r_a51d4212b17b1edeb2fc5a48c7c497267"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a51d4212b17b1edeb2fc5a48c7c497267">RTLD_NEXT</a>&#160;&#160;&#160;((void*)-1)</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
@@ -117,6 +119,7 @@ Functions</h2></td></tr>
 <tr class="memdesc:afbed7af6231db23cc469bae1e3826404"><td class="mdescLeft">&#160;</td><td class="mdescRight">Load a shared library and map it into the calling unit's address space.  <br /></td></tr>
 <tr class="memitem:a475fbe1c663d71eed2a0fc00148f568e" id="r_a475fbe1c663d71eed2a0fc00148f568e"><td class="memItemLeft" align="right" valign="top">void *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a475fbe1c663d71eed2a0fc00148f568e">dlsym</a> (void *handle, const char *name)</td></tr>
 <tr class="memdesc:a475fbe1c663d71eed2a0fc00148f568e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Look up the address of a symbol in a loaded library.  <br /></td></tr>
+<tr class="memitem:a010ce0c478bf727c2bebf1906954ea0c" id="r_a010ce0c478bf727c2bebf1906954ea0c"><td class="memItemLeft" align="right" valign="top">void *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a010ce0c478bf727c2bebf1906954ea0c">dlvsym</a> (void *handle, const char *name, const char *version)</td></tr>
 <tr class="memitem:af483b6c4400965aa885f9f1a144138a5" id="r_af483b6c4400965aa885f9f1a144138a5"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af483b6c4400965aa885f9f1a144138a5">dlclose</a> (void *handle)</td></tr>
 <tr class="memdesc:af483b6c4400965aa885f9f1a144138a5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Release a handle previously obtained from <a class="el" href="#afbed7af6231db23cc469bae1e3826404" title="Load a shared library and map it into the calling unit&#39;s address space.">dlopen()</a>.  <br /></td></tr>
 <tr class="memitem:a2bbbe680edd6e3918311f5dbf33b3996" id="r_a2bbbe680edd6e3918311f5dbf33b3996"><td class="memItemLeft" align="right" valign="top">char *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2bbbe680edd6e3918311f5dbf33b3996">dlerror</a> (void)</td></tr>
@@ -124,6 +127,20 @@ Functions</h2></td></tr>
 <tr class="memitem:a87798b28391b964dbd4c9ffc04057ea7" id="r_a87798b28391b964dbd4c9ffc04057ea7"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a87798b28391b964dbd4c9ffc04057ea7">dladdr</a> (const void *address, <a class="el" href="structDl__info.html">Dl_info</a> *info)</td></tr>
 </table>
 <a name="doc-define-members" id="doc-define-members"></a><h2 id="header-doc-define-members" class="groupheader">Macro Definition Documentation</h2>
+<a id="a58d13c5dcabbb85848fa97b446086247" name="a58d13c5dcabbb85848fa97b446086247"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a58d13c5dcabbb85848fa97b446086247">&#9670;&#160;</a></span>RTLD_DEFAULT</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define RTLD_DEFAULT&#160;&#160;&#160;((void*)0)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="ace65454279c135fe5e6168d456c31263" name="ace65454279c135fe5e6168d456c31263"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ace65454279c135fe5e6168d456c31263">&#9670;&#160;</a></span>RTLD_GLOBAL</h2>
 
@@ -172,6 +189,20 @@ Functions</h2></td></tr>
 
 <p>Keep the library's symbols local to the handle (default). </p>
 <p>Symbols are not made available for resolving references in subsequently loaded libraries. </p>
+
+</div>
+</div>
+<a id="a51d4212b17b1edeb2fc5a48c7c497267" name="a51d4212b17b1edeb2fc5a48c7c497267"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a51d4212b17b1edeb2fc5a48c7c497267">&#9670;&#160;</a></span>RTLD_NEXT</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define RTLD_NEXT&#160;&#160;&#160;((void*)-1)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
 
 </div>
 </div>
@@ -331,6 +362,32 @@ Functions</h2></td></tr>
 <dl class="section see"><dt>See also</dt><dd><a class="el" href="#afbed7af6231db23cc469bae1e3826404" title="Load a shared library and map it into the calling unit&#39;s address space.">dlopen()</a> </dd>
 <dd>
 <a class="el" href="#a2bbbe680edd6e3918311f5dbf33b3996" title="Return a description of the most recent dlopen()/dlsym()/ dlclose() failure on the calling unit.">dlerror()</a> </dd></dl>
+
+</div>
+</div>
+<a id="a010ce0c478bf727c2bebf1906954ea0c" name="a010ce0c478bf727c2bebf1906954ea0c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a010ce0c478bf727c2bebf1906954ea0c">&#9670;&#160;</a></span>dlvsym()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void * dlvsym </td>
+          <td>(</td>
+          <td class="paramtype">void *</td>          <td class="paramname"><span class="paramname"><em>handle</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const char *</td>          <td class="paramname"><span class="paramname"><em>name</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const char *</td>          <td class="paramname"><span class="paramname"><em>version</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
 
 </div>
 </div>

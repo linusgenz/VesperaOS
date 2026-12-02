@@ -113,6 +113,7 @@ Functions</h2></td></tr>
 <tr class="memitem:a097a953859f943469263ae6f11669470" id="r_a097a953859f943469263ae6f11669470"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a097a953859f943469263ae6f11669470">mkfifo</a> (const char *pathname, <a class="el" href="alltypes_8h.html#a4509add91f8e7bf695ce1c157da37527">mode_t</a> mode)</td></tr>
 <tr class="memitem:af3bc16428845db8f0ee5717fc06351ed" id="r_af3bc16428845db8f0ee5717fc06351ed"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af3bc16428845db8f0ee5717fc06351ed">mkfifoat</a> (int <a class="el" href="userspace_2lib_2include_2dirent_8h.html#a88e02eca947a61dd1c89bccc3601a4bc">dirfd</a>, const char *pathname, <a class="el" href="alltypes_8h.html#a4509add91f8e7bf695ce1c157da37527">mode_t</a> mode)</td></tr>
 <tr class="memitem:abdfbba6d30d9f53e6053a04890ad8116" id="r_abdfbba6d30d9f53e6053a04890ad8116"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abdfbba6d30d9f53e6053a04890ad8116">chmod</a> (const char *path, <a class="el" href="alltypes_8h.html#a4509add91f8e7bf695ce1c157da37527">mode_t</a> mode)</td></tr>
+<tr class="memitem:a427ff28d3b85cb1af3190c20c5789843" id="r_a427ff28d3b85cb1af3190c20c5789843"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a427ff28d3b85cb1af3190c20c5789843">fchmod</a> (int fd, <a class="el" href="alltypes_8h.html#a4509add91f8e7bf695ce1c157da37527">mode_t</a> mode)</td></tr>
 <tr class="memitem:ac249fdf8ca8987f71eb6cb3c60e88ade" id="r_ac249fdf8ca8987f71eb6cb3c60e88ade"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac249fdf8ca8987f71eb6cb3c60e88ade">is_directory</a> (const char *path)</td></tr>
 <tr class="memitem:ade74c674de705ba000d89b8b814a1f81" id="r_ade74c674de705ba000d89b8b814a1f81"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ade74c674de705ba000d89b8b814a1f81">is_file</a> (const char *path)</td></tr>
 </table>
@@ -127,6 +128,27 @@ Functions</h2></td></tr>
           <td class="memname">int chmod </td>
           <td>(</td>
           <td class="paramtype">const char *</td>          <td class="paramname"><span class="paramname"><em>path</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="alltypes_8h.html#a4509add91f8e7bf695ce1c157da37527">mode_t</a></td>          <td class="paramname"><span class="paramname"><em>mode</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a427ff28d3b85cb1af3190c20c5789843" name="a427ff28d3b85cb1af3190c20c5789843"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a427ff28d3b85cb1af3190c20c5789843">&#9670;&#160;</a></span>fchmod()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int fchmod </td>
+          <td>(</td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>fd</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>

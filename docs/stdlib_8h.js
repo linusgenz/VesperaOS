@@ -24,6 +24,7 @@ var stdlib_8h =
     [ "exit", "stdlib_8h.html#a9df46a21c34d7b6ce91542a4dabadb1e", null ],
     [ "free", "stdlib_8h.html#afbedc913aa4651b3c3b4b3aecd9b4711", null ],
     [ "getenv", "stdlib_8h.html#ab1ec8cf93b9478de49bb3e77465ab4af", null ],
+    [ "getloadavg", "stdlib_8h.html#a1a111cf01e81a86609e1e02bc61e5073", null ],
     [ "labs", "stdlib_8h.html#a3102965969578ae09e43dfc53996e90e", null ],
     [ "llabs", "stdlib_8h.html#a79e098ceca824091ed146f1c25c89dd9", null ],
     [ "malloc", "stdlib_8h.html#a9c36d0fe3ec4675cbffdc9b52f5fb399", null ],

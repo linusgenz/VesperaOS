@@ -7,5 +7,6 @@ var userspace_2lib_2include_2sys_2time_8h =
     [ "ITIMER_REAL", "userspace_2lib_2include_2sys_2time_8h.html#ace5b149f36c4133045c32d756e2b9a82", null ],
     [ "ITIMER_VIRTUAL", "userspace_2lib_2include_2sys_2time_8h.html#a330e4df6b49a32d370804104ee3eecce", null ],
     [ "gettimeofday", "userspace_2lib_2include_2sys_2time_8h.html#a84c652dfb868d97bb0aeeff3aeb95bdf", null ],
-    [ "settimeofday", "userspace_2lib_2include_2sys_2time_8h.html#a6e6617fc349ed4777425d667ff250fa7", null ]
+    [ "settimeofday", "userspace_2lib_2include_2sys_2time_8h.html#a6e6617fc349ed4777425d667ff250fa7", null ],
+    [ "utimes", "userspace_2lib_2include_2sys_2time_8h.html#aacebe90feccfdf45139ae5fa32548d79", null ]
 ];

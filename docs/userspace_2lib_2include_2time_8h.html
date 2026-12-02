@@ -140,6 +140,13 @@ Functions</h2></td></tr>
 <tr class="memdesc:a49a1866c7618fef74c0cc900be1f1c45"><td class="mdescLeft">&#160;</td><td class="mdescRight">Format a broken-down time into a string.  <br /></td></tr>
 <tr class="memitem:a12f4f72041531ca95837d525961dc777" id="r_a12f4f72041531ca95837d525961dc777"><td class="memItemLeft" align="right" valign="top"><a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a12f4f72041531ca95837d525961dc777">strftime_unix</a> (char *s, <a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a> max, const char *fmt, <a class="el" href="include_2uapi_2vespera_2types_8h.html#a7f5991675a84025dc7c24754a9b257c0">time_t</a> t)</td></tr>
 <tr class="memdesc:a12f4f72041531ca95837d525961dc777"><td class="mdescLeft">&#160;</td><td class="mdescRight">Format a Unix timestamp directly into a string.  <br /></td></tr>
+<tr class="memitem:a7089a565743ec7206aa9de50705b2041" id="r_a7089a565743ec7206aa9de50705b2041"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7089a565743ec7206aa9de50705b2041">tzset</a> (void)</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
+Variables</h2></td></tr>
+<tr class="memitem:a3e348024a4a098ce0b8b51edba679a16" id="r_a3e348024a4a098ce0b8b51edba679a16"><td class="memItemLeft" align="right" valign="top">long&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3e348024a4a098ce0b8b51edba679a16">timezone</a></td></tr>
+<tr class="memitem:a88051271ca3c003f7c7595fbbd214ea3" id="r_a88051271ca3c003f7c7595fbbd214ea3"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a88051271ca3c003f7c7595fbbd214ea3">daylight</a></td></tr>
+<tr class="memitem:a3df06a4a69fb12167cf9e251ff58c32e" id="r_a3df06a4a69fb12167cf9e251ff58c32e"><td class="memItemLeft" align="right" valign="top">char *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3df06a4a69fb12167cf9e251ff58c32e">tzname</a> [2]</td></tr>
 </table>
 <a name="doc-define-members" id="doc-define-members"></a><h2 id="header-doc-define-members" class="groupheader">Macro Definition Documentation</h2>
 <a id="a3d9fc3c745d0880902fe3ea3d5d5f71e" name="a3d9fc3c745d0880902fe3ea3d5d5f71e"></a>
@@ -651,6 +658,23 @@ Functions</h2></td></tr>
 
 </div>
 </div>
+<a id="a7089a565743ec7206aa9de50705b2041" name="a7089a565743ec7206aa9de50705b2041"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7089a565743ec7206aa9de50705b2041">&#9670;&#160;</a></span>tzset()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void tzset </td>
+          <td>(</td>
+          <td class="paramtype">void</td>          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a256986714323ce15d6c80ae1fcd5495b" name="a256986714323ce15d6c80ae1fcd5495b"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a256986714323ce15d6c80ae1fcd5495b">&#9670;&#160;</a></span>usleep()</h2>
 
@@ -664,6 +688,73 @@ Functions</h2></td></tr>
           <td></td>
         </tr>
       </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a name="doc-var-members" id="doc-var-members"></a><h2 id="header-doc-var-members" class="groupheader">Variable Documentation</h2>
+<a id="a88051271ca3c003f7c7595fbbd214ea3" name="a88051271ca3c003f7c7595fbbd214ea3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a88051271ca3c003f7c7595fbbd214ea3">&#9670;&#160;</a></span>daylight</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">int daylight</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel extern">extern</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a3e348024a4a098ce0b8b51edba679a16" name="a3e348024a4a098ce0b8b51edba679a16"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3e348024a4a098ce0b8b51edba679a16">&#9670;&#160;</a></span>timezone</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">long timezone</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel extern">extern</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a3df06a4a69fb12167cf9e251ff58c32e" name="a3df06a4a69fb12167cf9e251ff58c32e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3df06a4a69fb12167cf9e251ff58c32e">&#9670;&#160;</a></span>tzname</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">char* tzname[2]</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel extern">extern</span></span>  </td>
+  </tr>
+</table>
 </div><div class="memdoc">
 
 </div>

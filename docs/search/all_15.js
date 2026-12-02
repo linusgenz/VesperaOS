@@ -87,6 +87,10 @@ var searchData=
   ['user_5fstack_5fstart_84',['user_stack_start',['../structunit__info.html#a4c06445193c49d4a7643d4d4cb8be102',1,'unit_info']]],
   ['ushrt_5fmax_85',['USHRT_MAX',['../userspace_2lib_2include_2limits_8h.html#a689b119da994dece91d44b5aeac643ed',1,'limits.h']]],
   ['usleep_86',['usleep',['../userspace_2lib_2include_2time_8h.html#a256986714323ce15d6c80ae1fcd5495b',1,'usleep(uint64_t usec):&#160;time.h'],['../unistd_8h.html#a256986714323ce15d6c80ae1fcd5495b',1,'usleep(uint64_t usec):&#160;unistd.h']]],
-  ['utsname_87',['utsname',['../structutsname.html',1,'']]],
-  ['utsname_2eh_88',['utsname.h',['../utsname_8h.html',1,'']]]
+  ['utimbuf_87',['utimbuf',['../structutimbuf.html',1,'']]],
+  ['utime_88',['utime',['../utime_8h.html#a1299674b4b1934ebf0441388d07981a6',1,'utime.h']]],
+  ['utime_2eh_89',['utime.h',['../utime_8h.html',1,'']]],
+  ['utimes_90',['utimes',['../userspace_2lib_2include_2sys_2time_8h.html#aacebe90feccfdf45139ae5fa32548d79',1,'time.h']]],
+  ['utsname_91',['utsname',['../structutsname.html',1,'']]],
+  ['utsname_2eh_92',['utsname.h',['../utsname_8h.html',1,'']]]
 ];

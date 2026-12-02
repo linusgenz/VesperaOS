@@ -65,6 +65,7 @@ var pthread_8h =
     [ "pthread_join", "pthread_8h.html#a28a15bba47cab57cbc9f5dac9af99c8b", null ],
     [ "pthread_key_create", "pthread_8h.html#af4b7ced8ecff505380fe8216244a3764", null ],
     [ "pthread_key_delete", "pthread_8h.html#aee96306dc79294927ee840bb4de2244b", null ],
+    [ "pthread_kill", "pthread_8h.html#a5aafacc071cdfafd0eb992004dee3e62", null ],
     [ "pthread_mutex_destroy", "pthread_8h.html#a3cf620ff3a40af11d79cf28901dc55e2", null ],
     [ "pthread_mutex_init", "pthread_8h.html#a7454d249ed94ad5d5e57ba1529d7a7f2", null ],
     [ "pthread_mutex_lock", "pthread_8h.html#a12809c44718c21544ceb280dc1a53573", null ],

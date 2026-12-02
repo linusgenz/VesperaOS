@@ -109,6 +109,7 @@ Classes</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 id="header-define-members" class="groupheader"><a id="define-members" name="define-members"></a>
 Macros</h2></td></tr>
 <tr class="memitem:a72a591cf0a96cf23c63df5c78712dabe" id="r_a72a591cf0a96cf23c63df5c78712dabe"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a72a591cf0a96cf23c63df5c78712dabe">BUFSIZ</a>&#160;&#160;&#160;8192</td></tr>
+<tr class="memitem:aada6f64b4a36eb39c9b4cfd44eef7b36" id="r_aada6f64b4a36eb39c9b4cfd44eef7b36"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aada6f64b4a36eb39c9b4cfd44eef7b36">FILENAME_MAX</a>&#160;&#160;&#160;4096</td></tr>
 <tr class="memitem:a59adc4c82490d23754cd39c2fb99b0da" id="r_a59adc4c82490d23754cd39c2fb99b0da"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a59adc4c82490d23754cd39c2fb99b0da">EOF</a>&#160;&#160;&#160;(-1)</td></tr>
 <tr class="memitem:a075d232bb3b702ea469e28b42338fecb" id="r_a075d232bb3b702ea469e28b42338fecb"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a075d232bb3b702ea469e28b42338fecb">getc</a>(f)</td></tr>
 <tr class="memitem:aaca70138f0cb63ddb026921afc635179" id="r_aaca70138f0cb63ddb026921afc635179"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aaca70138f0cb63ddb026921afc635179">stdin</a>&#160;&#160;&#160;stdin</td></tr>
@@ -235,6 +236,7 @@ Functions</h2></td></tr>
 <tr class="memitem:ab47b5eafe8b07200760d16307980ecc1" id="r_ab47b5eafe8b07200760d16307980ecc1"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structFILE.html">FILE</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab47b5eafe8b07200760d16307980ecc1">open_memstream</a> (char **bufp, <a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a> *sizep)</td></tr>
 <tr class="memdesc:ab47b5eafe8b07200760d16307980ecc1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Open a dynamically-growing in-memory stream for writing.  <br /></td></tr>
 <tr class="memitem:af86fa14728c9bad5418a6d29cad9f9ff" id="r_af86fa14728c9bad5418a6d29cad9f9ff"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af86fa14728c9bad5418a6d29cad9f9ff">fileno</a> (<a class="el" href="structFILE.html">FILE</a> *stream)</td></tr>
+<tr class="memitem:ab39f9634fa53ffd52b87431f3afab11b" id="r_ab39f9634fa53ffd52b87431f3afab11b"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab39f9634fa53ffd52b87431f3afab11b">perror</a> (const char *s)</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
 Variables</h2></td></tr>
@@ -307,6 +309,20 @@ Variables</h2></td></tr>
       <table class="memname">
         <tr>
           <td class="memname">#define EOF&#160;&#160;&#160;(-1)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="aada6f64b4a36eb39c9b4cfd44eef7b36" name="aada6f64b4a36eb39c9b4cfd44eef7b36"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aada6f64b4a36eb39c9b4cfd44eef7b36">&#9670;&#160;</a></span>FILENAME_MAX</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define FILENAME_MAX&#160;&#160;&#160;4096</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -1430,6 +1446,23 @@ Variables</h2></td></tr>
 <dl class="section see"><dt>See also</dt><dd><a class="el" href="#a444e97d3a1e0cd1764569fd75a57b24e" title="Open a stream backed by a custom set of I/O callbacks.">fopencookie()</a> </dd>
 <dd>
 <a class="el" href="#a16899976ac8e865813485db3d5f5186f" title="Close a file stream.">fclose()</a> </dd></dl>
+
+</div>
+</div>
+<a id="ab39f9634fa53ffd52b87431f3afab11b" name="ab39f9634fa53ffd52b87431f3afab11b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab39f9634fa53ffd52b87431f3afab11b">&#9670;&#160;</a></span>perror()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void perror </td>
+          <td>(</td>
+          <td class="paramtype">const char *</td>          <td class="paramname"><span class="paramname"><em>s</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
 
 </div>
 </div>

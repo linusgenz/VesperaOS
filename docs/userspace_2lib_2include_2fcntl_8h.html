@@ -95,10 +95,15 @@ $(function(){initNavTree('userspace_2lib_2include_2fcntl_8h.html','',''); });
 <div class="textblock"><code>#include &lt;<a class="el" href="stdarg_8h_source.html">stdarg.h</a>&gt;</code><br />
 <code>#include &lt;<a class="el" href="stddef_8h_source.html">stddef.h</a>&gt;</code><br />
 <code>#include &lt;<a class="el" href="stdint_8h_source.html">stdint.h</a>&gt;</code><br />
+<code>#include &lt;<a class="el" href="userspace_2lib_2include_2sys_2types_8h_source.html">sys/types.h</a>&gt;</code><br />
 <code>#include &lt;<a class="el" href="include_2uapi_2vespera_2fcntl_8h_source.html">vespera/fcntl.h</a>&gt;</code><br />
 </div>
 <p><a href="userspace_2lib_2include_2fcntl_8h_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
+Classes</h2></td></tr>
+<tr class="memitem:flock" id="r_flock"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structflock.html">flock</a></td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-define-members" class="groupheader"><a id="define-members" name="define-members"></a>
 Macros</h2></td></tr>
 <tr class="memitem:a06df2208247096abdd71b9d673d05198" id="r_a06df2208247096abdd71b9d673d05198"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a06df2208247096abdd71b9d673d05198">C_FILE</a>&#160;&#160;&#160;0x00</td></tr>
@@ -112,12 +117,20 @@ Macros</h2></td></tr>
 <tr class="memitem:a2c3005e07f9aedb5d77856d13c3e40c4" id="r_a2c3005e07f9aedb5d77856d13c3e40c4"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2c3005e07f9aedb5d77856d13c3e40c4">F_GETLK</a>&#160;&#160;&#160;5</td></tr>
 <tr class="memitem:a68a7fc570f2fc271acc5358a6418504e" id="r_a68a7fc570f2fc271acc5358a6418504e"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a68a7fc570f2fc271acc5358a6418504e">F_SETLK</a>&#160;&#160;&#160;6</td></tr>
 <tr class="memitem:aabb866cd0cf7ed3544dfc335e0e360fd" id="r_aabb866cd0cf7ed3544dfc335e0e360fd"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aabb866cd0cf7ed3544dfc335e0e360fd">F_SETLKW</a>&#160;&#160;&#160;7</td></tr>
+<tr class="memitem:a76399e9748df3ed834dfde515f6a9a7b" id="r_a76399e9748df3ed834dfde515f6a9a7b"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a76399e9748df3ed834dfde515f6a9a7b">F_GETLK64</a>&#160;&#160;&#160;<a class="el" href="#a2c3005e07f9aedb5d77856d13c3e40c4">F_GETLK</a></td></tr>
+<tr class="memitem:aa84a29b01674781315161337a761189c" id="r_aa84a29b01674781315161337a761189c"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa84a29b01674781315161337a761189c">F_SETLK64</a>&#160;&#160;&#160;<a class="el" href="#a68a7fc570f2fc271acc5358a6418504e">F_SETLK</a></td></tr>
+<tr class="memitem:a739ea97948e7b0344fdb22a1224a11ff" id="r_a739ea97948e7b0344fdb22a1224a11ff"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a739ea97948e7b0344fdb22a1224a11ff">F_SETLKW64</a>&#160;&#160;&#160;<a class="el" href="#aabb866cd0cf7ed3544dfc335e0e360fd">F_SETLKW</a></td></tr>
 <tr class="memitem:a7e7a00c884ea124bb9f687b16cb5db9b" id="r_a7e7a00c884ea124bb9f687b16cb5db9b"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7e7a00c884ea124bb9f687b16cb5db9b">FD_CLOEXEC</a>&#160;&#160;&#160;1</td></tr>
+<tr class="memitem:a1dfb7f83dd3989782404c0204484655b" id="r_a1dfb7f83dd3989782404c0204484655b"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1dfb7f83dd3989782404c0204484655b">F_RDLCK</a>&#160;&#160;&#160;0</td></tr>
+<tr class="memitem:a708b81093fd9c80a2adc260b3e9ca623" id="r_a708b81093fd9c80a2adc260b3e9ca623"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a708b81093fd9c80a2adc260b3e9ca623">F_WRLCK</a>&#160;&#160;&#160;1</td></tr>
+<tr class="memitem:a2ace36798dbaef59cf9c99a4bf14fb96" id="r_a2ace36798dbaef59cf9c99a4bf14fb96"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2ace36798dbaef59cf9c99a4bf14fb96">F_UNLCK</a>&#160;&#160;&#160;2</td></tr>
+<tr class="memitem:a4927b3f73c7d6112b6f03cb03a9e996d" id="r_a4927b3f73c7d6112b6f03cb03a9e996d"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4927b3f73c7d6112b6f03cb03a9e996d">flock64</a>&#160;&#160;&#160;<a class="el" href="structflock.html">flock</a></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
 <tr class="memitem:ad586f56cb2d7d849a4cb20dbd792b543" id="r_ad586f56cb2d7d849a4cb20dbd792b543"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad586f56cb2d7d849a4cb20dbd792b543">open</a> (const char *path, int <a class="el" href="ioctl__smart_8h.html#a1e87af3c18a2fd36c61faf89949bdc3f">flags</a>,...)</td></tr>
 <tr class="memdesc:ad586f56cb2d7d849a4cb20dbd792b543"><td class="mdescLeft">&#160;</td><td class="mdescRight">Open (or create) a file, returning a raw handle.  <br /></td></tr>
+<tr class="memitem:ae07b8599e4c59530ad8bcfa7a08b3566" id="r_ae07b8599e4c59530ad8bcfa7a08b3566"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae07b8599e4c59530ad8bcfa7a08b3566">open64</a> (const char *path, int <a class="el" href="ioctl__smart_8h.html#a1e87af3c18a2fd36c61faf89949bdc3f">flags</a>,...)</td></tr>
 <tr class="memitem:a6a6f985cc61227f641f7cc75927b06fc" id="r_a6a6f985cc61227f641f7cc75927b06fc"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6a6f985cc61227f641f7cc75927b06fc">creat</a> (const char *path)</td></tr>
 <tr class="memdesc:a6a6f985cc61227f641f7cc75927b06fc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Create a new file, equivalent to <span class="tt"><a class="el" href="#ad586f56cb2d7d849a4cb20dbd792b543" title="Open (or create) a file, returning a raw handle.">open</a>(path, <a class="el" href="include_2uapi_2vespera_2fcntl_8h.html#a1cf6b1de1fffedaa1d26b189e9a8d2cc">O_CREAT</a> | <a class="el" href="include_2uapi_2vespera_2fcntl_8h.html#a11b644a8526139c4cc1850dac1271ced">O_WRONLY</a> | <a class="el" href="include_2uapi_2vespera_2fcntl_8h.html#ad1d67e453fb3031f40f8cd3403773813">O_TRUNC</a>)</span>.  <br /></td></tr>
 <tr class="memitem:ad39ebe4c4767eaa9a680777400cfaafe" id="r_ad39ebe4c4767eaa9a680777400cfaafe"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad39ebe4c4767eaa9a680777400cfaafe">fcntl</a> (int fd, int cmd,...)</td></tr>
@@ -215,6 +228,34 @@ Functions</h2></td></tr>
 
 </div>
 </div>
+<a id="a76399e9748df3ed834dfde515f6a9a7b" name="a76399e9748df3ed834dfde515f6a9a7b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a76399e9748df3ed834dfde515f6a9a7b">&#9670;&#160;</a></span>F_GETLK64</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define F_GETLK64&#160;&#160;&#160;<a class="el" href="#a2c3005e07f9aedb5d77856d13c3e40c4">F_GETLK</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a1dfb7f83dd3989782404c0204484655b" name="a1dfb7f83dd3989782404c0204484655b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1dfb7f83dd3989782404c0204484655b">&#9670;&#160;</a></span>F_RDLCK</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define F_RDLCK&#160;&#160;&#160;0</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="ad27227e8d87b844648f07d66da38bb3f" name="ad27227e8d87b844648f07d66da38bb3f"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ad27227e8d87b844648f07d66da38bb3f">&#9670;&#160;</a></span>F_SETFD</h2>
 
@@ -260,6 +301,20 @@ Functions</h2></td></tr>
 
 </div>
 </div>
+<a id="aa84a29b01674781315161337a761189c" name="aa84a29b01674781315161337a761189c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa84a29b01674781315161337a761189c">&#9670;&#160;</a></span>F_SETLK64</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define F_SETLK64&#160;&#160;&#160;<a class="el" href="#a68a7fc570f2fc271acc5358a6418504e">F_SETLK</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="aabb866cd0cf7ed3544dfc335e0e360fd" name="aabb866cd0cf7ed3544dfc335e0e360fd"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#aabb866cd0cf7ed3544dfc335e0e360fd">&#9670;&#160;</a></span>F_SETLKW</h2>
 
@@ -275,6 +330,48 @@ Functions</h2></td></tr>
 
 </div>
 </div>
+<a id="a739ea97948e7b0344fdb22a1224a11ff" name="a739ea97948e7b0344fdb22a1224a11ff"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a739ea97948e7b0344fdb22a1224a11ff">&#9670;&#160;</a></span>F_SETLKW64</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define F_SETLKW64&#160;&#160;&#160;<a class="el" href="#aabb866cd0cf7ed3544dfc335e0e360fd">F_SETLKW</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a2ace36798dbaef59cf9c99a4bf14fb96" name="a2ace36798dbaef59cf9c99a4bf14fb96"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2ace36798dbaef59cf9c99a4bf14fb96">&#9670;&#160;</a></span>F_UNLCK</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define F_UNLCK&#160;&#160;&#160;2</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a708b81093fd9c80a2adc260b3e9ca623" name="a708b81093fd9c80a2adc260b3e9ca623"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a708b81093fd9c80a2adc260b3e9ca623">&#9670;&#160;</a></span>F_WRLCK</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define F_WRLCK&#160;&#160;&#160;1</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a7e7a00c884ea124bb9f687b16cb5db9b" name="a7e7a00c884ea124bb9f687b16cb5db9b"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a7e7a00c884ea124bb9f687b16cb5db9b">&#9670;&#160;</a></span>FD_CLOEXEC</h2>
 
@@ -283,6 +380,20 @@ Functions</h2></td></tr>
       <table class="memname">
         <tr>
           <td class="memname">#define FD_CLOEXEC&#160;&#160;&#160;1</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a4927b3f73c7d6112b6f03cb03a9e996d" name="a4927b3f73c7d6112b6f03cb03a9e996d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4927b3f73c7d6112b6f03cb03a9e996d">&#9670;&#160;</a></span>flock64</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define flock64&#160;&#160;&#160;<a class="el" href="structflock.html">flock</a></td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -411,6 +522,32 @@ Functions</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Non-negative handle ID on success, or -1 on error (errno set).</dd></dl>
 <dl class="section see"><dt>See also</dt><dd><a class="el" href="unistd_8h.html#aafbcde67669a1b96577e735ddebd8634" title="Close a file descriptor / handle.">close()</a> </dd></dl>
+
+</div>
+</div>
+<a id="ae07b8599e4c59530ad8bcfa7a08b3566" name="ae07b8599e4c59530ad8bcfa7a08b3566"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae07b8599e4c59530ad8bcfa7a08b3566">&#9670;&#160;</a></span>open64()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int open64 </td>
+          <td>(</td>
+          <td class="paramtype">const char *</td>          <td class="paramname"><span class="paramname"><em>path</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>flags</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>...</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
 
 </div>
 </div>

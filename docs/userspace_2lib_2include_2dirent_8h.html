@@ -96,6 +96,10 @@ $(function(){initNavTree('userspace_2lib_2include_2dirent_8h.html','',''); });
 </div>
 <p><a href="userspace_2lib_2include_2dirent_8h_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-define-members" class="groupheader"><a id="define-members" name="define-members"></a>
+Macros</h2></td></tr>
+<tr class="memitem:a17b9b9767b645d39283cd7f8bc316b97" id="r_a17b9b9767b645d39283cd7f8bc316b97"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a17b9b9767b645d39283cd7f8bc316b97">dirent64</a>&#160;&#160;&#160;<a class="el" href="structdirent.html">dirent</a></td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-typedef-members" class="groupheader"><a id="typedef-members" name="typedef-members"></a>
 Typedefs</h2></td></tr>
 <tr class="memitem:a0ebe68390948c14bb9d82987adbfc849" id="r_a0ebe68390948c14bb9d82987adbfc849"><td class="memItemLeft" align="right" valign="top">typedef struct __dirstream&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0ebe68390948c14bb9d82987adbfc849">DIR</a></td></tr>
@@ -115,7 +119,25 @@ Functions</h2></td></tr>
 <tr class="memdesc:ad4fcb58b9194b1a3c1699654de963719"><td class="mdescLeft">&#160;</td><td class="mdescRight">Rewind a directory stream back to the first entry.  <br /></td></tr>
 <tr class="memitem:a88e02eca947a61dd1c89bccc3601a4bc" id="r_a88e02eca947a61dd1c89bccc3601a4bc"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a88e02eca947a61dd1c89bccc3601a4bc">dirfd</a> (<a class="el" href="#a0ebe68390948c14bb9d82987adbfc849">DIR</a> *dirp)</td></tr>
 <tr class="memdesc:a88e02eca947a61dd1c89bccc3601a4bc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return a file descriptor associated with a directory stream.  <br /></td></tr>
+<tr class="memitem:a0dc08fe97552e19cbaa0f358f2749427" id="r_a0dc08fe97552e19cbaa0f358f2749427"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0dc08fe97552e19cbaa0f358f2749427">readdir_r</a> (<a class="el" href="#a0ebe68390948c14bb9d82987adbfc849">DIR</a> *__restrict__ dirp, struct <a class="el" href="structdirent.html">dirent</a> *__restrict__ entry, struct <a class="el" href="structdirent.html">dirent</a> **__restrict__ result)</td></tr>
+<tr class="memitem:a2b955661247618ef5bd502749f097812" id="r_a2b955661247618ef5bd502749f097812"><td class="memItemLeft" align="right" valign="top">static struct <a class="el" href="structdirent.html">dirent</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2b955661247618ef5bd502749f097812">readdir64</a> (<a class="el" href="#a0ebe68390948c14bb9d82987adbfc849">DIR</a> *dirp)</td></tr>
+<tr class="memitem:a1e0670cdff08a83e33fa828253ed7efe" id="r_a1e0670cdff08a83e33fa828253ed7efe"><td class="memItemLeft" align="right" valign="top">static int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1e0670cdff08a83e33fa828253ed7efe">readdir64_r</a> (<a class="el" href="#a0ebe68390948c14bb9d82987adbfc849">DIR</a> *__restrict__ dirp, struct <a class="el" href="structdirent.html">dirent</a> *__restrict__ entry, struct <a class="el" href="structdirent.html">dirent</a> **__restrict__ result)</td></tr>
 </table>
+<a name="doc-define-members" id="doc-define-members"></a><h2 id="header-doc-define-members" class="groupheader">Macro Definition Documentation</h2>
+<a id="a17b9b9767b645d39283cd7f8bc316b97" name="a17b9b9767b645d39283cd7f8bc316b97"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a17b9b9767b645d39283cd7f8bc316b97">&#9670;&#160;</a></span>dirent64</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define dirent64&#160;&#160;&#160;<a class="el" href="structdirent.html">dirent</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a name="doc-typedef-members" id="doc-typedef-members"></a><h2 id="header-doc-typedef-members" class="groupheader">Typedef Documentation</h2>
 <a id="a0ebe68390948c14bb9d82987adbfc849" name="a0ebe68390948c14bb9d82987adbfc849"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a0ebe68390948c14bb9d82987adbfc849">&#9670;&#160;</a></span>DIR</h2>
@@ -265,6 +287,91 @@ Functions</h2></td></tr>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Pointer to the next <a class="el" href="include_2uapi_2vespera_2dirent_8h.html#a6673e8f64ca9ebd7e26e6289dca06e87" title="Structure representing a directory entry.">dirent_t</a>, or NULL at end-of-directory or on error. To distinguish the two, errno is left unchanged by <a class="el" href="#a51f93fb792b273f5c6d57a2c244e0255" title="Read the next directory entry from dirp.">readdir()</a> on end-of-directory and is set to a nonzero value on error (check errno == 0 before the call if this matters). </dd></dl>
+
+</div>
+</div>
+<a id="a2b955661247618ef5bd502749f097812" name="a2b955661247618ef5bd502749f097812"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2b955661247618ef5bd502749f097812">&#9670;&#160;</a></span>readdir64()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">struct <a class="el" href="structdirent.html">dirent</a> * readdir64 </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="#a0ebe68390948c14bb9d82987adbfc849">DIR</a> *</td>          <td class="paramname"><span class="paramname"><em>dirp</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a1e0670cdff08a83e33fa828253ed7efe" name="a1e0670cdff08a83e33fa828253ed7efe"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1e0670cdff08a83e33fa828253ed7efe">&#9670;&#160;</a></span>readdir64_r()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">int readdir64_r </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="#a0ebe68390948c14bb9d82987adbfc849">DIR</a> *__restrict__</td>          <td class="paramname"><span class="paramname"><em>dirp</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">struct <a class="el" href="structdirent.html">dirent</a> *__restrict__</td>          <td class="paramname"><span class="paramname"><em>entry</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">struct <a class="el" href="structdirent.html">dirent</a> **__restrict__</td>          <td class="paramname"><span class="paramname"><em>result</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a0dc08fe97552e19cbaa0f358f2749427" name="a0dc08fe97552e19cbaa0f358f2749427"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0dc08fe97552e19cbaa0f358f2749427">&#9670;&#160;</a></span>readdir_r()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int readdir_r </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="#a0ebe68390948c14bb9d82987adbfc849">DIR</a> *__restrict__</td>          <td class="paramname"><span class="paramname"><em>dirp</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">struct <a class="el" href="structdirent.html">dirent</a> *__restrict__</td>          <td class="paramname"><span class="paramname"><em>entry</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">struct <a class="el" href="structdirent.html">dirent</a> **__restrict__</td>          <td class="paramname"><span class="paramname"><em>result</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
 
 </div>
 </div>

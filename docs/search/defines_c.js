@@ -13,7 +13,8 @@ var searchData=
   ['no_5faddress_10',['NO_ADDRESS',['../netdb_8h.html#aea7ce8caa883f094af0b74a01a86e031',1,'netdb.h']]],
   ['no_5fdata_11',['NO_DATA',['../netdb_8h.html#a68de9030c39965958f08402f7d452ad9',1,'netdb.h']]],
   ['no_5frecovery_12',['NO_RECOVERY',['../netdb_8h.html#a92b3de98da10bac7363111d35bce2fe7',1,'netdb.h']]],
-  ['noreturn_13',['NORETURN',['../stdlib_8h.html#aa1728270d73c5d1598de1fd691762eb1',1,'stdlib.h']]],
-  ['nsig_14',['NSIG',['../userspace_2lib_2include_2signal_8h.html#ab83b88daaecc469d1edb90a527ab4a39',1,'signal.h']]],
-  ['null_15',['NULL',['../stddef_8h.html#a070d2ce7b6bb7e5c05602aa8c308d0c4',1,'stddef.h']]]
+  ['noexpr_13',['NOEXPR',['../langinfo_8h.html#acafaae6eb16aa83d65dc1bb6fea12e98',1,'langinfo.h']]],
+  ['noreturn_14',['NORETURN',['../stdlib_8h.html#aa1728270d73c5d1598de1fd691762eb1',1,'stdlib.h']]],
+  ['nsig_15',['NSIG',['../userspace_2lib_2include_2signal_8h.html#ab83b88daaecc469d1edb90a527ab4a39',1,'signal.h']]],
+  ['null_16',['NULL',['../stddef_8h.html#a070d2ce7b6bb7e5c05602aa8c308d0c4',1,'stddef.h']]]
 ];

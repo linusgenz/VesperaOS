@@ -1,19 +1,28 @@
 var userspace_2lib_2include_2fcntl_8h =
 [
+    [ "flock", "structflock.html", "structflock" ],
     [ "C_DIR", "userspace_2lib_2include_2fcntl_8h.html#a25f6c486bbaf73d1927017276f6038a3", null ],
     [ "C_FILE", "userspace_2lib_2include_2fcntl_8h.html#a06df2208247096abdd71b9d673d05198", null ],
     [ "F_DUPFD", "userspace_2lib_2include_2fcntl_8h.html#ab93a8621587aba90181efd7d3aeea67e", null ],
     [ "F_GETFD", "userspace_2lib_2include_2fcntl_8h.html#abc11141031604fb22b8e3a201155cbb3", null ],
     [ "F_GETFL", "userspace_2lib_2include_2fcntl_8h.html#a025fad21a889c79f02ec53abe3526c32", null ],
     [ "F_GETLK", "userspace_2lib_2include_2fcntl_8h.html#a2c3005e07f9aedb5d77856d13c3e40c4", null ],
+    [ "F_GETLK64", "userspace_2lib_2include_2fcntl_8h.html#a76399e9748df3ed834dfde515f6a9a7b", null ],
+    [ "F_RDLCK", "userspace_2lib_2include_2fcntl_8h.html#a1dfb7f83dd3989782404c0204484655b", null ],
     [ "F_SETFD", "userspace_2lib_2include_2fcntl_8h.html#ad27227e8d87b844648f07d66da38bb3f", null ],
     [ "F_SETFL", "userspace_2lib_2include_2fcntl_8h.html#af2939853c650561d3495ed40f68f6249", null ],
     [ "F_SETLK", "userspace_2lib_2include_2fcntl_8h.html#a68a7fc570f2fc271acc5358a6418504e", null ],
+    [ "F_SETLK64", "userspace_2lib_2include_2fcntl_8h.html#aa84a29b01674781315161337a761189c", null ],
     [ "F_SETLKW", "userspace_2lib_2include_2fcntl_8h.html#aabb866cd0cf7ed3544dfc335e0e360fd", null ],
+    [ "F_SETLKW64", "userspace_2lib_2include_2fcntl_8h.html#a739ea97948e7b0344fdb22a1224a11ff", null ],
+    [ "F_UNLCK", "userspace_2lib_2include_2fcntl_8h.html#a2ace36798dbaef59cf9c99a4bf14fb96", null ],
+    [ "F_WRLCK", "userspace_2lib_2include_2fcntl_8h.html#a708b81093fd9c80a2adc260b3e9ca623", null ],
     [ "FD_CLOEXEC", "userspace_2lib_2include_2fcntl_8h.html#a7e7a00c884ea124bb9f687b16cb5db9b", null ],
+    [ "flock64", "userspace_2lib_2include_2fcntl_8h.html#a4927b3f73c7d6112b6f03cb03a9e996d", null ],
     [ "O_NOFOLLOW", "userspace_2lib_2include_2fcntl_8h.html#a82d4d551b214905742c9e045185d352a", null ],
     [ "creat", "userspace_2lib_2include_2fcntl_8h.html#a6a6f985cc61227f641f7cc75927b06fc", null ],
     [ "fcntl", "userspace_2lib_2include_2fcntl_8h.html#ad39ebe4c4767eaa9a680777400cfaafe", null ],
     [ "open", "userspace_2lib_2include_2fcntl_8h.html#ad586f56cb2d7d849a4cb20dbd792b543", null ],
+    [ "open64", "userspace_2lib_2include_2fcntl_8h.html#ae07b8599e4c59530ad8bcfa7a08b3566", null ],
     [ "openat", "userspace_2lib_2include_2fcntl_8h.html#a17d44d955aa2afafbfd74e2537101109", null ]
 ];

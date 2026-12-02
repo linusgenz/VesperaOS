@@ -1,6 +1,7 @@
 var userspace_2lib_2include_2sys_2stat_8h =
 [
     [ "chmod", "userspace_2lib_2include_2sys_2stat_8h.html#abdfbba6d30d9f53e6053a04890ad8116", null ],
+    [ "fchmod", "userspace_2lib_2include_2sys_2stat_8h.html#a427ff28d3b85cb1af3190c20c5789843", null ],
     [ "fstat", "userspace_2lib_2include_2sys_2stat_8h.html#a198a57e185e8a036ad06345623b84521", null ],
     [ "fstat64", "userspace_2lib_2include_2sys_2stat_8h.html#a626576cbd5fb9e1d581d7edb6836c4ce", null ],
     [ "is_directory", "userspace_2lib_2include_2sys_2stat_8h.html#ac249fdf8ca8987f71eb6cb3c60e88ade", null ],

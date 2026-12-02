@@ -15,6 +15,8 @@ var string_8h =
     [ "strcpy", "string_8h.html#ac5082c8ce4f0cddd88bf4d0d2e738308", null ],
     [ "strcspn", "string_8h.html#aeb6c449e5d77477c057abf00eaaf88fe", null ],
     [ "strdup", "string_8h.html#a5ffaef3fc3f7ddb9856ccd4bcb79e9bc", null ],
+    [ "strerror", "string_8h.html#a8eb35ac4a1ef0895bd55832db9df6d9b", null ],
+    [ "strerror_r", "string_8h.html#a6db27bca6b78ae5edce67de8cd620039", null ],
     [ "strlcpy", "string_8h.html#acee9691164f481ba669f8656b1a47e49", null ],
     [ "strlen", "string_8h.html#aa383452fe445bfae989358c9d7d96f4f", null ],
     [ "strncat", "string_8h.html#af4eafd6e1198841f898f0aa61ef86e2a", null ],

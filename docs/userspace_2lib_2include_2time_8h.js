@@ -20,5 +20,9 @@ var userspace_2lib_2include_2time_8h =
     [ "strftime", "userspace_2lib_2include_2time_8h.html#a49a1866c7618fef74c0cc900be1f1c45", null ],
     [ "strftime_unix", "userspace_2lib_2include_2time_8h.html#a12f4f72041531ca95837d525961dc777", null ],
     [ "time", "userspace_2lib_2include_2time_8h.html#a99ef1cb2c789827dd5db3886dccf9067", null ],
-    [ "usleep", "userspace_2lib_2include_2time_8h.html#a256986714323ce15d6c80ae1fcd5495b", null ]
+    [ "tzset", "userspace_2lib_2include_2time_8h.html#a7089a565743ec7206aa9de50705b2041", null ],
+    [ "usleep", "userspace_2lib_2include_2time_8h.html#a256986714323ce15d6c80ae1fcd5495b", null ],
+    [ "daylight", "userspace_2lib_2include_2time_8h.html#a88051271ca3c003f7c7595fbbd214ea3", null ],
+    [ "timezone", "userspace_2lib_2include_2time_8h.html#a3e348024a4a098ce0b8b51edba679a16", null ],
+    [ "tzname", "userspace_2lib_2include_2time_8h.html#a3df06a4a69fb12167cf9e251ff58c32e", null ]
 ];

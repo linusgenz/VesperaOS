@@ -1,5 +1,12 @@
 var NAVTREEINDEX5 =
 {
+"include_2uapi_2vespera_2fcntl_8h.html#a301749b9aa4b9416c329bb8b19345216":[5,0,0,0,0,5,0],
+"include_2uapi_2vespera_2fcntl_8h.html#a39d33ce33804efd4d52606d59071c6d8":[5,0,0,0,0,5,7],
+"include_2uapi_2vespera_2fcntl_8h.html#a4c8d0b76b470ba65a43ca46a88320f39":[5,0,0,0,0,5,12],
+"include_2uapi_2vespera_2fcntl_8h.html#a6afd3dd2f570069804b40e6aa24fc966":[5,0,0,0,0,5,5],
+"include_2uapi_2vespera_2fcntl_8h.html#a7a68c9ffaac7dbcd652225dd7c06a54b":[5,0,0,0,0,5,8],
+"include_2uapi_2vespera_2fcntl_8h.html#a9f5acfe79fafe14b6694447bd0e9f10b":[5,0,0,0,0,5,6],
+"include_2uapi_2vespera_2fcntl_8h.html#abb0586253488ee61072b73557eeb873b":[5,0,0,0,0,5,9],
 "include_2uapi_2vespera_2fcntl_8h.html#ad1d67e453fb3031f40f8cd3403773813":[5,0,0,0,0,5,10],
 "include_2uapi_2vespera_2fcntl_8h.html#ad2a2e6c114780c3071efd24f16c7f7d8":[5,0,0,0,0,5,13],
 "include_2uapi_2vespera_2fcntl_8h.html#ad6d8fbe4e494b4dbe051612572d3f757":[5,0,0,0,0,5,3],
@@ -242,12 +249,5 @@ var NAVTREEINDEX5 =
 "include_2uapi_2vespera_2stat_8h.html#a767b5d0691f435f8a9b7f5e0fa97a645":[5,0,0,0,0,18,17],
 "include_2uapi_2vespera_2stat_8h.html#a777b706bbe9e7920c091aaa2b547b093":[5,0,0,0,0,18,19],
 "include_2uapi_2vespera_2stat_8h.html#a7bb81fe5da918b70a96a86b19daa5ab1":[5,0,0,0,0,18,40],
-"include_2uapi_2vespera_2stat_8h.html#a7e7ac15ec3949032329983166e82cd9f":[5,0,0,0,0,18,36],
-"include_2uapi_2vespera_2stat_8h.html#a835359614ec43fbd96f53993cde84ef2":[5,0,0,0,0,18,21],
-"include_2uapi_2vespera_2stat_8h.html#a84c7dbf5cf2fdfb690f76348b60a8cb7":[5,0,0,0,0,18,12],
-"include_2uapi_2vespera_2stat_8h.html#a8e59402442efbb0abf9da8eabdd3bbd9":[5,0,0,0,0,18,41],
-"include_2uapi_2vespera_2stat_8h.html#a97b5e445a72c99b37dc5b8d620fbd14e":[5,0,0,0,0,18,25],
-"include_2uapi_2vespera_2stat_8h.html#a9c9e4cc0a8acc43c99ae6c3d972ae2d8":[5,0,0,0,0,18,20],
-"include_2uapi_2vespera_2stat_8h.html#ab5bee51e9ee68b83ab11d4b340f7200b":[5,0,0,0,0,18,7],
-"include_2uapi_2vespera_2stat_8h.html#abf68371159fa46b5cc47d0f3ac9ab723":[5,0,0,0,0,18,22]
+"include_2uapi_2vespera_2stat_8h.html#a7e7ac15ec3949032329983166e82cd9f":[5,0,0,0,0,18,36]
 };

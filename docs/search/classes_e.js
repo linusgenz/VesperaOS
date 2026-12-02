@@ -20,7 +20,8 @@ var searchData=
   ['stack_5ft_17',['stack_t',['../structstack__t.html',1,'']]],
   ['stat_18',['stat',['../structstat.html',1,'']]],
   ['stat64_19',['stat64',['../structstat64.html',1,'']]],
-  ['stella_5fcolor_5ft_20',['stella_color_t',['../structstella__color__t.html',1,'']]],
-  ['stella_5fconfig_21',['stella_config',['../structstella__config.html',1,'']]],
-  ['sysinfo_22',['sysinfo',['../structsysinfo.html',1,'']]]
+  ['statvfs_20',['statvfs',['../structstatvfs.html',1,'']]],
+  ['stella_5fcolor_5ft_21',['stella_color_t',['../structstella__color__t.html',1,'']]],
+  ['stella_5fconfig_22',['stella_config',['../structstella__config.html',1,'']]],
+  ['sysinfo_23',['sysinfo',['../structsysinfo.html',1,'']]]
 ];

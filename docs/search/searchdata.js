@@ -9,7 +9,7 @@ var indexSectionsWithContent =
   6: "_bcdefghiklmnoprstuvw",
   7: "acdfgjlmoprst",
   8: "_abcdegjlmprst",
-  9: "_abcdefghilmnoprstuvwx",
+  9: "_abcdefghilmnoprstuvwxy",
   10: "csu",
   11: "cilstv"
 };

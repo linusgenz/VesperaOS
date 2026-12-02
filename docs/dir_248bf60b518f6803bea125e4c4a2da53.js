@@ -30,6 +30,7 @@ var dir_248bf60b518f6803bea125e4c4a2da53 =
     [ "glob.h", "glob_8h.html", "glob_8h" ],
     [ "ifaddrs.h", "ifaddrs_8h.html", "ifaddrs_8h" ],
     [ "inttypes.h", "inttypes_8h.html", "inttypes_8h" ],
+    [ "langinfo.h", "langinfo_8h.html", "langinfo_8h" ],
     [ "libgen.h", "libgen_8h.html", "libgen_8h" ],
     [ "limits.h", "userspace_2lib_2include_2limits_8h.html", "userspace_2lib_2include_2limits_8h" ],
     [ "locale.h", "locale_8h.html", "locale_8h" ],
@@ -71,6 +72,7 @@ var dir_248bf60b518f6803bea125e4c4a2da53 =
     [ "unistd.h", "unistd_8h.html", "unistd_8h" ],
     [ "unit.h", "unit_8h.html", "unit_8h" ],
     [ "urandom.h", "urandom_8h.html", "urandom_8h" ],
+    [ "utime.h", "utime_8h.html", "utime_8h" ],
     [ "vbus.h", "userspace_2lib_2include_2vbus_8h.html", "userspace_2lib_2include_2vbus_8h" ],
     [ "wchar.h", "wchar_8h.html", "wchar_8h" ],
     [ "wctype.h", "wctype_8h.html", "wctype_8h" ]
