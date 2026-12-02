@@ -21,9 +21,12 @@
 // along with VesperaOS. If not, see <https://www.gnu.org/licenses/>.
 
 #include <sys/time.h>
+#include <sys/times.h>
 #include <errno.h>
 #include <stdint.h>
 #include <sysstd.h>
+#include <time.h>
+#include <unistd.h>
 
 /**
  * @brief Get current time of day (microsecond resolution).
@@ -78,4 +81,32 @@ int setitimer(int which, const struct itimerval *restrict new_value,
 
     errno = ENOSYS;
     return -1;
+}
+
+clock_t times(struct tms *buf) {
+    int64_t clk_tck = sysconf(_SC_CLK_TCK);
+    if (clk_tck <= 0) {
+        clk_tck = 100;
+    }
+
+    if (buf) {
+        buf->tms_utime = 0;
+        buf->tms_stime = 0;
+        buf->tms_cutime = 0;
+        buf->tms_cstime = 0;
+
+        timespec_t cpu_ts;
+        if (clock_gettime(CLOCK_PROCESS_CPUTIME_ID, &cpu_ts) == 0) {
+            buf->tms_utime = (clock_t)(cpu_ts.tv_sec * clk_tck +
+                                       (cpu_ts.tv_nsec * clk_tck) / 1000000000LL);
+        }
+    }
+
+    timespec_t mono_ts;
+    if (clock_gettime(CLOCK_MONOTONIC, &mono_ts) < 0) {
+        errno = ENOSYS;
+        return (clock_t)-1;
+    }
+    return (clock_t)(mono_ts.tv_sec * clk_tck +
+                     (mono_ts.tv_nsec * clk_tck) / 1000000000LL);
 }

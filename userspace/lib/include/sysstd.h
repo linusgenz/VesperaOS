@@ -324,6 +324,8 @@ int64_t sys_seek(uint64_t arg0, uint64_t arg1, uint64_t arg2, uint64_t, uint64_t
  */
 int64_t sys_chdir(uint64_t arg0, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t);
 
+int64_t sys_fchdir(uint64_t arg0, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t);
+
 /**
  * @brief Get the current working directory of the calling realm.
  *

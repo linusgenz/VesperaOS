@@ -62,6 +62,7 @@
 #define SYSCALL_SPAWN     69
 #define SYSCALL_GETCWD    79
 #define SYSCALL_CHDIR     80
+#define SYSCALL_FCHDIR    81
 #define SYSCALL_RENAME    82
 #define SYSCALL_MKDIR     83
 #define SYSCALL_RMDIR     84

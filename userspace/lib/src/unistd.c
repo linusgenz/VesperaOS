@@ -308,6 +308,21 @@ int chdir(const char* path) {
     return 0;
 }
 
+int fchdir(int fd) {
+    FILE_HANDLE handle = fd_table_get(fd);
+    if (handle == INVALID_HANDLE) {
+        errno = EBADH;
+        return -1;
+    }
+
+    int64_t ret = sys_fchdir((uint64_t)handle, 0, 0, 0, 0, 0);
+    if (ret < 0) {
+        errno = (int)(-ret);
+        return -1;
+    }
+    return 0;
+}
+
 // ---------------------------------------------------------------------
 // Process / identity
 // ---------------------------------------------------------------------

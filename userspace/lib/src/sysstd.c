@@ -53,6 +53,7 @@
 #define SYSCALL_SPAWN 69
 #define SYSCALL_GETCWD 79
 #define SYSCALL_CHDIR 80
+#define SYSCALL_FCHDIR 81
 #define SYSCALL_RENAME 82
 #define SYSCALL_MKDIR 83
 #define SYSCALL_RMDIR 84
@@ -245,6 +246,10 @@ int64_t sys_seek(uint64_t arg0, uint64_t arg1, uint64_t arg2, uint64_t, uint64_t
 
 int64_t sys_chdir(uint64_t arg0, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t) {
     return syscall(SYSCALL_CHDIR, arg0, 0, 0, 0, 0, 0);
+}
+
+int64_t sys_fchdir(uint64_t arg0, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t) {
+    return syscall(SYSCALL_FCHDIR, arg0, 0, 0, 0, 0, 0);
 }
 
 int64_t sys_getcwd(uint64_t arg0, uint64_t arg1, uint64_t, uint64_t, uint64_t, uint64_t) {
