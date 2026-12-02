@@ -1655,3 +1655,12 @@ int fileno(FILE *stream) {
 
     return stream->handle;
 }
+
+void perror(const char* s) {
+    const char* msg = strerror(errno);
+    if (s && *s) {
+        fprintf(stderr, "%s: %s\n", s, msg ? msg : "Unknown error");
+    } else {
+        fprintf(stderr, "%s\n", msg ? msg : "Unknown error");
+    }
+}

@@ -35,6 +35,11 @@
 /* Default buffer size.  */
 #define BUFSIZ 8192
 
+/* Maximum length of a filename (ISO C / POSIX). */
+#ifndef FILENAME_MAX
+#define FILENAME_MAX 4096
+#endif
+
 /* The value returned by fgetc and similar functions to indicate the
    end of the file.  */
 #define EOF (-1)
@@ -754,6 +759,8 @@ FILE* fopencookie(void* cookie, const char* mode, cookie_io_functions_t io_funcs
 FILE *open_memstream(char **bufp, size_t *sizep);
 
 int fileno(FILE *stream);
+
+void perror(const char* s);
 
 #ifdef __cplusplus
 }

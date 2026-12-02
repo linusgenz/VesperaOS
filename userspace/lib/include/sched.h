@@ -24,6 +24,10 @@
 
 #include <bits/sched.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 void sched_yield(void);
 
 /* Set the CPU affinity for a task */
@@ -31,5 +35,9 @@ void sched_yield(void);
 
 /* Get the CPU affinity for a task */
 int sched_getaffinity(pid_t pid, size_t cpusetsize, cpu_set_t* cpuset);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif //_SCHED_H

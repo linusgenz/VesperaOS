@@ -22,6 +22,7 @@
 
 #include <sys/time.h>
 #include <sys/times.h>
+#include <utime.h>
 #include <errno.h>
 #include <stdint.h>
 #include <sysstd.h>
@@ -109,4 +110,22 @@ clock_t times(struct tms *buf) {
     }
     return (clock_t)(mono_ts.tv_sec * clk_tck +
                      (mono_ts.tv_nsec * clk_tck) / 1000000000LL);
+}
+
+int utime(const char *filename, const struct utimbuf *times) {
+    (void)times;
+    if (!filename) {
+        errno = EINVAL;
+        return -1;
+    }
+    return 0;
+}
+
+int utimes(const char *filename, const struct timeval times[2]) {
+    (void)times;
+    if (!filename) {
+        errno = EINVAL;
+        return -1;
+    }
+    return 0;
 }

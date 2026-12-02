@@ -69,6 +69,9 @@ typedef uint64_t        sigset_t;
 #define SIGSYS    31  /* Bad system call (reserved)                        */
 
 #define NSIG      32  /* Number of supported signals                       */
+#define _NSIG     NSIG
+#define SIGRTMIN  32
+#define SIGRTMAX  (NSIG - 1)
 
 #define SIG_ERR  ((void (*)(int))-1)  /* Error return from signal()        */
 
@@ -191,6 +194,8 @@ int raise(int signum);
 int kill(int pid, int signum);
 
 int sigprocmask(int how, const sigset_t *__restrict__ set, sigset_t *__restrict__ oset);
+
+int sigsuspend(const sigset_t* mask);
 
 #ifdef __cplusplus
 }

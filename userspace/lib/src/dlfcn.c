@@ -304,7 +304,7 @@ void* dlopen(const char* path, int mode) {
 }
 
 void* dlsym(void* handle, const char* name) {
-    if (!handle || !name) {
+    if (!handle || handle == RTLD_NEXT || !name) {
         dl_set_error("dlsym: invalid arguments", NULL);
         return NULL;
     }
@@ -323,6 +323,11 @@ void* dlsym(void* handle, const char* name) {
     }
 
     return (void*)(sym->st_value + owner->load_bias);
+}
+
+void* dlvsym(void* handle, const char* name, const char* version) {
+    (void)version;
+    return dlsym(handle, name);
 }
 
 int dlclose(void* handle) {
@@ -351,5 +356,13 @@ int dlclose(void* handle) {
     memset(obj, 0, sizeof(*obj));
     obj->in_use = 0;
 
+    return 0;
+}
+
+int dladdr(const void* address, Dl_info* info) {
+    if (!address || !info) {
+        return 0;
+    }
+    memset(info, 0, sizeof(*info));
     return 0;
 }

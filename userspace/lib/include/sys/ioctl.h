@@ -28,6 +28,14 @@
 
 #include <vespera/ioctl.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+#ifndef FIONREAD
+#define FIONREAD 0x541B
+#endif
+
 typedef uint64_t ioctl_request_t;
 
 /**
@@ -38,5 +46,9 @@ typedef uint64_t ioctl_request_t;
  * @return 0 on success, negative error code on failure.
  */
 int ioctl(int fd, ioctl_request_t request, void* arg);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif //VESPLIB_IOCTL_H

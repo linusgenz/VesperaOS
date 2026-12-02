@@ -68,6 +68,50 @@ ssize_t write(int fd, const void* buf, size_t count) {
     return (ssize_t)ret;
 }
 
+ssize_t pread(int fd, void* buf, size_t count, off_t offset) {
+    if (offset < 0) {
+        errno = EINVAL;
+        return -1;
+    }
+
+    off_t saved = lseek(fd, 0, SEEK_CUR);
+    if (saved == (off_t)-1) {
+        return -1;
+    }
+
+    if (lseek(fd, offset, SEEK_SET) == (off_t)-1) {
+        return -1;
+    }
+
+    ssize_t ret = read(fd, buf, count);
+    int saved_errno = errno;
+    (void)lseek(fd, saved, SEEK_SET);
+    errno = saved_errno;
+    return ret;
+}
+
+ssize_t pwrite(int fd, const void* buf, size_t count, off_t offset) {
+    if (offset < 0) {
+        errno = EINVAL;
+        return -1;
+    }
+
+    off_t saved = lseek(fd, 0, SEEK_CUR);
+    if (saved == (off_t)-1) {
+        return -1;
+    }
+
+    if (lseek(fd, offset, SEEK_SET) == (off_t)-1) {
+        return -1;
+    }
+
+    ssize_t ret = write(fd, buf, count);
+    int saved_errno = errno;
+    (void)lseek(fd, saved, SEEK_SET);
+    errno = saved_errno;
+    return ret;
+}
+
 int close(int fd) {
     FILE_HANDLE handle = fd_table_get(fd);
     if (handle == INVALID_HANDLE) {
@@ -450,6 +494,8 @@ int64_t sysconf(int name) {
         case _SC_GETGR_R_SIZE_MAX:
         case _SC_GETPW_R_SIZE_MAX:
             return 1024;
+        case _SC_THREAD_THREADS_MAX:
+            return -1;
         case _SC_PHYS_PAGES:
             if (sysinfo(&info) < 0) {
                 return -1;
@@ -466,8 +512,41 @@ int getpagesize(void) {
     return sysconf(_SC_PAGESIZE);
 }
 
+size_t confstr(int name, char* buf, size_t len) {
+    const char* s = NULL;
+    switch (name) {
+        case _CS_PATH:
+            s = "/bin:/usr/bin";
+            break;
+        case _CS_GNU_LIBC_VERSION:
+            s = "vesplib 1.0";
+            break;
+        case _CS_GNU_LIBPTHREAD_VERSION:
+            s = "NPTL";
+            break;
+        default:
+            errno = EINVAL;
+            return 0;
+    }
+
+    size_t needed = 0;
+    while (s[needed] != '\0') {
+        needed++;
+    }
+    needed++; // include NUL terminator
+
+    if (buf && len > 0) {
+        size_t copy = (needed < len) ? needed : len;
+        for (size_t i = 0; i + 1 < copy; i++) {
+            buf[i] = s[i];
+        }
+        buf[copy - 1] = '\0';
+    }
+    return needed;
+}
+
 int gethostname(char* name, size_t len) {
-    static const char host[] = "vespera";
+    static const char host[] = "vespera"; // TODO use version dev
     if (!name) {
         errno = EFAULT;
         return -1;
@@ -487,4 +566,36 @@ int gethostname(char* name, size_t len) {
         return -1;
     }
     return 0;
+}
+
+long pathconf(const char* path, int name) {
+    if (!path) {
+        errno = EINVAL;
+        return -1;
+    }
+    switch (name) {
+        case _PC_NAME_MAX: return 255;
+        case _PC_PATH_MAX: return 4096;
+        case _PC_LINK_MAX: return 1;
+        case _PC_PIPE_BUF: return 4096;
+        default:
+            errno = EINVAL;
+            return -1;
+    }
+}
+
+long fpathconf(int fd, int name) {
+    if (fd_table_get(fd) == INVALID_HANDLE) {
+        errno = EBADH;
+        return -1;
+    }
+    return pathconf("/", name);
+}
+
+ssize_t readlink(const char* __restrict__ path, char* __restrict__ buf, size_t bufsiz) {
+    (void)path;
+    (void)buf;
+    (void)bufsiz;
+    errno = EINVAL;
+    return -1;
 }

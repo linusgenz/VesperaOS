@@ -58,9 +58,15 @@ extern "C" {
 #define _SC_NPROCESSORS_CONF _SC_NPROCESSORS_ONLN
 #define _SC_CLK_TCK      3
 #define _SC_OPEN_MAX     4
+#define _SC_THREAD_THREADS_MAX 67
 #define _SC_GETGR_R_SIZE_MAX 69
 #define _SC_GETPW_R_SIZE_MAX 70
 #define _SC_PHYS_PAGES   85
+
+// confstr() names
+#define _CS_PATH                     0
+#define _CS_GNU_LIBC_VERSION         2
+#define _CS_GNU_LIBPTHREAD_VERSION   3
 
 // access() mode bits
 #define F_OK 0
@@ -121,6 +127,10 @@ ssize_t read(int fd, void* buf, size_t count);
  * @return Number of bytes written, or -1 on error (errno set).
  */
 ssize_t write(int fd, const void* buf, size_t count);
+
+ssize_t pread(int fd, void* buf, size_t count, off_t offset);
+
+ssize_t pwrite(int fd, const void* buf, size_t count, off_t offset);
 
 /**
  * @brief Close a file descriptor / handle.
@@ -282,9 +292,20 @@ int chown(const char *path, uid_t owner, gid_t group);
  */
 int64_t sysconf(int name);
 
+size_t confstr(int name, char* buf, size_t len);
+
 int getpagesize(void);
 
 int gethostname(char* name, size_t len);
+
+#define _PC_LINK_MAX  0
+#define _PC_NAME_MAX  3
+#define _PC_PATH_MAX  4
+#define _PC_PIPE_BUF  5
+
+long pathconf(const char* path, int name);
+long fpathconf(int fd, int name);
+ssize_t readlink(const char* __restrict__ path, char* __restrict__ buf, size_t bufsiz);
 
 #ifdef __cplusplus
 }

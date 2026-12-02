@@ -43,8 +43,9 @@
  */
 #define MAP_SHARED      0x01  ///< Share changes with other processes
 #define MAP_PRIVATE     0x02  ///< Changes are private to this process
-#define MAP_ANONYMOUS   0x20  ///< Mapping is not backed by a file
 #define MAP_FIXED       0x10  ///< Use exactly the address requested (dangerous)
+#define MAP_ANONYMOUS   0x20  ///< Mapping is not backed by a file
+#define MAP_NORESERVE   0x4000 ///< Do not reserve swap space for this mapping
 #define MAP_FAILED      ((void*)-1) ///< Return value on failure
 
 #define MADV_NORMAL     0 ///< No special treatment
@@ -59,6 +60,10 @@
 #define MS_ASYNC      1
 #define MS_SYNC       4
 #define MS_INVALIDATE 2
+
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 /**
  * @brief Map pages into the process address space.
@@ -92,5 +97,11 @@ int madvise(void* addr, size_t length, int advice);
 void *mremap(void *old_address, size_t old_size, size_t new_size, int flags, ...);
 
 int msync(void *addr, size_t length, int flags);
+
+int mincore(void *addr, size_t length, unsigned char *vec);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif //VESPERAOS_MMAN_H

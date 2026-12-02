@@ -32,9 +32,10 @@
 
 #ifdef __cplusplus
 extern "C" {
+
 #endif
 
-int stat(const char *restrict path, struct stat *restrict buf) {
+int stat(const char* restrict path, struct stat* restrict buf) {
     if (!path || !buf) {
         errno = EINVAL;
         return -1;
@@ -48,7 +49,7 @@ int stat(const char *restrict path, struct stat *restrict buf) {
     return 0;
 }
 
-int fstat(int fd, struct stat *buf) {
+int fstat(int fd, struct stat* buf) {
     if (!buf) {
         errno = EINVAL;
         return -1;
@@ -68,15 +69,15 @@ int fstat(int fd, struct stat *buf) {
     return 0;
 }
 
-int stat64(const char *__restrict__ path, struct stat64 *__restrict__ buf) {
-    return stat(path, (struct stat *)buf);
+int stat64(const char* __restrict__ path, struct stat64* __restrict__ buf) {
+    return stat(path, (struct stat*)buf);
 }
 
-int fstat64(int fd, struct stat64 *buf) {
-    return fstat(fd, (struct stat *)buf);
+int fstat64(int fd, struct stat64* buf) {
+    return fstat(fd, (struct stat*)buf);
 }
 
-int mknodat(int dirfd, const char *pathname, mode_t mode, dev_t dev) {
+int mknodat(int dirfd, const char* pathname, mode_t mode, dev_t dev) {
     if (!pathname) {
         errno = EFAULT;
         return -1;
@@ -102,20 +103,20 @@ int mknodat(int dirfd, const char *pathname, mode_t mode, dev_t dev) {
     return 0;
 }
 
-int mknod(const char *pathname, mode_t mode, dev_t dev) {
+int mknod(const char* pathname, mode_t mode, dev_t dev) {
     return mknodat(AT_FDCWD, pathname, mode, dev);
 }
 
-int mkfifoat(int dirfd, const char *pathname, mode_t mode) {
+int mkfifoat(int dirfd, const char* pathname, mode_t mode) {
     return mknodat(dirfd, pathname, mode | S_IFIFO, 0);
 }
 
-int mkfifo(const char *pathname, mode_t mode) {
+int mkfifo(const char* pathname, mode_t mode) {
     return mkfifoat(AT_FDCWD, pathname, mode);
 }
 
 int mkdir(const char* path, mode_t mode) {
-    long ret = (int)sys_mkdir((uint64_t)path, (uint64_t)mode,0,0,0,0);
+    long ret = (int)sys_mkdir((uint64_t)path, (uint64_t)mode, 0, 0, 0, 0);
     if (ret < 0) {
         errno = (int)(-ret);
         return -1;
@@ -123,13 +124,30 @@ int mkdir(const char* path, mode_t mode) {
     return 0;
 }
 
-int chmod(const char *path, mode_t mode) {
+int chmod(const char* path, mode_t mode) {
     int64_t ret = sys_chmod((uint64_t)path, (uint64_t)mode, 0, 0, 0, 0);
 
     if (ret < 0) {
         errno = (int)(-ret);
         return -1;
     }
+    return 0;
+}
+
+int fchmod(int fd, mode_t mode) {
+    FILE_HANDLE handle = fd_table_get(fd);
+    if (handle == INVALID_HANDLE) {
+        errno = EBADH;
+        return -1;
+    }
+
+    int64_t ret = sys_fchmod(handle, (uint64_t)mode, 0, 0, 0, 0);
+
+    if (ret < 0) {
+        errno = (int)(-ret);
+        return -1;
+    }
+
     return 0;
 }
 
@@ -143,6 +161,54 @@ int is_file(const char* path) {
     struct stat st;
     if (stat(path, &st) != 0) return 0;
     return st.v_node_type == VSTAT_TYPE_FILE;
+}
+
+#include <sys/statvfs.h>
+
+int statvfs(const char* __restrict__ path, struct statvfs* __restrict__ buf) {
+    if (!path || !buf) {
+        errno = EINVAL;
+        return -1;
+    }
+    struct stat st;
+    if (stat(path, &st) != 0) {
+        return -1;
+    }
+    buf->f_bsize = 4096;
+    buf->f_frsize = 4096;
+    buf->f_blocks = 262144;
+    buf->f_bfree = 131072;
+    buf->f_bavail = 131072;
+    buf->f_files = 65536;
+    buf->f_ffree = 32768;
+    buf->f_favail = 32768;
+    buf->f_fsid = 0;
+    buf->f_flag = 0;
+    buf->f_namemax = 255;
+    return 0;
+}
+
+int fstatvfs(int fd, struct statvfs* buf) {
+    if (!buf) {
+        errno = EINVAL;
+        return -1;
+    }
+    struct stat st;
+    if (fstat(fd, &st) != 0) {
+        return -1;
+    }
+    buf->f_bsize = 4096;
+    buf->f_frsize = 4096;
+    buf->f_blocks = 262144;
+    buf->f_bfree = 131072;
+    buf->f_bavail = 131072;
+    buf->f_files = 65536;
+    buf->f_ffree = 32768;
+    buf->f_favail = 32768;
+    buf->f_fsid = 0;
+    buf->f_flag = 0;
+    buf->f_namemax = 255;
+    return 0;
 }
 
 #ifdef __cplusplus

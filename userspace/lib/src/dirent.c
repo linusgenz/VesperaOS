@@ -209,3 +209,23 @@ int dirfd(DIR* dirp) {
     return dirp->fd;
 }
 
+int readdir_r(DIR* __restrict__ dirp, struct dirent* __restrict__ entry,
+              struct dirent** __restrict__ result) {
+    if (!dirp || !entry || !result) {
+        return EINVAL;
+    }
+    int saved_errno = errno;
+    errno = 0;
+    struct dirent* e = readdir(dirp);
+    if (!e) {
+        int err = errno;
+        errno = saved_errno;
+        *result = (struct dirent*)0;
+        return err;
+    }
+    errno = saved_errno;
+    *entry = *e;
+    *result = entry;
+    return 0;
+}
+

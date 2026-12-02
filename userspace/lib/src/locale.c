@@ -21,6 +21,7 @@
 // along with VesperaOS. If not, see <https://www.gnu.org/licenses/>.
 
 #include <locale.h>
+#include <langinfo.h>
 #include <limits.h>
 
 static struct lconv c_locale = {
@@ -52,4 +53,27 @@ char* setlocale(int category, const char* locale) {
 
 struct lconv* localeconv(void) {
     return &c_locale;
+}
+
+char* nl_langinfo(nl_item item) {
+    switch (item) {
+        case CODESET:
+            return "UTF-8";
+        case D_T_FMT:
+            return "%a %b %e %H:%M:%S %Y";
+        case D_FMT:
+            return "%m/%d/%y";
+        case T_FMT:
+            return "%H:%M:%S";
+        case T_FMT_AMPM:
+            return "%I:%M:%S %p";
+        case AM_STR:
+            return "AM";
+        case PM_STR:
+            return "PM";
+        case RADIXCHAR:
+            return ".";
+        default:
+            return "";
+    }
 }

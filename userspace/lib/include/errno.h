@@ -26,6 +26,10 @@
 
 #include <stddef.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 extern __thread int errno;
 
 #define SUCCESS_CODE 0
@@ -106,5 +110,9 @@ extern __thread int errno;
 
 char* strerror(int err);
 int   strerror_r(int errnum, char* buf, size_t buflen);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif //ERROR_CODES_H

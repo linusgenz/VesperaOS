@@ -62,6 +62,9 @@ extern "C" {
  */
 #define RTLD_GLOBAL 0x0004
 
+#define RTLD_DEFAULT ((void*)0)
+#define RTLD_NEXT    ((void*)-1)
+
 /**
  * @brief Load a shared library and map it into the calling unit's
  *        address space.
@@ -99,6 +102,8 @@ void* dlopen(const char* path, int mode);
  * @see dlerror()
  */
 void* dlsym(void* handle, const char* name);
+
+void* dlvsym(void* handle, const char* name, const char* version);
 
 /**
  * @brief Release a handle previously obtained from dlopen().

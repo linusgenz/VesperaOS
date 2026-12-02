@@ -109,6 +109,18 @@ void rewinddir(DIR* dirp);
  */
 int dirfd(DIR* dirp);
 
+int readdir_r(DIR* __restrict__ dirp, struct dirent* __restrict__ entry,
+              struct dirent** __restrict__ result);
+
+#define dirent64 dirent
+static inline struct dirent* readdir64(DIR* dirp) {
+    return readdir(dirp);
+}
+static inline int readdir64_r(DIR* __restrict__ dirp, struct dirent* __restrict__ entry,
+                              struct dirent** __restrict__ result) {
+    return readdir_r(dirp, entry, result);
+}
+
 #ifdef __cplusplus
 }
 #endif

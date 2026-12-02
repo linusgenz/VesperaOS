@@ -217,6 +217,11 @@ size_t strftime(char* s, size_t max, const char* fmt, const struct tm* tm);
  */
 size_t strftime_unix(char* s, size_t max, const char* fmt, time_t t);
 
+extern long timezone;
+extern int daylight;
+extern char* tzname[2];
+void tzset(void);
+
 #ifdef __cplusplus
 }
 #endif

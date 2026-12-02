@@ -268,6 +268,8 @@ int posix_memalign(void **memptr, size_t alignment, size_t size);
 
 char* realpath(const char* __restrict__ file_name, char* __restrict__ resolved_name);
 
+int getloadavg(double loadavg[], int nelem);
+
 #ifdef __cplusplus
 }
 #endif

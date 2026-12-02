@@ -458,3 +458,14 @@ char* ctime(const time_t* timep) {
     static char buf[26];
     return ctime_r(timep, buf);
 }
+
+long timezone = 0;
+int daylight = 0;
+char* tzname[2] = { "UTC", "UTC" };
+
+void tzset(void) {
+    timezone = 0;
+    daylight = 0;
+    tzname[0] = "UTC";
+    tzname[1] = "UTC";
+}

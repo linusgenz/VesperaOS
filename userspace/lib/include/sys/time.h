@@ -24,6 +24,10 @@
 
 #include <vespera/time.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #ifndef _SUSECONDS_T_DEFINED
 #define _SUSECONDS_T_DEFINED
 typedef long suseconds_t;
@@ -45,8 +49,13 @@ struct itimerval {
 
 int gettimeofday(struct timeval *__restrict tv, void *__restrict tz);
 int settimeofday(const struct timeval *tv, const struct timezone *tz);
+int utimes(const char *filename, const struct timeval times[2]);
 //int getitimer(int which, struct itimerval *curr_value);
 //int setitimer(int which, const struct itimerval *__restrict new_value,
 //              struct itimerval *__restrict old_value);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif //_SYS_TIME_H

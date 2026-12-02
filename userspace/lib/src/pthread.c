@@ -897,3 +897,19 @@ int pthread_sigmask(int how, const sigset_t* set, sigset_t* oset) {
     }
     return 0;
 }
+
+int pthread_kill(pthread_t thread, int sig) {
+    if (!thread) {
+        return ESRCH;
+    }
+    if (sig < 0 || sig >= NSIG) {
+        return EINVAL;
+    }
+    if (sig == 0) {
+        return 0;
+    }
+    if (pthread_equal(thread, pthread_self())) {
+        return (raise(sig) == 0) ? 0 : errno;
+    }
+    return ENOSYS;
+}

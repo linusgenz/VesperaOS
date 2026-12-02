@@ -59,6 +59,19 @@ int open(const char* path, int flags, ...) {
     return fd;
 }
 
+int open64(const char* path, int flags, ...) {
+    mode_t mode = 0;
+
+    if (flags & O_CREAT) {
+        va_list args;
+        va_start(args, flags);
+        mode = (mode_t)va_arg(args, int);
+        va_end(args);
+    }
+
+    return open(path, flags, mode);
+}
+
 int creat(const char* path) {
     return open(path, O_CREAT | O_WRONLY | O_TRUNC);
 }

@@ -83,3 +83,12 @@ int sigprocmask(int how, const sigset_t *set, sigset_t *oset) {
 
     return 0;
 }
+
+int sigsuspend(const sigset_t* mask) {
+    if (!mask) {
+        errno = EFAULT;
+        return -1;
+    }
+    errno = ENOSYS;
+    return -1;
+}

@@ -1236,6 +1236,15 @@ char* realpath(const char* __restrict__ file_name, char* __restrict__ resolved_n
     return result;
 }
 
+int getloadavg(double loadavg[], int nelem) {
+    if (!loadavg || nelem < 0) {
+        errno = EINVAL;
+        return -1;
+    }
+    errno = ENOSYS;
+    return -1;
+}
+
 
 /*
 int posix_memalign(void** memptr, size_t alignment, size_t size) {

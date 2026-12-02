@@ -225,6 +225,7 @@ int pthread_rwlock_trywrlock(pthread_rwlock_t* rwlock);
 int pthread_rwlock_unlock(pthread_rwlock_t* rwlock);
 
 int pthread_sigmask(int how, const sigset_t* set, sigset_t* oset);
+int pthread_kill(pthread_t thread, int sig);
 
 #ifdef __cplusplus
 }

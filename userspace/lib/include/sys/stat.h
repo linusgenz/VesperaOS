@@ -74,6 +74,7 @@ int mkfifo(const char *pathname, mode_t mode);
 int mkfifoat(int dirfd, const char *pathname, mode_t mode);
 
 int chmod(const char *path, mode_t mode);
+int fchmod(int fd, mode_t mode);
 
 int is_directory(const char* path);
 

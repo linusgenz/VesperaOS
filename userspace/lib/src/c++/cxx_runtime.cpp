@@ -87,7 +87,7 @@ namespace std {
     struct nothrow_t {
     };
 
-    const nothrow_t nothrow = {};
+    extern const nothrow_t nothrow = {};
 }
 
 void* operator new(size_t size, const std::nothrow_t&) noexcept {

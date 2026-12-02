@@ -29,6 +29,10 @@
 #include <vespera/spawn.h>
 #include <vespera/wait.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 typedef uint64_t RealmID;  ///< type representing a realm identifier
 typedef uint64_t UnitID;   ///< type representing a unit (thread) identifier
 
@@ -66,5 +70,9 @@ int64_t exit_realm(RealmID realm_id, uint64_t code);
 int wait_realm(RealmID realm_id, int* status, uint32_t flags);
 
 RealmID get_realm_id(void);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif  // VESPERAOS_REALM_H

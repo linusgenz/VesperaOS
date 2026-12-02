@@ -152,6 +152,9 @@ char* strndup(const char* s, size_t n);
 
 char* stpcpy(char* __restrict__ dest, const char* __restrict__ src);
 
+char* strerror(int err);
+int   strerror_r(int errnum, char* buf, size_t buflen);
+
 #ifdef __cplusplus
 }
 #endif

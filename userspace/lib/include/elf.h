@@ -211,6 +211,7 @@ typedef struct
 #define EM_860 7
 
 #define EM_MIPS 8            /* MIPS R3000 (officially, big-endian only) */
+#define EM_MIPS_RS3_LE 10    /* MIPS R3000 little-endian */
 #define EM_MIPS_RS4_BE 10    /* MIPS R4000 big-endian */
 #define EM_PARISC 15         /* HPPA */
 #define EM_SPARC32PLUS 18    /* Sun's "v8plus" */
@@ -232,9 +233,11 @@ typedef struct
 #define EM_OPENRISC 92       /* OpenCores OpenRISC */
 #define EM_HEXAGON 164       /* Qualcomm Hexagon */
 #define EM_RX 173            /* Renesas RX family */
+#define EM_AARCH64 183       /* ARM AARCH64 */
 #define EM_RISCV 243         /* RISC-V */
 #define EM_NANOMIPS 249      /* Wave Computing nanoMIPS */
 #define EM_LOONGARCH 258     /* LoongArch */
+#define EM_ALPHA 0x9026      /* Digital Alpha */
 
 /* Fields in the e_ident array.  The EI_* macros are indices into the
    array.  The macros under each EI_* macro are the values the byte

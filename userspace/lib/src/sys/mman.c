@@ -96,3 +96,11 @@ int msync(void *addr, size_t length, int flags) {
     }
     return 0;
 }
+
+int mincore(void *addr, size_t length, unsigned char *vec) {
+    (void)addr;
+    (void)length;
+    (void)vec;
+    errno = ENOSYS;
+    return -1;
+}

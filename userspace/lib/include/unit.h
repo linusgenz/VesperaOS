@@ -25,6 +25,10 @@
 #include <stdint.h>
 #include <vespera/dev/unit_info.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 typedef uint64_t UnitID;
 typedef uint64_t RealmID;
 
@@ -60,5 +64,9 @@ UnitID get_unit_id(void);
  * @return 0 on success, negative error code on failure.
  */
 int64_t get_unit_info(UnitID unit_id, unit_info_t* info_out);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif //VESPLIB_UNIT_H

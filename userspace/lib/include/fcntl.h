@@ -27,6 +27,7 @@
 #include <stdarg.h>
 #include <stddef.h>
 #include <stdint.h>
+#include <sys/types.h>
 
 #include <vespera/fcntl.h>
 
@@ -64,10 +65,28 @@ extern "C" {
 #define F_GETLK 5  /**< Get record lock. No locking support; returns -1/ENOSYS. */
 #define F_SETLK 6  /**< Set record lock. No locking support; returns -1/ENOSYS. */
 #define F_SETLKW 7 /**< Set record lock (blocking). No locking support; returns -1/ENOSYS. */
+#define F_GETLK64  F_GETLK
+#define F_SETLK64  F_SETLK
+#define F_SETLKW64 F_SETLKW
 
 // FD_CLOEXEC bit for F_GETFD/F_SETFD. Defined for source compatibility;
 // see F_GETFD/F_SETFD notes above.
 #define FD_CLOEXEC 1
+
+// Record lock types for struct flock (F_GETLK / F_SETLK / F_SETLKW).
+#define F_RDLCK 0
+#define F_WRLCK 1
+#define F_UNLCK 2
+
+struct flock {
+    short l_type;
+    short l_whence;
+    off_t l_start;
+    off_t l_len;
+    pid_t l_pid;
+};
+
+#define flock64 flock
 
 // ---------------------------------------------------------------------
 // Functions
@@ -88,6 +107,8 @@ extern "C" {
  * @see close()
  */
 int open(const char* path, int flags, ...);
+
+int open64(const char* path, int flags, ...);
 
 /**
  * @brief Create a new file, equivalent to `open(path, O_CREAT | O_WRONLY | O_TRUNC)`.
