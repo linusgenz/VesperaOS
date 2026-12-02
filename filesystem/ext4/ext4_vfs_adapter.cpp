@@ -112,13 +112,22 @@ static Result<usize> ext4_read(const VfsNode* node, usize offset, usize size, vo
 }
 
 static Result<usize> ext4_write(VfsNode* node, usize offset, usize size, const void* buf, VfsHandleContext* ctx) {
-    if (!node) return Error::Inval;
-    const auto* en = static_cast<const Ext4Node*>(node->internal_data);
-    if (!en) return Error::Inval;
-    if (en->is_dir()) return Error::IsDir;
+    if (!node) {
+        return Error::Inval;
+    }
+    auto* en = static_cast<Ext4Node*>(node->internal_data);
+    if (!en) {
+        return Error::Inval;
+    }
+    if (en->is_dir()) {
+        return Error::IsDir;
+    }
 
     usize written = TRY(en->fs->write_file(en->inode, offset, size, buf));
-    node->size += written;
+    if (offset + written > node->size) {
+        node->size = offset + written;
+        en->file_size = node->size;
+    }
     return Result<usize>::ok(written);
 }
 
