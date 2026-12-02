@@ -162,6 +162,7 @@ var annotated_dup =
     [ "timeval", "structtimeval.html", "structtimeval" ],
     [ "timezone", "structtimezone.html", "structtimezone" ],
     [ "tm", "structtm.html", "structtm" ],
+    [ "tms", "structtms.html", "structtms" ],
     [ "tty_mode_t", "structtty__mode__t.html", "structtty__mode__t" ],
     [ "tty_size_t", "structtty__size__t.html", "structtty__size__t" ],
     [ "ucontext_t", "structucontext__t.html", "structucontext__t" ],

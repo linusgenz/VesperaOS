@@ -37,6 +37,7 @@ var unistd_8h =
     [ "close", "unistd_8h.html#aafbcde67669a1b96577e735ddebd8634", null ],
     [ "dup", "unistd_8h.html#a4c16b3e0f35d0e104aa87db705451f2f", null ],
     [ "dup2", "unistd_8h.html#a324659434edc336235d789274e95fb5c", null ],
+    [ "fchdir", "unistd_8h.html#a1458f6f34fdef22870172278889af435", null ],
     [ "fsync", "unistd_8h.html#a9ba34c4ff72e21db486eedf77c2a18d0", null ],
     [ "ftruncate", "unistd_8h.html#a0fb7c60877eacbfbd66eff04533ab0fe", null ],
     [ "ftruncate64", "unistd_8h.html#a3aeeead43e5dc8442c8ef79b96d7b8ae", null ],

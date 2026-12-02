@@ -23,6 +23,7 @@ var sysstd_8h =
     [ "sys_eventfd2", "sysstd_8h.html#a5d540350ab248bcf50ae611a45e3a7ad", null ],
     [ "sys_exit", "sysstd_8h.html#a974b07ccc1d324a15ba8805c156a6695", null ],
     [ "sys_exit_group", "sysstd_8h.html#a3574d197808ef27a30e3291ca6643883", null ],
+    [ "sys_fchdir", "sysstd_8h.html#a7d79bb3c9586a70af5d8373b802ea3ba", null ],
     [ "sys_fchmod", "sysstd_8h.html#a36d226622ee83cc412af7f32d383895e", null ],
     [ "sys_fchown", "sysstd_8h.html#a3f72621d7be1ff4745f12e6f83c8142a", null ],
     [ "sys_fstat", "sysstd_8h.html#a4399e96a4513ad43de16a1172eae532e", null ],

@@ -79,10 +79,10 @@ var NAVTREEINDEX =
 "structfb__blit.html#a5f5bd464aa7e0724567de80ca9b36c59",
 "structlucifer__query__pci__info.html#ada4ffcb7fed405baa00000cc8e0f730c",
 "structsmart__nvme.html#a80fc76105182b1e1a8833ebf8060ec81",
-"structvbus__header.html#a666068928a5945825e6bba60bad68e85",
-"ucontext_8h_source.html",
-"userspace_2lib_2include_2signal_8h.html#a19103eb697d9a373dba3b285da607263",
-"wctype_8h.html#a1a490ebcefe66754efdd3e5e6d53c5ae"
+"structvbus__header.html#a03e272002902524e9126dcd3a8f51328",
+"tmp_8h.html#afe2883fc8ff49fa8badc18c9bdf1b5eb",
+"userspace_2lib_2include_2signal_8h.html#a03612fcda4ab9671dfa7051e7b666fb6",
+"wchar_8h.html#ad5846ee5b58ebbd334a8a9cf82db2318"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronization';

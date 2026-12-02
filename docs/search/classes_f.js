@@ -7,6 +7,7 @@ var searchData=
   ['timeval_4',['timeval',['../structtimeval.html',1,'']]],
   ['timezone_5',['timezone',['../structtimezone.html',1,'']]],
   ['tm_6',['tm',['../structtm.html',1,'']]],
-  ['tty_5fmode_5ft_7',['tty_mode_t',['../structtty__mode__t.html',1,'']]],
-  ['tty_5fsize_5ft_8',['tty_size_t',['../structtty__size__t.html',1,'']]]
+  ['tms_7',['tms',['../structtms.html',1,'']]],
+  ['tty_5fmode_5ft_8',['tty_mode_t',['../structtty__mode__t.html',1,'']]],
+  ['tty_5fsize_5ft_9',['tty_size_t',['../structtty__size__t.html',1,'']]]
 ];

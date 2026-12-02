@@ -153,6 +153,7 @@ var hierarchy =
     [ "timeval", "structtimeval.html", null ],
     [ "timezone", "structtimezone.html", null ],
     [ "tm", "structtm.html", null ],
+    [ "tms", "structtms.html", null ],
     [ "tty_mode_t", "structtty__mode__t.html", null ],
     [ "tty_size_t", "structtty__size__t.html", null ],
     [ "ucontext_t", "structucontext__t.html", null ],

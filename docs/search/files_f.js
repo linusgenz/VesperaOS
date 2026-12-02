@@ -21,8 +21,9 @@ var searchData=
   ['stella_2eh_18',['stella.h',['../stella_8h.html',1,'']]],
   ['string_2eh_19',['string.h',['../string_8h.html',1,'']]],
   ['strings_2eh_20',['strings.h',['../strings_8h.html',1,'']]],
-  ['sysinfo_2eh_21',['sysinfo.h',['../include_2uapi_2vespera_2sysinfo_8h.html',1,'(Global Namespace)'],['../userspace_2lib_2include_2sys_2sysinfo_8h.html',1,'(Global Namespace)']]],
-  ['syslog_2eh_22',['syslog.h',['../sys_2syslog_8h.html',1,'(Global Namespace)'],['../syslog_8h.html',1,'(Global Namespace)']]],
-  ['sysmacros_2eh_23',['sysmacros.h',['../sysmacros_8h.html',1,'']]],
-  ['sysstd_2eh_24',['sysstd.h',['../sysstd_8h.html',1,'']]]
+  ['syscall_2eh_21',['syscall.h',['../syscall_8h.html',1,'']]],
+  ['sysinfo_2eh_22',['sysinfo.h',['../include_2uapi_2vespera_2sysinfo_8h.html',1,'(Global Namespace)'],['../userspace_2lib_2include_2sys_2sysinfo_8h.html',1,'(Global Namespace)']]],
+  ['syslog_2eh_23',['syslog.h',['../sys_2syslog_8h.html',1,'(Global Namespace)'],['../syslog_8h.html',1,'(Global Namespace)']]],
+  ['sysmacros_2eh_24',['sysmacros.h',['../sysmacros_8h.html',1,'']]],
+  ['sysstd_2eh_25',['sysstd.h',['../sysstd_8h.html',1,'']]]
 ];
