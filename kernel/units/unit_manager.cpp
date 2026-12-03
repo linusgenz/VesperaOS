@@ -230,7 +230,7 @@ bool UnitManager::setup_stacks(Unit* u, Realm* realm, const UnitConfig* cfg) {
 
         UserStackAllocator::StackSlot slot{};
         {
-            SpinlockGuard guard(realm->address_space->vm_lock());
+            SpinlockGuardIrq guard(realm->address_space->vm_lock());
             if (!realm->address_space->stack_alloc().alloc(slot)) {
                 Log::warning("UnitManager: no user stack slots in realm %u", u->rid);
                 return false;
@@ -238,7 +238,7 @@ bool UnitManager::setup_stacks(Unit* u, Realm* realm, const UnitConfig* cfg) {
         }
 
         if (user_stack_size == 0 || user_stack_size > slot.stack_size) {
-            SpinlockGuard guard(realm->address_space->vm_lock());
+            SpinlockGuardIrq guard(realm->address_space->vm_lock());
             realm->address_space->stack_alloc().free(slot.index);
             return false;
         }
@@ -253,7 +253,7 @@ bool UnitManager::setup_stacks(Unit* u, Realm* realm, const UnitConfig* cfg) {
             0
         );
         if (map_res < 0) {
-            SpinlockGuard guard(realm->address_space->vm_lock());
+            SpinlockGuardIrq guard(realm->address_space->vm_lock());
             realm->address_space->stack_alloc().free(slot.index);
             return false;
         }
@@ -272,7 +272,7 @@ bool UnitManager::setup_stacks(Unit* u, Realm* realm, const UnitConfig* cfg) {
         if (u->is_user) {
             (void)kernel::vm::munmap(u, virt_raw(u->context.user_stack_virt_base), u->context.user_stack_size);
             {
-                SpinlockGuard guard(realm->address_space->vm_lock());
+                SpinlockGuardIrq guard(realm->address_space->vm_lock());
                 realm->address_space->stack_alloc().free(u->user_stack_slot);
             }
             u->context.user_stack_virt_base = {};
@@ -671,7 +671,7 @@ void UnitManager::release_resources(Unit* u) {
         if (r && r->address_space) {
             (void)kernel::vm::munmap(u, virt_raw(u->context.user_stack_virt_base), u->context.user_stack_size);
             {
-                SpinlockGuard guard(r->address_space->vm_lock());
+                SpinlockGuardIrq guard(r->address_space->vm_lock());
                 r->address_space->stack_alloc().free(u->user_stack_slot);
             }
         }

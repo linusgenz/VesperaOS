@@ -51,34 +51,15 @@ void page_fault_handler(TrapFrame* frame) {
         return;
     }
 
-      /*if (frame->cs & 0x3) {
-          Unit* u = kernel::scheduling::get_current_unit();
-          Realm* realm = RealmManager::get(u->rid);
+    if (frame->cs & 0x3) {
+        const i32 si_code = (frame->error_code & 0x1ULL) ? SEGV_ACCERR : SEGV_MAPERR;
+        if (kernel::scheduling::on_user_fault(
+                frame, Signal::SIGSEGV, "segmentation fault",
+                reinterpret_cast<void*>(fault_addr), si_code)) {
+            return;
+        }
+    }
 
-          const u64 stack_top    = virt_raw(u->context.user_stack_top);
-          const u64 stack_bottom = stack_top - u->context.user_stack_size;
-
-          const char* reason;
-          if (fault_addr >= stack_bottom - PAGE_SIZE && fault_addr < stack_bottom) {
-              reason = "stack overflow (guard page)";
-          } else if (fault_addr < stack_bottom) {
-              reason = "stack overflow (below stack)";
-          } else if (fault_addr >= stack_top) {
-              reason = "invalid stack access (above stack)";
-          } else {
-              reason = "segmentation fault";
-          }
-
-          if (realm) {
-              Log::print_ln("[%llu]  %s (core dumped)  %s",
-                  static_cast<u64>(realm->id), reason, realm->name);
-          }
-
-          signal_send(u, Signal::SIGSEGV);
-          signal_dispatch(u, frame);
-          __builtin_unreachable();
-      }
-*/
     // Kernel-seitiger Page Fault
     FaultContext ctx = make_fault_context(frame);
     kernel::debug::log_page_fault_detail(fault_addr, ctx.error_code, frame);
@@ -86,20 +67,23 @@ void page_fault_handler(TrapFrame* frame) {
 }
 
 void gp_fault_handler(TrapFrame* frame) {
-    /*if (kernel::scheduling::on_user_fault(frame, Signal::SIGSEGV, "segmentation fault")) {
-        __builtin_unreachable();
-    }*/
+    if (kernel::scheduling::on_user_fault(frame, Signal::SIGSEGV, "segmentation fault", nullptr, SEGV_ACCERR)) {
+        return;
+    }
 
     const FaultContext ctx = make_fault_context(frame);
     kernel::debug::log_fault(FaultType::GeneralProtection, frame, "General protection fault detected");
 
-    if (frame->error_code & 0x1) Log::error("  External event caused fault");
-    if (frame->error_code & 0x2)
+    if (frame->error_code & 0x1) {
+        Log::error("  External event caused fault");
+    }
+    if (frame->error_code & 0x2) {
         Log::error("  IDT referenced");
-    else if (frame->error_code & 0x4)
+    } else if (frame->error_code & 0x4) {
         Log::error("  LDT referenced");
-    else
+    } else {
         Log::error("  GDT referenced");
+    }
 
     const u16 selector = (frame->error_code >> 3) & 0x1FFF;
     Log::error("  Selector: 0x%x", selector);
@@ -108,9 +92,11 @@ void gp_fault_handler(TrapFrame* frame) {
 }
 
 extern "C" void invalid_opcode_handler(TrapFrame* frame) {
-   /* if (kernel::scheduling::on_user_fault(frame, Signal::SIGILL, "illegal instruction")) {
-        __builtin_unreachable();
-    }*/
+    if (kernel::scheduling::on_user_fault(
+            frame, Signal::SIGILL, "illegal instruction",
+            reinterpret_cast<void*>(frame->rip), ILL_ILLOPC)) {
+        return;
+    }
 
     const FaultContext ctx = make_fault_context(frame);
     kernel::debug::log_invalid_opcode_bytes(frame->rip, frame);
@@ -118,8 +104,8 @@ extern "C" void invalid_opcode_handler(TrapFrame* frame) {
 }
 
 void stack_fault_handler(TrapFrame* frame) {
-    if (kernel::scheduling::on_user_fault(frame, Signal::SIGSEGV, "stack fault")) {
-        __builtin_unreachable();
+    if (kernel::scheduling::on_user_fault(frame, Signal::SIGSEGV, "stack fault", nullptr, SEGV_ACCERR)) {
+        return;
     }
 
     const FaultContext ctx = make_fault_context(frame);
@@ -130,26 +116,29 @@ void stack_fault_handler(TrapFrame* frame) {
 }
 
 void segment_not_present_handler(TrapFrame* frame) {
-    if (kernel::scheduling::on_user_fault(frame, Signal::SIGBUS, "bus error")) {
-        __builtin_unreachable();
+    if (kernel::scheduling::on_user_fault(frame, Signal::SIGBUS, "bus error", nullptr, BUS_ADRERR)) {
+        return;
     }
 
     const FaultContext ctx = make_fault_context(frame);
     kernel::debug::log_fault(FaultType::SegmentNotPresent, frame, "Segment not present");
     const u16 selector = (frame->error_code >> 3) & 0x1FFF;
     Log::error("  Missing segment selector: 0x%x", selector);
-    if (frame->error_code & 0x2)
+    if (frame->error_code & 0x2) {
         Log::error("  IDT referenced");
-    else if (frame->error_code & 0x4)
+    } else if (frame->error_code & 0x4) {
         Log::error("  LDT referenced");
-    else
+    } else {
         Log::error("  GDT referenced");
+    }
     kernel::SystemManager::system_panic("Segment not present", -KESEGNOTPRES);
 }
 
 void divide_error_handler(TrapFrame* frame) {
-    if (kernel::scheduling::on_user_fault(frame, Signal::SIGFPE, "floating point exception")) {
-        __builtin_unreachable();
+    if (kernel::scheduling::on_user_fault(
+            frame, Signal::SIGFPE, "floating point exception",
+            reinterpret_cast<void*>(frame->rip), FPE_INTDIV)) {
+        return;
     }
 
     const FaultContext ctx = make_fault_context(frame);

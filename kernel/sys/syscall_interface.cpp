@@ -140,6 +140,7 @@ void install_syscalls() {
     syscall_table[SYSCALL_SIGNALFD4] = syscalls::internal::sys_signalfd4;
     syscall_table[SYSCALL_UNIT_INFO] = syscalls::internal::sys_unit_info;
     syscall_table[SYSCALL_FCHDIR] = syscalls::internal::sys_fchdir;
+    syscall_table[SYSCALL_SYSINFO] = syscalls::internal::sys_sysinfo;
 }
 
 extern "C" i64 syscall_handler(u64 num, u64 arg0, u64 arg1, u64 arg2, u64 arg3, u64 arg4, u64 arg5) {

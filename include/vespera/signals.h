@@ -52,15 +52,81 @@ enum class Signal : u32 {
 };
 
 struct SignalFrame {
-    u64 rax, rbx, rcx, rdx;
-    u64 rbp, rsi, rdi;
-    u64 r8, r9, r10, r11, r12, r13, r14, r15;
-    u64 rip;
-    u64 rsp;
-    u64 rflags;
+    u64 ucontext_addr;
+    u64 fpu_addr;
+    u32 fpu_size;
     i32 signum;
-    u32 was_deferred;
+    u64 saved_sigmask;
+    u64 prev_frame_addr;
 };
+
+struct UserStackT {
+    void* ss_sp;
+    int   ss_flags;
+    usize ss_size;
+};
+
+static constexpr usize USER_NGREG = 23;
+
+enum UserGregIndex : usize {
+    UREG_R8 = 0,
+    UREG_R9,
+    UREG_R10,
+    UREG_R11,
+    UREG_R12,
+    UREG_R13,
+    UREG_R14,
+    UREG_R15,
+    UREG_RDI,
+    UREG_RSI,
+    UREG_RBP,
+    UREG_RBX,
+    UREG_RDX,
+    UREG_RAX,
+    UREG_RCX,
+    UREG_RSP,
+    UREG_RIP,
+    UREG_EFL,
+    UREG_CSGSFS,
+    UREG_ERR,
+    UREG_TRAPNO,
+    UREG_OLDMASK,
+    UREG_CR2
+};
+
+struct UserMcontext {
+    i64   gregs[USER_NGREG];
+    void* fpregs;
+    u64   __reserved1[8];
+};
+
+struct UserUcontext {
+    u64           uc_flags;
+    UserUcontext* uc_link;
+    UserStackT    uc_stack;
+    UserMcontext  uc_mcontext;
+    sigset_t      uc_sigmask;
+};
+
+static_assert(sizeof(UserStackT) == 24);
+static_assert(sizeof(UserMcontext) == 256);
+static_assert(sizeof(UserUcontext) == 304);
+
+#ifndef SEGV_MAPERR
+#define SEGV_MAPERR 1
+#endif
+#ifndef SEGV_ACCERR
+#define SEGV_ACCERR 2
+#endif
+#ifndef FPE_INTDIV
+#define FPE_INTDIV 1
+#endif
+#ifndef ILL_ILLOPC
+#define ILL_ILLOPC 1
+#endif
+#ifndef BUS_ADRERR
+#define BUS_ADRERR 2
+#endif
 
 struct SignalAction {
     enum class Disposition : u8 { Default, Ignore, Handler } disposition;
@@ -76,30 +142,28 @@ bool is_valid_signal(i32 signum);
 void signal_send_realm(Realm* r, Signal sig);
 void signal_send_unit(Unit* u, Signal sig);
 void signal_dispatch(Unit* u, TrapFrame* trap);
+bool signal_deliver_sync(Unit* u, Signal sig, TrapFrame* trap, void* fault_addr, i32 si_code);
 void signal_default(Unit* unit, Signal sig);
 
 i64 signal_update_mask(Unit* u, int how, const u64* new_set, u64* old_set);
 
 /**
- * @brief Installs a signal action for the given unit.
+ * @brief Installs or queries a signal action for the unit's realm (process-wide).
  *
- * Validates @p signum, rejects SIGKILL, and updates the unit's
- * signal_actions table and signal mask from @p act.
+ * Validates @p signum, rejects SIGKILL, optionally returns the previous action
+ * in @p oldact, and updates the realm's signal_actions table from @p act.
  *
  * @return 0 on success, negative errno on failure.
  */
-[[nodiscard]] i64 signal_set_action(Unit* u, i32 signum, const sigaction* act);
+[[nodiscard]] i64 signal_set_action(Unit* u, i32 signum, const sigaction* act, sigaction* oldact = nullptr);
 
 /**
- * @brief Restores the pre-signal register state after a handler returns.
+ * @brief Restores the pre-signal register state (including handler modifications
+ *        to ucontext_t and FPU/SSE state) after a handler returns via sigreturn.
  *
- * Reads the @ref SignalFrame pushed by @ref signal_setup_userframe from
- * the unit's user stack and overwrites the current trap frame with it.
- *
- * @return -EINTR always — the restored context resumes via iretq, the
- *         syscall return value is discarded.
+ * @return 0 on success (restored context resumes via iretq).
  * @return -EINVAL if the unit has no current trap frame.
- * @return -EFAULT if the frame address is outside the unit's stack.
+ * @return -EFAULT if the frame address is invalid.
  */
 [[nodiscard]] i64 signal_restore_frame(Unit* u);
 

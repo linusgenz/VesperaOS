@@ -117,6 +117,8 @@ struct stat {
     uint32_t  v_crtime;     ///< Creation time (Unix seconds)
 };
 
+// TODO fix this, unify stat struct, then fix sys/stat.c and make ...64 functions alias of base version
+
 struct stat64 {
     dev_t     st_dev;
     ino_t     st_ino;

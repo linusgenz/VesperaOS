@@ -189,24 +189,34 @@ namespace kernel::scheduling {
         cpu_scheduler::tick_cpu(cpu_id, frame);
     }
 
-    bool on_user_fault(TrapFrame* frame, Signal sig, const char* fault_name) {
+    bool on_user_fault(TrapFrame* frame, Signal sig, const char* fault_name, void* fault_addr, i32 si_code) {
         if (!(frame->cs & 0x3)) {
             return false;
         }
 
         Unit* u = get_current_unit();
-
-        if (Realm* realm = u->parent) {
-            Log::print_ln("[%llu]  %s (core dumped)  %s", static_cast<u64>(realm->id), fault_name, realm->name);
+        if (!u) {
+            return false;
         }
 
-        signal_send_unit(u, sig);
-        signal_dispatch(u, frame);
+        if (signal_deliver_sync(u, sig, frame, fault_addr, si_code)) {
+            return true;
+        }
+
+        if (Realm* realm = u->parent) {
+            Log::print_ln("[%llu]  %s (core dumped)  %s (rip=0x%llx addr=0x%llx err=0x%llx)",
+                static_cast<u64>(realm->id), fault_name, realm->name,
+                frame->rip, reinterpret_cast<u64>(fault_addr), frame->error_code);
+        }
+
+        signal_default(u, sig);
         return true;
     }
 
     void on_timer_tick(TrapFrame* frame) {
-        if (!(frame->cs & 0x3)) return;
+        if (!(frame->cs & 0x3)) {
+            return;
+        }
 
         Unit* u = get_current_unit();
         if (u && u->is_user && u->state == UnitState::Running) {
@@ -216,10 +226,19 @@ namespace kernel::scheduling {
 
     void on_syscall_exit(u64 ret) {
         Unit* u = get_current_unit();
-        if (!u || !u->is_user) return;
+        if (!u || !u->is_user) {
+            return;
+        }
 
         TrapFrame* trap = &u->context.current_trap_frame;
-        trap->rax = ret;
+        if (u->context.use_iret_return == 0) {
+            trap->rax = ret;
+        }
         signal_dispatch(u, trap);
+
+        if (u->context.restore_fpu_on_exit != 0) {
+            u->context.restore_fpu_on_exit = 0;
+            fpu_restore(&u->context.fpu_ctx);
+        }
     }
 } // namespace kernel::scheduling

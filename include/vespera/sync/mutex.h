@@ -35,7 +35,7 @@ namespace kernel {
         [[nodiscard]] bool is_locked() const;
     };
 
-    struct [[jetbrains::guard]] MutexGuard {
+    struct GUARD_ATTRIBUTE MutexGuard {
         Mutex &mtx;
 
         explicit MutexGuard(Mutex &m)

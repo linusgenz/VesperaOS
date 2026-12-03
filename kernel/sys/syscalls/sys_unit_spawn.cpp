@@ -51,9 +51,12 @@ namespace syscalls::internal {
         Realm* realm = RealmManager::get(target_rid);
         if (!realm) return -ECHILD;
 
+        const u32 num_cpus = kernel::scheduling::get_num_cpus();
+        const u8 target_cpu = (num_cpus > 5) ? 5 : static_cast<u8>((num_cpus > 1) ? (num_cpus - 1) : 0);
+
         const UnitConfig ucfg = {
             .name = "unit",  // generic name, maybe expose later
-            .cpu_id = 5,
+            .cpu_id = target_cpu,
             .priority = caller->priority,
             .stack_size = DEFAULT_UNIT_KERNEL_STACK_SIZE,
             .initial_handles = nullptr,

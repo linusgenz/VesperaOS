@@ -25,12 +25,13 @@
 
 namespace syscalls::internal {
 
-    i64 sys_sigaction(u64 arg0, u64 arg1, u64, u64, u64, u64) {
+    i64 sys_sigaction(u64 arg0, u64 arg1, u64 arg2, u64, u64, u64) {
         Unit* u = kernel::scheduling::get_current_unit();
         return signal_set_action(
             u,
             static_cast<i32>(arg0),
-            reinterpret_cast<const sigaction*>(arg1)
+            reinterpret_cast<const sigaction*>(arg1),
+            reinterpret_cast<sigaction*>(arg2)
         );
     }
 

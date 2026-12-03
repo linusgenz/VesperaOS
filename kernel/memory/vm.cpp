@@ -67,7 +67,39 @@ namespace kernel::vm {
             return u->parent->address_space;
         }
 
-        i64 munmap_locked(kernel::realm::AddressSpace* as, const uptr base, const uptr end) {
+        struct DroppedBackings {
+            static constexpr usize MAX_DROPPED = 32;
+            VmBackingObject* items[MAX_DROPPED]{};
+            usize count{0};
+
+            void push(VmBackingObject* obj) {
+                if (!obj) {
+                    return;
+                }
+                if (count < MAX_DROPPED) {
+                    items[count++] = obj;
+                }
+            }
+
+            void release_all() {
+                for (usize i = 0; i < count; ++i) {
+                    items[i]->remove_mapping();
+                    items[i] = nullptr;
+                }
+                count = 0;
+            }
+        };
+
+        constexpr usize MUNMAP_CHUNK_PAGES = 32;
+        constexpr usize MUNMAP_CHUNK_BYTES = MUNMAP_CHUNK_PAGES * PAGE_SIZE;
+
+        i64 munmap_locked(
+            kernel::realm::AddressSpace* as,
+            const uptr base,
+            const uptr end,
+            TlbShootdownBatch& batch,
+            DroppedBackings& dropped
+        ) {
             PageTableManager* ptm = as->page_table();
 
             kernel::units::VmArea* split_tail = nullptr;
@@ -78,13 +110,13 @@ namespace kernel::vm {
                 const uptr vma_end = vma->start + vma->length;
                 if (vma->start < base && vma_end > end) {
                     split_tail = new kernel::units::VmArea{};
-                    if (!split_tail) return -ENOMEM;
+                    if (!split_tail) {
+                        return -ENOMEM;
+                    }
                     vma_to_split = vma;
                     break;
                 }
             }
-
-            TlbShootdownBatch batch(as->pml4_phys());
 
             kernel::units::VmArea* vma = as->vma_list().head();
             while (vma) {
@@ -110,10 +142,7 @@ namespace kernel::vm {
 
                 if (vma->start >= base && vma_end <= end) {
                     if (!(vma->flags & MAP_ANONYMOUS) && vma->backing_obj) {
-                        // Ensure remote TLBs drop references before the backing
-                        // object's refcount can reach zero and free its frames.
-                        batch.flush();
-                        vma->backing_obj->remove_mapping();
+                        dropped.push(vma->backing_obj);
                     }
                     as->vma_list().remove(vma->start, vma->length);
                 } else if (vma == vma_to_split) {
@@ -143,7 +172,6 @@ namespace kernel::vm {
                 vma = next_vma;
             }
 
-            batch.flush();
             return 0;
         }
     } // namespace
@@ -221,255 +249,338 @@ namespace kernel::vm {
             return -ENOMEM;
         }
 
-        SpinlockGuard guard(as->vm_lock());
+        if ((flags & MAP_FIXED) && length > MUNMAP_CHUNK_BYTES) {
+            if (const i64 err = munmap(u, addr, length - MUNMAP_CHUNK_BYTES); err < 0) {
+                delete area;
+                if (backing_obj) {
+                    backing_obj->remove_mapping();
+                }
+                return err;
+            }
+        }
 
+        TlbShootdownBatch batch(as->pml4_phys());
+        DroppedBackings dropped{};
         uptr base = 0;
-        if (addr != 0) {
-            if (flags & MAP_FIXED) {
-                base = addr;
-                if (const i64 err = munmap_locked(as, base, base + length); err < 0) {
-                    delete area;
-                    if (backing_obj) backing_obj->remove_mapping();
-                    return err;
+
+        {
+            SpinlockGuardIrq guard(as->vm_lock());
+
+            if (addr != 0) {
+                if (flags & MAP_FIXED) {
+                    base = addr;
+                    const uptr tail_start = (length > MUNMAP_CHUNK_BYTES) ? (base + length - MUNMAP_CHUNK_BYTES) : base;
+                    if (const i64 err = munmap_locked(as, tail_start, base + length, batch, dropped); err < 0) {
+                        delete area;
+                        if (backing_obj) {
+                            backing_obj->remove_mapping();
+                        }
+                        return err;
+                    }
+                } else {
+                    bool addr_free = true;
+                    for (const kernel::units::VmArea* v = as->vma_list().head(); v; v = v->next) {
+                        const uptr v_end = (v->start + v->length + PAGE_SIZE - 1) & ~(PAGE_SIZE - 1);
+                        if (v_end > addr && v->start < addr + length) {
+                            addr_free = false;
+                            break;
+                        }
+                    }
+                    base = addr_free ? addr : find_free_range(as, length);
                 }
             } else {
-                bool addr_free = true;
-                for (const kernel::units::VmArea* v = as->vma_list().head(); v; v = v->next) {
-                    const uptr v_end = (v->start + v->length + PAGE_SIZE - 1) & ~(PAGE_SIZE - 1);
-                    if (v_end > addr && v->start < addr + length) {
-                        addr_free = false;
-                        break;
-                    }
-                }
-                base = addr_free ? addr : find_free_range(as, length);
+                base = find_free_range(as, length);
             }
-        } else {
-            base = find_free_range(as, length);
-        }
 
-        if (base == 0) {
-            if (backing_obj) backing_obj->remove_mapping();
-            return -ENOMEM;
-        }
-
-        const bool eager = (backing_obj && (hdl_type == HANDLE_TYPE_DEVICE || hdl_type == HANDLE_TYPE_DMABUF));
-
-        if (eager) {
-            const CacheMode cache_mode = backing_obj->get_cache_mode();
-            const usize page_offset = (hdl_type == HANDLE_TYPE_DEVICE) ? 0 : offset;
-
-            for (usize i = 0; i < npages; i++) {
-                const phys_addr_t phys = backing_obj->get_page(page_offset + i * PAGE_SIZE);
-                if (phys_null(phys)) {
-                    if (i > 0) {
-                        ptm->unmap_range(virt_from_raw(base), i * PAGE_SIZE);
-                    }
+            if (base == 0) {
+                delete area;
+                if (backing_obj) {
                     backing_obj->remove_mapping();
-                    return -ENOMEM;
                 }
-                u64 pt_flags = (1ULL << UserSuper);
-                if (prot & PROT_WRITE) pt_flags |= (1ULL << ReadWrite);
-                ptm->map_memory(virt_from_raw(base + i * PAGE_SIZE), phys, pt_flags, cache_mode, prot != PROT_NONE);
+                return -ENOMEM;
             }
+
+            const bool eager = (backing_obj && (hdl_type == HANDLE_TYPE_DEVICE || hdl_type == HANDLE_TYPE_DMABUF));
+
+            if (eager) {
+                const CacheMode cache_mode = backing_obj->get_cache_mode();
+                const usize page_offset = (hdl_type == HANDLE_TYPE_DEVICE) ? 0 : offset;
+
+                for (usize i = 0; i < npages; i++) {
+                    const phys_addr_t phys = backing_obj->get_page(page_offset + i * PAGE_SIZE);
+                    if (phys_null(phys)) {
+                        for (usize j = 0; j < i; j++) {
+                            (void)ptm->unmap_memory_batched(virt_from_raw(base + j * PAGE_SIZE), batch);
+                        }
+                        delete area;
+                        backing_obj->remove_mapping();
+                        return -ENOMEM;
+                    }
+                    u64 pt_flags = (1ULL << UserSuper);
+                    if (prot & PROT_WRITE) {
+                        pt_flags |= (1ULL << ReadWrite);
+                    }
+                    ptm->map_memory(
+                        virt_from_raw(base + i * PAGE_SIZE), phys, pt_flags, cache_mode, prot != PROT_NONE, &batch
+                    );
+                }
+            }
+
+            area->start = base;
+            area->length = length;
+            area->prot = prot;
+            area->flags = flags;
+            area->file_off = offset;
+            area->handle = handle;
+            area->backing_obj = backing_obj;
+            as->vma_list().add(area);
         }
 
-        area->start = base;
-        area->length = length;
-        area->prot = prot;
-        area->flags = flags;
-        area->file_off = offset;
-        area->handle = handle;
-        area->backing_obj = backing_obj;
-        as->vma_list().add(area);
-
+        batch.flush();
+        dropped.release_all();
         return static_cast<i64>(base);
     }
 
     i64 brk(Unit* u, const uptr addr) {
-        if (!u || !u->is_user) return -EACCES;
-
-        auto* as = as_for(u);
-        SpinlockGuard guard(as->vm_lock());
-
-        if (as->heap_start() == 0) return -EINVAL;
-        if (addr == 0) return static_cast<i64>(as->heap_end());
-        if (addr < as->heap_start()) return static_cast<i64>(as->heap_end());
-        if (addr > USER_HEAP_MAX) return -ENOMEM;
-
-        PageTableManager* ptm = as->page_table();
-
-        if (addr > as->heap_end()) {
-            const uptr aligned_end = (addr + PAGE_SIZE - 1) & ~(PAGE_SIZE - 1);
-            const uptr heap_base = as->heap_start();
-
-            kernel::units::VmArea* heap_vma = nullptr;
-            for (auto* v = as->vma_list().head(); v; v = v->next) {
-                if (v->start == heap_base) {
-                    heap_vma = v;
-                    break;
-                }
-            }
-
-            if (heap_vma) {
-                heap_vma->length = aligned_end - heap_base;
-            } else {
-                auto* new_vma = new kernel::units::VmArea{};
-                if (!new_vma) return -ENOMEM;
-                new_vma->start = heap_base;
-                new_vma->length = aligned_end - heap_base;
-                new_vma->prot = PROT_READ | PROT_WRITE;
-                new_vma->flags = MAP_ANONYMOUS | MAP_PRIVATE;
-                new_vma->file_off = 0;
-                new_vma->handle = 0;
-                new_vma->backing_obj = nullptr;
-                as->vma_list().add(new_vma);
-            }
-        } else {
-            const uptr start = (addr + 0xFFF) & ~0xFFFULL;
-            const uptr end = (as->heap_end() + 0xFFF) & ~0xFFFULL;
-
-            TlbShootdownBatch batch(as->pml4_phys());
-            for (uptr a = start; a < end; a += PAGE_SIZE) {
-                const virt_addr_t vaddr = virt_from_raw(a);
-                if (const phys_addr_t phys = ptm->unmap_memory_batched(vaddr, batch); !phys_null(phys)) {
-                    batch.defer_free(phys);
-                }
-            }
-            batch.flush();
-
-            if (kernel::units::VmArea* vma = as->vma_list().find(addr, 0)) {
-                vma->length = addr - vma->start;
-                if (vma->length == 0) as->vma_list().remove(vma->start, 0);
-            }
+        if (!u || !u->is_user) {
+            return -EACCES;
         }
 
-        as->set_heap_end(addr);
+        auto* as = as_for(u);
+        TlbShootdownBatch batch(as->pml4_phys());
+
+        {
+            SpinlockGuardIrq guard(as->vm_lock());
+
+            if (as->heap_start() == 0) {
+                return -EINVAL;
+            }
+            if (addr == 0) {
+                return static_cast<i64>(as->heap_end());
+            }
+            if (addr < as->heap_start()) {
+                return static_cast<i64>(as->heap_end());
+            }
+            if (addr > USER_HEAP_MAX) {
+                return -ENOMEM;
+            }
+
+            PageTableManager* ptm = as->page_table();
+
+            if (addr > as->heap_end()) {
+                const uptr aligned_end = (addr + PAGE_SIZE - 1) & ~(PAGE_SIZE - 1);
+                const uptr heap_base = as->heap_start();
+
+                kernel::units::VmArea* heap_vma = nullptr;
+                for (auto* v = as->vma_list().head(); v; v = v->next) {
+                    if (v->start == heap_base) {
+                        heap_vma = v;
+                        break;
+                    }
+                }
+
+                if (heap_vma) {
+                    heap_vma->length = aligned_end - heap_base;
+                } else {
+                    auto* new_vma = new kernel::units::VmArea{};
+                    if (!new_vma) {
+                        return -ENOMEM;
+                    }
+                    new_vma->start = heap_base;
+                    new_vma->length = aligned_end - heap_base;
+                    new_vma->prot = PROT_READ | PROT_WRITE;
+                    new_vma->flags = MAP_ANONYMOUS | MAP_PRIVATE;
+                    new_vma->file_off = 0;
+                    new_vma->handle = 0;
+                    new_vma->backing_obj = nullptr;
+                    as->vma_list().add(new_vma);
+                }
+            } else {
+                const uptr start = (addr + 0xFFF) & ~0xFFFULL;
+                const uptr end = (as->heap_end() + 0xFFF) & ~0xFFFULL;
+
+                for (uptr a = start; a < end; a += PAGE_SIZE) {
+                    const virt_addr_t vaddr = virt_from_raw(a);
+                    if (const phys_addr_t phys = ptm->unmap_memory_batched(vaddr, batch); !phys_null(phys)) {
+                        batch.defer_free(phys);
+                    }
+                }
+
+                if (kernel::units::VmArea* vma = as->vma_list().find(addr, 0)) {
+                    vma->length = addr - vma->start;
+                    if (vma->length == 0) {
+                        as->vma_list().remove(vma->start, 0);
+                    }
+                }
+            }
+
+            as->set_heap_end(addr);
+        }
+
+        batch.flush();
         return static_cast<i64>(addr);
     }
 
     i64 munmap(Unit* u, const uptr addr, usize length) {
-        if (!u || !u->is_user) return -EACCES;
-        if (length == 0) return -EINVAL;
+        if (!u || !u->is_user) {
+            return -EACCES;
+        }
+        if (length == 0) {
+            return -EINVAL;
+        }
 
         const uptr base = addr & ~(PAGE_SIZE - 1);
         const usize len = (length + PAGE_SIZE - 1) & ~(PAGE_SIZE - 1);
-        if (len == 0 || base > MMAP_END || len > MMAP_END - base) return -EINVAL;
+        if (len == 0 || base > MMAP_END || len > MMAP_END - base) {
+            return -EINVAL;
+        }
 
         auto* as = as_for(u);
-        SpinlockGuard guard(as->vm_lock());
-        return munmap_locked(as, base, base + len);
+        const uptr end = base + len;
+
+        for (uptr cur = base; cur < end; cur += MUNMAP_CHUNK_BYTES) {
+            const uptr chunk_end = (end - cur > MUNMAP_CHUNK_BYTES) ? (cur + MUNMAP_CHUNK_BYTES) : end;
+            TlbShootdownBatch batch(as->pml4_phys());
+            DroppedBackings dropped{};
+            i64 err = 0;
+            {
+                SpinlockGuardIrq guard(as->vm_lock());
+                err = munmap_locked(as, cur, chunk_end, batch, dropped);
+            }
+            batch.flush();
+            dropped.release_all();
+            if (err < 0) {
+                return err;
+            }
+        }
+        return 0;
     }
 
     i64 mprotect(Unit* u, const uptr addr, usize length, const u64 prot) {
-        if (!u || !u->is_user) return -EACCES;
-        if (length == 0) return -EINVAL;
+        if (!u || !u->is_user) {
+            return -EACCES;
+        }
+        if (length == 0) {
+            return -EINVAL;
+        }
 
         const uptr base = addr & ~(PAGE_SIZE - 1);
         const usize len = (length + PAGE_SIZE - 1) & ~(PAGE_SIZE - 1);
         const uptr end = base + len;
 
         auto* as = as_for(u);
-        SpinlockGuard guard(as->vm_lock());
-
-        PageTableManager* ptm = as->page_table();
-
-        // Pass 1: Ensure full VMA coverage (holes return -ENOMEM)
-        {
-            uptr covered = base;
-            while (covered < end) {
-                kernel::units::VmArea* hit = nullptr;
-                for (kernel::units::VmArea* it = as->vma_list().head(); it; it = it->next) {
-                    if (it->start <= covered && it->start + it->length > covered) {
-                        hit = it;
-                        break;
-                    }
-                }
-                if (!hit) return -ENOMEM;
-                covered = hit->start + hit->length;
-            }
-        }
-
         TlbShootdownBatch batch(as->pml4_phys());
 
-        kernel::units::VmArea* vma = as->vma_list().head();
-        while (vma) {
-            kernel::units::VmArea* const next_vma = vma->next;
-            const uptr vma_start = vma->start;
-            const uptr vma_end = vma->start + vma->length;
+        {
+            SpinlockGuardIrq guard(as->vm_lock());
 
-            if (vma_start >= end || vma_end <= base) {
+            PageTableManager* ptm = as->page_table();
+
+            // Pass 1: Ensure full VMA coverage (holes return -ENOMEM)
+            {
+                uptr covered = base;
+                while (covered < end) {
+                    kernel::units::VmArea* hit = nullptr;
+                    for (kernel::units::VmArea* it = as->vma_list().head(); it; it = it->next) {
+                        if (it->start <= covered && it->start + it->length > covered) {
+                            hit = it;
+                            break;
+                        }
+                    }
+                    if (!hit) {
+                        return -ENOMEM;
+                    }
+                    covered = hit->start + hit->length;
+                }
+            }
+
+            kernel::units::VmArea* vma = as->vma_list().head();
+            while (vma) {
+                kernel::units::VmArea* const next_vma = vma->next;
+                const uptr vma_start = vma->start;
+                const uptr vma_end = vma->start + vma->length;
+
+                if (vma_start >= end || vma_end <= base) {
+                    vma = next_vma;
+                    continue;
+                }
+
+                const uptr change_start = (vma_start > base) ? vma_start : base;
+                const uptr change_end = (vma_end < end) ? vma_end : end;
+
+                const CacheMode cache_mode = vma->backing_obj
+                                                 ? vma->backing_obj->get_cache_mode()
+                                                 : CacheMode::WriteBack;
+
+                // Remap mapped pages. PROT_NONE clears Present bit to keep phys mapping without access.
+                // ignore_present lookup is required to locate existing PROT_NONE pages.
+                const bool make_present = (prot != PROT_NONE);
+                for (uptr a = change_start; a < change_end; a += PAGE_SIZE) {
+                    const virt_addr_t va = virt_from_raw(a);
+                    if (const phys_addr_t phys = ptm->get_physical_address_ignore_present(va); !phys_null(phys)) {
+                        u64 pt_flags = (1ULL << UserSuper);
+                        if (prot & PROT_WRITE) {
+                            pt_flags |= (1ULL << ReadWrite);
+                        }
+                        ptm->map_memory(va, phys, pt_flags, cache_mode, make_present, &batch);
+                    }
+                }
+
+                // Create tail VMA [change_end, vma_end) with old prot if needed
+                if (change_end < vma_end) {
+                    auto* tail = new kernel::units::VmArea{};
+                    if (!tail) {
+                        return -ENOMEM;
+                    }
+
+                    tail->start = change_end;
+                    tail->length = vma_end - change_end;
+                    tail->prot = vma->prot;
+                    tail->flags = vma->flags;
+                    tail->file_off = vma->file_off + (change_end - vma_start);
+                    tail->handle = vma->handle;
+                    tail->backing_obj = vma->backing_obj;
+
+                    if (!(vma->flags & MAP_ANONYMOUS) && vma->backing_obj) {
+                        vma->backing_obj->add_mapping();
+                    }
+
+                    as->vma_list().add(tail);
+                }
+
+                // Split head: insert middle VMA for new prot and shrink original VMA to leading remainder
+                if (change_start > vma_start) {
+                    auto* mid = new kernel::units::VmArea{};
+                    if (!mid) {
+                        return -ENOMEM;
+                    }
+
+                    mid->start = change_start;
+                    mid->length = change_end - change_start;
+                    mid->prot = prot;
+                    mid->flags = vma->flags;
+                    mid->file_off = vma->file_off + (change_start - vma_start);
+                    mid->handle = vma->handle;
+                    mid->backing_obj = vma->backing_obj;
+
+                    if (!(vma->flags & MAP_ANONYMOUS) && vma->backing_obj) {
+                        vma->backing_obj->add_mapping();
+                    }
+
+                    as->vma_list().add(mid);
+
+                    vma->length = change_start - vma_start;
+                } else {
+                    // Update VMA in place if no leading split is required
+                    vma->length = change_end - vma_start;
+                    vma->prot = prot;
+                }
+
                 vma = next_vma;
-                continue;
             }
-
-            const uptr change_start = (vma_start > base) ? vma_start : base;
-            const uptr change_end = (vma_end < end) ? vma_end : end;
-
-            const CacheMode cache_mode = vma->backing_obj
-                                             ? vma->backing_obj->get_cache_mode()
-                                             : CacheMode::WriteBack;
-
-            // Remap mapped pages. PROT_NONE clears Present bit to keep phys mapping without access.
-            // ignore_present lookup is required to locate existing PROT_NONE pages.
-            const bool make_present = (prot != PROT_NONE);
-            for (uptr a = change_start; a < change_end; a += PAGE_SIZE) {
-                const virt_addr_t va = virt_from_raw(a);
-                if (const phys_addr_t phys = ptm->get_physical_address_ignore_present(va); !phys_null(phys)) {
-                    u64 pt_flags = (1ULL << UserSuper);
-                    if (prot & PROT_WRITE) pt_flags |= (1ULL << ReadWrite);
-                    ptm->map_memory(va, phys, pt_flags, cache_mode, make_present, &batch);
-                }
-            }
-
-            // Create tail VMA [change_end, vma_end) with old prot if needed
-            if (change_end < vma_end) {
-                auto* tail = new kernel::units::VmArea{};
-                if (!tail) return -ENOMEM;
-
-                tail->start = change_end;
-                tail->length = vma_end - change_end;
-                tail->prot = vma->prot;
-                tail->flags = vma->flags;
-                tail->file_off = vma->file_off + (change_end - vma_start);
-                tail->handle = vma->handle;
-                tail->backing_obj = vma->backing_obj;
-
-                if (!(vma->flags & MAP_ANONYMOUS) && vma->backing_obj) {
-                    vma->backing_obj->add_mapping();
-                }
-
-                as->vma_list().add(tail);
-            }
-
-            // Split head: insert middle VMA for new prot and shrink original VMA to leading remainder
-            if (change_start > vma_start) {
-                auto* mid = new kernel::units::VmArea{};
-                if (!mid) return -ENOMEM;
-
-                mid->start = change_start;
-                mid->length = change_end - change_start;
-                mid->prot = prot;
-                mid->flags = vma->flags;
-                mid->file_off = vma->file_off + (change_start - vma_start);
-                mid->handle = vma->handle;
-                mid->backing_obj = vma->backing_obj;
-
-                if (!(vma->flags & MAP_ANONYMOUS) && vma->backing_obj) {
-                    vma->backing_obj->add_mapping();
-                }
-
-                as->vma_list().add(mid);
-
-                vma->length = change_start - vma_start;
-            } else {
-                // Update VMA in place if no leading split is required
-                vma->length = change_end - vma_start;
-                vma->prot = prot;
-            }
-
-            vma = next_vma;
         }
 
+        batch.flush();
         return 0;
     }
 
@@ -507,7 +618,7 @@ bool handle_page_fault(Unit* u, const uptr fault_addr, const u64 error_code) {
 
         // 1. Lock-Block: VMA suchen und Berechtigungen prüfen
         {
-            SpinlockGuard guard(as->vm_lock());
+            SpinlockGuardIrq guard(as->vm_lock());
             kernel::units::VmArea* vma = nullptr;
             for (auto* v = as->vma_list().head(); v; v = v->next) {
                 if (fault_addr >= v->start && fault_addr < v->start + v->length) {
@@ -549,7 +660,7 @@ bool handle_page_fault(Unit* u, const uptr fault_addr, const u64 error_code) {
 
         bool success = false;
         {
-            SpinlockGuard guard(as->vm_lock());
+            SpinlockGuardIrq guard(as->vm_lock());
 
             kernel::units::VmArea* vma = nullptr;
             for (auto* v = as->vma_list().head(); v; v = v->next) {

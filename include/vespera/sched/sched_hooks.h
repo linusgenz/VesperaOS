@@ -39,7 +39,9 @@ namespace kernel::scheduling {
    */
   [[nodiscard]] bool on_user_fault(TrapFrame* frame,
                                    Signal sig,
-                                   const char* fault_name);
+                                   const char* fault_name,
+                                   void* fault_addr = nullptr,
+                                   i32 si_code = 0);
 
   /**
    * @brief Timer hook — called on every APIC timer interrupt.

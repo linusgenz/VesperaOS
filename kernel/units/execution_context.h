@@ -84,10 +84,13 @@ struct ExecutionContext {
     UnitCpuContext cpu_ctx;
     UnitFpuState fpu_ctx;
     u64 fs_base;
+    u64 use_iret_return;
+    u64 restore_fpu_on_exit;
 };
 
 static_assert(__builtin_offsetof(ExecutionContext, stack_pointer)      == 0x18);
 static_assert(__builtin_offsetof(ExecutionContext, user_stack_pointer) == 0x38);
 static_assert(__builtin_offsetof(ExecutionContext, current_trap_frame) == 144);
+static_assert(__builtin_offsetof(ExecutionContext, use_iret_return)    == 0xE08);
 
 #endif  // VESPERAOS_KERNEL_UNITS_EXECUTION_CONTEXT_H

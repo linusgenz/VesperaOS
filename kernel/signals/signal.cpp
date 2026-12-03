@@ -24,6 +24,7 @@
 #include <scheduling/termination.h>
 #include <uapi/vespera/signal.h>
 #include <units/unit.h>
+#include <vespera/cpu/simd.h>
 #include <vespera/interrupts.h>
 #include <vespera/mm/vm.h>
 #include <vespera/realm/realm_types.h>
@@ -153,75 +154,149 @@ void signal_send_realm(Realm* r, Signal sig) {
     });
 }
 
-void signal_setup_userframe(
+static constexpr uptr USER_ADDR_MIN = 0x10000ULL;
+static constexpr uptr USER_ADDR_MAX = 0x0000'7FFF'FF00'0000ULL;
+static constexpr u64  USER_RFLAGS_MASK = 0x0000000000240DD5ULL;
+
+static bool signal_setup_userframe(
     Unit* u, Signal sig, const SignalAction& action,
-    TrapFrame* trap, void* fault_addr
+    TrapFrame* trap, void* fault_addr, i32 si_code, u64 saved_sigmask
 ) {
-    const uptr stack_virt_base = virt_raw(u->context.user_stack_virt_base);
-    const uptr stack_virt_top = stack_virt_base + u->context.user_stack_size;
-    const bool use_siginfo = action.flags & SA_SIGINFO;
+    if (!u || !trap) {
+        return false;
+    }
+
+    const bool use_siginfo = (action.flags & SA_SIGINFO) != 0;
 
     uptr usp = trap->rsp;
-    if (usp < stack_virt_base || usp > stack_virt_top) {
-        return;
+    if (usp < USER_ADDR_MIN + 4096 || usp > USER_ADDR_MAX) {
+        return false;
     }
 
-    usp -= sizeof(SignalFrame);
-    usp &= ~0xFULL;
-    if (usp < stack_virt_base) return;
-    const uptr frame_addr = usp;
+    // Preserve the 128-byte System V AMD64 ABI red zone below user RSP.
+    usp -= 128;
 
-    SignalFrame frame{};
-    frame.rax = trap->rax;
-    frame.rbx = trap->rbx;
-    frame.rcx = trap->rcx;
-    frame.rdx = trap->rdx;
-    frame.rbp = trap->rbp;
-    frame.rsi = trap->rsi;
-    frame.rdi = trap->rdi;
-    frame.r8 = trap->r8;
-    frame.r9 = trap->r9;
-    frame.r10 = trap->r10;
-    frame.r11 = trap->r11;
-    frame.r12 = trap->r12;
-    frame.r13 = trap->r13;
-    frame.r14 = trap->r14;
-    frame.r15 = trap->r15;
-    frame.rip = trap->rip;
-    frame.rsp = trap->rsp;
-    frame.rflags = trap->rflags;
-    frame.signum = static_cast<i32>(sig);
-    frame.was_deferred = !(action.flags & SA_NODEFER) ? 1u : 0u;
+    // 1. Save FPU/SSE/AVX state (64-byte aligned for XSAVE/FXSAVE).
+    uptr fpu_addr = 0;
+    u32 fpu_size = simd::fpu_area_size();
+    if (fpu_size > simd::MAX_FPU_AREA_SIZE) {
+        fpu_size = static_cast<u32>(simd::MAX_FPU_AREA_SIZE);
+    }
+    if (fpu_size > 0 && simd::fpu_mode() != simd::FpuMode::Disabled) {
+        if (usp < USER_ADDR_MIN + fpu_size + 64) {
+            return false;
+        }
+        usp -= fpu_size;
+        usp &= ~63ULL;
+        fpu_addr = usp;
 
-    if (!kernel::vm::copy_to_unit_vm(u, frame_addr, &frame, sizeof(SignalFrame))) {
-        return;
+        if (trap->fpu_state != nullptr) {
+            if (!kernel::vm::copy_to_unit_vm(u, fpu_addr, trap->fpu_state, fpu_size)) {
+                return false;
+            }
+        } else {
+            simd::FpuState tmp_fpu{};
+            simd::save_state(tmp_fpu);
+            if (!kernel::vm::copy_to_unit_vm(u, fpu_addr, tmp_fpu.area, fpu_size)) {
+                return false;
+            }
+        }
     }
 
+    // 2. Push POSIX ucontext_t onto the user stack.
+    if (usp < USER_ADDR_MIN + sizeof(UserUcontext) + 16) {
+        return false;
+    }
+    usp -= sizeof(UserUcontext);
+    usp &= ~15ULL;
+    const uptr ucontext_addr = usp;
+
+    UserUcontext uc{};
+    uc.uc_flags = 0;
+    uc.uc_link = nullptr;
+    uc.uc_stack.ss_sp = reinterpret_cast<void*>(virt_raw(u->context.user_stack_virt_base));
+    uc.uc_stack.ss_flags = 0;
+    uc.uc_stack.ss_size = u->context.user_stack_size;
+    uc.uc_mcontext.gregs[UREG_R8]      = static_cast<i64>(trap->r8);
+    uc.uc_mcontext.gregs[UREG_R9]      = static_cast<i64>(trap->r9);
+    uc.uc_mcontext.gregs[UREG_R10]     = static_cast<i64>(trap->r10);
+    uc.uc_mcontext.gregs[UREG_R11]     = static_cast<i64>(trap->r11);
+    uc.uc_mcontext.gregs[UREG_R12]     = static_cast<i64>(trap->r12);
+    uc.uc_mcontext.gregs[UREG_R13]     = static_cast<i64>(trap->r13);
+    uc.uc_mcontext.gregs[UREG_R14]     = static_cast<i64>(trap->r14);
+    uc.uc_mcontext.gregs[UREG_R15]     = static_cast<i64>(trap->r15);
+    uc.uc_mcontext.gregs[UREG_RDI]     = static_cast<i64>(trap->rdi);
+    uc.uc_mcontext.gregs[UREG_RSI]     = static_cast<i64>(trap->rsi);
+    uc.uc_mcontext.gregs[UREG_RBP]     = static_cast<i64>(trap->rbp);
+    uc.uc_mcontext.gregs[UREG_RBX]     = static_cast<i64>(trap->rbx);
+    uc.uc_mcontext.gregs[UREG_RDX]     = static_cast<i64>(trap->rdx);
+    uc.uc_mcontext.gregs[UREG_RAX]     = static_cast<i64>(trap->rax);
+    uc.uc_mcontext.gregs[UREG_RCX]     = static_cast<i64>(trap->rcx);
+    uc.uc_mcontext.gregs[UREG_RSP]     = static_cast<i64>(trap->rsp);
+    uc.uc_mcontext.gregs[UREG_RIP]     = static_cast<i64>(trap->rip);
+    uc.uc_mcontext.gregs[UREG_EFL]     = static_cast<i64>(trap->rflags);
+    uc.uc_mcontext.gregs[UREG_CSGSFS]  = static_cast<i64>(trap->cs & 0xFFFFULL);
+    uc.uc_mcontext.gregs[UREG_ERR]     = static_cast<i64>(trap->error_code);
+    uc.uc_mcontext.gregs[UREG_TRAPNO]  = static_cast<i64>(trap->vector);
+    uc.uc_mcontext.gregs[UREG_OLDMASK] = static_cast<i64>(saved_sigmask);
+    uc.uc_mcontext.gregs[UREG_CR2]     = static_cast<i64>(reinterpret_cast<uptr>(fault_addr));
+    uc.uc_mcontext.fpregs              = reinterpret_cast<void*>(fpu_addr);
+    uc.uc_sigmask                      = saved_sigmask;
+
+    if (!kernel::vm::copy_to_unit_vm(u, ucontext_addr, &uc, sizeof(UserUcontext))) {
+        return false;
+    }
+
+    // 3. Push siginfo_t onto the user stack.
     uptr siginfo_addr = 0;
     if (use_siginfo) {
+        if (usp < USER_ADDR_MIN + sizeof(siginfo_t) + 16) {
+            return false;
+        }
         usp -= sizeof(siginfo_t);
-        usp &= ~0xFULL;
-        if (usp < stack_virt_base) return;
+        usp &= ~15ULL;
         siginfo_addr = usp;
 
         siginfo_t info{};
         info.si_signo = static_cast<int>(sig);
-        info.si_code = 0;
+        info.si_code = si_code;
         info.si_errno = 0;
         info.si_addr = fault_addr;
 
         if (!kernel::vm::copy_to_unit_vm(u, siginfo_addr, &info, sizeof(siginfo_t))) {
-            return;
+            return false;
         }
     }
 
-    usp -= sizeof(uptr);
-    if (usp < stack_virt_base) {
-        return;
+    // 4. Push SignalFrame metadata linking to any outer nested signal frame.
+    if (usp < USER_ADDR_MIN + sizeof(SignalFrame) + 16) {
+        return false;
     }
+    usp -= sizeof(SignalFrame);
+    usp &= ~15ULL;
+    const uptr frame_addr = usp;
+
+    SignalFrame frame{};
+    frame.ucontext_addr   = ucontext_addr;
+    frame.fpu_addr        = fpu_addr;
+    frame.fpu_size        = fpu_size;
+    frame.signum          = static_cast<i32>(sig);
+    frame.saved_sigmask   = saved_sigmask;
+    frame.prev_frame_addr = u->pending_signal_frame_addr;
+
+    if (!kernel::vm::copy_to_unit_vm(u, frame_addr, &frame, sizeof(SignalFrame))) {
+        return false;
+    }
+
+    // 5. Push signal return trampoline address. usp is 16-byte aligned before push,
+    //    so handler entry sees RSP % 16 == 8 per System V AMD64 ABI.
+    if (usp < USER_ADDR_MIN + sizeof(uptr)) {
+        return false;
+    }
+    usp -= sizeof(uptr);
     const uptr trampoline = kernel::realm::SIGNAL_TRAMPOLINE_VADDR;
     if (!kernel::vm::copy_to_unit_vm(u, usp, &trampoline, sizeof(uptr))) {
-        return;
+        return false;
     }
 
     trap->rsp = usp;
@@ -231,47 +306,104 @@ void signal_setup_userframe(
     trap->rdi = static_cast<u64>(static_cast<i32>(sig));
     if (use_siginfo) {
         trap->rsi = siginfo_addr;
-        trap->rdx = 0;
+        trap->rdx = ucontext_addr;
     }
-    trap->rflags &= ~(1ULL << 8);
+    // Clear TF (single-step) and DF (SysV ABI requires DF=0 on function entry).
+    trap->rflags &= ~((1ULL << 8) | (1ULL << 10));
 
     u->pending_signal_frame_addr = frame_addr;
+    if (trap == &u->context.current_trap_frame) {
+        u->context.use_iret_return = 1;
+    }
+    return true;
+}
+
+bool signal_deliver_sync(Unit* u, Signal sig, TrapFrame* trap, void* fault_addr, i32 si_code) {
+    if (!u || !u->parent || !trap) {
+        return false;
+    }
+    const u32 signum = static_cast<u32>(sig);
+    if (signum >= 32) {
+        return false;
+    }
+
+    const SignalAction& action = u->parent->signal_actions[signum];
+    if (action.disposition != SignalAction::Disposition::Handler) {
+        return false;
+    }
+    if ((u->signals_masked & (1ULL << signum)) != 0) {
+        return false;
+    }
+
+    const u64 old_mask = u->signals_masked;
+    u64 new_mask = old_mask | (action.saved_mask & ~(1ULL << static_cast<u32>(Signal::SIGKILL)));
+    if (!(action.flags & SA_NODEFER)) {
+        new_mask |= (1ULL << signum);
+    }
+    u->signals_masked = new_mask;
+
+    if (!signal_setup_userframe(u, sig, action, trap, fault_addr, si_code, old_mask)) {
+        u->signals_masked = old_mask;
+        return false;
+    }
+    return true;
 }
 
 void signal_dispatch(Unit* u, TrapFrame* trap) {
+    if (!u || !u->parent) {
+        return;
+    }
     Realm* r = u->parent;
 
     const u64 unit_deliverable = u->signals_pending & ~u->signals_masked;
     const u64 realm_deliverable = r->signals_pending & ~u->signals_masked;
     const u64 deliverable = unit_deliverable | realm_deliverable;
-    if (!deliverable) return;
+    if (!deliverable) {
+        return;
+    }
 
     const u32 signum = __builtin_ctzll(deliverable);
     const auto sig = static_cast<Signal>(signum);
-    const SignalAction& action = u->signal_actions[signum];
+    const SignalAction& action = r->signal_actions[signum];
 
     const bool from_realm = (realm_deliverable & (1ULL << signum)) &&
         !(unit_deliverable & (1ULL << signum));
 
     if (action.disposition == SignalAction::Disposition::Default ||
         action.disposition == SignalAction::Disposition::Ignore) {
-        if (from_realm) __sync_and_and_fetch(&r->signals_pending, ~(1ULL << signum));
-        else __sync_and_and_fetch(&u->signals_pending, ~(1ULL << signum));
+        if (from_realm) {
+            __sync_and_and_fetch(&r->signals_pending, ~(1ULL << signum));
+        } else {
+            __sync_and_and_fetch(&u->signals_pending, ~(1ULL << signum));
+        }
 
-        if (action.disposition == SignalAction::Disposition::Default) signal_default(u, sig);
+        if (action.disposition == SignalAction::Disposition::Default) {
+            signal_default(u, sig);
+        }
         return;
     }
 
-    if (!trap) return;
-
-    if (from_realm) __sync_and_and_fetch(&r->signals_pending, ~(1ULL << signum));
-    else __sync_and_and_fetch(&u->signals_pending, ~(1ULL << signum));
-
-    if (!(action.flags & SA_NODEFER)) {
-        u->signals_masked |= (1ULL << signum);
+    if (!trap) {
+        return;
     }
 
-    signal_setup_userframe(u, sig, action, trap, /* fault_addr */ nullptr);
+    if (from_realm) {
+        __sync_and_and_fetch(&r->signals_pending, ~(1ULL << signum));
+    } else {
+        __sync_and_and_fetch(&u->signals_pending, ~(1ULL << signum));
+    }
+
+    const u64 old_mask = u->signals_masked;
+    u64 new_mask = old_mask | (action.saved_mask & ~(1ULL << static_cast<u32>(Signal::SIGKILL)));
+    if (!(action.flags & SA_NODEFER)) {
+        new_mask |= (1ULL << signum);
+    }
+    u->signals_masked = new_mask;
+
+    if (!signal_setup_userframe(u, sig, action, trap, nullptr, 0, old_mask)) {
+        u->signals_masked = old_mask;
+        signal_default(u, sig);
+    }
 }
 
 void signal_default(Unit* unit, Signal sig) {
@@ -290,13 +422,37 @@ void signal_default(Unit* unit, Signal sig) {
     }
 }
 
-i64 signal_set_action(Unit* u, const i32 signum, const sigaction* act) {
-    if (!is_valid_signal(signum)) return -EINVAL;
-    if (!act) return -EINVAL;
-    if (static_cast<Signal>(signum) == Signal::SIGKILL) return -EINVAL;
-    if (!u) return -EINVAL;
+i64 signal_set_action(Unit* u, const i32 signum, const sigaction* act, sigaction* oldact) {
+    if (!is_valid_signal(signum)) {
+        return -EINVAL;
+    }
+    if (!u || !u->parent) {
+        return -EINVAL;
+    }
+    if (act && static_cast<Signal>(signum) == Signal::SIGKILL) {
+        return -EINVAL;
+    }
 
-    SignalAction& action = u->signal_actions[signum];
+    SignalAction& action = u->parent->signal_actions[signum];
+
+    if (oldact) {
+        sigaction prev{};
+        if (action.disposition == SignalAction::Disposition::Default) {
+            prev.sa_handler = SIG_DFL;
+        } else if (action.disposition == SignalAction::Disposition::Ignore) {
+            prev.sa_handler = SIG_IGN;
+        } else {
+            prev.sa_sigaction = action.sigaction;
+        }
+        prev.sa_mask = action.saved_mask;
+        prev.sa_flags = static_cast<int>(action.flags);
+        *oldact = prev;
+    }
+
+    if (!act) {
+        return 0;
+    }
+
     const uptr handler_addr = reinterpret_cast<uptr>(act->sa_handler);
 
     if (handler_addr == 0) {
@@ -310,20 +466,20 @@ i64 signal_set_action(Unit* u, const i32 signum, const sigaction* act) {
         action.sigaction = act->sa_sigaction;
     }
 
-    action.flags = act->sa_flags;
-    u->signals_masked |= act->sa_mask;
+    action.flags = static_cast<u32>(act->sa_flags);
+    action.saved_mask = act->sa_mask;
     return 0;
 }
 
 i64 signal_restore_frame(Unit* u) {
-    if (!u) return -EINVAL;
+    if (!u) {
+        return -EINVAL;
+    }
 
     TrapFrame* trap = &u->context.current_trap_frame;
     const uptr frame_addr = u->pending_signal_frame_addr;
-    const uptr stack_virt_base = virt_raw(u->context.user_stack_virt_base);
 
-    if (frame_addr < stack_virt_base ||
-        frame_addr + sizeof(SignalFrame) > stack_virt_base + u->context.user_stack_size) {
+    if (frame_addr < USER_ADDR_MIN || frame_addr + sizeof(SignalFrame) > USER_ADDR_MAX) {
         return -EFAULT;
     }
 
@@ -332,30 +488,47 @@ i64 signal_restore_frame(Unit* u) {
         return -EFAULT;
     }
 
-    trap->rax = frame.rax;
-    trap->rbx = frame.rbx;
-    trap->rcx = frame.rcx;
-    trap->rdx = frame.rdx;
-    trap->rbp = frame.rbp;
-    trap->rsi = frame.rsi;
-    trap->rdi = frame.rdi;
-    trap->r8 = frame.r8;
-    trap->r9 = frame.r9;
-    trap->r10 = frame.r10;
-    trap->r11 = frame.r11;
-    trap->r12 = frame.r12;
-    trap->r13 = frame.r13;
-    trap->r14 = frame.r14;
-    trap->r15 = frame.r15;
-    trap->rip = frame.rip;
-    trap->rsp = frame.rsp;
-    trap->rflags = frame.rflags;
-
-    if (frame.was_deferred) {
-        u->signals_masked &= ~(1ULL << static_cast<u32>(frame.signum));
+    if (frame.ucontext_addr < USER_ADDR_MIN || frame.ucontext_addr + sizeof(UserUcontext) > USER_ADDR_MAX) {
+        return -EFAULT;
     }
 
-    return -EINTR;
+    UserUcontext uc{};
+    if (!kernel::vm::copy_from_unit_vm(u, &uc, frame.ucontext_addr, sizeof(UserUcontext))) {
+        return -EFAULT;
+    }
+
+    trap->r8     = static_cast<u64>(uc.uc_mcontext.gregs[UREG_R8]);
+    trap->r9     = static_cast<u64>(uc.uc_mcontext.gregs[UREG_R9]);
+    trap->r10    = static_cast<u64>(uc.uc_mcontext.gregs[UREG_R10]);
+    trap->r11    = static_cast<u64>(uc.uc_mcontext.gregs[UREG_R11]);
+    trap->r12    = static_cast<u64>(uc.uc_mcontext.gregs[UREG_R12]);
+    trap->r13    = static_cast<u64>(uc.uc_mcontext.gregs[UREG_R13]);
+    trap->r14    = static_cast<u64>(uc.uc_mcontext.gregs[UREG_R14]);
+    trap->r15    = static_cast<u64>(uc.uc_mcontext.gregs[UREG_R15]);
+    trap->rdi    = static_cast<u64>(uc.uc_mcontext.gregs[UREG_RDI]);
+    trap->rsi    = static_cast<u64>(uc.uc_mcontext.gregs[UREG_RSI]);
+    trap->rbp    = static_cast<u64>(uc.uc_mcontext.gregs[UREG_RBP]);
+    trap->rbx    = static_cast<u64>(uc.uc_mcontext.gregs[UREG_RBX]);
+    trap->rdx    = static_cast<u64>(uc.uc_mcontext.gregs[UREG_RDX]);
+    trap->rax    = static_cast<u64>(uc.uc_mcontext.gregs[UREG_RAX]);
+    trap->rcx    = static_cast<u64>(uc.uc_mcontext.gregs[UREG_RCX]);
+    trap->rsp    = static_cast<u64>(uc.uc_mcontext.gregs[UREG_RSP]);
+    trap->rip    = static_cast<u64>(uc.uc_mcontext.gregs[UREG_RIP]);
+
+    const u64 user_efl = static_cast<u64>(uc.uc_mcontext.gregs[UREG_EFL]);
+    trap->rflags = (trap->rflags & ~USER_RFLAGS_MASK) | (user_efl & USER_RFLAGS_MASK) | 0x200ULL;
+
+    if (frame.fpu_addr != 0 && frame.fpu_size > 0 && frame.fpu_size <= simd::MAX_FPU_AREA_SIZE) {
+        if (kernel::vm::copy_from_unit_vm(u, u->context.fpu_ctx.area, frame.fpu_addr, frame.fpu_size)) {
+            u->context.restore_fpu_on_exit = 1;
+        }
+    }
+
+    u->signals_masked = frame.saved_sigmask & ~(1ULL << static_cast<u32>(Signal::SIGKILL));
+    u->pending_signal_frame_addr = frame.prev_frame_addr;
+    u->context.use_iret_return = 1;
+
+    return 0;
 }
 
 i64 signal_update_mask(Unit* u, int how, const u64* new_set, u64* old_set) {

@@ -6,6 +6,12 @@
 #define SPINLOCK_H
 #include <vespera/types.h>
 
+#if defined(__JETBRAINS_IDE__) || defined(__RESHARPER__)
+    #define GUARD_ATTRIBUTE [[jetbrains::guard]]
+#else
+    #define GUARD_ATTRIBUTE
+#endif
+
 class Spinlock {
     volatile u32 locked_{0};
 
@@ -63,7 +69,7 @@ class Spinlock {
     }
 };
 
-struct [[jetbrains::guard]] SpinlockGuard {
+struct GUARD_ATTRIBUTE SpinlockGuard {
     Spinlock &lock_ref;
 
     explicit SpinlockGuard(Spinlock &lock)
@@ -80,7 +86,7 @@ struct [[jetbrains::guard]] SpinlockGuard {
     SpinlockGuard &operator=(const SpinlockGuard &) = delete;
 };
 
-struct [[jetbrains::guard]] SpinlockGuardIrq {
+struct GUARD_ATTRIBUTE SpinlockGuardIrq {
     Spinlock &lock_ref;
     u64 flags{};
 

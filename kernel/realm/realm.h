@@ -31,6 +31,7 @@
 
 #include "klib/intrusive_queue.h"
 #include "vespera/security/credentials.h"
+#include "vespera/signals.h"
 #include "vespera/types.h"
 #include "vespera/signal/signalfd.h"
 
@@ -93,6 +94,7 @@ class Realm {
     kernel::security::process_credentials cred;
 
     u64 signals_pending{0lu};
+    SignalAction signal_actions[32]{};
     IntrusiveQueue<Signalfd> signalfd_list;
 
     Realm();

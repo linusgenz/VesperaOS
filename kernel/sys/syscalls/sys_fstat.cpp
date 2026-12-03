@@ -37,7 +37,6 @@ namespace syscalls::internal {
             return -EINVAL;
         }
 
-        // POSIX fstat() only requires a valid open descriptor regardless of O_RDONLY/O_WRONLY/O_RDWR.
         const auto rh = SYSCALL_TRY(resolve_handle(hid, /*type_mask=*/0, CAP_NONE));
 
         VfsNode* node = nullptr;

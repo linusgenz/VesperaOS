@@ -145,6 +145,8 @@ Realm* RealmManager::create(const RealmConfig* cfg) {
             r->waiter_present = false;
             r->wait_consumed = false;
             r->teardown_complete = false;
+            r->signals_pending = 0;
+            memset(r->signal_actions, 0, sizeof(r->signal_actions));
 
             if (cfg->is_user) {
                 auto* as = new kernel::realm::AddressSpace();
