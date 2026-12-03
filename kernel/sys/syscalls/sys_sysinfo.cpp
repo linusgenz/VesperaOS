@@ -27,7 +27,7 @@
 #include "vespera/time.h"
 #include "vespera/mm/memory.h"
 #include "vespera/realm/realm_ops.h"
-
+// TODO fill real values here in. create correct high level apis for this here
 namespace syscalls::internal {
 
     i64 sys_sysinfo(u64 arg0, u64, u64, u64, u64, u64) {

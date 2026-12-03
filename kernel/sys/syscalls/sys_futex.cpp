@@ -81,51 +81,70 @@ namespace syscalls::internal {
         case FUTEX_WAIT: {
             FutexBucket& bucket = get_bucket(uaddr);
 
-            bucket.lock.lock();
-
-            const u32 current = __atomic_load_n(uaddr, __ATOMIC_SEQ_CST);
-            if (current != val) {
-                bucket.lock.unlock();
-                return -EAGAIN;
-            }
-
-            Unit* self = kernel::scheduling::get_current_unit();
-            self->futex_uaddr = reinterpret_cast<uptr>(uaddr);
-
+            u64 timeout_ns = 0;
             if (arg3) {
                 const auto* ts = reinterpret_cast<const timespec_t*>(arg3);
-                u64 timeout_ns;
+                const u64 now = kernel::time::get_uptime_ns();
                 if (abstime) {
                     timeout_ns = static_cast<u64>(ts->tv_sec) * 1'000'000'000ULL + ts->tv_nsec;
                 } else {
-                    const u64 now = kernel::time::get_uptime_ns();
                     timeout_ns = now + static_cast<u64>(ts->tv_sec) * 1'000'000'000ULL + ts->tv_nsec;
                 }
-                self->sleep_context.wakeup_ns = timeout_ns;
-                kernel::scheduling::add_blocked_unit(self, cpu_manager::get_current_cpu_id());
-            } else {
-                self->sleep_context.wakeup_ns = 0;
+                if (timeout_ns <= now) {
+                    const u32 current = __atomic_load_n(uaddr, __ATOMIC_SEQ_CST);
+                    if (current != val) {
+                        return -EAGAIN;
+                    }
+                    return -ETIMEDOUT;
+                }
             }
 
-            bucket.queue.add_wait(self);
-            bucket.lock.unlock();
+            Unit* self = kernel::scheduling::get_current_unit();
+            {
+                SpinlockGuardIrq guard(bucket.lock);
 
-            kernel::scheduling::yield();
+                const u32 current = __atomic_load_n(uaddr, __ATOMIC_SEQ_CST);
+                if (current != val) {
+                    return -EAGAIN;
+                }
 
-            const bool timed_out = (arg3 != 0) &&
-                (kernel::time::get_uptime_ns() >= self->sleep_context.wakeup_ns);
+                self->futex_uaddr = reinterpret_cast<uptr>(uaddr);
+                self->sleep_context.wakeup_ns = timeout_ns;
 
-            self->futex_uaddr = 0;
+                bucket.queue.add_wait(self);
 
-            if (timed_out)
+                if (arg3) {
+                    kernel::scheduling::add_blocked_unit(self, self->cpu_id);
+                    kernel::time::sleep_timer::notify_sleep(self->cpu_id, timeout_ns);
+                }
+            }
+
+            if (self->state == UnitState::Blocked) {
+                kernel::scheduling::yield();
+            }
+
+            bool removed_from_wait_queue = false;
+            {
+                SpinlockGuardIrq guard(bucket.lock);
+                removed_from_wait_queue = bucket.queue.remove(self);
+                self->futex_uaddr = 0;
+            }
+
+            if (arg3) {
+                self->sleep_context.wakeup_ns = 0;
+                kernel::scheduling::remove_blocked_unit(self);
+            }
+
+            if (arg3 && removed_from_wait_queue && kernel::time::get_uptime_ns() >= timeout_ns) {
                 return -ETIMEDOUT;
+            }
 
             return 0;
         }
 
         case FUTEX_WAKE: {
             FutexBucket& bucket = get_bucket(uaddr);
-            SpinlockGuard g(bucket.lock);
+            SpinlockGuardIrq g(bucket.lock);
 
             g_wake_uaddr = reinterpret_cast<uptr>(uaddr);
             const i64 woken = static_cast<i64>(bucket.queue.wake_matching(val, match_futex_uaddr));
@@ -134,7 +153,7 @@ namespace syscalls::internal {
 
         case FUTEX_WAKE_ALL: {
             FutexBucket& bucket = get_bucket(uaddr);
-            SpinlockGuard g(bucket.lock);
+            SpinlockGuardIrq g(bucket.lock);
 
             g_wake_uaddr = reinterpret_cast<uptr>(uaddr);
             const i64 woken = bucket.queue.wake_matching(U32_MAX, match_futex_uaddr);

@@ -33,17 +33,24 @@ namespace syscalls::internal {
         const auto hid = static_cast<HandleId>(arg0);
         auto* out_buf = reinterpret_cast<stat*>(arg1);
 
-        if (!out_buf) return -EINVAL;
+        if (!out_buf) {
+            return -EINVAL;
+        }
 
-        const auto rh = SYSCALL_TRY(resolve_handle(hid, /*type_mask=*/0, CAP_READ));
+        // POSIX fstat() only requires a valid open descriptor regardless of O_RDONLY/O_WRONLY/O_RDWR.
+        const auto rh = SYSCALL_TRY(resolve_handle(hid, /*type_mask=*/0, CAP_NONE));
 
         VfsNode* node = nullptr;
 
         switch (rh.type()) {
             case HANDLE_TYPE_DEVICE:
-            case HANDLE_TYPE_FILE: {
+            case HANDLE_TYPE_FILE:
+            case HANDLE_TYPE_DIRECTORY:
+            case HANDLE_TYPE_FIFO: {
                 const auto* vh = rh.resource_as<VfsHandle>();
-                if (!vh || !vh->node) return -EBADH;
+                if (!vh || !vh->node) {
+                    return -EBADH;
+                }
                 node = vh->node;
                 break;
             }
