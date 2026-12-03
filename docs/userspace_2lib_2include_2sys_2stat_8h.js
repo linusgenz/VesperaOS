@@ -1,5 +1,8 @@
 var userspace_2lib_2include_2sys_2stat_8h =
 [
+    [ "st_atime", "userspace_2lib_2include_2sys_2stat_8h.html#a4ce306737c3153a7e2e99272c0a92ec5", null ],
+    [ "st_ctime", "userspace_2lib_2include_2sys_2stat_8h.html#a2dd9b364b84aee095dc6208ff18de4f5", null ],
+    [ "st_mtime", "userspace_2lib_2include_2sys_2stat_8h.html#aecd62777ab7c6c1d6d23e4967632c5ef", null ],
     [ "chmod", "userspace_2lib_2include_2sys_2stat_8h.html#abdfbba6d30d9f53e6053a04890ad8116", null ],
     [ "fchmod", "userspace_2lib_2include_2sys_2stat_8h.html#a427ff28d3b85cb1af3190c20c5789843", null ],
     [ "fstat", "userspace_2lib_2include_2sys_2stat_8h.html#a198a57e185e8a036ad06345623b84521", null ],

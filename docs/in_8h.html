@@ -103,6 +103,12 @@ Classes</h2></td></tr>
 <tr class="memitem:sockaddr_5Fin" id="r_sockaddr_5Fin"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structsockaddr__in.html">sockaddr_in</a></td></tr>
 <tr class="memitem:in6_5Faddr" id="r_in6_5Faddr"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structin6__addr.html">in6_addr</a></td></tr>
 <tr class="memitem:sockaddr_5Fin6" id="r_sockaddr_5Fin6"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structsockaddr__in6.html">sockaddr_in6</a></td></tr>
+<tr class="memitem:ip_5Fmreq" id="r_ip_5Fmreq"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structip__mreq.html">ip_mreq</a></td></tr>
+<tr class="memitem:ip_5Fmreqn" id="r_ip_5Fmreqn"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structip__mreqn.html">ip_mreqn</a></td></tr>
+<tr class="memitem:ip_5Fmreq_5Fsource" id="r_ip_5Fmreq_5Fsource"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structip__mreq__source.html">ip_mreq_source</a></td></tr>
+<tr class="memitem:ipv6_5Fmreq" id="r_ipv6_5Fmreq"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structipv6__mreq.html">ipv6_mreq</a></td></tr>
+<tr class="memitem:group_5Freq" id="r_group_5Freq"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structgroup__req.html">group_req</a></td></tr>
+<tr class="memitem:group_5Fsource_5Freq" id="r_group_5Fsource_5Freq"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structgroup__source__req.html">group_source_req</a></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-define-members" class="groupheader"><a id="define-members" name="define-members"></a>
 Macros</h2></td></tr>
@@ -120,9 +126,49 @@ Macros</h2></td></tr>
 <tr class="memitem:a94f83c72c1e5e6ef453e47cf59885fb5" id="r_a94f83c72c1e5e6ef453e47cf59885fb5"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a94f83c72c1e5e6ef453e47cf59885fb5">IPPROTO_TCP</a>&#160;&#160;&#160;6</td></tr>
 <tr class="memitem:ab332d40b15142f33a88d4fcb1d6a5920" id="r_ab332d40b15142f33a88d4fcb1d6a5920"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab332d40b15142f33a88d4fcb1d6a5920">IPPROTO_UDP</a>&#160;&#160;&#160;17</td></tr>
 <tr class="memitem:a029fc3b9526146e54addf53ca297e629" id="r_a029fc3b9526146e54addf53ca297e629"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a029fc3b9526146e54addf53ca297e629">IPPROTO_IPV6</a>&#160;&#160;&#160;41</td></tr>
+<tr class="memitem:a3a52cdbaf5f9fc647399ef2481c8204d" id="r_a3a52cdbaf5f9fc647399ef2481c8204d"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3a52cdbaf5f9fc647399ef2481c8204d">IPPROTO_ICMPV6</a>&#160;&#160;&#160;58</td></tr>
 <tr class="memitem:a0154c93d7a162b8576ee47e10be53239" id="r_a0154c93d7a162b8576ee47e10be53239"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0154c93d7a162b8576ee47e10be53239">IPPROTO_RAW</a>&#160;&#160;&#160;255</td></tr>
+<tr class="memitem:a68cc6215788f9cdd08a1ba436f3cb726" id="r_a68cc6215788f9cdd08a1ba436f3cb726"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a68cc6215788f9cdd08a1ba436f3cb726">SOL_IP</a>&#160;&#160;&#160;0</td></tr>
+<tr class="memitem:ac65409d904781e5a23529bd6bef2b673" id="r_ac65409d904781e5a23529bd6bef2b673"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac65409d904781e5a23529bd6bef2b673">SOL_TCP</a>&#160;&#160;&#160;6</td></tr>
+<tr class="memitem:a3ea90cc8c5628fcca2f6eb2f7f1300d4" id="r_a3ea90cc8c5628fcca2f6eb2f7f1300d4"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3ea90cc8c5628fcca2f6eb2f7f1300d4">SOL_IPV6</a>&#160;&#160;&#160;41</td></tr>
+<tr class="memitem:a7d3664487ebdefa62e7cdc57c5b1943a" id="r_a7d3664487ebdefa62e7cdc57c5b1943a"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7d3664487ebdefa62e7cdc57c5b1943a">SOL_RAW</a>&#160;&#160;&#160;255</td></tr>
+<tr class="memitem:a879a5597c2c02787d91b6a112c2660a2" id="r_a879a5597c2c02787d91b6a112c2660a2"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a879a5597c2c02787d91b6a112c2660a2">IP_TOS</a>&#160;&#160;&#160;1</td></tr>
+<tr class="memitem:a4e304dc3f19993aee2a94bb63ee5f2fa" id="r_a4e304dc3f19993aee2a94bb63ee5f2fa"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4e304dc3f19993aee2a94bb63ee5f2fa">IP_TTL</a>&#160;&#160;&#160;2</td></tr>
+<tr class="memitem:a95ac9ecdbd7845274e20667d3b42cd00" id="r_a95ac9ecdbd7845274e20667d3b42cd00"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a95ac9ecdbd7845274e20667d3b42cd00">IP_MULTICAST_IF</a>&#160;&#160;&#160;32</td></tr>
+<tr class="memitem:abf2be8a26ec89482c3c440028aacc523" id="r_abf2be8a26ec89482c3c440028aacc523"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abf2be8a26ec89482c3c440028aacc523">IP_MULTICAST_TTL</a>&#160;&#160;&#160;33</td></tr>
+<tr class="memitem:a5481dc4543c45fa31bf769119057a259" id="r_a5481dc4543c45fa31bf769119057a259"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5481dc4543c45fa31bf769119057a259">IP_MULTICAST_LOOP</a>&#160;&#160;&#160;34</td></tr>
+<tr class="memitem:a924b1653500b7d3bf1bcef96a1a28431" id="r_a924b1653500b7d3bf1bcef96a1a28431"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a924b1653500b7d3bf1bcef96a1a28431">IP_ADD_MEMBERSHIP</a>&#160;&#160;&#160;35</td></tr>
+<tr class="memitem:ad9e530e8ee1d2a001717d40d3aa26618" id="r_ad9e530e8ee1d2a001717d40d3aa26618"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad9e530e8ee1d2a001717d40d3aa26618">IP_DROP_MEMBERSHIP</a>&#160;&#160;&#160;36</td></tr>
+<tr class="memitem:a9757068bb0854aa35eb74b3f13add0ad" id="r_a9757068bb0854aa35eb74b3f13add0ad"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9757068bb0854aa35eb74b3f13add0ad">IP_UNBLOCK_SOURCE</a>&#160;&#160;&#160;37</td></tr>
+<tr class="memitem:a816d4e80929bad6a43d73925961450ea" id="r_a816d4e80929bad6a43d73925961450ea"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a816d4e80929bad6a43d73925961450ea">IP_BLOCK_SOURCE</a>&#160;&#160;&#160;38</td></tr>
+<tr class="memitem:a6c6181c959573d49b64c3aa35265fb99" id="r_a6c6181c959573d49b64c3aa35265fb99"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6c6181c959573d49b64c3aa35265fb99">IP_ADD_SOURCE_MEMBERSHIP</a>&#160;&#160;&#160;39</td></tr>
+<tr class="memitem:a2e6a751abdbc29564a553a4639d11ca5" id="r_a2e6a751abdbc29564a553a4639d11ca5"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2e6a751abdbc29564a553a4639d11ca5">IP_DROP_SOURCE_MEMBERSHIP</a>&#160;&#160;&#160;40</td></tr>
+<tr class="memitem:a2322960acefe3024b8d39ac2ef8dbe72" id="r_a2322960acefe3024b8d39ac2ef8dbe72"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2322960acefe3024b8d39ac2ef8dbe72">MCAST_JOIN_GROUP</a>&#160;&#160;&#160;42</td></tr>
+<tr class="memitem:a42a5f40b8840cf4456259435a44259b0" id="r_a42a5f40b8840cf4456259435a44259b0"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a42a5f40b8840cf4456259435a44259b0">MCAST_BLOCK_SOURCE</a>&#160;&#160;&#160;43</td></tr>
+<tr class="memitem:a27ae678d09fc2527beb5a56b396e10cb" id="r_a27ae678d09fc2527beb5a56b396e10cb"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a27ae678d09fc2527beb5a56b396e10cb">MCAST_UNBLOCK_SOURCE</a>&#160;&#160;&#160;44</td></tr>
+<tr class="memitem:ac4380730407da4172a47f8ea22f74f8e" id="r_ac4380730407da4172a47f8ea22f74f8e"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac4380730407da4172a47f8ea22f74f8e">MCAST_LEAVE_GROUP</a>&#160;&#160;&#160;45</td></tr>
+<tr class="memitem:a6f3edca7f3d7f79e6df9dc3a6d3f6b8b" id="r_a6f3edca7f3d7f79e6df9dc3a6d3f6b8b"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6f3edca7f3d7f79e6df9dc3a6d3f6b8b">MCAST_JOIN_SOURCE_GROUP</a>&#160;&#160;&#160;46</td></tr>
+<tr class="memitem:a0db78642486a0b1401feea85fe20fd90" id="r_a0db78642486a0b1401feea85fe20fd90"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0db78642486a0b1401feea85fe20fd90">MCAST_LEAVE_SOURCE_GROUP</a>&#160;&#160;&#160;47</td></tr>
+<tr class="memitem:a75e6ed50bab0c300f3c8679523c8ec0c" id="r_a75e6ed50bab0c300f3c8679523c8ec0c"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a75e6ed50bab0c300f3c8679523c8ec0c">IPV6_CHECKSUM</a>&#160;&#160;&#160;7</td></tr>
+<tr class="memitem:a4ba4c2d2371787c5302580b03e6ad0c8" id="r_a4ba4c2d2371787c5302580b03e6ad0c8"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4ba4c2d2371787c5302580b03e6ad0c8">IPV6_UNICAST_HOPS</a>&#160;&#160;&#160;16</td></tr>
+<tr class="memitem:afcc32c29ac8987b2ad69411d0384a0e5" id="r_afcc32c29ac8987b2ad69411d0384a0e5"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afcc32c29ac8987b2ad69411d0384a0e5">IPV6_MULTICAST_IF</a>&#160;&#160;&#160;17</td></tr>
+<tr class="memitem:a90164de855aff723de64ac86be51efe6" id="r_a90164de855aff723de64ac86be51efe6"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a90164de855aff723de64ac86be51efe6">IPV6_MULTICAST_HOPS</a>&#160;&#160;&#160;18</td></tr>
+<tr class="memitem:a2e5d89b45fea8bd9ebc6bb781877adb0" id="r_a2e5d89b45fea8bd9ebc6bb781877adb0"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2e5d89b45fea8bd9ebc6bb781877adb0">IPV6_MULTICAST_LOOP</a>&#160;&#160;&#160;19</td></tr>
+<tr class="memitem:a4ff6253432e91b991fc9f52243508724" id="r_a4ff6253432e91b991fc9f52243508724"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4ff6253432e91b991fc9f52243508724">IPV6_JOIN_GROUP</a>&#160;&#160;&#160;20</td></tr>
+<tr class="memitem:a646d950859a748ed739ab6677682ba01" id="r_a646d950859a748ed739ab6677682ba01"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a646d950859a748ed739ab6677682ba01">IPV6_LEAVE_GROUP</a>&#160;&#160;&#160;21</td></tr>
+<tr class="memitem:ae00bbae5a549824fed6ec3c646ce6c47" id="r_ae00bbae5a549824fed6ec3c646ce6c47"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae00bbae5a549824fed6ec3c646ce6c47">IPV6_ADD_MEMBERSHIP</a>&#160;&#160;&#160;<a class="el" href="#a4ff6253432e91b991fc9f52243508724">IPV6_JOIN_GROUP</a></td></tr>
+<tr class="memitem:a6afe2eca1346e32c42d6358cbfeaebfe" id="r_a6afe2eca1346e32c42d6358cbfeaebfe"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6afe2eca1346e32c42d6358cbfeaebfe">IPV6_DROP_MEMBERSHIP</a>&#160;&#160;&#160;<a class="el" href="#a646d950859a748ed739ab6677682ba01">IPV6_LEAVE_GROUP</a></td></tr>
+<tr class="memitem:a48fb8bf5da186346125c2750265b0c65" id="r_a48fb8bf5da186346125c2750265b0c65"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a48fb8bf5da186346125c2750265b0c65">IPV6_V6ONLY</a>&#160;&#160;&#160;26</td></tr>
+<tr class="memitem:a66f7c168cdb2d029f2ce1424876a28f0" id="r_a66f7c168cdb2d029f2ce1424876a28f0"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a66f7c168cdb2d029f2ce1424876a28f0">IPV6_TCLASS</a>&#160;&#160;&#160;67</td></tr>
 <tr class="memitem:a1de876a356ee05a2e9427b741f99f49c" id="r_a1de876a356ee05a2e9427b741f99f49c"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1de876a356ee05a2e9427b741f99f49c">IN6ADDR_ANY_INIT</a>&#160;&#160;&#160;{ { { 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 } } }</td></tr>
 <tr class="memitem:a5562c81af19ee5988ddc5a5c6153cf37" id="r_a5562c81af19ee5988ddc5a5c6153cf37"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5562c81af19ee5988ddc5a5c6153cf37">IN6ADDR_LOOPBACK_INIT</a>&#160;&#160;&#160;{ { { 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1 } } }</td></tr>
+<tr class="memitem:a5852d804b063c14b5c89a44eea04e55c" id="r_a5852d804b063c14b5c89a44eea04e55c"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5852d804b063c14b5c89a44eea04e55c">IN6_IS_ADDR_UNSPECIFIED</a>(a)</td></tr>
+<tr class="memitem:a605415cd66f57ff90ddab35af019a5c9" id="r_a605415cd66f57ff90ddab35af019a5c9"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a605415cd66f57ff90ddab35af019a5c9">IN6_IS_ADDR_LOOPBACK</a>(a)</td></tr>
+<tr class="memitem:ae580f22a77158d9d336fcd4a9643c9ed" id="r_ae580f22a77158d9d336fcd4a9643c9ed"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae580f22a77158d9d336fcd4a9643c9ed">IN6_IS_ADDR_MULTICAST</a>(a)</td></tr>
+<tr class="memitem:a4e1270776e869cc63ec5845d00b9354f" id="r_a4e1270776e869cc63ec5845d00b9354f"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4e1270776e869cc63ec5845d00b9354f">IN6_IS_ADDR_LINKLOCAL</a>(a)</td></tr>
+<tr class="memitem:ade46fdc77fed356268659a4b63242dee" id="r_ade46fdc77fed356268659a4b63242dee"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ade46fdc77fed356268659a4b63242dee">IN6_IS_ADDR_SITELOCAL</a>(a)</td></tr>
+<tr class="memitem:ad58766bc924435725a5d6144c2ed076c" id="r_ad58766bc924435725a5d6144c2ed076c"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad58766bc924435725a5d6144c2ed076c">IN6_IS_ADDR_V4MAPPED</a>(a)</td></tr>
+<tr class="memitem:ad1e88a552427748a21a9abfc8c8c51b4" id="r_ad1e88a552427748a21a9abfc8c8c51b4"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad1e88a552427748a21a9abfc8c8c51b4">IN6_IS_ADDR_V4COMPAT</a>(a)</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-typedef-members" class="groupheader"><a id="typedef-members" name="typedef-members"></a>
 Typedefs</h2></td></tr>
@@ -142,6 +188,140 @@ Variables</h2></td></tr>
 <tr class="memitem:a530365cf9892a8eb72d6585614327ce8" id="r_a530365cf9892a8eb72d6585614327ce8"><td class="memItemLeft" align="right" valign="top">const struct <a class="el" href="structin6__addr.html">in6_addr</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a530365cf9892a8eb72d6585614327ce8">in6addr_loopback</a></td></tr>
 </table>
 <a name="doc-define-members" id="doc-define-members"></a><h2 id="header-doc-define-members" class="groupheader">Macro Definition Documentation</h2>
+<a id="a4e1270776e869cc63ec5845d00b9354f" name="a4e1270776e869cc63ec5845d00b9354f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4e1270776e869cc63ec5845d00b9354f">&#9670;&#160;</a></span>IN6_IS_ADDR_LINKLOCAL</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define IN6_IS_ADDR_LINKLOCAL</td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>a</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<b>Value:</b><div class="fragment"><div class="line">    ((((<span class="keyword">const</span> <a class="code hl_typedef" href="stdint_8h.html#aba7bc1797add20fe3efdf37ced1182c5">uint8_t</a> *)(a))[0] == 0xfe) &amp;&amp; ((((<span class="keyword">const</span> <a class="code hl_typedef" href="stdint_8h.html#aba7bc1797add20fe3efdf37ced1182c5">uint8_t</a> *)(a))[1] &amp; 0xc0) == 0x80))</div>
+<div class="ttc" id="astdint_8h_html_aba7bc1797add20fe3efdf37ced1182c5"><div class="ttname"><a href="stdint_8h.html#aba7bc1797add20fe3efdf37ced1182c5">uint8_t</a></div><div class="ttdeci">unsigned char uint8_t</div><div class="ttdef"><b>Definition</b> stdint.h:35</div></div>
+</div><!-- fragment -->
+</div>
+</div>
+<a id="a605415cd66f57ff90ddab35af019a5c9" name="a605415cd66f57ff90ddab35af019a5c9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a605415cd66f57ff90ddab35af019a5c9">&#9670;&#160;</a></span>IN6_IS_ADDR_LOOPBACK</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define IN6_IS_ADDR_LOOPBACK</td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>a</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<b>Value:</b><div class="fragment"><div class="line">    (((<span class="keyword">const</span> <a class="code hl_typedef" href="stdint_8h.html#a435d1572bf3f880d55459d9805097f62">uint32_t</a> *)(a))[0] == 0 &amp;&amp; ((<span class="keyword">const</span> <a class="code hl_typedef" href="stdint_8h.html#a435d1572bf3f880d55459d9805097f62">uint32_t</a> *)(a))[1] == 0 &amp;&amp; \</div>
+<div class="line">     ((<span class="keyword">const</span> <a class="code hl_typedef" href="stdint_8h.html#a435d1572bf3f880d55459d9805097f62">uint32_t</a> *)(a))[2] == 0 &amp;&amp; ((<span class="keyword">const</span> <a class="code hl_typedef" href="stdint_8h.html#a435d1572bf3f880d55459d9805097f62">uint32_t</a> *)(a))[3] == <a class="code hl_function" href="#a9001f7fce555587f5e5794d1416a0673">htonl</a>(1))</div>
+<div class="ttc" id="ain_8h_html_a9001f7fce555587f5e5794d1416a0673"><div class="ttname"><a href="#a9001f7fce555587f5e5794d1416a0673">htonl</a></div><div class="ttdeci">uint32_t htonl(uint32_t hostlong)</div></div>
+<div class="ttc" id="astdint_8h_html_a435d1572bf3f880d55459d9805097f62"><div class="ttname"><a href="stdint_8h.html#a435d1572bf3f880d55459d9805097f62">uint32_t</a></div><div class="ttdeci">unsigned int uint32_t</div><div class="ttdef"><b>Definition</b> stdint.h:37</div></div>
+</div><!-- fragment -->
+</div>
+</div>
+<a id="ae580f22a77158d9d336fcd4a9643c9ed" name="ae580f22a77158d9d336fcd4a9643c9ed"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae580f22a77158d9d336fcd4a9643c9ed">&#9670;&#160;</a></span>IN6_IS_ADDR_MULTICAST</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define IN6_IS_ADDR_MULTICAST</td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>a</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<b>Value:</b><div class="fragment"><div class="line">(((<span class="keyword">const</span> <a class="code hl_typedef" href="stdint_8h.html#aba7bc1797add20fe3efdf37ced1182c5">uint8_t</a> *)(a))[0] == 0xff)</div>
+</div><!-- fragment -->
+</div>
+</div>
+<a id="ade46fdc77fed356268659a4b63242dee" name="ade46fdc77fed356268659a4b63242dee"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ade46fdc77fed356268659a4b63242dee">&#9670;&#160;</a></span>IN6_IS_ADDR_SITELOCAL</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define IN6_IS_ADDR_SITELOCAL</td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>a</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<b>Value:</b><div class="fragment"><div class="line">    ((((<span class="keyword">const</span> <a class="code hl_typedef" href="stdint_8h.html#aba7bc1797add20fe3efdf37ced1182c5">uint8_t</a> *)(a))[0] == 0xfe) &amp;&amp; ((((<span class="keyword">const</span> <a class="code hl_typedef" href="stdint_8h.html#aba7bc1797add20fe3efdf37ced1182c5">uint8_t</a> *)(a))[1] &amp; 0xc0) == 0xc0))</div>
+</div><!-- fragment -->
+</div>
+</div>
+<a id="a5852d804b063c14b5c89a44eea04e55c" name="a5852d804b063c14b5c89a44eea04e55c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5852d804b063c14b5c89a44eea04e55c">&#9670;&#160;</a></span>IN6_IS_ADDR_UNSPECIFIED</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define IN6_IS_ADDR_UNSPECIFIED</td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>a</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<b>Value:</b><div class="fragment"><div class="line">    (((<span class="keyword">const</span> <a class="code hl_typedef" href="stdint_8h.html#a435d1572bf3f880d55459d9805097f62">uint32_t</a> *)(a))[0] == 0 &amp;&amp; ((<span class="keyword">const</span> <a class="code hl_typedef" href="stdint_8h.html#a435d1572bf3f880d55459d9805097f62">uint32_t</a> *)(a))[1] == 0 &amp;&amp; \</div>
+<div class="line">     ((<span class="keyword">const</span> <a class="code hl_typedef" href="stdint_8h.html#a435d1572bf3f880d55459d9805097f62">uint32_t</a> *)(a))[2] == 0 &amp;&amp; ((<span class="keyword">const</span> <a class="code hl_typedef" href="stdint_8h.html#a435d1572bf3f880d55459d9805097f62">uint32_t</a> *)(a))[3] == 0)</div>
+</div><!-- fragment -->
+</div>
+</div>
+<a id="ad1e88a552427748a21a9abfc8c8c51b4" name="ad1e88a552427748a21a9abfc8c8c51b4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad1e88a552427748a21a9abfc8c8c51b4">&#9670;&#160;</a></span>IN6_IS_ADDR_V4COMPAT</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define IN6_IS_ADDR_V4COMPAT</td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>a</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<b>Value:</b><div class="fragment"><div class="line">    (((<span class="keyword">const</span> <a class="code hl_typedef" href="stdint_8h.html#a435d1572bf3f880d55459d9805097f62">uint32_t</a> *)(a))[0] == 0 &amp;&amp; ((<span class="keyword">const</span> <a class="code hl_typedef" href="stdint_8h.html#a435d1572bf3f880d55459d9805097f62">uint32_t</a> *)(a))[1] == 0 &amp;&amp; \</div>
+<div class="line">     ((<span class="keyword">const</span> <a class="code hl_typedef" href="stdint_8h.html#a435d1572bf3f880d55459d9805097f62">uint32_t</a> *)(a))[2] == 0 &amp;&amp; <a class="code hl_function" href="#a84000e0b0345e8bee94fc96c7457f6ab">ntohl</a>(((<span class="keyword">const</span> <a class="code hl_typedef" href="stdint_8h.html#a435d1572bf3f880d55459d9805097f62">uint32_t</a> *)(a))[3]) &gt; 1)</div>
+<div class="ttc" id="ain_8h_html_a84000e0b0345e8bee94fc96c7457f6ab"><div class="ttname"><a href="#a84000e0b0345e8bee94fc96c7457f6ab">ntohl</a></div><div class="ttdeci">uint32_t ntohl(uint32_t netlong)</div></div>
+</div><!-- fragment -->
+</div>
+</div>
+<a id="ad58766bc924435725a5d6144c2ed076c" name="ad58766bc924435725a5d6144c2ed076c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad58766bc924435725a5d6144c2ed076c">&#9670;&#160;</a></span>IN6_IS_ADDR_V4MAPPED</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define IN6_IS_ADDR_V4MAPPED</td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>a</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<b>Value:</b><div class="fragment"><div class="line">    (((<span class="keyword">const</span> <a class="code hl_typedef" href="stdint_8h.html#a435d1572bf3f880d55459d9805097f62">uint32_t</a> *)(a))[0] == 0 &amp;&amp; ((<span class="keyword">const</span> <a class="code hl_typedef" href="stdint_8h.html#a435d1572bf3f880d55459d9805097f62">uint32_t</a> *)(a))[1] == 0 &amp;&amp; \</div>
+<div class="line">     ((<span class="keyword">const</span> <a class="code hl_typedef" href="stdint_8h.html#a435d1572bf3f880d55459d9805097f62">uint32_t</a> *)(a))[2] == <a class="code hl_function" href="#a9001f7fce555587f5e5794d1416a0673">htonl</a>(0xffff))</div>
+</div><!-- fragment -->
+</div>
+</div>
 <a id="a1de876a356ee05a2e9427b741f99f49c" name="a1de876a356ee05a2e9427b741f99f49c"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a1de876a356ee05a2e9427b741f99f49c">&#9670;&#160;</a></span>IN6ADDR_ANY_INIT</h2>
 
@@ -254,6 +434,160 @@ Variables</h2></td></tr>
 
 </div>
 </div>
+<a id="a924b1653500b7d3bf1bcef96a1a28431" name="a924b1653500b7d3bf1bcef96a1a28431"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a924b1653500b7d3bf1bcef96a1a28431">&#9670;&#160;</a></span>IP_ADD_MEMBERSHIP</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define IP_ADD_MEMBERSHIP&#160;&#160;&#160;35</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a6c6181c959573d49b64c3aa35265fb99" name="a6c6181c959573d49b64c3aa35265fb99"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6c6181c959573d49b64c3aa35265fb99">&#9670;&#160;</a></span>IP_ADD_SOURCE_MEMBERSHIP</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define IP_ADD_SOURCE_MEMBERSHIP&#160;&#160;&#160;39</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a816d4e80929bad6a43d73925961450ea" name="a816d4e80929bad6a43d73925961450ea"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a816d4e80929bad6a43d73925961450ea">&#9670;&#160;</a></span>IP_BLOCK_SOURCE</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define IP_BLOCK_SOURCE&#160;&#160;&#160;38</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ad9e530e8ee1d2a001717d40d3aa26618" name="ad9e530e8ee1d2a001717d40d3aa26618"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad9e530e8ee1d2a001717d40d3aa26618">&#9670;&#160;</a></span>IP_DROP_MEMBERSHIP</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define IP_DROP_MEMBERSHIP&#160;&#160;&#160;36</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a2e6a751abdbc29564a553a4639d11ca5" name="a2e6a751abdbc29564a553a4639d11ca5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2e6a751abdbc29564a553a4639d11ca5">&#9670;&#160;</a></span>IP_DROP_SOURCE_MEMBERSHIP</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define IP_DROP_SOURCE_MEMBERSHIP&#160;&#160;&#160;40</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a95ac9ecdbd7845274e20667d3b42cd00" name="a95ac9ecdbd7845274e20667d3b42cd00"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a95ac9ecdbd7845274e20667d3b42cd00">&#9670;&#160;</a></span>IP_MULTICAST_IF</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define IP_MULTICAST_IF&#160;&#160;&#160;32</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a5481dc4543c45fa31bf769119057a259" name="a5481dc4543c45fa31bf769119057a259"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5481dc4543c45fa31bf769119057a259">&#9670;&#160;</a></span>IP_MULTICAST_LOOP</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define IP_MULTICAST_LOOP&#160;&#160;&#160;34</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="abf2be8a26ec89482c3c440028aacc523" name="abf2be8a26ec89482c3c440028aacc523"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abf2be8a26ec89482c3c440028aacc523">&#9670;&#160;</a></span>IP_MULTICAST_TTL</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define IP_MULTICAST_TTL&#160;&#160;&#160;33</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a879a5597c2c02787d91b6a112c2660a2" name="a879a5597c2c02787d91b6a112c2660a2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a879a5597c2c02787d91b6a112c2660a2">&#9670;&#160;</a></span>IP_TOS</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define IP_TOS&#160;&#160;&#160;1</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a4e304dc3f19993aee2a94bb63ee5f2fa" name="a4e304dc3f19993aee2a94bb63ee5f2fa"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4e304dc3f19993aee2a94bb63ee5f2fa">&#9670;&#160;</a></span>IP_TTL</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define IP_TTL&#160;&#160;&#160;2</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a9757068bb0854aa35eb74b3f13add0ad" name="a9757068bb0854aa35eb74b3f13add0ad"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9757068bb0854aa35eb74b3f13add0ad">&#9670;&#160;</a></span>IP_UNBLOCK_SOURCE</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define IP_UNBLOCK_SOURCE&#160;&#160;&#160;37</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a98edd0af28e1b5f97c806c9cae442339" name="a98edd0af28e1b5f97c806c9cae442339"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a98edd0af28e1b5f97c806c9cae442339">&#9670;&#160;</a></span>IPPROTO_ICMP</h2>
 
@@ -262,6 +596,20 @@ Variables</h2></td></tr>
       <table class="memname">
         <tr>
           <td class="memname">#define IPPROTO_ICMP&#160;&#160;&#160;1</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a3a52cdbaf5f9fc647399ef2481c8204d" name="a3a52cdbaf5f9fc647399ef2481c8204d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3a52cdbaf5f9fc647399ef2481c8204d">&#9670;&#160;</a></span>IPPROTO_ICMPV6</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define IPPROTO_ICMPV6&#160;&#160;&#160;58</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -338,6 +686,244 @@ Variables</h2></td></tr>
 
 </div>
 </div>
+<a id="ae00bbae5a549824fed6ec3c646ce6c47" name="ae00bbae5a549824fed6ec3c646ce6c47"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae00bbae5a549824fed6ec3c646ce6c47">&#9670;&#160;</a></span>IPV6_ADD_MEMBERSHIP</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define IPV6_ADD_MEMBERSHIP&#160;&#160;&#160;<a class="el" href="#a4ff6253432e91b991fc9f52243508724">IPV6_JOIN_GROUP</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a75e6ed50bab0c300f3c8679523c8ec0c" name="a75e6ed50bab0c300f3c8679523c8ec0c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a75e6ed50bab0c300f3c8679523c8ec0c">&#9670;&#160;</a></span>IPV6_CHECKSUM</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define IPV6_CHECKSUM&#160;&#160;&#160;7</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a6afe2eca1346e32c42d6358cbfeaebfe" name="a6afe2eca1346e32c42d6358cbfeaebfe"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6afe2eca1346e32c42d6358cbfeaebfe">&#9670;&#160;</a></span>IPV6_DROP_MEMBERSHIP</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define IPV6_DROP_MEMBERSHIP&#160;&#160;&#160;<a class="el" href="#a646d950859a748ed739ab6677682ba01">IPV6_LEAVE_GROUP</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a4ff6253432e91b991fc9f52243508724" name="a4ff6253432e91b991fc9f52243508724"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4ff6253432e91b991fc9f52243508724">&#9670;&#160;</a></span>IPV6_JOIN_GROUP</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define IPV6_JOIN_GROUP&#160;&#160;&#160;20</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a646d950859a748ed739ab6677682ba01" name="a646d950859a748ed739ab6677682ba01"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a646d950859a748ed739ab6677682ba01">&#9670;&#160;</a></span>IPV6_LEAVE_GROUP</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define IPV6_LEAVE_GROUP&#160;&#160;&#160;21</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a90164de855aff723de64ac86be51efe6" name="a90164de855aff723de64ac86be51efe6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a90164de855aff723de64ac86be51efe6">&#9670;&#160;</a></span>IPV6_MULTICAST_HOPS</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define IPV6_MULTICAST_HOPS&#160;&#160;&#160;18</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="afcc32c29ac8987b2ad69411d0384a0e5" name="afcc32c29ac8987b2ad69411d0384a0e5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afcc32c29ac8987b2ad69411d0384a0e5">&#9670;&#160;</a></span>IPV6_MULTICAST_IF</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define IPV6_MULTICAST_IF&#160;&#160;&#160;17</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a2e5d89b45fea8bd9ebc6bb781877adb0" name="a2e5d89b45fea8bd9ebc6bb781877adb0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2e5d89b45fea8bd9ebc6bb781877adb0">&#9670;&#160;</a></span>IPV6_MULTICAST_LOOP</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define IPV6_MULTICAST_LOOP&#160;&#160;&#160;19</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a66f7c168cdb2d029f2ce1424876a28f0" name="a66f7c168cdb2d029f2ce1424876a28f0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a66f7c168cdb2d029f2ce1424876a28f0">&#9670;&#160;</a></span>IPV6_TCLASS</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define IPV6_TCLASS&#160;&#160;&#160;67</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a4ba4c2d2371787c5302580b03e6ad0c8" name="a4ba4c2d2371787c5302580b03e6ad0c8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4ba4c2d2371787c5302580b03e6ad0c8">&#9670;&#160;</a></span>IPV6_UNICAST_HOPS</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define IPV6_UNICAST_HOPS&#160;&#160;&#160;16</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a48fb8bf5da186346125c2750265b0c65" name="a48fb8bf5da186346125c2750265b0c65"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a48fb8bf5da186346125c2750265b0c65">&#9670;&#160;</a></span>IPV6_V6ONLY</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define IPV6_V6ONLY&#160;&#160;&#160;26</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a42a5f40b8840cf4456259435a44259b0" name="a42a5f40b8840cf4456259435a44259b0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a42a5f40b8840cf4456259435a44259b0">&#9670;&#160;</a></span>MCAST_BLOCK_SOURCE</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define MCAST_BLOCK_SOURCE&#160;&#160;&#160;43</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a2322960acefe3024b8d39ac2ef8dbe72" name="a2322960acefe3024b8d39ac2ef8dbe72"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2322960acefe3024b8d39ac2ef8dbe72">&#9670;&#160;</a></span>MCAST_JOIN_GROUP</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define MCAST_JOIN_GROUP&#160;&#160;&#160;42</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a6f3edca7f3d7f79e6df9dc3a6d3f6b8b" name="a6f3edca7f3d7f79e6df9dc3a6d3f6b8b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6f3edca7f3d7f79e6df9dc3a6d3f6b8b">&#9670;&#160;</a></span>MCAST_JOIN_SOURCE_GROUP</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define MCAST_JOIN_SOURCE_GROUP&#160;&#160;&#160;46</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ac4380730407da4172a47f8ea22f74f8e" name="ac4380730407da4172a47f8ea22f74f8e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac4380730407da4172a47f8ea22f74f8e">&#9670;&#160;</a></span>MCAST_LEAVE_GROUP</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define MCAST_LEAVE_GROUP&#160;&#160;&#160;45</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a0db78642486a0b1401feea85fe20fd90" name="a0db78642486a0b1401feea85fe20fd90"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0db78642486a0b1401feea85fe20fd90">&#9670;&#160;</a></span>MCAST_LEAVE_SOURCE_GROUP</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define MCAST_LEAVE_SOURCE_GROUP&#160;&#160;&#160;47</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a27ae678d09fc2527beb5a56b396e10cb" name="a27ae678d09fc2527beb5a56b396e10cb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a27ae678d09fc2527beb5a56b396e10cb">&#9670;&#160;</a></span>MCAST_UNBLOCK_SOURCE</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define MCAST_UNBLOCK_SOURCE&#160;&#160;&#160;44</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="ac7f92897f00d3373bf818709dfb0724a" name="ac7f92897f00d3373bf818709dfb0724a"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ac7f92897f00d3373bf818709dfb0724a">&#9670;&#160;</a></span>s6_addr</h2>
 
@@ -374,6 +960,62 @@ Variables</h2></td></tr>
       <table class="memname">
         <tr>
           <td class="memname">#define s6_addr32&#160;&#160;&#160;__in6_union.__s6_addr32</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a68cc6215788f9cdd08a1ba436f3cb726" name="a68cc6215788f9cdd08a1ba436f3cb726"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a68cc6215788f9cdd08a1ba436f3cb726">&#9670;&#160;</a></span>SOL_IP</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define SOL_IP&#160;&#160;&#160;0</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a3ea90cc8c5628fcca2f6eb2f7f1300d4" name="a3ea90cc8c5628fcca2f6eb2f7f1300d4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3ea90cc8c5628fcca2f6eb2f7f1300d4">&#9670;&#160;</a></span>SOL_IPV6</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define SOL_IPV6&#160;&#160;&#160;41</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a7d3664487ebdefa62e7cdc57c5b1943a" name="a7d3664487ebdefa62e7cdc57c5b1943a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7d3664487ebdefa62e7cdc57c5b1943a">&#9670;&#160;</a></span>SOL_RAW</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define SOL_RAW&#160;&#160;&#160;255</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ac65409d904781e5a23529bd6bef2b673" name="ac65409d904781e5a23529bd6bef2b673"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac65409d904781e5a23529bd6bef2b673">&#9670;&#160;</a></span>SOL_TCP</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define SOL_TCP&#160;&#160;&#160;6</td>
         </tr>
       </table>
 </div><div class="memdoc">

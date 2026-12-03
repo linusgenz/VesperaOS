@@ -6,6 +6,7 @@ var userspace_2lib_2include_2limits_8h =
     [ "CHARCLASS_NAME_MAX", "userspace_2lib_2include_2limits_8h.html#a4d7b5062719e4bbb66f269d54d0a4aae", null ],
     [ "INT_MAX", "userspace_2lib_2include_2limits_8h.html#a9ec306f36d50c7375e74f0d1c55a3a67", null ],
     [ "INT_MIN", "userspace_2lib_2include_2limits_8h.html#a21658776274b3d146c674318b635a334", null ],
+    [ "IOV_MAX", "userspace_2lib_2include_2limits_8h.html#a25080e819a36fcf9aede01a6e7298ea4", null ],
     [ "LLONG_MAX", "userspace_2lib_2include_2limits_8h.html#a23ec2cf7fc07ea8f817bbac758402baf", null ],
     [ "LLONG_MIN", "userspace_2lib_2include_2limits_8h.html#af17a13b2ae0e9c24c020ac1f044f30c2", null ],
     [ "LONG_MAX", "userspace_2lib_2include_2limits_8h.html#a50fece4db74f09568b2938db583c5655", null ],

@@ -78,7 +78,7 @@ var sysstd_8h =
     [ "sys_setuid", "sysstd_8h.html#a418d5a7c7a7cd1c357e0f33e7329f692", null ],
     [ "sys_shm_open", "sysstd_8h.html#afd9bf09a8a296aa6620129e8fb933f73", null ],
     [ "sys_shm_unlink", "sysstd_8h.html#a46ab5b6f3534e9d48c81bccac81aa203", null ],
-    [ "sys_sigaction", "sysstd_8h.html#ab5a722a31e12f3768b2a35379f240a07", null ],
+    [ "sys_sigaction", "sysstd_8h.html#add9edceab3649bff95cc36e33c95f355", null ],
     [ "sys_signalfd4", "sysstd_8h.html#a945ad40fcab0db1e8d6745ba409e78c2", null ],
     [ "sys_sigprocmask", "sysstd_8h.html#a3bd14532ce46b05749a2eae9a91bf93b", null ],
     [ "sys_socket", "sysstd_8h.html#a07ff7dbab7738830b926993fd12f6dc5", null ],

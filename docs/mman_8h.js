@@ -23,6 +23,7 @@ var mman_8h =
     [ "madvise", "mman_8h.html#ac1842269384644cb3cf52919b6a0c014", null ],
     [ "mincore", "mman_8h.html#aa993d6878e7ecb9cb565e8bea3523776", null ],
     [ "mmap", "mman_8h.html#a3fa07c484f2e670904fa92c94e4225da", null ],
+    [ "mmap64", "mman_8h.html#a0bdbcbefdb4a8274044bf78785f1c06a", null ],
     [ "mprotect", "mman_8h.html#a1beae3f774b7e4798cbe4f5c75d127d3", null ],
     [ "mremap", "mman_8h.html#af9989368c37ebcbda0353c7217d3f054", null ],
     [ "msync", "mman_8h.html#abef113c04cdf88b279b9d4204a63d448", null ],

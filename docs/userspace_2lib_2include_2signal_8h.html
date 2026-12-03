@@ -137,6 +137,8 @@ Macros</h2></td></tr>
 <tr class="memitem:a275020780cb70a8b0cba8db5accc5d19" id="r_a275020780cb70a8b0cba8db5accc5d19"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a275020780cb70a8b0cba8db5accc5d19">_NSIG</a>&#160;&#160;&#160;<a class="el" href="#ab83b88daaecc469d1edb90a527ab4a39">NSIG</a></td></tr>
 <tr class="memitem:ae89f9a1282bd2d1b2a2b310c12ea16a5" id="r_ae89f9a1282bd2d1b2a2b310c12ea16a5"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae89f9a1282bd2d1b2a2b310c12ea16a5">SIGRTMIN</a>&#160;&#160;&#160;32</td></tr>
 <tr class="memitem:a5336d2c76af22b10373e3dd28fb3b0f0" id="r_a5336d2c76af22b10373e3dd28fb3b0f0"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5336d2c76af22b10373e3dd28fb3b0f0">SIGRTMAX</a>&#160;&#160;&#160;(<a class="el" href="#ab83b88daaecc469d1edb90a527ab4a39">NSIG</a> - 1)</td></tr>
+<tr class="memitem:a644e2ca21f05e0b78f34f5a8bf160c0a" id="r_a644e2ca21f05e0b78f34f5a8bf160c0a"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a644e2ca21f05e0b78f34f5a8bf160c0a">__SIGRTMIN</a>&#160;&#160;&#160;<a class="el" href="#ae89f9a1282bd2d1b2a2b310c12ea16a5">SIGRTMIN</a></td></tr>
+<tr class="memitem:a7ee238e41767952da0a3139265c79fd6" id="r_a7ee238e41767952da0a3139265c79fd6"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7ee238e41767952da0a3139265c79fd6">__SIGRTMAX</a>&#160;&#160;&#160;<a class="el" href="#a5336d2c76af22b10373e3dd28fb3b0f0">SIGRTMAX</a></td></tr>
 <tr class="memitem:a3c330fbddd84bf34e65af370b11998d6" id="r_a3c330fbddd84bf34e65af370b11998d6"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3c330fbddd84bf34e65af370b11998d6">SIG_ERR</a>&#160;&#160;&#160;((void (*)(int))-1)  /* Error return from <a class="el" href="#a19103eb697d9a373dba3b285da607263">signal</a>()        */</td></tr>
 <tr class="memitem:af6a71c97263725437f59ceb16241fd32" id="r_af6a71c97263725437f59ceb16241fd32"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af6a71c97263725437f59ceb16241fd32">SA_NOCLDSTOP</a>&#160;&#160;&#160;0x00000001</td></tr>
 <tr class="memitem:ae4c1aad864ef72e4a2cce74b1b8a5a0b" id="r_ae4c1aad864ef72e4a2cce74b1b8a5a0b"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae4c1aad864ef72e4a2cce74b1b8a5a0b">SA_NOCLDWAIT</a>&#160;&#160;&#160;0x00000002</td></tr>
@@ -214,6 +216,34 @@ Variables</h2></td></tr>
 <tr class="memdesc:a19103eb697d9a373dba3b285da607263"><td class="mdescLeft">&#160;</td><td class="mdescRight">Register a signal handler (simplified POSIX-style API).  <br /></td></tr>
 </table>
 <a name="doc-define-members" id="doc-define-members"></a><h2 id="header-doc-define-members" class="groupheader">Macro Definition Documentation</h2>
+<a id="a7ee238e41767952da0a3139265c79fd6" name="a7ee238e41767952da0a3139265c79fd6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7ee238e41767952da0a3139265c79fd6">&#9670;&#160;</a></span>__SIGRTMAX</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define __SIGRTMAX&#160;&#160;&#160;<a class="el" href="#a5336d2c76af22b10373e3dd28fb3b0f0">SIGRTMAX</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a644e2ca21f05e0b78f34f5a8bf160c0a" name="a644e2ca21f05e0b78f34f5a8bf160c0a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a644e2ca21f05e0b78f34f5a8bf160c0a">&#9670;&#160;</a></span>__SIGRTMIN</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define __SIGRTMIN&#160;&#160;&#160;<a class="el" href="#ae89f9a1282bd2d1b2a2b310c12ea16a5">SIGRTMIN</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a275020780cb70a8b0cba8db5accc5d19" name="a275020780cb70a8b0cba8db5accc5d19"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a275020780cb70a8b0cba8db5accc5d19">&#9670;&#160;</a></span>_NSIG</h2>
 

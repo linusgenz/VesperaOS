@@ -25,7 +25,7 @@ var dir_699c0620a471c520d0efc35d8d04f138 =
     [ "times.h", "times_8h.html", "times_8h" ],
     [ "types.h", "userspace_2lib_2include_2sys_2types_8h.html", null ],
     [ "ucred.h", "ucred_8h.html", "ucred_8h" ],
-    [ "uio.h", "uio_8h.html", null ],
+    [ "uio.h", "uio_8h.html", "uio_8h" ],
     [ "un.h", "userspace_2lib_2include_2sys_2un_8h.html", "userspace_2lib_2include_2sys_2un_8h" ],
     [ "utsname.h", "utsname_8h.html", "utsname_8h" ],
     [ "wait.h", "userspace_2lib_2include_2sys_2wait_8h.html", "userspace_2lib_2include_2sys_2wait_8h" ]

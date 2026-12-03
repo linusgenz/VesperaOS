@@ -1,5 +1,7 @@
 var userspace_2lib_2include_2signal_8h =
 [
+    [ "__SIGRTMAX", "userspace_2lib_2include_2signal_8h.html#a7ee238e41767952da0a3139265c79fd6", null ],
+    [ "__SIGRTMIN", "userspace_2lib_2include_2signal_8h.html#a644e2ca21f05e0b78f34f5a8bf160c0a", null ],
     [ "_NSIG", "userspace_2lib_2include_2signal_8h.html#a275020780cb70a8b0cba8db5accc5d19", null ],
     [ "BUS_ADRALN", "userspace_2lib_2include_2signal_8h.html#a6ea334f3e9a67fbe0cce4c9738cc842a", null ],
     [ "BUS_ADRERR", "userspace_2lib_2include_2signal_8h.html#a2343c7bb80913e6f8d69ae3cd7bd6273", null ],

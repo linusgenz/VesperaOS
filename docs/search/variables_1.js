@@ -16,8 +16,13 @@ var searchData=
   ['ai_5fnext_13',['ai_next',['../structaddrinfo.html#ac8d379469addd7ebbb7cd8f9656268d2',1,'addrinfo']]],
   ['ai_5fprotocol_14',['ai_protocol',['../structaddrinfo.html#a70984f8a57396a9cb6593bc6c030a06c',1,'addrinfo']]],
   ['ai_5fsocktype_15',['ai_socktype',['../structaddrinfo.html#a2b71233551bb3d551ad76ddd27ced896',1,'addrinfo']]],
-  ['attr_5fcount_16',['attr_count',['../structsmart__ata.html#a2fffa0b94dc442b81302ed0fd387dded',1,'smart_ata']]],
-  ['attrs_17',['attrs',['../structsmart__ata.html#a0b5c5aa270acd92e6491d20aedb439cb',1,'smart_ata']]],
-  ['available_5fspare_18',['available_spare',['../structsmart__nvme.html#ab8d957b23480ca108e585952e77a363d',1,'smart_nvme']]],
-  ['available_5fspare_5fthreshold_19',['available_spare_threshold',['../structsmart__nvme.html#af3359eafbcb5c5391699bdbb4eb87d5d',1,'smart_nvme']]]
+  ['ar_5fhln_16',['ar_hln',['../structarphdr.html#a0ea722b536f2ba6bb2cb18e4a32cf9ad',1,'arphdr']]],
+  ['ar_5fhrd_17',['ar_hrd',['../structarphdr.html#ae1e72cc5815ebe4c9f269598ecf3d1fe',1,'arphdr']]],
+  ['ar_5fop_18',['ar_op',['../structarphdr.html#a52b277fd72c445bcdb0aaa2d0dc70f56',1,'arphdr']]],
+  ['ar_5fpln_19',['ar_pln',['../structarphdr.html#abdc197f371170cc645e141d144a092f3',1,'arphdr']]],
+  ['ar_5fpro_20',['ar_pro',['../structarphdr.html#a7ca5bfad2627d35ac91e369868c1bf2e',1,'arphdr']]],
+  ['attr_5fcount_21',['attr_count',['../structsmart__ata.html#a2fffa0b94dc442b81302ed0fd387dded',1,'smart_ata']]],
+  ['attrs_22',['attrs',['../structsmart__ata.html#a0b5c5aa270acd92e6491d20aedb439cb',1,'smart_ata']]],
+  ['available_5fspare_23',['available_spare',['../structsmart__nvme.html#ab8d957b23480ca108e585952e77a363d',1,'smart_nvme']]],
+  ['available_5fspare_5fthreshold_24',['available_spare_threshold',['../structsmart__nvme.html#af3359eafbcb5c5391699bdbb4eb87d5d',1,'smart_nvme']]]
 ];

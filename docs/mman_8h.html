@@ -140,6 +140,7 @@ Macros</h2></td></tr>
 Functions</h2></td></tr>
 <tr class="memitem:a3fa07c484f2e670904fa92c94e4225da" id="r_a3fa07c484f2e670904fa92c94e4225da"><td class="memItemLeft" align="right" valign="top">void *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3fa07c484f2e670904fa92c94e4225da">mmap</a> (void *addr, <a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a> length, int prot, int <a class="el" href="ioctl__smart_8h.html#a1e87af3c18a2fd36c61faf89949bdc3f">flags</a>, int fd, <a class="el" href="unistd_8h.html#a053c614b69adbac710bb132a6eb9ccf6">off_t</a> offset)</td></tr>
 <tr class="memdesc:a3fa07c484f2e670904fa92c94e4225da"><td class="mdescLeft">&#160;</td><td class="mdescRight">Map pages into the process address space.  <br /></td></tr>
+<tr class="memitem:a0bdbcbefdb4a8274044bf78785f1c06a" id="r_a0bdbcbefdb4a8274044bf78785f1c06a"><td class="memItemLeft" align="right" valign="top">static void *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0bdbcbefdb4a8274044bf78785f1c06a">mmap64</a> (void *addr, <a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a> length, int prot, int <a class="el" href="ioctl__smart_8h.html#a1e87af3c18a2fd36c61faf89949bdc3f">flags</a>, int fd, <a class="el" href="unistd_8h.html#a053c614b69adbac710bb132a6eb9ccf6">off_t</a> offset)</td></tr>
 <tr class="memitem:a1343e4aa663c9e8bb7d1b16d367f0b08" id="r_a1343e4aa663c9e8bb7d1b16d367f0b08"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1343e4aa663c9e8bb7d1b16d367f0b08">munmap</a> (void *addr, <a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a> length)</td></tr>
 <tr class="memdesc:a1343e4aa663c9e8bb7d1b16d367f0b08"><td class="mdescLeft">&#160;</td><td class="mdescRight">Unmap a previously mapped memory region.  <br /></td></tr>
 <tr class="memitem:a1beae3f774b7e4798cbe4f5c75d127d3" id="r_a1beae3f774b7e4798cbe4f5c75d127d3"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1beae3f774b7e4798cbe4f5c75d127d3">mprotect</a> (void *addr, <a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a> length, int prot)</td></tr>
@@ -566,6 +567,55 @@ Functions</h2></td></tr>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>On success: pointer to mapped memory. On error: (void*) -1 with errno set. </dd></dl>
+
+</div>
+</div>
+<a id="a0bdbcbefdb4a8274044bf78785f1c06a" name="a0bdbcbefdb4a8274044bf78785f1c06a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0bdbcbefdb4a8274044bf78785f1c06a">&#9670;&#160;</a></span>mmap64()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void * mmap64 </td>
+          <td>(</td>
+          <td class="paramtype">void *</td>          <td class="paramname"><span class="paramname"><em>addr</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a></td>          <td class="paramname"><span class="paramname"><em>length</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>prot</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>flags</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>fd</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="unistd_8h.html#a053c614b69adbac710bb132a6eb9ccf6">off_t</a></td>          <td class="paramname"><span class="paramname"><em>offset</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
 
 </div>
 </div>

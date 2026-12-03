@@ -22,12 +22,13 @@ var searchData=
   ['mkstemps_19',['mkstemps',['../stdlib_8h.html#ae54b702477b37bfc027b768c2cfb64b0',1,'stdlib.h']]],
   ['mktime_20',['mktime',['../userspace_2lib_2include_2time_8h.html#afc0e3f373a3ea00b37714f1b621ae0b1',1,'time.h']]],
   ['mmap_21',['mmap',['../mman_8h.html#a3fa07c484f2e670904fa92c94e4225da',1,'mman.h']]],
-  ['modf_22',['modf',['../math_8h.html#a660dd661ca1336737739215f835447f8',1,'math.h']]],
-  ['modff_23',['modff',['../math_8h.html#a7a6da394f9bb299615662c0ea45d7eea',1,'math.h']]],
-  ['modfl_24',['modfl',['../math_8h.html#adb02d773d43f38b33a82d962adc3a6f6',1,'math.h']]],
-  ['mount_25',['mount',['../userspace_2lib_2include_2mount_8h.html#a5768534c4fe10ec7968b7cbc3ea57121',1,'mount.h']]],
-  ['mprotect_26',['mprotect',['../mman_8h.html#a1beae3f774b7e4798cbe4f5c75d127d3',1,'mman.h']]],
-  ['mremap_27',['mremap',['../mman_8h.html#af9989368c37ebcbda0353c7217d3f054',1,'mman.h']]],
-  ['msync_28',['msync',['../mman_8h.html#abef113c04cdf88b279b9d4204a63d448',1,'mman.h']]],
-  ['munmap_29',['munmap',['../mman_8h.html#a1343e4aa663c9e8bb7d1b16d367f0b08',1,'mman.h']]]
+  ['mmap64_22',['mmap64',['../mman_8h.html#a0bdbcbefdb4a8274044bf78785f1c06a',1,'mman.h']]],
+  ['modf_23',['modf',['../math_8h.html#a660dd661ca1336737739215f835447f8',1,'math.h']]],
+  ['modff_24',['modff',['../math_8h.html#a7a6da394f9bb299615662c0ea45d7eea',1,'math.h']]],
+  ['modfl_25',['modfl',['../math_8h.html#adb02d773d43f38b33a82d962adc3a6f6',1,'math.h']]],
+  ['mount_26',['mount',['../userspace_2lib_2include_2mount_8h.html#a5768534c4fe10ec7968b7cbc3ea57121',1,'mount.h']]],
+  ['mprotect_27',['mprotect',['../mman_8h.html#a1beae3f774b7e4798cbe4f5c75d127d3',1,'mman.h']]],
+  ['mremap_28',['mremap',['../mman_8h.html#af9989368c37ebcbda0353c7217d3f054',1,'mman.h']]],
+  ['msync_29',['msync',['../mman_8h.html#abef113c04cdf88b279b9d4204a63d448',1,'mman.h']]],
+  ['munmap_30',['munmap',['../mman_8h.html#a1343e4aa663c9e8bb7d1b16d367f0b08',1,'mman.h']]]
 ];

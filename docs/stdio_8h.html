@@ -121,6 +121,7 @@ Macros</h2></td></tr>
 <tr class="memitem:af7475971eb93ce0184379e71fe7626e9" id="r_af7475971eb93ce0184379e71fe7626e9"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af7475971eb93ce0184379e71fe7626e9">_IOFBF</a>&#160;&#160;&#160;0</td></tr>
 <tr class="memitem:aca9e52813bd224e4519e0b1289abbce9" id="r_aca9e52813bd224e4519e0b1289abbce9"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aca9e52813bd224e4519e0b1289abbce9">_IOLBF</a>&#160;&#160;&#160;1</td></tr>
 <tr class="memitem:a8661edb6b53e3104bef089bef02d0508" id="r_a8661edb6b53e3104bef089bef02d0508"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8661edb6b53e3104bef089bef02d0508">_IONBF</a>&#160;&#160;&#160;2</td></tr>
+<tr class="memitem:a09ceb74f0162424b6ceb823a4c702b85" id="r_a09ceb74f0162424b6ceb823a4c702b85"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a09ceb74f0162424b6ceb823a4c702b85">P_tmpdir</a>&#160;&#160;&#160;&quot;/tmp&quot;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-typedef-members" class="groupheader"><a id="typedef-members" name="typedef-members"></a>
 Typedefs</h2></td></tr>
@@ -236,6 +237,8 @@ Functions</h2></td></tr>
 <tr class="memitem:ab47b5eafe8b07200760d16307980ecc1" id="r_ab47b5eafe8b07200760d16307980ecc1"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structFILE.html">FILE</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab47b5eafe8b07200760d16307980ecc1">open_memstream</a> (char **bufp, <a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a> *sizep)</td></tr>
 <tr class="memdesc:ab47b5eafe8b07200760d16307980ecc1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Open a dynamically-growing in-memory stream for writing.  <br /></td></tr>
 <tr class="memitem:af86fa14728c9bad5418a6d29cad9f9ff" id="r_af86fa14728c9bad5418a6d29cad9f9ff"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af86fa14728c9bad5418a6d29cad9f9ff">fileno</a> (<a class="el" href="structFILE.html">FILE</a> *stream)</td></tr>
+<tr class="memitem:a0c7884159d2b3317c5396f023bb2623c" id="r_a0c7884159d2b3317c5396f023bb2623c"><td class="memItemLeft" align="right" valign="top"><a class="el" href="alltypes_8h.html#aa9e017f700fef59e03bf6d5bc2e59a7e">ssize_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0c7884159d2b3317c5396f023bb2623c">getdelim</a> (char **__restrict__ lineptr, <a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a> *__restrict__ n, int delim, <a class="el" href="structFILE.html">FILE</a> *__restrict__ stream)</td></tr>
+<tr class="memitem:ae82afd852e02eb70d9e5d6fbe5506afd" id="r_ae82afd852e02eb70d9e5d6fbe5506afd"><td class="memItemLeft" align="right" valign="top"><a class="el" href="alltypes_8h.html#aa9e017f700fef59e03bf6d5bc2e59a7e">ssize_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae82afd852e02eb70d9e5d6fbe5506afd">getline</a> (char **__restrict__ lineptr, <a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a> *__restrict__ n, <a class="el" href="structFILE.html">FILE</a> *__restrict__ stream)</td></tr>
 <tr class="memitem:ab39f9634fa53ffd52b87431f3afab11b" id="r_ab39f9634fa53ffd52b87431f3afab11b"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab39f9634fa53ffd52b87431f3afab11b">perror</a> (const char *s)</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
@@ -346,6 +349,20 @@ Variables</h2></td></tr>
 <b>Value:</b><div class="fragment"><div class="line"><a class="code hl_function" href="#a2c4fad5f95f4c5242c3ea25d791df6e5">fgetc</a>(f)</div>
 <div class="ttc" id="astdio_8h_html_a2c4fad5f95f4c5242c3ea25d791df6e5"><div class="ttname"><a href="#a2c4fad5f95f4c5242c3ea25d791df6e5">fgetc</a></div><div class="ttdeci">int fgetc(FILE *f)</div><div class="ttdoc">Read a single character from a file stream.</div></div>
 </div><!-- fragment -->
+</div>
+</div>
+<a id="a09ceb74f0162424b6ceb823a4c702b85" name="a09ceb74f0162424b6ceb823a4c702b85"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a09ceb74f0162424b6ceb823a4c702b85">&#9670;&#160;</a></span>P_tmpdir</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define P_tmpdir&#160;&#160;&#160;&quot;/tmp&quot;</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
 </div>
 </div>
 <a id="a4c8d0b76b470ba65a43ca46a88320f39" name="a4c8d0b76b470ba65a43ca46a88320f39"></a>
@@ -1411,6 +1428,63 @@ Variables</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd><code class="param">buf</code> on success, or <code>NULL</code> on failure (errno set to EINVAL, ERANGE, etc.).</dd></dl>
 <dl class="section see"><dt>See also</dt><dd><a class="el" href="tmp_8h.html#a03af571dfb595681bfa203c83385c07b">chdir()</a> </dd></dl>
+
+</div>
+</div>
+<a id="a0c7884159d2b3317c5396f023bb2623c" name="a0c7884159d2b3317c5396f023bb2623c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0c7884159d2b3317c5396f023bb2623c">&#9670;&#160;</a></span>getdelim()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="alltypes_8h.html#aa9e017f700fef59e03bf6d5bc2e59a7e">ssize_t</a> getdelim </td>
+          <td>(</td>
+          <td class="paramtype">char **__restrict__</td>          <td class="paramname"><span class="paramname"><em>lineptr</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a> *__restrict__</td>          <td class="paramname"><span class="paramname"><em>n</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>delim</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="structFILE.html">FILE</a> *__restrict__</td>          <td class="paramname"><span class="paramname"><em>stream</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ae82afd852e02eb70d9e5d6fbe5506afd" name="ae82afd852e02eb70d9e5d6fbe5506afd"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae82afd852e02eb70d9e5d6fbe5506afd">&#9670;&#160;</a></span>getline()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="alltypes_8h.html#aa9e017f700fef59e03bf6d5bc2e59a7e">ssize_t</a> getline </td>
+          <td>(</td>
+          <td class="paramtype">char **__restrict__</td>          <td class="paramname"><span class="paramname"><em>lineptr</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a> *__restrict__</td>          <td class="paramname"><span class="paramname"><em>n</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="structFILE.html">FILE</a> *__restrict__</td>          <td class="paramname"><span class="paramname"><em>stream</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
 
 </div>
 </div>

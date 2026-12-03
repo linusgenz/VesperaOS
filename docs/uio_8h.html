@@ -92,9 +92,69 @@ $(function(){initNavTree('uio_8h.html','',''); });
   <div class="headertitle"><div class="title">uio.h File Reference</div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><code>#include &lt;<a class="el" href="iovec_8h_source.html">vespera/iovec.h</a>&gt;</code><br />
+<div class="textblock"><code>#include &lt;<a class="el" href="userspace_2lib_2include_2sys_2types_8h_source.html">sys/types.h</a>&gt;</code><br />
+<code>#include &lt;<a class="el" href="iovec_8h_source.html">vespera/iovec.h</a>&gt;</code><br />
 </div>
 <p><a href="uio_8h_source.html">Go to the source code of this file.</a></p>
+<table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
+Functions</h2></td></tr>
+<tr class="memitem:aa1952d693ed3c43292566e643ceb9858" id="r_aa1952d693ed3c43292566e643ceb9858"><td class="memItemLeft" align="right" valign="top"><a class="el" href="alltypes_8h.html#aa9e017f700fef59e03bf6d5bc2e59a7e">ssize_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa1952d693ed3c43292566e643ceb9858">readv</a> (int fd, const struct <a class="el" href="structiovec.html">iovec</a> *iov, int iovcnt)</td></tr>
+<tr class="memitem:ad57f362a0aef72b52ea59288f74dd1ea" id="r_ad57f362a0aef72b52ea59288f74dd1ea"><td class="memItemLeft" align="right" valign="top"><a class="el" href="alltypes_8h.html#aa9e017f700fef59e03bf6d5bc2e59a7e">ssize_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad57f362a0aef72b52ea59288f74dd1ea">writev</a> (int fd, const struct <a class="el" href="structiovec.html">iovec</a> *iov, int iovcnt)</td></tr>
+</table>
+<a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
+<a id="aa1952d693ed3c43292566e643ceb9858" name="aa1952d693ed3c43292566e643ceb9858"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa1952d693ed3c43292566e643ceb9858">&#9670;&#160;</a></span>readv()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="alltypes_8h.html#aa9e017f700fef59e03bf6d5bc2e59a7e">ssize_t</a> readv </td>
+          <td>(</td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>fd</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const struct <a class="el" href="structiovec.html">iovec</a> *</td>          <td class="paramname"><span class="paramname"><em>iov</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>iovcnt</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ad57f362a0aef72b52ea59288f74dd1ea" name="ad57f362a0aef72b52ea59288f74dd1ea"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad57f362a0aef72b52ea59288f74dd1ea">&#9670;&#160;</a></span>writev()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="alltypes_8h.html#aa9e017f700fef59e03bf6d5bc2e59a7e">ssize_t</a> writev </td>
+          <td>(</td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>fd</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const struct <a class="el" href="structiovec.html">iovec</a> *</td>          <td class="paramname"><span class="paramname"><em>iov</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>iovcnt</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 </div><!-- contents -->
 </div><!-- doc-content -->
 <div id="page-nav" class="page-nav-panel">
