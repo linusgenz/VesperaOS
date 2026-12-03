@@ -86,6 +86,8 @@ extern FILE* stderr; /* Standard error output stream.  */
 #define _IOLBF 1  // line buffered
 #define _IONBF 2  // unbuffered
 
+#define P_tmpdir "/tmp"
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -759,6 +761,9 @@ FILE* fopencookie(void* cookie, const char* mode, cookie_io_functions_t io_funcs
 FILE *open_memstream(char **bufp, size_t *sizep);
 
 int fileno(FILE *stream);
+
+ssize_t getdelim(char **__restrict__ lineptr, size_t *__restrict__ n, int delim, FILE *__restrict__ stream);
+ssize_t getline(char **__restrict__ lineptr, size_t *__restrict__ n, FILE *__restrict__ stream);
 
 void perror(const char* s);
 

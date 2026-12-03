@@ -1,0 +1,70 @@
+// ip_icmp.h
+// VesperaOS - operating system for the x86_64 architecture
+//
+// Copyright (c) 2026 Linus Genz <linuslinuxgenz@gmail.com>
+//
+// This file is part of VesperaOS.
+
+#ifndef _NETINET_IP_ICMP_H
+#define _NETINET_IP_ICMP_H
+
+#include <netinet/in.h>
+#include <netinet/ip.h>
+#include <stdint.h>
+
+#define ICMP_ECHOREPLY       0
+#define ICMP_DEST_UNREACH    3
+#define ICMP_SOURCE_QUENCH   4
+#define ICMP_REDIRECT        5
+#define ICMP_ECHO            8
+#define ICMP_TIME_EXCEEDED   11
+#define ICMP_PARAMETERPROB   12
+#define ICMP_TIMESTAMP       13
+#define ICMP_TIMESTAMPREPLY  14
+#define ICMP_INFO_REQUEST    15
+#define ICMP_INFO_REPLY      16
+#define ICMP_ADDRESS         17
+#define ICMP_ADDRESSREPLY    18
+
+#define ICMP_MINLEN 8
+
+struct icmphdr {
+    uint8_t  type;
+    uint8_t  code;
+    uint16_t checksum;
+    union {
+        struct {
+            uint16_t id;
+            uint16_t sequence;
+        } echo;
+        uint32_t gateway;
+        struct {
+            uint16_t __unused;
+            uint16_t mtu;
+        } frag;
+    } un;
+};
+
+struct icmp {
+    uint8_t  icmp_type;
+    uint8_t  icmp_code;
+    uint16_t icmp_cksum;
+    union {
+        uint8_t  ih_pptr;
+        struct in_addr ih_gwaddr;
+        struct ih_idseq {
+            uint16_t icd_id;
+            uint16_t icd_seq;
+        } ih_idseq;
+        uint32_t ih_void;
+    } icmp_hun;
+    union {
+        uint8_t id_data[1];
+    } icmp_dun;
+};
+
+#define icmp_id   icmp_hun.ih_idseq.icd_id
+#define icmp_seq  icmp_hun.ih_idseq.icd_seq
+#define icmp_data icmp_dun.id_data
+
+#endif // _NETINET_IP_ICMP_H

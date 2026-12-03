@@ -55,7 +55,7 @@ struct tm {
  * @param ts      Output: filled with seconds and nanoseconds.
  * @return        0 on success, negative errno on failure.
  */
-int64_t clock_gettime(clockid_t clk_id, timespec_t* ts);
+int clock_gettime(clockid_t clk_id, timespec_t* ts);
 
 /**
  * @brief Set CLOCK_REALTIME.
@@ -64,7 +64,7 @@ int64_t clock_gettime(clockid_t clk_id, timespec_t* ts);
  * @param ts      New wall-clock time.
  * @return        0 on success, negative errno on failure.
  */
-int64_t clock_settime(clockid_t clk_id, const timespec_t* ts);
+int clock_settime(clockid_t clk_id, const timespec_t* ts);
 
 /**
  * @brief Suspend execution for at least *req time.

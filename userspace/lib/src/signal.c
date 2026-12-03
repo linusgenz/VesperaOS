@@ -34,14 +34,7 @@
  * struct sigaction passt dazu direkt. */
 
 int sigaction(int signum, const struct sigaction* act, struct sigaction* oldact) {
-    (void)oldact;
-
-    if (!act) {
-        errno = EINVAL;
-        return -1;
-    }
-
-    int64_t ret = sys_sigaction((uint64_t)signum, (uint64_t)act, 0, 0, 0, 0);
+    int64_t ret = sys_sigaction((uint64_t)signum, (uint64_t)act, (uint64_t)oldact, 0, 0, 0);
     if (ret < 0) {
         errno = (int)-ret;
         return -1;

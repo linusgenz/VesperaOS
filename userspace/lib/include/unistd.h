@@ -58,10 +58,12 @@ extern "C" {
 #define _SC_NPROCESSORS_CONF _SC_NPROCESSORS_ONLN
 #define _SC_CLK_TCK      3
 #define _SC_OPEN_MAX     4
+#define _SC_IOV_MAX      60
 #define _SC_THREAD_THREADS_MAX 67
 #define _SC_GETGR_R_SIZE_MAX 69
 #define _SC_GETPW_R_SIZE_MAX 70
 #define _SC_PHYS_PAGES   85
+#define _SC_AVPHYS_PAGES 86
 
 // confstr() names
 #define _CS_PATH                     0
@@ -129,8 +131,10 @@ ssize_t read(int fd, void* buf, size_t count);
 ssize_t write(int fd, const void* buf, size_t count);
 
 ssize_t pread(int fd, void* buf, size_t count, off_t offset);
+ssize_t pread64(int fd, void* buf, size_t count, off64_t offset);
 
 ssize_t pwrite(int fd, const void* buf, size_t count, off_t offset);
+ssize_t pwrite64(int fd, const void* buf, size_t count, off64_t offset);
 
 /**
  * @brief Close a file descriptor / handle.
@@ -183,6 +187,7 @@ int ftruncate64(int fd, off64_t length);
  *       no-op that always succeeds. Revisit once the VFS exposes one.
  */
 int fsync(int fd);
+int fdatasync(int fd);
 
 void sync(void);
 
@@ -278,6 +283,10 @@ unsigned int sleep(unsigned int seconds);
 int usleep(uint64_t usec);
 
 int chown(const char *path, uid_t owner, gid_t group);
+int lchown(const char *path, uid_t owner, gid_t group);
+int fchown(int fd, uid_t owner, gid_t group);
+int link(const char *oldpath, const char *newpath);
+int symlink(const char *target, const char *linkpath);
 
 // ---------------------------------------------------------------------
 // System configuration

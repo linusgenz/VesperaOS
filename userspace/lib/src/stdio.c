@@ -88,15 +88,15 @@ void __stdio_init(FILE_HANDLE in, FILE_HANDLE out, FILE_HANDLE err) {
     install_handle_backend(&__stderr_file, err);
 }
 
-static size_t uint_to_str(uint64_t value, char* buffer, uint8_t base, bool prefix) {
+static size_t uint_to_str_case(uint64_t value, char* buffer, uint8_t base, bool prefix, bool uppercase) {
     char temp[32];
     int i = 0;
 
     if (value == 0) {
         temp[i++] = '0';
     } else {
+        const char* digits = uppercase ? "0123456789ABCDEF" : "0123456789abcdef";
         while (value > 0) {
-            const char* digits = "0123456789ABCDEF";
             temp[i++] = digits[value % base];
             value /= base;
         }
@@ -113,8 +113,11 @@ static size_t uint_to_str(uint64_t value, char* buffer, uint8_t base, bool prefi
     }
 
     buffer[j] = '\0';
+    return (size_t)j;
+}
 
-    return j;
+static size_t uint_to_str(uint64_t value, char* buffer, uint8_t base, bool prefix) {
+    return uint_to_str_case(value, buffer, base, prefix, true);
 }
 
 static void float_to_str(float val, char* buf, int precision) {
@@ -738,16 +741,24 @@ static void vformat_write(sink_t* s, const char* fmt, __builtin_va_list args) {
                 }
 
                 bool negative = val < 0;
-                if (negative) val = -val;
+                uint64_t uval = negative ? (uint64_t)(-(val + 1)) + 1ULL : (uint64_t)val;
 
-                uint_to_str((uint64_t)val, tmp, 10, false);
-                len = strlen(tmp);
-                int total = (int)len + (negative ? 1 : 0);
+                if (precision == 0 && uval == 0) {
+                    tmp[0] = '\0';
+                    len = 0;
+                } else {
+                    uint_to_str(uval, tmp, 10, false);
+                    len = strlen(tmp);
+                }
+                int prec_zeros = (precision > (int)len) ? precision - (int)len : 0;
+                int total = (int)len + prec_zeros + (negative ? 1 : 0);
                 p = (min_width > total) ? min_width - total : 0;
+                bool zpad = zero_pad && (precision < 0) && !left_align;
 
-                if (!left_align && !zero_pad) pad(s, p, ' ');
+                if (!left_align && !zpad) pad(s, p, ' ');
                 if (negative) sink_putc(s, '-');
-                if (!left_align && zero_pad) pad(s, p, '0');
+                if (zpad) pad(s, p, '0');
+                if (prec_zeros > 0) pad(s, prec_zeros, '0');
                 sink_puts(s, tmp);
                 if (left_align) pad(s, p, ' ');
                 break;
@@ -762,31 +773,49 @@ static void vformat_write(sink_t* s, const char* fmt, __builtin_va_list args) {
                     val = (uint64_t)__builtin_va_arg(args, uint32_t);
                 }
 
-                uint_to_str(val, tmp, 10, false);
-                len = strlen(tmp);
-                p = (min_width > (int)len) ? min_width - (int)len : 0;
+                if (precision == 0 && val == 0) {
+                    tmp[0] = '\0';
+                    len = 0;
+                } else {
+                    uint_to_str(val, tmp, 10, false);
+                    len = strlen(tmp);
+                }
+                int prec_zeros = (precision > (int)len) ? precision - (int)len : 0;
+                int total = (int)len + prec_zeros;
+                p = (min_width > total) ? min_width - total : 0;
+                bool zpad = zero_pad && (precision < 0) && !left_align;
 
-                if (!left_align) pad(s, p, zero_pad ? '0' : ' ');
+                if (!left_align) pad(s, p, zpad ? '0' : ' ');
+                if (prec_zeros > 0) pad(s, prec_zeros, '0');
                 sink_puts(s, tmp);
                 if (left_align) pad(s, p, ' ');
                 break;
             }
             case 'x':
             case 'X': {
-                int64_t val;
+                uint64_t val;
                 if (is_size_t) {
-                    val = (int64_t)__builtin_va_arg(args, ssize_t);
+                    val = (uint64_t)__builtin_va_arg(args, size_t);
                 } else if (is_long_long || is_long) {
-                    val = __builtin_va_arg(args, int64_t);
+                    val = __builtin_va_arg(args, uint64_t);
                 } else {
-                    val = (int64_t)__builtin_va_arg(args, int32_t);
+                    val = (uint64_t)__builtin_va_arg(args, uint32_t);
                 }
 
-                uint_to_str(val, tmp, 16, false);
-                len = strlen(tmp);
-                p = (min_width > (int)len) ? min_width - (int)len : 0;
+                if (precision == 0 && val == 0) {
+                    tmp[0] = '\0';
+                    len = 0;
+                } else {
+                    uint_to_str_case(val, tmp, 16, false, specifier == 'X');
+                    len = strlen(tmp);
+                }
+                int prec_zeros = (precision > (int)len) ? precision - (int)len : 0;
+                int total = (int)len + prec_zeros;
+                p = (min_width > total) ? min_width - total : 0;
+                bool zpad = zero_pad && (precision < 0) && !left_align;
 
-                if (!left_align) pad(s, p, zero_pad ? '0' : ' ');
+                if (!left_align) pad(s, p, zpad ? '0' : ' ');
+                if (prec_zeros > 0) pad(s, prec_zeros, '0');
                 sink_puts(s, tmp);
                 if (left_align) pad(s, p, ' ');
                 break;
@@ -822,18 +851,27 @@ static void vformat_write(sink_t* s, const char* fmt, __builtin_va_list args) {
                 const uint64_t val = (is_long_long || is_long) ? __builtin_va_arg(args, uint64_t)
                                                                : (uint64_t)__builtin_va_arg(args, uint32_t);
 
-                uint_to_str(val, tmp, 8, false);
-                len = strlen(tmp);
-                p = (min_width > (int)len) ? min_width - (int)len : 0;
+                if (precision == 0 && val == 0) {
+                    tmp[0] = '\0';
+                    len = 0;
+                } else {
+                    uint_to_str(val, tmp, 8, false);
+                    len = strlen(tmp);
+                }
+                int prec_zeros = (precision > (int)len) ? precision - (int)len : 0;
+                int total = (int)len + prec_zeros;
+                p = (min_width > total) ? min_width - total : 0;
+                bool zpad = zero_pad && (precision < 0) && !left_align;
 
-                if (!left_align) pad(s, p, zero_pad ? '0' : ' ');
+                if (!left_align) pad(s, p, zpad ? '0' : ' ');
+                if (prec_zeros > 0) pad(s, prec_zeros, '0');
                 sink_puts(s, tmp);
                 if (left_align) pad(s, p, ' ');
                 break;
             }
             case 'p': {
                 uintptr_t val = __builtin_va_arg(args, uintptr_t);
-                uint_to_str(val, tmp, 16, false);
+                uint_to_str_case(val, tmp, 16, false, false);
                 len = strlen(tmp) + 2;  // "0x" prefix counts toward width
                 p = (min_width > (int)len) ? min_width - (int)len : 0;
 
@@ -1663,4 +1701,53 @@ void perror(const char* s) {
     } else {
         fprintf(stderr, "%s\n", msg ? msg : "Unknown error");
     }
+}
+
+ssize_t getdelim(char **__restrict__ lineptr, size_t *__restrict__ n, int delim, FILE *__restrict__ stream) {
+    if (!lineptr || !n || !stream) {
+        errno = EINVAL;
+        return -1;
+    }
+
+    if (*lineptr == NULL || *n == 0) {
+        size_t init_cap = 128;
+        char *buf = malloc(init_cap);
+        if (!buf) {
+            errno = ENOMEM;
+            return -1;
+        }
+        *lineptr = buf;
+        *n = init_cap;
+    }
+
+    size_t len = 0;
+    for (;;) {
+        int c = fgetc(stream);
+        if (c == EOF) {
+            if (len == 0) {
+                return -1;
+            }
+            break;
+        }
+        if (len + 2 > *n) {
+            size_t new_cap = (*n) * 2;
+            char *nbuf = realloc(*lineptr, new_cap);
+            if (!nbuf) {
+                errno = ENOMEM;
+                return -1;
+            }
+            *lineptr = nbuf;
+            *n = new_cap;
+        }
+        (*lineptr)[len++] = (char)c;
+        if (c == delim) {
+            break;
+        }
+    }
+    (*lineptr)[len] = '\0';
+    return (ssize_t)len;
+}
+
+ssize_t getline(char **__restrict__ lineptr, size_t *__restrict__ n, FILE *__restrict__ stream) {
+    return getdelim(lineptr, n, '\n', stream);
 }

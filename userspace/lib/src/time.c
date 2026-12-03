@@ -24,11 +24,11 @@
 #include <string.h>
 #include <time.h>
 
-int64_t clock_gettime(clockid_t clk_id, timespec_t* ts) {
+int clock_gettime(clockid_t clk_id, timespec_t* ts) {
     return sys_clock_gettime((uint64_t)clk_id, (uint64_t)ts, 0, 0, 0, 0);
 }
 
-int64_t clock_settime(clockid_t clk_id, const timespec_t* ts) {
+int clock_settime(clockid_t clk_id, const timespec_t* ts) {
     return -1;
 }
 

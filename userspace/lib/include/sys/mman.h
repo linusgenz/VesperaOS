@@ -80,6 +80,10 @@ extern "C" {
  */
 void* mmap(void* addr, size_t length, int prot, int flags, int fd, off_t offset);
 
+static inline void* mmap64(void* addr, size_t length, int prot, int flags, int fd, off_t offset) {
+    return mmap(addr, length, prot, flags, fd, offset);
+}
+
 /**
  * @brief Unmap a previously mapped memory region.
  *

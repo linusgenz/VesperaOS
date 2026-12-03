@@ -69,12 +69,46 @@ int fstat(int fd, struct stat* buf) {
     return 0;
 }
 
+static void copy_stat_to_stat64(const struct stat* src, struct stat64* dst) {
+    dst->st_dev     = src->st_dev;
+    dst->st_ino     = src->st_ino;
+    dst->st_mode    = src->st_mode;
+    dst->st_nlink   = src->st_nlink;
+    dst->st_uid     = src->st_uid;
+    dst->st_gid     = src->st_gid;
+    dst->st_rdev    = src->st_rdev;
+    dst->st_size    = src->st_size;
+    dst->st_blksize = src->st_blksize;
+    dst->st_blocks  = src->st_blocks;
+    dst->st_atim    = src->st_atim;
+    dst->st_mtim    = src->st_mtim;
+    dst->st_ctim    = src->st_ctim;
+}
+
 int stat64(const char* __restrict__ path, struct stat64* __restrict__ buf) {
-    return stat(path, (struct stat*)buf);
+    if (!buf) {
+        errno = EFAULT;
+        return -1;
+    }
+    struct stat st;
+    int ret = stat(path, &st);
+    if (ret == 0) {
+        copy_stat_to_stat64(&st, buf);
+    }
+    return ret;
 }
 
 int fstat64(int fd, struct stat64* buf) {
-    return fstat(fd, (struct stat*)buf);
+    if (!buf) {
+        errno = EFAULT;
+        return -1;
+    }
+    struct stat st;
+    int ret = fstat(fd, &st);
+    if (ret == 0) {
+        copy_stat_to_stat64(&st, buf);
+    }
+    return ret;
 }
 
 int mknodat(int dirfd, const char* pathname, mode_t mode, dev_t dev) {

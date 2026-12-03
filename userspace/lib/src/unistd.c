@@ -491,6 +491,8 @@ int64_t sysconf(int name) {
             // table is the actual limiting resource now, not a
             // per-realm handle table cap.
             return FD_TABLE_MAX;
+        case _SC_IOV_MAX:
+            return 1024;
         case _SC_GETGR_R_SIZE_MAX:
         case _SC_GETPW_R_SIZE_MAX:
             return 1024;
@@ -502,6 +504,12 @@ int64_t sysconf(int name) {
             }
 
             return (long)((info.totalram * info.mem_unit) / 4096);
+        case _SC_AVPHYS_PAGES:
+            if (sysinfo(&info) < 0) {
+                return -1;
+            }
+
+            return (long)((info.freeram * info.mem_unit) / 4096);
         default:
             errno = EINVAL;
             return -1;
@@ -597,5 +605,49 @@ ssize_t readlink(const char* __restrict__ path, char* __restrict__ buf, size_t b
     (void)buf;
     (void)bufsiz;
     errno = EINVAL;
+    return -1;
+}
+
+ssize_t pread64(int fd, void* buf, size_t count, off64_t offset) {
+    return pread(fd, buf, count, (off_t)offset);
+}
+
+ssize_t pwrite64(int fd, const void* buf, size_t count, off64_t offset) {
+    return pwrite(fd, buf, count, (off_t)offset);
+}
+
+int fdatasync(int fd) {
+    return fsync(fd);
+}
+
+int lchown(const char *path, uid_t owner, gid_t group) {
+    return chown(path, owner, group);
+}
+
+int fchown(int fd, uid_t owner, gid_t group) {
+    FILE_HANDLE h = fd_table_get(fd);
+    if (h == INVALID_HANDLE) {
+        errno = EBADH;
+        return -1;
+    }
+    int64_t ret = sys_fchown((uint64_t)h, (uint64_t)owner, (uint64_t)group, 0, 0, 0);
+    if (ret < 0) {
+        errno = (int)(-ret);
+        return -1;
+    }
+    return 0;
+}
+
+int link(const char *oldpath, const char *newpath) {
+    (void)oldpath;
+    (void)newpath;
+    errno = ENOSYS;
+    return -1;
+}
+
+int symlink(const char *target, const char *linkpath) {
+    (void)target;
+    (void)linkpath;
+    errno = ENOSYS;
     return -1;
 }

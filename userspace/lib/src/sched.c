@@ -23,11 +23,24 @@
 #include <sysstd.h>
 #include <stddef.h>
 #include <sched.h>
+#include <string.h>
+#include <errno.h>
 
 void sched_yield(void) {
     sys_yield(0, 0, 0, 0, 0, 0);
 }
 
 int sched_getaffinity(pid_t pid, size_t cpusetsize, cpu_set_t* cpuset) {
-    return sys_sched_getaffinity(pid, cpusetsize, (uint64_t)cpuset, 0, 0, 0);
+    long ret = sys_sched_getaffinity(pid, cpusetsize, (uint64_t)(uintptr_t)cpuset, 0, 0, 0);
+
+    if (ret < 0) {
+        errno = (int)(-ret);
+        return -1;
+    }
+
+    if ((size_t)ret < cpusetsize && cpuset != NULL) {
+        memset((char*)cpuset + ret, 0, cpusetsize - (size_t)ret);
+    }
+
+    return 0;
 }

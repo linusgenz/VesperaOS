@@ -87,11 +87,14 @@ extern __thread int errno;
 #define EAFNOSUPPORT   97   /* Address family not supported by protocol */
 #define EADDRINUSE     98   /* Address already in use */
 #define EADDRNOTAVAIL  99   /* Cannot assign requested address */
+#define ENETUNREACH    101  /* Network is unreachable */
 #define ECONNABORTED   103  /* Software caused connection abort */
 #define ECONNRESET     104  /* Connection reset by peer */
 #define EISCONN        106  /* Transport endpoint is already connected */
 #define ENOTCONN       107  /* Transport endpoint is not connected */
 #define ECONNREFUSED   111  /* Connection refused */
+#define EHOSTUNREACH   113  /* No route to host */
+#define EALREADY       114  /* Operation already in progress */
 
 // Custom or Extended Kernel/Internal Errors
 #define ENOMSG         42   // No message of desired type

@@ -27,6 +27,7 @@
 #include <vespera/limits.h>
 
 #define PAGE_SIZE 4096
+#define IOV_MAX 1024
 
 #define RE_DUP_MAX 255
 

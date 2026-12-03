@@ -253,9 +253,18 @@ char* strchr(const char* s, int c) {
 }
 
 char* strrchr(const char* s, int c) {
-    return memchr(s, c, strlen(s) + 1);
+    const char* last = NULL;
+    unsigned char uc = (unsigned char)c;
+    for (;;) {
+        if ((unsigned char)*s == uc) {
+            last = s;
+        }
+        if (*s == '\0') {
+            return (char*)last;
+        }
+        s++;
+    }
 }
-
 
 char* strtok_r(char* str, const char* delim, char** saveptr) {
     char* next = NULL;

@@ -288,8 +288,8 @@ int64_t sys_kill(uint64_t arg0, uint64_t arg1, uint64_t, uint64_t, uint64_t, uin
     return syscall(SYSCALL_KILL, arg0, arg1, 0, 0, 0, 0);
 }
 
-int64_t sys_sigaction(uint64_t arg0, uint64_t arg1, uint64_t, uint64_t, uint64_t, uint64_t) {
-    return syscall(SYSCALL_SIGACTION, arg0, arg1, 0, 0, 0, 0);
+int64_t sys_sigaction(uint64_t arg0, uint64_t arg1, uint64_t arg2, uint64_t, uint64_t, uint64_t) {
+    return syscall(SYSCALL_SIGACTION, arg0, arg1, arg2, 0, 0, 0);
 }
 
 int64_t sys_sigreturn(uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t) {

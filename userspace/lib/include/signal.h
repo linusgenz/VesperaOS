@@ -72,6 +72,8 @@ typedef uint64_t        sigset_t;
 #define _NSIG     NSIG
 #define SIGRTMIN  32
 #define SIGRTMAX  (NSIG - 1)
+#define __SIGRTMIN SIGRTMIN
+#define __SIGRTMAX SIGRTMAX
 
 #define SIG_ERR  ((void (*)(int))-1)  /* Error return from signal()        */
 

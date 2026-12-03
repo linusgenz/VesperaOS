@@ -25,6 +25,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <unistd.h>
 
 const struct in6_addr in6addr_any = IN6ADDR_ANY_INIT;
 const struct in6_addr in6addr_loopback = IN6ADDR_LOOPBACK_INIT;
@@ -173,6 +174,23 @@ static int parse_port(const char* service, uint16_t* port_out) {
     return 1;
 }
 
+static int is_local_hostname(const char* name) {
+    if (!name || name[0] == '\0') {
+        return 0;
+    }
+    if (strcmp(name, "localhost") == 0) {
+        return 1;
+    }
+    char host[256];
+    if (gethostname(host, sizeof(host)) == 0) {
+        host[sizeof(host) - 1] = '\0';
+        if (strcmp(name, host) == 0) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
 int getaddrinfo(const char* __restrict__ node, const char* __restrict__ service,
                 const struct addrinfo* __restrict__ hints, struct addrinfo** __restrict__ res) {
     if (!res) return EAI_FAIL;
@@ -202,9 +220,9 @@ int getaddrinfo(const char* __restrict__ node, const char* __restrict__ service,
         canon = "localhost";
     } else if (inet_pton(AF_INET, node, &ipv4) == 1) {
         canon = node;
-    } else if (!(flags & AI_NUMERICHOST) && strcmp(node, "localhost") == 0) {
+    } else if (!(flags & AI_NUMERICHOST) && is_local_hostname(node)) {
         ipv4.s_addr = htonl(INADDR_LOOPBACK);
-        canon = "localhost";
+        canon = node;
     } else {
         return EAI_NONAME;
     }
@@ -296,9 +314,9 @@ struct hostent* gethostbyname(const char* name) {
         return NULL;
     }
 
-    if (strcmp(name, "localhost") == 0) {
+    if (is_local_hostname(name)) {
         addr.s_addr = htonl(INADDR_LOOPBACK);
-        snprintf(host_buf, sizeof(host_buf), "localhost");
+        snprintf(host_buf, sizeof(host_buf), "%s", name);
     } else if (inet_pton(AF_INET, name, &addr) == 1) {
         snprintf(host_buf, sizeof(host_buf), "%s", name);
     } else {

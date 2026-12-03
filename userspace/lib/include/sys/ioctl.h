@@ -36,6 +36,18 @@ extern "C" {
 #define FIONREAD 0x541B
 #endif
 
+#ifndef SIOCGIFCONF
+#define SIOCGIFCONF    0x8912
+#define SIOCGIFFLAGS   0x8913
+#define SIOCGIFADDR    0x8915
+#define SIOCGIFDSTADDR 0x8917
+#define SIOCGIFBRDADDR 0x8919
+#define SIOCGIFNETMASK 0x891B
+#define SIOCGIFMTU     0x8921
+#define SIOCGIFHWADDR  0x8927
+#define SIOCGIFINDEX   0x8933
+#endif
+
 typedef uint64_t ioctl_request_t;
 
 /**
