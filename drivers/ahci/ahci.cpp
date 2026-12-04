@@ -393,7 +393,7 @@ namespace ahci {
         kernel::MutexGuard guard(port_mutex_);
 
         const usize blocks = (count + 63) / 64;
-        const usize pages = (blocks * 512 + PAGE_SIZE - 1) / PAGE_SIZE;
+        const usize pages = (blocks * 512 + kernel::memory::PAGE_SIZE - 1) / kernel::memory::PAGE_SIZE;
 
         const phys_addr_t dma_phys = kernel::memory::request_pages_phys(pages);
         if (phys_null(dma_phys)) return false;
@@ -544,7 +544,7 @@ namespace ahci {
     bool Port::identify() {
         const phys_addr_t identify_phys = kernel::memory::request_page_phys();
         identify_ = static_cast<IDENTIFY_DEVICE_DATA*>(virt_ptr(phys_to_virt(identify_phys)));
-        memset(identify_, 0, 0x1000);
+        memset(identify_, 0, kernel::memory::PAGE_SIZE);
 
         kernel::MutexGuard guard(port_mutex_);
         hba_port->interrupt_status = static_cast<u32>(-1);
@@ -666,7 +666,7 @@ namespace ahci {
         const usize bytes = sector_count * sector_size;
         if (!buffer || sector_count == 0 || buffer_size < bytes) return -EINVAL;
 
-        usize pages = (bytes + PAGE_SIZE - 1) / PAGE_SIZE;
+        usize pages = (bytes + kernel::memory::PAGE_SIZE - 1) / kernel::memory::PAGE_SIZE;
         phys_addr_t dma_phys = kernel::memory::request_pages_phys(pages);
         if (phys_null(dma_phys)) return -ENOMEM;
         void* dma = virt_ptr(phys_to_virt(dma_phys));
@@ -732,7 +732,7 @@ namespace ahci {
         const usize bytes = sector_count * sector_size;
         if (!buffer || sector_count == 0 || buffer_size < bytes) return -EINVAL;
 
-        usize pages = (bytes + PAGE_SIZE - 1) / PAGE_SIZE;
+        usize pages = (bytes + kernel::memory::PAGE_SIZE - 1) / kernel::memory::PAGE_SIZE;
         phys_addr_t dma_phys = kernel::memory::request_pages_phys(pages);
         if (phys_null(dma_phys)) return -ENOMEM;
         void* dma = virt_ptr(phys_to_virt(dma_phys));

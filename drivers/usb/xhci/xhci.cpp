@@ -507,7 +507,7 @@ namespace usb {
             // Create scratchpad pages
             for (u8 i = 0; i < max_scratchpad_buffers_; i++) {
                 void* scratchpad =
-                    alloc_xhci_memory(PAGE_SIZE, XHCI_SCRATCHPAD_BUFFERS_ALIGNMENT, XHCI_SCRATCHPAD_BUFFERS_BOUNDARY);
+                    alloc_xhci_memory(kernel::memory::PAGE_SIZE, XHCI_SCRATCHPAD_BUFFERS_ALIGNMENT, XHCI_SCRATCHPAD_BUFFERS_BOUNDARY);
 
                 const u64 scratchpad_paddr = xhci_get_physical_addr(scratchpad);
                 scratchpad_array[i] = scratchpad_paddr;

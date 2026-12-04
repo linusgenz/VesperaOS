@@ -28,7 +28,6 @@
 #include <vespera/mm/memory.h>
 
 namespace gpu::intel::core {
-
     namespace {
 
         struct GmadrInfo {
@@ -119,14 +118,14 @@ namespace gpu::intel::core {
 
         Log::info("ggtt: GMADR base=0x%016llx aperture=%llu MB", gmadr.base, gmadr.size >> 20);
 
-        const u32 aperture_entries = static_cast<u32>(gmadr.size / PAGE_SIZE);
+        const u32 aperture_entries = static_cast<u32>(gmadr.size / kernel::memory::PAGE_SIZE);
         const u32 total_entries = (gsm_entries < aperture_entries) ? gsm_entries : aperture_entries;
 
         Log::debug(
             "ggtt: GSM entries=%u aperture entries=%u using=%u", gsm_entries, aperture_entries, total_entries
         );
 
-        const u32 dsm_pages = static_cast<u32>(dsm_bytes / PAGE_SIZE);
+        const u32 dsm_pages = static_cast<u32>(dsm_bytes / kernel::memory::PAGE_SIZE);
 
         const u32 bdsm = hb->bdsm.address();
         const u32 bgsm = hb->bgsm.address();
@@ -135,8 +134,8 @@ namespace gpu::intel::core {
         u32 firmware_reserved = dsm_pages;
 
         if (bdsm != 0 && tolud != 0 && tolud > bdsm) {
-            const u32 dsm_from_bars = (tolud - bdsm) / PAGE_SIZE;
-            const u32 gsm_from_bars = (bgsm != 0 && bdsm > bgsm) ? (bdsm - bgsm) / PAGE_SIZE : 0;
+            const u32 dsm_from_bars = (tolud - bdsm) / kernel::memory::PAGE_SIZE;
+            const u32 gsm_from_bars = (bgsm != 0 && bdsm > bgsm) ? (bdsm - bgsm) / kernel::memory::PAGE_SIZE : 0;
 
             if (dsm_from_bars != dsm_pages) {
                 Log::warning(
@@ -159,7 +158,7 @@ namespace gpu::intel::core {
         }
 
         Log::info(
-            "ggtt: firmware reserved=%u entries (%lu MB)", firmware_reserved, (firmware_reserved * PAGE_SIZE) >> 20
+            "ggtt: firmware reserved=%u entries (%lu MB)", firmware_reserved, (firmware_reserved * kernel::memory::PAGE_SIZE) >> 20
         );
 
         if (total_entries <= firmware_reserved) {
@@ -176,7 +175,7 @@ namespace gpu::intel::core {
             total_entries,
             firmware_reserved,
             total_entries - firmware_reserved,
-            ((total_entries - firmware_reserved) * PAGE_SIZE) >> 20
+            ((total_entries - firmware_reserved) * kernel::memory::PAGE_SIZE) >> 20
         );
 
         return true;
@@ -383,7 +382,7 @@ namespace gpu::intel::core {
 
     void GgttAllocator::write_entries(u32 gtt_index, phys_addr_t phys_addr, usize num_pages, u8 pat_index) const {
         for (usize i = 0; i < num_pages; i++) {
-            const u64 page_phys = phys_raw(phys_add(phys_addr, i * PAGE_SIZE));
+            const u64 page_phys = phys_raw(phys_add(phys_addr, i * kernel::memory::PAGE_SIZE));
 
             u64 gtt_entry = page_phys & GTT_PHYS_ADDR_MASK;
             gtt_entry |= (static_cast<u64>(pat_index) & GTT_PAT_MASK) << GTT_PAT_SHIFT;
@@ -402,7 +401,7 @@ namespace gpu::intel::core {
     }
 
     virt_addr_t GgttAllocator::gfx_to_virt(const gfx_addr_t addr) const {
-        const u32 gtt_index = static_cast<u32>(gfx_raw(addr) / PAGE_SIZE);
+        const u32 gtt_index = static_cast<u32>(gfx_raw(addr) / kernel::memory::PAGE_SIZE);
 
         const u64 raw_entry = gtt_entries_[gtt_index];
         const phys_addr_t phys = make_phys(raw_entry & GTT_PHYS_ADDR_MASK);
@@ -426,10 +425,10 @@ namespace gpu::intel::core {
             return {};
         }
 
-        kernel::memory::map_range(cpu, phys, num_pages * PAGE_SIZE, flags | (1ULL << PtFlag::ReadWrite), cache_mode);
+        kernel::memory::map_range(cpu, phys, num_pages * kernel::memory::PAGE_SIZE, flags | (1ULL << PtFlag::ReadWrite), cache_mode);
         write_entries(gtt_index, phys, num_pages, pat_index);
 
-        return {cpu, make_gfx(static_cast<u64>(gtt_index) * PAGE_SIZE), phys};
+        return {cpu, make_gfx(static_cast<u64>(gtt_index) * kernel::memory::PAGE_SIZE), phys};
     }
 
     GgttAllocation GgttAllocator::alloc_transient_aligned(usize num_pages, u32 align_pages, u64 flags, CacheMode cache_mode, u8 pat_index) {
@@ -448,10 +447,10 @@ namespace gpu::intel::core {
             return {};
         }
 
-        kernel::memory::map_range(cpu, phys, num_pages * PAGE_SIZE, flags | (1ULL << PtFlag::ReadWrite), cache_mode);
+        kernel::memory::map_range(cpu, phys, num_pages * kernel::memory::PAGE_SIZE, flags | (1ULL << PtFlag::ReadWrite), cache_mode);
         write_entries(gtt_index, phys, num_pages, pat_index);
 
-        return {cpu, make_gfx(static_cast<u64>(gtt_index) * PAGE_SIZE), phys};
+        return {cpu, make_gfx(static_cast<u64>(gtt_index) * kernel::memory::PAGE_SIZE), phys};
     }
 
     void GgttAllocator::free_transient(const GgttAllocation& alloc, usize num_pages) {
@@ -459,13 +458,13 @@ namespace gpu::intel::core {
             return;
         }
 
-        const u32 gtt_index = static_cast<u32>(gfx_raw(alloc.gfx_addr) / PAGE_SIZE);
+        const u32 gtt_index = static_cast<u32>(gfx_raw(alloc.gfx_addr) / kernel::memory::PAGE_SIZE);
 
         clear_entries(gtt_index, num_pages);
         index_free_transient(gtt_index);
 
         const phys_addr_t phys = virt_to_phys(alloc.cpu_addr);
-        kernel::memory::map_range(alloc.cpu_addr, phys, num_pages * PAGE_SIZE, (1ULL << PtFlag::ReadWrite), CacheMode::WriteBack);
+        kernel::memory::map_range(alloc.cpu_addr, phys, num_pages * kernel::memory::PAGE_SIZE, (1ULL << PtFlag::ReadWrite), CacheMode::WriteBack);
         kernel::memory::free_pages_phys(phys, num_pages);
     }
 

@@ -74,7 +74,7 @@ namespace cpu_manager {
 
             u32 apic_id = cpu_infos[i].apic_id;
 
-            virt_addr_t stack_virt = kernel::memory::request_pages(KERNEL_STACK_SIZE / PAGE_SIZE);
+            virt_addr_t stack_virt = kernel::memory::request_pages(KERNEL_STACK_SIZE / kernel::memory::PAGE_SIZE);
             auto stack_top_virt = reinterpret_cast<void*>(virt_raw(stack_virt) + KERNEL_STACK_SIZE);
 
             memset(stack_virt.ptr, 0, KERNEL_STACK_SIZE);

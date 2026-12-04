@@ -167,7 +167,7 @@ namespace kernel::exec {
             return Error::NoExec;
         }
 
-        r->tls_region_next = (elf.load_end + 0xFFFULL) & ~0xFFFULL;
+        r->tls_region_next = (elf.load_end + kernel::memory::PAGE_MASK) & ~static_cast<uptr>(kernel::memory::PAGE_MASK);
 
         void* start_entry = elf.has_interp ? elf.interp_entry : elf.entry_point;
 

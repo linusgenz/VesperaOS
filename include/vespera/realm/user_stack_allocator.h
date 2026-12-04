@@ -23,6 +23,7 @@
 #define VESPERAOS_USER_STACK_ALLOCATOR_H
 
 #include <vespera/mm/addr.h>
+#include <vespera/mm/memory.h>
 #include <vespera/types.h>
 
 // Virtual address layout for user stacks within a realm:
@@ -41,7 +42,7 @@ class UserStackAllocator {
     static constexpr uptr REGION_TOP = 0x00007FFF30000000ULL;
     static constexpr uptr REGION_BASE = 0x00007FFF00000000ULL;
 
-    static constexpr usize GUARD_SIZE = 0x1000;  // 4 KiB
+    static constexpr usize GUARD_SIZE = kernel::memory::PAGE_SIZE;  // 4 KiB
 
     static constexpr usize MAX_SLOTS = 64;
 

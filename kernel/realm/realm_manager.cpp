@@ -100,7 +100,7 @@ void RealmManager::initialize() {
     g_trampoline_page = kernel::memory::request_page_phys();
     g_trampoline_virt = static_cast<u8*>(virt_ptr(phys_to_virt(g_trampoline_page)));
 
-    memset(g_trampoline_virt, 0, 0x1000);
+    memset(g_trampoline_virt, 0, kernel::memory::PAGE_SIZE);
 
     memcpy(g_trampoline_virt + kernel::realm::TRAMP_SIGNAL_OFF, signal_trampoline, sizeof(signal_trampoline));
 

@@ -52,8 +52,8 @@ namespace gpu::intel::core {
     IntelPpgtt::PpgttIndexer::PpgttIndexer(const gfx_addr_t addr) {
         u64 a = gfx_raw(addr);
 
-        pt_i = static_cast<u32>((a / 4096) % PPGTT_ENTRIES_PER_TABLE);
-        a /= 4096 * PPGTT_ENTRIES_PER_TABLE;
+        pt_i = static_cast<u32>((a / kernel::memory::PAGE_SIZE) % PPGTT_ENTRIES_PER_TABLE);
+        a /= kernel::memory::PAGE_SIZE * PPGTT_ENTRIES_PER_TABLE;
 
         pd_i = static_cast<u32>(a % PPGTT_ENTRIES_PER_TABLE);
         a /= PPGTT_ENTRIES_PER_TABLE;
@@ -99,7 +99,7 @@ namespace gpu::intel::core {
             return false;
         }
         scratch_page_phys_addr_ = phys_raw(scratch_page);
-        memset(table_virt(scratch_page_phys_addr_), 0, PAGE_SIZE);
+        memset(table_virt(scratch_page_phys_addr_), 0, kernel::memory::PAGE_SIZE);
 
         // Scratch PT: every entry points at the scratch page.
         const phys_addr_t scratch_pt = alloc_table_page();
@@ -190,7 +190,7 @@ namespace gpu::intel::core {
     gen_pte_t* IntelPpgtt::ensure_pt(const u32 pml4_i, const u32 pdpt_i, const u32 pd_i) {
         // PML4 entry: allocate a real PDPT if this slot still points at scratch.
         const gen_pte_t pml4_entry = pml4_virt_[pml4_i];
-        u64 pdpt_phys_addr = pml4_entry & ~static_cast<u64>(0xFFF);
+        u64 pdpt_phys_addr = pml4_entry & ~static_cast<u64>(kernel::memory::PAGE_MASK);
 
         if (pdpt_phys_addr == scratch_pdpt_phys_addr_) {
             const phys_addr_t phys = alloc_table_page();
@@ -214,7 +214,7 @@ namespace gpu::intel::core {
         // PDPT entry: allocate a real PD if this slot still points at scratch.
         gen_pte_t* pdpt_virt = table_virt(pdpt_phys_addr);
         const gen_pte_t pdpt_entry = pdpt_virt[pdpt_i];
-        u64 pd_phys_addr = pdpt_entry & ~static_cast<u64>(0xFFF);
+        u64 pd_phys_addr = pdpt_entry & ~static_cast<u64>(kernel::memory::PAGE_MASK);
 
         if (pd_phys_addr == scratch_pd_phys_addr_) {
             const phys_addr_t phys = alloc_table_page();
@@ -238,7 +238,7 @@ namespace gpu::intel::core {
         // PD entry: allocate a real PT if this slot still points at scratch.
         gen_pte_t* pd_virt = table_virt(pd_phys_addr);
         const gen_pte_t pd_entry = pd_virt[pd_i];
-        u64 pt_phys_addr = pd_entry & ~static_cast<u64>(0xFFF);
+        u64 pt_phys_addr = pd_entry & ~static_cast<u64>(kernel::memory::PAGE_MASK);
 
         if (pt_phys_addr == scratch_pt_phys_addr_) {
             const phys_addr_t phys = alloc_table_page();
@@ -266,21 +266,21 @@ namespace gpu::intel::core {
         const gfx_addr_t gpu_addr, const phys_addr_t phys_start, const usize size,
         const PpgttCaching caching, const bool writable
     ) {
-        if (gfx_raw(gpu_addr) & 0xFFF) {
+        if (gfx_raw(gpu_addr) & kernel::memory::PAGE_MASK) {
             Log::error("intel-ppgtt: insert_range gpu_addr not page-aligned: 0x%llx", gfx_raw(gpu_addr));
             return false;
         }
-        if (size & 0xFFF) {
+        if (size & kernel::memory::PAGE_MASK) {
             Log::error("intel-ppgtt: insert_range size not page-aligned: 0x%llx", static_cast<u64>(size));
             return false;
         }
 
-        const usize page_count = size / PAGE_SIZE;
+        const usize page_count = size / kernel::memory::PAGE_SIZE;
         const u64 phys_base = phys_raw(phys_start);
 
         for (usize page = 0; page < page_count; page++) {
-            const gfx_addr_t page_gpu_addr = gfx_add(gpu_addr, page * PAGE_SIZE);
-            const u64 page_phys = phys_base + page * PAGE_SIZE;
+            const gfx_addr_t page_gpu_addr = gfx_add(gpu_addr, page * kernel::memory::PAGE_SIZE);
+            const u64 page_phys = phys_base + page * kernel::memory::PAGE_SIZE;
 
             const PpgttIndexer indexer(page_gpu_addr);
 
@@ -289,7 +289,7 @@ namespace gpu::intel::core {
                 Log::error("intel-ppgtt: insert_range failed at page %u/%u", static_cast<u32>(page),
                            static_cast<u32>(page_count));
                 if (page > 0) {
-                    clear_range(gpu_addr, page * PAGE_SIZE);
+                    clear_range(gpu_addr, page * kernel::memory::PAGE_SIZE);
                 }
                 return false;
             }
@@ -302,30 +302,30 @@ namespace gpu::intel::core {
     }
 
     bool IntelPpgtt::clear_range(const gfx_addr_t gpu_addr, const usize size) {
-        if ((gfx_raw(gpu_addr) & 0xFFF) || (size & 0xFFF)) {
+        if ((gfx_raw(gpu_addr) & kernel::memory::PAGE_MASK) || (size & kernel::memory::PAGE_MASK)) {
             return false;
         }
         if (!pml4_virt_) {
             return false;
         }
 
-        const usize page_count = size / PAGE_SIZE;
+        const usize page_count = size / kernel::memory::PAGE_SIZE;
         const gen_pte_t scratch_pte = encode_leaf(scratch_page_phys_addr_, PpgttCaching::NONE, false);
 
         for (usize page = 0; page < page_count; page++) {
-            const PpgttIndexer idx(gfx_add(gpu_addr, page * PAGE_SIZE));
+            const PpgttIndexer idx(gfx_add(gpu_addr, page * kernel::memory::PAGE_SIZE));
 
-            const u64 pdpt_phys = pml4_virt_[idx.pml4_i] & ~static_cast<u64>(0xFFF);
+            const u64 pdpt_phys = pml4_virt_[idx.pml4_i] & ~static_cast<u64>(kernel::memory::PAGE_MASK);
             if (pdpt_phys == scratch_pdpt_phys_addr_) {
                 continue;
             }
 
-            const u64 pd_phys = table_virt(pdpt_phys)[idx.pdpt_i] & ~static_cast<u64>(0xFFF);
+            const u64 pd_phys = table_virt(pdpt_phys)[idx.pdpt_i] & ~static_cast<u64>(kernel::memory::PAGE_MASK);
             if (pd_phys == scratch_pd_phys_addr_) {
                 continue;
             }
 
-            const u64 pt_phys = table_virt(pd_phys)[idx.pd_i] & ~static_cast<u64>(0xFFF);
+            const u64 pt_phys = table_virt(pd_phys)[idx.pd_i] & ~static_cast<u64>(kernel::memory::PAGE_MASK);
             if (pt_phys == scratch_pt_phys_addr_) {
                 continue;
             }
@@ -344,17 +344,17 @@ namespace gpu::intel::core {
 
         const PpgttIndexer indexer(gpu_addr);
 
-        const u64 pdpt_phys = pml4_virt_[indexer.pml4_i] & ~static_cast<u64>(0xFFF);
+        const u64 pdpt_phys = pml4_virt_[indexer.pml4_i] & ~static_cast<u64>(kernel::memory::PAGE_MASK);
         const gen_pte_t* pdpt = table_virt(pdpt_phys);
 
-        const u64 pd_phys = pdpt[indexer.pdpt_i] & ~static_cast<u64>(0xFFF);
+        const u64 pd_phys = pdpt[indexer.pdpt_i] & ~static_cast<u64>(kernel::memory::PAGE_MASK);
         const gen_pte_t* pd = table_virt(pd_phys);
 
-        const u64 pt_phys = pd[indexer.pd_i] & ~static_cast<u64>(0xFFF);
+        const u64 pt_phys = pd[indexer.pd_i] & ~static_cast<u64>(kernel::memory::PAGE_MASK);
         const gen_pte_t* pt = table_virt(pt_phys);
 
-        const u64 page_phys = pt[indexer.pt_i] & ~static_cast<u64>(0xFFF);
-        const u64 page_off = gfx_raw(gpu_addr) & 0xFFF;
+        const u64 page_phys = pt[indexer.pt_i] & ~static_cast<u64>(kernel::memory::PAGE_MASK);
+        const u64 page_off = gfx_raw(gpu_addr) & kernel::memory::PAGE_MASK;
 
         return static_cast<u8*>(virt_ptr(phys_to_virt(make_phys(page_phys)))) + page_off;
     }

@@ -89,7 +89,7 @@ namespace arch::x86_64::interrupts::idt {
 
     void load_default_idt() {
         virt_addr_t page = kernel::memory::request_page();
-        memset(page, 0, 0x1000);
+        memset(page, 0, kernel::memory::PAGE_SIZE);
 
         idtr.limit  = 0x0FFF;
         idtr.offset = virt_raw(page);

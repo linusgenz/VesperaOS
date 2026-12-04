@@ -43,7 +43,7 @@ namespace kernel::realm {
         }
 
         auto* pml4_virt = static_cast<PageTable*>(virt_ptr(phys_to_virt(pml4_phys_)));
-        memset(pml4_virt, 0, PAGE_SIZE);
+        memset(pml4_virt, 0, kernel::memory::PAGE_SIZE);
 
         const auto* kernel_pml4 = static_cast<const PageTable*>(
             virt_ptr(phys_to_virt(make_phys(kernel::memory::get_pagetable_address())))
@@ -90,10 +90,10 @@ namespace kernel::realm {
             const bool has_backing = !is_anon && vma->backing_obj != nullptr;
 
             if (is_anon || has_backing) {
-                const uptr start = vma->start & ~(PAGE_SIZE - 1);
-                const uptr end = (vma->start + vma->length + PAGE_SIZE - 1) & ~(PAGE_SIZE - 1);
+                const uptr start = vma->start & ~kernel::memory::PAGE_MASK;
+                const uptr end = (vma->start + vma->length + kernel::memory::PAGE_MASK) & ~kernel::memory::PAGE_MASK;
 
-                for (uptr a = start; a < end; a += PAGE_SIZE) {
+                for (uptr a = start; a < end; a += kernel::memory::PAGE_SIZE) {
                     const virt_addr_t va = virt_from_raw(a);
                     if (const phys_addr_t phys = page_table_->unmap_memory_batched(va, batch); !phys_null(phys)) {
                         if (is_anon) {
@@ -118,7 +118,7 @@ namespace kernel::realm {
         page_table_->map_range(
             virt_from_raw(TRAMPOLINE_VADDR),
             trampoline_page,
-            PAGE_SIZE,
+            kernel::memory::PAGE_SIZE,
             (1ULL << PtFlag::Present) | (1ULL << PtFlag::UserSuper)
         );
     }

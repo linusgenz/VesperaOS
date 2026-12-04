@@ -26,6 +26,7 @@
 #include <units/unit.h>
 #include <vespera/cpu/simd.h>
 #include <vespera/interrupts.h>
+#include <vespera/mm/memory.h>
 #include <vespera/mm/vm.h>
 #include <vespera/realm/realm_types.h>
 #include <vespera/signals.h>
@@ -169,7 +170,7 @@ static bool signal_setup_userframe(
     const bool use_siginfo = (action.flags & SA_SIGINFO) != 0;
 
     uptr usp = trap->rsp;
-    if (usp < USER_ADDR_MIN + 4096 || usp > USER_ADDR_MAX) {
+    if (usp < USER_ADDR_MIN + kernel::memory::PAGE_SIZE || usp > USER_ADDR_MAX) {
         return false;
     }
 

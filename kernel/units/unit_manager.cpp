@@ -226,7 +226,7 @@ bool UnitManager::setup_stacks(Unit* u, Realm* realm, const UnitConfig* cfg) {
 
     if (u->is_user) {
         const u64 raw_user_stack_size = cfg->user_stack_size ? cfg->user_stack_size : DEFAULT_UNIT_STACK_SIZE;
-        const u64 user_stack_size = (raw_user_stack_size + PAGE_SIZE - 1) & ~(PAGE_SIZE - 1);
+        const u64 user_stack_size = (raw_user_stack_size + kernel::memory::PAGE_MASK) & ~kernel::memory::PAGE_MASK;
 
         UserStackAllocator::StackSlot slot{};
         {
@@ -267,7 +267,7 @@ bool UnitManager::setup_stacks(Unit* u, Realm* realm, const UnitConfig* cfg) {
         u->context.user_stack_pointer = u->context.user_stack_top;
     }
 
-    u->context.stack = kernel::memory::request_pages((stack_size + 0xFFF) / 0x1000);
+    u->context.stack = kernel::memory::request_pages((stack_size + kernel::memory::PAGE_MASK) / kernel::memory::PAGE_SIZE);
     if (virt_null(u->context.stack)) {
         if (u->is_user) {
             (void)kernel::vm::munmap(u, virt_raw(u->context.user_stack_virt_base), u->context.user_stack_size);
@@ -302,13 +302,13 @@ bool UnitManager::setup_tls_block(Unit* u, Realm* realm) {
     const usize block_size = align_up(tmpl.mem_size, tmpl.align);
     constexpr usize TCB_SIZE = 16;
     const usize total = block_size + TCB_SIZE;
-    const usize pages = align_up(total, PAGE_SIZE) / PAGE_SIZE;
+    const usize pages = align_up(total, kernel::memory::PAGE_SIZE) / kernel::memory::PAGE_SIZE;
 
     const phys_addr_t phys = kernel::memory::request_pages_phys(pages);
     if (phys_null(phys)) return false;
 
     const virt_addr_t hhdm = phys_to_virt(phys);
-    memset(virt_ptr(hhdm), 0, pages * PAGE_SIZE);
+    memset(virt_ptr(hhdm), 0, pages * kernel::memory::PAGE_SIZE);
 
     // .tdata initialisieren
     if (tmpl.file_size > 0)
@@ -317,14 +317,14 @@ bool UnitManager::setup_tls_block(Unit* u, Realm* realm) {
 
     // vaddr im Realm-Adressraum vergeben (bump-allocator reicht)
     const uptr tls_vaddr = __atomic_fetch_add(&realm->tls_region_next,
-                                              align_up(total, PAGE_SIZE),
+                                              align_up(total, kernel::memory::PAGE_SIZE),
                                               __ATOMIC_ACQ_REL);
 
     constexpr u64 pt_flags = (1ULL << PtFlag::Present)
         | (1ULL << PtFlag::UserSuper)
         | (1ULL << PtFlag::ReadWrite);
     realm->address_space->page_table()->map_range(
-        virt_from_raw(tls_vaddr), phys, pages * PAGE_SIZE, pt_flags
+        virt_from_raw(tls_vaddr), phys, pages * kernel::memory::PAGE_SIZE, pt_flags
     );
 
     const uptr tcb_uaddr = tls_vaddr + block_size;
@@ -501,7 +501,7 @@ static uptr write_aux_vector(Unit* u, uptr sp, const AuxVectorInfo& aux) {
         {AT_PHDR, aux.phdr_vaddr},
         {AT_PHENT, aux.phent},
         {AT_PHNUM, aux.phnum},
-        {AT_PAGESZ, PAGE_SIZE},
+        {AT_PAGESZ, kernel::memory::PAGE_SIZE},
         {AT_BASE, aux.has_interp ? aux.interp_base : 0},
         {AT_ENTRY, aux.entry_point},
         {AT_UID, u->parent ? u->parent->cred.uid : 0},
@@ -651,7 +651,7 @@ void UnitManager::release_resources(Unit* u) {
     u->detach_all_handles();
 
     if (!virt_null(u->context.stack)) {
-        const usize pages = (u->context.stack_size + 0xFFF) / 0x1000;
+        const usize pages = (u->context.stack_size + kernel::memory::PAGE_MASK) / kernel::memory::PAGE_SIZE;
         kernel::memory::free_pages(u->context.stack, pages);
         u->context.stack = {};
     }
@@ -661,7 +661,7 @@ void UnitManager::release_resources(Unit* u) {
 
     if (u->is_user && u->tls_pages > 0) {
         if (user_ptm) {
-            user_ptm->unmap_range(virt_from_raw(u->tls_vaddr), u->tls_pages * PAGE_SIZE);
+            user_ptm->unmap_range(virt_from_raw(u->tls_vaddr), u->tls_pages * kernel::memory::PAGE_SIZE);
         }
         kernel::memory::free_pages_phys(u->tls_phys, u->tls_pages);
         u->tls_pages = 0;

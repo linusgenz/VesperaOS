@@ -16,8 +16,8 @@ TlbShootdownBatch::~TlbShootdownBatch() {
 }
 
 void TlbShootdownBatch::record_page(const uptr va) {
-    const uptr page_va = va & ~(PAGE_SIZE - 1);
-    const uptr page_end = page_va + PAGE_SIZE;
+    const uptr page_va = va & ~(kernel::memory::PAGE_SIZE - 1);
+    const uptr page_end = page_va + kernel::memory::PAGE_SIZE;
 
     if (!has_pages_) {
         range_start_ = page_va;
@@ -54,7 +54,7 @@ void TlbShootdownBatch::flush() {
         if (force_full_flush_ || range_end_ <= range_start_) {
             arch::x86_64::tlb::shootdown_all(pml4_phys_);
         } else {
-            const usize page_count = (range_end_ - range_start_) / PAGE_SIZE;
+            const usize page_count = (range_end_ - range_start_) / kernel::memory::PAGE_SIZE;
             arch::x86_64::tlb::shootdown(pml4_phys_, range_start_, page_count);
         }
         has_pages_ = false;
@@ -83,7 +83,7 @@ void PageTableManager::map_range(
 ) const {
     const phys_addr_t pml4_phys = make_phys(reinterpret_cast<u64>(pml4));
     TlbShootdownBatch batch(pml4_phys);
-    for (usize offset = 0; offset < size; offset += PAGE_SIZE) {
+    for (usize offset = 0; offset < size; offset += kernel::memory::PAGE_SIZE) {
         map_memory(virt_add(virt_start, offset), phys_add(phys_start, offset), flags, cache_mode, true, &batch);
     }
     batch.flush();
@@ -113,7 +113,7 @@ void PageTableManager::map_memory(
                 if (phys_null(new_phys)) return nullptr;
 
                 auto* new_virt = static_cast<PageTable*>(virt_ptr(phys_to_virt(new_phys)));
-                memset(new_virt, 0, 0x1000);
+                memset(new_virt, 0, kernel::memory::PAGE_SIZE);
 
                 PageDirectoryEntry new_e{};
                 new_e.value = 0;
@@ -169,7 +169,7 @@ void PageTableManager::map_memory(
     // already-present mapping (e.g. mprotect, cache-mode change, remap) needs
     // a TLB shootdown.
     if (was_present) {
-        const uptr page_va = virt_raw(virt_addr) & ~(PAGE_SIZE - 1);
+        const uptr page_va = virt_raw(virt_addr) & ~(kernel::memory::PAGE_SIZE - 1);
         if (batch) {
             batch->record_page(page_va);
         } else {
@@ -258,7 +258,7 @@ phys_addr_t PageTableManager::unmap_memory_batched(const virt_addr_t virt_addr, 
 void PageTableManager::unmap_range(const virt_addr_t virt_start, const usize size) const {
     const phys_addr_t pml4_phys = make_phys(reinterpret_cast<u64>(pml4));
     TlbShootdownBatch batch(pml4_phys);
-    for (usize offset = 0; offset < size; offset += PAGE_SIZE) {
+    for (usize offset = 0; offset < size; offset += kernel::memory::PAGE_SIZE) {
         unmap_memory_batched(virt_add(virt_start, offset), batch);
     }
     batch.flush();
@@ -316,7 +316,7 @@ phys_addr_t PageTableManager::get_physical_address(const virt_addr_t virt_addr) 
     pde = pt->entries[indexer.p_i];
     if (!pde.get_flag(PtFlag::Present)) return make_phys(0);
 
-    const u64 offset = virt_raw(virt_addr) & 0xFFF;
+    const u64 offset = virt_raw(virt_addr) & kernel::memory::PAGE_MASK;
     return phys_add(pde.get_address(), offset);
 }
 
@@ -349,7 +349,7 @@ phys_addr_t PageTableManager::get_physical_address_ignore_present(const virt_add
     // the Present bit, since a zero address was never a valid mapping.
     if (phys_null(pde.get_address())) return make_phys(0);
 
-    const u64 offset = virt_raw(virt_addr) & 0xFFF;
+    const u64 offset = virt_raw(virt_addr) & kernel::memory::PAGE_MASK;
     return phys_add(pde.get_address(), offset);
 }
 

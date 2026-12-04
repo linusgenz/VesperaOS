@@ -34,7 +34,7 @@
 #include "uapi/vespera/stat.h"
 
 constexpr usize bytes_to_pages(usize bytes) {
-    return (bytes + 4095) / 4096;
+    return (bytes + kernel::memory::PAGE_MASK) / kernel::memory::PAGE_SIZE;
 }
 
 namespace ext4 {

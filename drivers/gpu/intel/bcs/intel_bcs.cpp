@@ -425,7 +425,7 @@ namespace gpu::intel::bcs {
         }
 
         const usize total_size = static_cast<usize>(fb_.pitch) * height;
-        const usize num_pages = (total_size + PAGE_SIZE - 1) / PAGE_SIZE;
+        const usize num_pages = (total_size + kernel::memory::PAGE_SIZE - 1) / kernel::memory::PAGE_SIZE;
 
         Log::log_dbc(
             "intel-bcs: FB %dx%d pitch=%d size=%zu pages=%zu tiling=%u",
@@ -446,7 +446,7 @@ namespace gpu::intel::bcs {
 
     void IntelBcs::fb_alloc_back() {
        /* const usize total_size = static_cast<usize>(fb_.pitch) * fb_.height;
-        const usize num_pages = (total_size + PAGE_SIZE - 1) / PAGE_SIZE;
+        const usize num_pages = (total_size + kernel::memory::PAGE_SIZE - 1) / kernel::memory::PAGE_SIZE;
 
         auto alloc = ggtt().alloc_persistent(num_pages, (1ULL << CacheDisabled), core::MOCS_UNCACHED);
         fb_back_.width = fb_.width;
@@ -466,7 +466,7 @@ namespace gpu::intel::bcs {
         /*const usize row_bytes = static_cast<usize>(fb_.width) * BYTES_PER_PIXEL;
         const usize pitch = ((row_bytes + 63) / 64) * 64;
         const usize buf_size = pitch * fb_.height;
-        const u32 num_pages = static_cast<u32>((buf_size + PAGE_SIZE - 1) / PAGE_SIZE);
+        const u32 num_pages = static_cast<u32>((buf_size + kernel::memory::PAGE_SIZE - 1) / kernel::memory::PAGE_SIZE);
 
         const core::GgttAllocation alloc = ggtt().alloc_persistent(num_pages, (1ULL << CacheDisabled), core::MOCS_UNCACHED);
         if (virt_null(alloc.cpu_addr)) {
@@ -474,7 +474,7 @@ namespace gpu::intel::bcs {
             return;
         }
 
-        memset(virt_ptr(alloc.cpu_addr), 0, num_pages * PAGE_SIZE);
+        memset(virt_ptr(alloc.cpu_addr), 0, num_pages * kernel::memory::PAGE_SIZE);
 
         scratch_.alloc = alloc;
         scratch_.num_pages = num_pages;
@@ -486,7 +486,7 @@ namespace gpu::intel::bcs {
         Log::info(
             "intel-bcs: scratch %u pages (%lu MB) for %ux%u @ pitch=%u",
             num_pages,
-            (num_pages * PAGE_SIZE) >> 20,
+            (num_pages * kernel::memory::PAGE_SIZE) >> 20,
             fb_.width,
             fb_.height,
             scratch_.pitch

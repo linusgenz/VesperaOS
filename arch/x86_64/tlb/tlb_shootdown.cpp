@@ -31,7 +31,7 @@
 namespace arch::x86_64::tlb {
     namespace {
         constexpr usize FULL_FLUSH_THRESHOLD = 32;
-        constexpr u64 CR3_ADDR_MASK = ~0xFFFULL;
+        constexpr u64 CR3_ADDR_MASK = ~static_cast<u64>(kernel::memory::PAGE_MASK);
         constexpr u64 CR4_PGE = 1ULL << 7;
         constexpr u64 RFLAGS_IF = 1ULL << 9;
 
@@ -103,7 +103,7 @@ namespace arch::x86_64::tlb {
                 return;
             }
             for (usize i = 0; i < page_count; ++i) {
-                const uptr va = start_va + i * PAGE_SIZE;
+                const uptr va = start_va + i * kernel::memory::PAGE_SIZE;
                 asm volatile("invlpg (%0)" : : "r"(va) : "memory");
             }
         }

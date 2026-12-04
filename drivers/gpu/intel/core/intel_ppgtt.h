@@ -25,6 +25,7 @@
 
 #include <klib/vector.h>
 #include <vespera/mm/addr.h>
+#include <vespera/mm/memory.h>
 #include <vespera/types.h>
 
 // Ref: https://kiwitree.net/~lina/intel-gfx-docs/prm/kbl/intel-gfx-prm-osrc-kbl-vol05-memory_views.pdf (Chapter "Graphics Translation Tables")
@@ -40,7 +41,7 @@ namespace gpu::intel::core {
     // so CPU table writes are immediately visible to the GPU page walker without
     // consuming any GGTT entries.
     constexpr usize PPGTT_ENTRIES_PER_TABLE = 512;
-    constexpr usize PPGTT_PT_COVERAGE = 4096ull * PPGTT_ENTRIES_PER_TABLE;               // 2MB
+    constexpr usize PPGTT_PT_COVERAGE = kernel::memory::PAGE_SIZE * PPGTT_ENTRIES_PER_TABLE;               // 2MB
     constexpr usize PPGTT_PD_COVERAGE = PPGTT_PT_COVERAGE * PPGTT_ENTRIES_PER_TABLE;     // 1GB
     constexpr usize PPGTT_PDPT_COVERAGE = PPGTT_PD_COVERAGE * PPGTT_ENTRIES_PER_TABLE;   // 512GB
     constexpr usize PPGTT_VA_SPACE_SIZE = PPGTT_PDPT_COVERAGE * PPGTT_ENTRIES_PER_TABLE; // 2^48 = 256TB

@@ -45,8 +45,8 @@
 static constexpr uptr INTERP_LOAD_BASE = 0x40000000ULL;
 
 static phys_addr_t realm_get_phys(const Realm* realm, const uptr vaddr) {
-    const uptr page_vaddr = vaddr & ~0xFFFULL;
-    const uptr offset = vaddr & 0xFFFULL;
+    const uptr page_vaddr = vaddr & ~static_cast<uptr>(kernel::memory::PAGE_MASK);
+    const uptr offset = vaddr & kernel::memory::PAGE_MASK;
 
     const phys_addr_t phys_page = realm->address_space->page_table()->get_physical_address(virt_from_raw(page_vaddr));
     if (phys_null(phys_page)) return make_phys(0);
@@ -179,7 +179,7 @@ ElfLoader::LoadResult ElfLoader::load_internal(
 
     const uptr phdr_vaddr = header->e_phoff + load_bias;
 
-    const uptr load_end = align_up(range.vaddr_max + load_bias, PAGE_SIZE);
+    const uptr load_end = align_up(range.vaddr_max + load_bias, kernel::memory::PAGE_SIZE);
 
     ELF_LOG("[ELF] Entry point: 0x%lx -> 0x%lx (relocated)", header->e_entry, entry_point);
     ELF_LOG("[ELF] Loaded range: 0x%lx - 0x%lx", load_base, load_end);
@@ -397,14 +397,14 @@ uptr ElfLoader::calculate_load_bias(const Elf64_Ehdr* header, const AddressRange
 ElfLoader::SegmentMapping ElfLoader::calculate_segment_mapping(const Elf64_Phdr& ph, const uptr load_bias) {
     const uptr seg_vaddr = ph.p_vaddr + load_bias;
 
-    const uptr page_start = align_down(seg_vaddr, PAGE_SIZE);
+    const uptr page_start = align_down(seg_vaddr, kernel::memory::PAGE_SIZE);
     const usize page_offset = seg_vaddr - page_start;
 
     const usize file_size = ph.p_filesz;
     const usize memory_size = ph.p_memsz;
 
     const usize total_needed = page_offset + memory_size;
-    const usize map_size = align_up(total_needed, PAGE_SIZE);
+    const usize map_size = align_up(total_needed, kernel::memory::PAGE_SIZE);
 
     return {
         .page_start = page_start,
@@ -429,7 +429,7 @@ bool ElfLoader::load_segment(const Elf64_Phdr& phdr, const void* file_data, cons
         (phdr.p_flags & PF_X) ? 'X' : '-'
     );
 
-    const phys_addr_t phys = kernel::memory::request_pages_phys(map_size / PAGE_SIZE);
+    const phys_addr_t phys = kernel::memory::request_pages_phys(map_size / kernel::memory::PAGE_SIZE);
     if (phys_null(phys)) {
         ELF_LOG("[ELF] Failed to allocate physical memory for segment");
         return false;

@@ -21,14 +21,16 @@ namespace fat32 {
     // ============================================================================
 
     static u8* alloc_cluster_buffer(const u32 cluster_bytes) {
-        const usize pages = (cluster_bytes + 0xFFF) / 0x1000;
+        const usize pages = (cluster_bytes + kernel::memory::PAGE_MASK) / kernel::memory::PAGE_SIZE;
         const virt_addr_t page = kernel::memory::request_pages(pages);
-        if (!virt_null(page)) memset(page, 0, pages * 0x1000);
+        if (!virt_null(page)) memset(page, 0, pages * kernel::memory::PAGE_SIZE);
         return virt_as<u8>(page);
     }
 
     static void free_cluster_buffer(const u8* ptr, const u32 cluster_bytes) {
-        kernel::memory::free_pages(make_virt((void*)ptr), (cluster_bytes + 0xFFF) / 0x1000);
+        kernel::memory::free_pages(
+            make_virt((void*)ptr), (cluster_bytes + kernel::memory::PAGE_MASK) / kernel::memory::PAGE_SIZE
+        );
     }
 
     // ============================================================================
@@ -450,7 +452,7 @@ namespace fat32 {
         const u32 entries_per_sector = bpb.bytes_per_sector / 4;
         constexpr u32 sectors_per_read = 128; // 64 KiB @ 512 B sectors
         const u32 bytes_needed = sectors_per_read * bpb.bytes_per_sector;
-        const u32 pages = (bytes_needed + 0xFFF) / 0x1000;
+        const u32 pages = (bytes_needed + kernel::memory::PAGE_MASK) / kernel::memory::PAGE_SIZE;
 
         const virt_addr_t batch_virt = kernel::memory::request_pages(pages);
         if (virt_null(batch_virt)) return nullptr;
@@ -545,7 +547,7 @@ namespace fat32 {
         const u32 entries_per_sector = bpb.bytes_per_sector / 4;
         constexpr u32 sectors_per_batch = 128; // 64KB Batches
         const u32 bytes_needed = sectors_per_batch * bpb.bytes_per_sector;
-        const u32 pages = (bytes_needed + 0xFFF) / 0x1000;
+        const u32 pages = (bytes_needed + kernel::memory::PAGE_MASK) / kernel::memory::PAGE_SIZE;
 
         const virt_addr_t batch_virt = kernel::memory::request_pages(pages);
         if (virt_null(batch_virt)) {
@@ -698,7 +700,7 @@ namespace fat32 {
             const usize run_bytes = run_clusters * cluster_bytes;
             const u32 run_lba = cluster_to_sector(chain[ci]);
             const u32 run_sectors = static_cast<u32>(run_clusters) * bpb.sectors_per_cluster;
-            const usize run_pages = (run_bytes + 0xFFF) / 0x1000;
+            const usize run_pages = (run_bytes + kernel::memory::PAGE_MASK) / kernel::memory::PAGE_SIZE;
             const virt_addr_t run_virt = kernel::memory::request_pages(run_pages);
 
             if (virt_null(run_virt)) {
@@ -875,7 +877,7 @@ namespace fat32 {
                     rem -= chunk_bytes;
                 }
             } else {
-                const usize pages = (run_bytes + 0xFFF) / 0x1000;
+                const usize pages = (run_bytes + kernel::memory::PAGE_MASK) / kernel::memory::PAGE_SIZE;
                 const virt_addr_t virt = kernel::memory::request_pages(pages);
                 if (virt_null(virt)) {
                     kernel::memory::free(cluster_chain);

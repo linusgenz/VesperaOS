@@ -131,7 +131,7 @@ namespace gpu::intel::core {
         ring.size = ring_size_bytes;
         ring.tail = 0;
 
-        const u32 ring_pages = ring_size_bytes / PAGE_SIZE;
+        const u32 ring_pages = ring_size_bytes / kernel::memory::PAGE_SIZE;
         auto alloc = ggtt().alloc_persistent(ring_pages);
         ring.cpu_addr = alloc.cpu_addr;
         ring.gfx_addr = alloc.gfx_addr;
@@ -264,7 +264,7 @@ namespace gpu::intel::core {
         hwsp_gfx_addr_ = alloc.gfx_addr;
         hwsp_phys_addr_ = alloc.phys_addr;
 
-        memset(virt_ptr(hwsp_cpu_addr_), 0, PAGE_SIZE);
+        memset(virt_ptr(hwsp_cpu_addr_), 0, kernel::memory::PAGE_SIZE);
 
         HWS_PGA reg{};
         reg.set_address_bytes(gfx_raw(hwsp_gfx_addr_));

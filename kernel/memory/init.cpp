@@ -35,7 +35,7 @@ namespace kernel::memory {
             reinterpret_cast<u64>(&kernel_start) - boot_info->kernel_virt_base + boot_info->kernel_phys_base;
         const u64 kernel_phys_end =
             reinterpret_cast<u64>(&kernel_end) - boot_info->kernel_virt_base + boot_info->kernel_phys_base;
-        const u64 kernel_pages = (kernel_phys_end - kernel_phys_start) / 4096 + 1;
+        const u64 kernel_pages = (kernel_phys_end - kernel_phys_start) / PAGE_SIZE + 1;
 
         lock_pages(make_phys(kernel_phys_start), kernel_pages);
 
@@ -46,11 +46,11 @@ namespace kernel::memory {
 
         const u64 fb_virt = reinterpret_cast<u64>(boot_info->framebuffer->base_address);
         const u64 fb_phys = boot_info->framebuffer->phys_base_address;
-        const u64 fb_size = boot_info->framebuffer->buffer_size + 0x1000;
+        const u64 fb_size = boot_info->framebuffer->buffer_size + PAGE_SIZE;
 
-        lock_pages(make_phys(fb_phys), fb_size / 0x1000 + 1);
+        lock_pages(make_phys(fb_phys), fb_size / PAGE_SIZE + 1);
 
-        for (u64 offset = 0; offset < fb_size; offset += 0x1000) {
+        for (u64 offset = 0; offset < fb_size; offset += PAGE_SIZE) {
             map_memory(
                 virt_from_raw(fb_virt + offset),
                 make_phys(fb_phys + offset),

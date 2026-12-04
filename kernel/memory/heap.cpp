@@ -149,11 +149,11 @@ bool initialize_heap(const virt_addr_t heap_address, const usize page_count) {
     for (usize i = 0; i < page_count; i++) {
         const phys_addr_t phys = kernel::memory::request_page_phys();
         kernel::memory::map_memory(pos, phys, (1ULL << PtFlag::ReadWrite));
-        memset(pos, 0, PAGE_SIZE);
-        pos = virt_add(pos, 0x1000);
+        memset(pos, 0, kernel::memory::PAGE_SIZE);
+        pos = virt_add(pos, kernel::memory::PAGE_SIZE);
     }
 
-    usize heap_length = page_count * 0x1000;
+    usize heap_length = page_count * kernel::memory::PAGE_SIZE;
 
     const uptr aligned_start = align_up(virt_raw(heap_address));
     const usize adjustment = aligned_start - virt_raw(heap_address);
@@ -422,22 +422,22 @@ void expand_heap(usize length) {
         return;
     }
 
-    if (length % 0x1000) {
-        length = (length + 0x1000 - 1) & ~(0x1000 - 1);
+    if (length % kernel::memory::PAGE_SIZE) {
+        length = (length + kernel::memory::PAGE_MASK) & ~kernel::memory::PAGE_MASK;
     }
 
-    const usize page_count = length / 0x1000;
+    const usize page_count = length / kernel::memory::PAGE_SIZE;
     auto* new_segment = static_cast<HeapSegHdr*>(virt_ptr(heap_end));
 
     for (usize i = 0; i < page_count; i++) {
         const phys_addr_t phys = kernel::memory::request_page_phys();
         if (phys_null(phys)) {
-            length = i * 0x1000;
+            length = i * kernel::memory::PAGE_SIZE;
             break;
         }
         kernel::memory::map_memory(heap_end, phys, (1ULL << PtFlag::ReadWrite));
-        memset(heap_end, 0, PAGE_SIZE);
-        heap_end = virt_add(heap_end, 0x1000);
+        memset(heap_end, 0, kernel::memory::PAGE_SIZE);
+        heap_end = virt_add(heap_end, kernel::memory::PAGE_SIZE);
     }
 
     new_segment->magic = HEAP_MAGIC_FREE;

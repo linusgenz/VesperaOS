@@ -126,7 +126,7 @@ namespace gpu::intel::core {
         }
 
         [[nodiscard]] u64 usable_size_bytes() const {
-            return static_cast<u64>(usable_pages()) * PAGE_SIZE;
+            return static_cast<u64>(usable_pages()) * kernel::memory::PAGE_SIZE;
         }
 
        private:

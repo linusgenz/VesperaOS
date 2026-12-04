@@ -11,7 +11,6 @@
 #include "addr.h"
 #include "efi_memory.h"
 
-constexpr usize PAGE_SIZE = 0x1000;
 inline u64 g_hhdm_offset = 0;
 inline u64 g_kernel_phys_base = 0;
 inline u64 g_kernel_virt_base = 0;
@@ -47,6 +46,10 @@ enum class CacheMode {
 };
 
 namespace kernel::memory {
+    constexpr usize PAGE_SIZE = 0x1000;
+    constexpr usize PAGE_MASK = PAGE_SIZE - 1;
+    constexpr usize PAGE_SHIFT = 12;
+
     void initialize_memory(BootInfo* boot_info);
 
     void initialize_pat();

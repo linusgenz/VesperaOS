@@ -51,7 +51,7 @@ namespace kernel::vm {
                 bool overlap = false;
                 for (const kernel::units::VmArea* v = as->vma_list().head(); v; v = v->next) {
                     const uptr v_start = v->start;
-                    const uptr v_end = (v->start + v->length + PAGE_SIZE - 1) & ~(PAGE_SIZE - 1);
+                    const uptr v_end = (v->start + v->length + kernel::memory::PAGE_SIZE - 1) & ~(kernel::memory::PAGE_SIZE - 1);
                     if (v_end > current && v_start < current + length) {
                         current = v_end;
                         overlap = true;
@@ -91,7 +91,7 @@ namespace kernel::vm {
         };
 
         constexpr usize MUNMAP_CHUNK_PAGES = 32;
-        constexpr usize MUNMAP_CHUNK_BYTES = MUNMAP_CHUNK_PAGES * PAGE_SIZE;
+        constexpr usize MUNMAP_CHUNK_BYTES = MUNMAP_CHUNK_PAGES * kernel::memory::PAGE_SIZE;
 
         i64 munmap_locked(
             kernel::realm::AddressSpace* as,
@@ -131,7 +131,7 @@ namespace kernel::vm {
                 const uptr unmap_start = (vma->start > base) ? vma->start : base;
                 const uptr unmap_end = (vma_end < end) ? vma_end : end;
 
-                for (uptr a = unmap_start; a < unmap_end; a += PAGE_SIZE) {
+                for (uptr a = unmap_start; a < unmap_end; a += kernel::memory::PAGE_SIZE) {
                     const virt_addr_t va = virt_from_raw(a);
                     if (const phys_addr_t phys = ptm->unmap_memory_batched(va, batch); !phys_null(phys)) {
                         if (vma->flags & MAP_ANONYMOUS) {
@@ -180,18 +180,18 @@ namespace kernel::vm {
         if (length == 0) return -EINVAL;
         if (!u || !u->is_user) return -EACCES;
 
-        const usize aligned_len = (length + PAGE_SIZE - 1) & ~(PAGE_SIZE - 1);
+        const usize aligned_len = (length + kernel::memory::PAGE_SIZE - 1) & ~(kernel::memory::PAGE_SIZE - 1);
         if (aligned_len == 0 || aligned_len > MMAP_END) return -EINVAL;
 
         if (flags & MAP_FIXED) {
-            if (addr < PAGE_SIZE || (addr & (PAGE_SIZE - 1)) != 0) return -EINVAL;
+            if (addr < kernel::memory::PAGE_SIZE || (addr & (kernel::memory::PAGE_SIZE - 1)) != 0) return -EINVAL;
             if (addr > MMAP_END || aligned_len > MMAP_END - addr) return -EINVAL;
         } else {
-            addr = addr & ~(PAGE_SIZE - 1);
+            addr = addr & ~(kernel::memory::PAGE_SIZE - 1);
         }
 
         length = aligned_len;
-        const usize npages = length / PAGE_SIZE;
+        const usize npages = length / kernel::memory::PAGE_SIZE;
 
         auto* as = as_for(u);
         PageTableManager* ptm = as->page_table();
@@ -230,7 +230,7 @@ namespace kernel::vm {
             backing_obj->add_mapping();
 
             const usize backing_size = backing_obj->get_size();
-            const usize backing_page_aligned_size = (backing_size + PAGE_SIZE - 1) & ~(PAGE_SIZE - 1);
+            const usize backing_page_aligned_size = (backing_size + kernel::memory::PAGE_SIZE - 1) & ~(kernel::memory::PAGE_SIZE - 1);
 
             if (hdl_type == HANDLE_TYPE_DEVICE) {
                 if (length > backing_page_aligned_size) {
@@ -280,7 +280,7 @@ namespace kernel::vm {
                 } else {
                     bool addr_free = true;
                     for (const kernel::units::VmArea* v = as->vma_list().head(); v; v = v->next) {
-                        const uptr v_end = (v->start + v->length + PAGE_SIZE - 1) & ~(PAGE_SIZE - 1);
+                        const uptr v_end = (v->start + v->length + kernel::memory::PAGE_SIZE - 1) & ~(kernel::memory::PAGE_SIZE - 1);
                         if (v_end > addr && v->start < addr + length) {
                             addr_free = false;
                             break;
@@ -307,10 +307,10 @@ namespace kernel::vm {
                 const usize page_offset = (hdl_type == HANDLE_TYPE_DEVICE) ? 0 : offset;
 
                 for (usize i = 0; i < npages; i++) {
-                    const phys_addr_t phys = backing_obj->get_page(page_offset + i * PAGE_SIZE);
+                    const phys_addr_t phys = backing_obj->get_page(page_offset + i * kernel::memory::PAGE_SIZE);
                     if (phys_null(phys)) {
                         for (usize j = 0; j < i; j++) {
-                            (void)ptm->unmap_memory_batched(virt_from_raw(base + j * PAGE_SIZE), batch);
+                            (void)ptm->unmap_memory_batched(virt_from_raw(base + j * kernel::memory::PAGE_SIZE), batch);
                         }
                         delete area;
                         backing_obj->remove_mapping();
@@ -321,7 +321,7 @@ namespace kernel::vm {
                         pt_flags |= (1ULL << ReadWrite);
                     }
                     ptm->map_memory(
-                        virt_from_raw(base + i * PAGE_SIZE), phys, pt_flags, cache_mode, prot != PROT_NONE, &batch
+                        virt_from_raw(base + i * kernel::memory::PAGE_SIZE), phys, pt_flags, cache_mode, prot != PROT_NONE, &batch
                     );
                 }
             }
@@ -368,7 +368,7 @@ namespace kernel::vm {
             PageTableManager* ptm = as->page_table();
 
             if (addr > as->heap_end()) {
-                const uptr aligned_end = (addr + PAGE_SIZE - 1) & ~(PAGE_SIZE - 1);
+                const uptr aligned_end = (addr + kernel::memory::PAGE_SIZE - 1) & ~(kernel::memory::PAGE_SIZE - 1);
                 const uptr heap_base = as->heap_start();
 
                 kernel::units::VmArea* heap_vma = nullptr;
@@ -396,10 +396,10 @@ namespace kernel::vm {
                     as->vma_list().add(new_vma);
                 }
             } else {
-                const uptr start = (addr + 0xFFF) & ~0xFFFULL;
-                const uptr end = (as->heap_end() + 0xFFF) & ~0xFFFULL;
+                const uptr start = (addr + kernel::memory::PAGE_MASK) & ~static_cast<uptr>(kernel::memory::PAGE_MASK);
+                const uptr end = (as->heap_end() + kernel::memory::PAGE_MASK) & ~static_cast<uptr>(kernel::memory::PAGE_MASK);
 
-                for (uptr a = start; a < end; a += PAGE_SIZE) {
+                for (uptr a = start; a < end; a += kernel::memory::PAGE_SIZE) {
                     const virt_addr_t vaddr = virt_from_raw(a);
                     if (const phys_addr_t phys = ptm->unmap_memory_batched(vaddr, batch); !phys_null(phys)) {
                         batch.defer_free(phys);
@@ -429,8 +429,8 @@ namespace kernel::vm {
             return -EINVAL;
         }
 
-        const uptr base = addr & ~(PAGE_SIZE - 1);
-        const usize len = (length + PAGE_SIZE - 1) & ~(PAGE_SIZE - 1);
+        const uptr base = addr & ~(kernel::memory::PAGE_SIZE - 1);
+        const usize len = (length + kernel::memory::PAGE_SIZE - 1) & ~(kernel::memory::PAGE_SIZE - 1);
         if (len == 0 || base > MMAP_END || len > MMAP_END - base) {
             return -EINVAL;
         }
@@ -464,8 +464,8 @@ namespace kernel::vm {
             return -EINVAL;
         }
 
-        const uptr base = addr & ~(PAGE_SIZE - 1);
-        const usize len = (length + PAGE_SIZE - 1) & ~(PAGE_SIZE - 1);
+        const uptr base = addr & ~(kernel::memory::PAGE_SIZE - 1);
+        const usize len = (length + kernel::memory::PAGE_SIZE - 1) & ~(kernel::memory::PAGE_SIZE - 1);
         const uptr end = base + len;
 
         auto* as = as_for(u);
@@ -515,7 +515,7 @@ namespace kernel::vm {
                 // Remap mapped pages. PROT_NONE clears Present bit to keep phys mapping without access.
                 // ignore_present lookup is required to locate existing PROT_NONE pages.
                 const bool make_present = (prot != PROT_NONE);
-                for (uptr a = change_start; a < change_end; a += PAGE_SIZE) {
+                for (uptr a = change_start; a < change_end; a += kernel::memory::PAGE_SIZE) {
                     const virt_addr_t va = virt_from_raw(a);
                     if (const phys_addr_t phys = ptm->get_physical_address_ignore_present(va); !phys_null(phys)) {
                         u64 pt_flags = (1ULL << UserSuper);
@@ -609,7 +609,7 @@ bool handle_page_fault(Unit* u, const uptr fault_addr, const u64 error_code) {
             return true;
         };
 
-        const uptr page_addr = fault_addr & ~(PAGE_SIZE - 1);
+        const uptr page_addr = fault_addr & ~(kernel::memory::PAGE_SIZE - 1);
         auto* as = u->parent->address_space;
 
         u64 flags = 0;
@@ -645,7 +645,7 @@ bool handle_page_fault(Unit* u, const uptr fault_addr, const u64 error_code) {
                 if (backing) backing->remove_mapping();
                 return false;
             }
-            memset(phys_to_virt(phys), 0, PAGE_SIZE);
+            memset(phys_to_virt(phys), 0, kernel::memory::PAGE_SIZE);
             allocated_anon = true;
         } else if (backing) {
             cache_mode = backing->get_cache_mode();
@@ -720,9 +720,9 @@ bool handle_page_fault(Unit* u, const uptr fault_addr, const u64 error_code) {
         usize copied = 0;
         while (copied < len) {
             const uptr cur_va = user_dst + copied;
-            const uptr page_va = cur_va & ~(PAGE_SIZE - 1);
-            const usize page_off = cur_va & (PAGE_SIZE - 1);
-            usize chunk = PAGE_SIZE - page_off;
+            const uptr page_va = cur_va & ~(kernel::memory::PAGE_SIZE - 1);
+            const usize page_off = cur_va & (kernel::memory::PAGE_SIZE - 1);
+            usize chunk = kernel::memory::PAGE_SIZE - page_off;
             if (chunk > len - copied) {
                 chunk = len - copied;
             }
@@ -765,9 +765,9 @@ bool handle_page_fault(Unit* u, const uptr fault_addr, const u64 error_code) {
         usize copied = 0;
         while (copied < len) {
             const uptr cur_va = user_src + copied;
-            const uptr page_va = cur_va & ~(PAGE_SIZE - 1);
-            const usize page_off = cur_va & (PAGE_SIZE - 1);
-            usize chunk = PAGE_SIZE - page_off;
+            const uptr page_va = cur_va & ~(kernel::memory::PAGE_SIZE - 1);
+            const usize page_off = cur_va & (kernel::memory::PAGE_SIZE - 1);
+            usize chunk = kernel::memory::PAGE_SIZE - page_off;
             if (chunk > len - copied) {
                 chunk = len - copied;
             }

@@ -266,9 +266,12 @@ Result<usize> DevFs::read(const VfsNode* node, const usize offset, const usize s
     const auto* entry = static_cast<DevfsEntry*>(node->internal_data);
     if (!entry || !entry->device) return Error::Inval;
 
-    SpinlockGuard guard(lock_);
+    const KernelDevice* kd = nullptr;
+    {
+        SpinlockGuard guard(lock_);
+        kd = entry->device;
+    }
 
-    const KernelDevice* kd = entry->device;
     if (kd->chardev) {
         if (!ctx || !ctx->type_specific_data) return Error::Inval;
         auto* cf = static_cast<CharFile*>(ctx->type_specific_data);

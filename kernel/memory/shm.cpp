@@ -77,7 +77,7 @@ void ShmObject::acquire_handle() {
 phys_addr_t ShmObject::get_page(usize offset_in_bytes) {
     SpinlockGuard sg(lock_);
 
-    usize page_idx = offset_in_bytes / PAGE_SIZE;
+    usize page_idx = offset_in_bytes / kernel::memory::PAGE_SIZE;
     if (page_idx >= page_count_) return make_phys(0);
 
     phys_addr_t phys = pages_[page_idx];
@@ -85,7 +85,7 @@ phys_addr_t ShmObject::get_page(usize offset_in_bytes) {
     if (phys_null(phys)) {
         phys = kernel::memory::request_page_phys();
         if (!phys_null(phys)) {
-            memset(phys_to_virt(phys), 0, PAGE_SIZE);
+            memset(phys_to_virt(phys), 0, kernel::memory::PAGE_SIZE);
             pages_[page_idx] = phys;
         }
     }
@@ -116,7 +116,7 @@ usize ShmObject::get_size() const {
 i64 ShmObject::resize(usize new_size) {
     SpinlockGuard g(lock_);
 
-    usize new_page_count = (new_size + PAGE_SIZE - 1) / PAGE_SIZE;
+    usize new_page_count = (new_size + kernel::memory::PAGE_SIZE - 1) / kernel::memory::PAGE_SIZE;
 
     if (new_page_count == page_count_) {
         size_ = new_size;

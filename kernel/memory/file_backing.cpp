@@ -85,7 +85,7 @@ FileBackingObject::FileBackingObject(VfsNode* node)
     lock_.init("file_backing_lock");
 
     if (size_ > 0) {
-        page_count_ = (size_ + PAGE_SIZE - 1) / PAGE_SIZE;
+        page_count_ = (size_ + kernel::memory::PAGE_SIZE - 1) / kernel::memory::PAGE_SIZE;
         pages_ = static_cast<phys_addr_t*>(
             kernel::memory::malloc(page_count_ * sizeof(phys_addr_t))
         );
@@ -113,7 +113,7 @@ FileBackingObject::~FileBackingObject() {
 phys_addr_t FileBackingObject::get_page(usize offset_in_bytes) {
     SpinlockGuard sg(lock_);
 
-    usize page_idx = offset_in_bytes / PAGE_SIZE;
+    usize page_idx = offset_in_bytes / kernel::memory::PAGE_SIZE;
     if (page_idx >= page_count_ || !pages_) {
         return make_phys(0);
     }
@@ -127,10 +127,10 @@ phys_addr_t FileBackingObject::get_page(usize offset_in_bytes) {
         }
 
         void* virt = virt_ptr(phys_to_virt(phys));
-        memset(virt, 0, PAGE_SIZE);
+        memset(virt, 0, kernel::memory::PAGE_SIZE);
 
         if (node_ && offset_in_bytes < size_) {
-            const usize read_bytes = min(PAGE_SIZE, size_ - offset_in_bytes);
+            const usize read_bytes = min(kernel::memory::PAGE_SIZE, size_ - offset_in_bytes);
 
             lock_.unlock();
             VFS::read(node_, offset_in_bytes, read_bytes, virt, nullptr);
@@ -150,7 +150,7 @@ void FileBackingObject::sync_page(usize offset_in_bytes, phys_addr_t phys, bool 
 
     if (offset_in_bytes < size_) {
         void* virt = virt_ptr(phys_to_virt(phys));
-        usize write_bytes = min(PAGE_SIZE, size_ - offset_in_bytes);
+        usize write_bytes = min(kernel::memory::PAGE_SIZE, size_ - offset_in_bytes);
 
         lock_.unlock();
         VFS::write(node_, offset_in_bytes, write_bytes, virt, nullptr);

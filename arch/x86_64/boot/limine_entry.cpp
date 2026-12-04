@@ -23,6 +23,7 @@
 
 #include <limine.h>
 #include <vespera/boot/boot.h>
+#include <vespera/mm/memory.h>
 
 
 #include "vespera/cpu/simd.h"
@@ -132,7 +133,7 @@ static void convert_memmap(u64* out_count) {
         // Limine gibt immer physische Basisadressen in der Memory Map
         dst->phys_addr = src->base;
         dst->virt_addr = src->base;
-        dst->num_pages = src->length / 4096;
+        dst->num_pages = src->length / kernel::memory::PAGE_SIZE;
         dst->attribs = 0;
 
         n++;

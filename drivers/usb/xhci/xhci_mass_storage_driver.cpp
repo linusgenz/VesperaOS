@@ -285,7 +285,7 @@ void XhciMassStorageDriver::scsi_test_unit_ready() {
 void XhciMassStorageDriver::scsi_inquiry() {
     auto& transfer = transfer_inquiry_;
     memset(&transfer, 0, sizeof(transfer));
-    memset(init_dma_buffer_, 0, PAGE_SIZE);
+    memset(init_dma_buffer_, 0, kernel::memory::PAGE_SIZE);
 
     transfer.endpoint = bulk_in_endpoint_;
     transfer.data_buffer = init_dma_buffer_;
@@ -308,7 +308,7 @@ void XhciMassStorageDriver::scsi_inquiry() {
 void XhciMassStorageDriver::scsi_read_capacity() {
     auto& transfer = transfer_capacity_;
     memset(&transfer, 0, sizeof(transfer));
-    memset(init_dma_buffer_, 0, PAGE_SIZE);
+    memset(init_dma_buffer_, 0, kernel::memory::PAGE_SIZE);
 
     transfer.endpoint = bulk_in_endpoint_;
     transfer.data_buffer = init_dma_buffer_;
@@ -331,7 +331,7 @@ void XhciMassStorageDriver::scsi_read_capacity() {
 void XhciMassStorageDriver::scsi_read_block_limits() {
     auto& transfer = transfer_block_limits_;
     memset(&transfer, 0, sizeof(transfer));
-    memset(init_dma_buffer_, 0, PAGE_SIZE);
+    memset(init_dma_buffer_, 0, kernel::memory::PAGE_SIZE);
 
     transfer.endpoint = bulk_in_endpoint_;
     transfer.data_buffer = init_dma_buffer_;
@@ -420,7 +420,7 @@ isize XhciMassStorageDriver::read(
     // DMA-Buffer für einen einzelnen Chunk — max_transfer_sectors_ Sektoren
     usize chunk_sectors = max_transfer_sectors_;
     usize chunk_bytes = chunk_sectors * sector_size_;
-    usize chunk_pages = (chunk_bytes + PAGE_SIZE - 1) / PAGE_SIZE;
+    usize chunk_pages = (chunk_bytes + kernel::memory::PAGE_SIZE - 1) / kernel::memory::PAGE_SIZE;
 
     void* dma_buf = kernel::memory::request_pages(chunk_pages).ptr;
     if (!dma_buf) return -ENOMEM;
@@ -462,7 +462,7 @@ isize XhciMassStorageDriver::write(
 
     usize chunk_sectors = max_transfer_sectors_;
     usize chunk_bytes = chunk_sectors * sector_size_;
-    usize chunk_pages = (chunk_bytes + PAGE_SIZE - 1) / PAGE_SIZE;
+    usize chunk_pages = (chunk_bytes + kernel::memory::PAGE_SIZE - 1) / kernel::memory::PAGE_SIZE;
 
     void* dma_buf = kernel::memory::request_pages(chunk_pages).ptr;
     if (!dma_buf) return -ENOMEM;

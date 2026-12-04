@@ -28,7 +28,7 @@ namespace gpu::intel::core {
             return false;
         }
         if (!is_userptr && !purged) {
-            const usize page_count = (size + PAGE_SIZE - 1) / PAGE_SIZE;
+            const usize page_count = (size + kernel::memory::PAGE_SIZE - 1) / kernel::memory::PAGE_SIZE;
             kernel::memory::free_pages_phys(phys_addr, page_count);
         }
         delete this;

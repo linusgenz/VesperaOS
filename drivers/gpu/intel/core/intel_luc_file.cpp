@@ -138,7 +138,7 @@ namespace gpu::intel::core {
             return 0;
         }
 
-        const usize page_count = (args.size + PAGE_SIZE - 1) / PAGE_SIZE;
+        const usize page_count = (args.size + kernel::memory::PAGE_SIZE - 1) / kernel::memory::PAGE_SIZE;
         phys_addr_t phys = kernel::memory::request_pages_phys(page_count);
         if (phys_null(phys)) {
             Log::log_dbc("intel-gpu: GEM_CREATE failed (request_pages_phys)");
@@ -146,8 +146,8 @@ namespace gpu::intel::core {
         }
 
         u8* p = static_cast<u8*>(virt_ptr(phys_to_virt(phys)));
-        memset(p, 0, PAGE_SIZE * page_count);
-        for (usize o = 0; o < PAGE_SIZE * page_count; o += 64)
+        memset(p, 0, kernel::memory::PAGE_SIZE * page_count);
+        for (usize o = 0; o < kernel::memory::PAGE_SIZE * page_count; o += 64)
             asm volatile("clflush (%0)" :: "r"(p + o) : "memory");
         asm volatile("mfence" ::: "memory");
 
@@ -789,16 +789,16 @@ namespace gpu::intel::core {
         }
         obj->dec_ref();
 
-        *out_offset = static_cast<u64>(args.handle) * PAGE_SIZE;
+        *out_offset = static_cast<u64>(args.handle) * kernel::memory::PAGE_SIZE;
         return true;
     }
 
     u32 LucFile::gem_handle_from_mmap_offset(const u64 offset) const {
-        if (offset == 0 || offset % PAGE_SIZE != 0) {
+        if (offset == 0 || offset % kernel::memory::PAGE_SIZE != 0) {
             return 0;
         }
 
-        const u64 handle = offset / PAGE_SIZE;
+        const u64 handle = offset / kernel::memory::PAGE_SIZE;
         if (handle == 0 || handle > MAX_LUCIFER_GEM_OBJECTS) {
             return 0;
         }
@@ -912,7 +912,7 @@ namespace gpu::intel::core {
                 }
 
                 out->gtt_size = PPGTT_VA_SPACE_SIZE;
-                out->mem_alignment = 4096;
+                out->mem_alignment = kernel::memory::PAGE_SIZE;
                 out->timestamp_frequency = 12000000;
 
                 out->pad0 = 0;
@@ -950,7 +950,7 @@ namespace gpu::intel::core {
                 const u64 used_pages = static_cast<u64>(device_.ggtt().persistent_used_pages()) +
                     static_cast<u64>(device_.ggtt().transient_used_pages());
 
-                out->used = used_pages * PAGE_SIZE;
+                out->used = used_pages * kernel::memory::PAGE_SIZE;
                 break;
             }
             case LUCIFER_QUERY_PCI_INFO: {

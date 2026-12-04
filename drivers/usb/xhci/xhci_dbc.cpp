@@ -219,7 +219,7 @@ namespace usb {
     bool XhciDbcPort::init(volatile DBC_REGS* const regs) {
         regs_ = regs;
 
-        dbc_ctx_ = alloc_xhci_memory(sizeof(DBC_CONTEXT), XHCI_DEVICE_CONTEXT_ALIGNMENT, PAGE_SIZE);
+        dbc_ctx_ = alloc_xhci_memory(sizeof(DBC_CONTEXT), XHCI_DEVICE_CONTEXT_ALIGNMENT, kernel::memory::PAGE_SIZE);
         if (!dbc_ctx_) {
             Log::print_ln("xhci_dbc: failed to allocate DBC_CONTEXT\n");
             return false;
@@ -329,8 +329,8 @@ namespace usb {
 
         // Allocate DMA bounce buffers
 
-        write_buf_ = alloc_xhci_memory(DBC_BOUNCE_BUF_SIZE, 64, PAGE_SIZE);
-        read_buf_ = alloc_xhci_memory(DBC_BOUNCE_BUF_SIZE, 64, PAGE_SIZE);
+        write_buf_ = alloc_xhci_memory(DBC_BOUNCE_BUF_SIZE, 64, kernel::memory::PAGE_SIZE);
+        read_buf_ = alloc_xhci_memory(DBC_BOUNCE_BUF_SIZE, 64, kernel::memory::PAGE_SIZE);
 
         if (!write_buf_ || !read_buf_) {
             Log::print_ln("xhci_dbc: failed to allocate bounce buffers\n");

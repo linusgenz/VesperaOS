@@ -235,9 +235,9 @@ namespace gpu::intel::display {
         const u32 rows = align_up(res.height, tile_height_rows(tiling));
 
         const usize surface_bytes = static_cast<usize>(pitch) * rows;
-        const usize surface_pages = (surface_bytes + PAGE_SIZE - 1) / PAGE_SIZE;
+        const usize surface_pages = (surface_bytes + kernel::memory::PAGE_SIZE - 1) / kernel::memory::PAGE_SIZE;
         const usize total_pages = surface_pages + SCANOUT_PTE_PADDING_PAGES;
-        const u32 align_pages = surface_alignment_bytes(tiling) / PAGE_SIZE;
+        const u32 align_pages = surface_alignment_bytes(tiling) / kernel::memory::PAGE_SIZE;
 
         const core::GgttAllocation alloc = device_.ggtt().alloc_persistent_aligned(
             total_pages, align_pages, (1ULL << PtFlag::ReadWrite), CacheMode::WriteCombining, core::MOCS_UNCACHED
@@ -247,7 +247,7 @@ namespace gpu::intel::display {
             return out;
         }
 
-        memset(virt_ptr(alloc.cpu_addr), 0, total_pages * PAGE_SIZE);
+        memset(virt_ptr(alloc.cpu_addr), 0, total_pages * kernel::memory::PAGE_SIZE);
 
         out.alloc = alloc;
         out.width = res.width;
@@ -277,9 +277,9 @@ namespace gpu::intel::display {
 
         const u32 dim = static_cast<u32>(size);
         const usize surface_bytes = static_cast<usize>(dim) * dim * CURSOR_BYTES_PER_PIXEL;
-        const usize surface_pages = (surface_bytes + PAGE_SIZE - 1) / PAGE_SIZE;
+        const usize surface_pages = (surface_bytes + kernel::memory::PAGE_SIZE - 1) / kernel::memory::PAGE_SIZE;
         const usize total_pages = surface_pages + CURSOR_PTE_PADDING_PAGES;
-        constexpr u32 align_pages = CURSOR_SURFACE_ALIGN_BYTES / PAGE_SIZE;
+        constexpr u32 align_pages = CURSOR_SURFACE_ALIGN_BYTES / kernel::memory::PAGE_SIZE;
 
         const core::GgttAllocation alloc = device_.ggtt().alloc_persistent_aligned(
             total_pages, align_pages, (1ULL << PtFlag::ReadWrite), CacheMode::WriteCombining, core::MOCS_UNCACHED
@@ -289,7 +289,7 @@ namespace gpu::intel::display {
             return out;
         }
 
-        memset(virt_ptr(alloc.cpu_addr), 0, total_pages * PAGE_SIZE);
+        memset(virt_ptr(alloc.cpu_addr), 0, total_pages * kernel::memory::PAGE_SIZE);
 
         out.alloc = alloc;
         out.capacity = size;

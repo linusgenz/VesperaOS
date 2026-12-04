@@ -4,11 +4,12 @@
 
 #include <acpi/madt.h>
 #include <vespera/cpu/cpu_manager.h>
+#include <vespera/mm/memory.h>
 #include "vespera/log.h"
 
 GDT_ENTRY gdt[GDT_ENTRIES + (kernel::acpi::madt::MAX_CPU_CORES * 2)];
 TSS_DESCRIPTOR tss_desc;
-TSS tss[kernel::acpi::madt::MAX_CPU_CORES] __attribute__((aligned(4096)));
+TSS tss[kernel::acpi::madt::MAX_CPU_CORES] __attribute__((aligned(kernel::memory::PAGE_SIZE)));
 GDT_PTR gdt_ptr;
 
 static void set_gdt_entry(const int idx, const u32 base, const u32 limit, const u8 access, const u8 gran) {

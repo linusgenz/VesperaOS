@@ -192,7 +192,8 @@ extern "C" [[noreturn]] void kernel_main(BootInfo* boot_info) {
         .envp                 = envp_init
     };
 
-    shell_realm->tls_region_next = (result.load_end + 0xFFFULL) & ~0xFFFULL;
+    shell_realm->tls_region_next =
+        (result.load_end + kernel::memory::PAGE_MASK) & ~static_cast<uptr>(kernel::memory::PAGE_MASK);
 
     if (Unit* shell_unit =
         UnitManager::create(shell_realm->id, reinterpret_cast<unit_entry_t>(result.entry_point), nullptr, &uc)) {

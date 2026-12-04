@@ -24,7 +24,7 @@ namespace nvme {
         virt_addr_t addr = kernel::memory::request_pages(4);
         c_regs_ = virt_as<NVME_CONTROLLER_REGISTERS>(addr);
         kernel::memory::map_range(
-            addr, mmio, PAGE_SIZE * 4,
+            addr, mmio, kernel::memory::PAGE_SIZE * 4,
             (1ULL << PtFlag::ReadWrite),
             CacheMode::Uncacheable
         );
@@ -68,8 +68,8 @@ namespace nvme {
             CacheMode::Uncacheable
         );
 
-        memset(virt_ptr(adm_cq_virt_page), 0, PAGE_SIZE);
-        memset(virt_ptr(adm_sq_virt_page), 0, PAGE_SIZE);
+        memset(virt_ptr(adm_cq_virt_page), 0, kernel::memory::PAGE_SIZE);
+        memset(virt_ptr(adm_sq_virt_page), 0, kernel::memory::PAGE_SIZE);
 
         c_regs_->acq.acqb = phys_raw(adm_cq_phys_page) >> 12;
         c_regs_->asq.asqb = phys_raw(adm_sq_phys_page) >> 12;
@@ -82,8 +82,8 @@ namespace nvme {
             adm_sq_virt_page,
             get_completion_doorbell(0),
             get_submission_doorbell(0),
-            PAGE_SIZE,
-            PAGE_SIZE
+            kernel::memory::PAGE_SIZE,
+            kernel::memory::PAGE_SIZE
         );
 
         c_regs_->aqa.acqs = 0;
@@ -263,7 +263,7 @@ namespace nvme {
             return completion.dw3.status;
         }
 
-        u32* namespace_list_end = namespace_list + (PAGE_SIZE / sizeof(u32));
+        u32* namespace_list_end = namespace_list + (kernel::memory::PAGE_SIZE / sizeof(u32));
         while (*namespace_list && namespace_list < namespace_list_end) {
             namespace_ids->push_back(*namespace_list++);
         }
@@ -388,8 +388,8 @@ namespace nvme {
             sq_virt,
             get_completion_doorbell(queue_id),
             get_submission_doorbell(queue_id),
-            PAGE_SIZE,
-            PAGE_SIZE
+            kernel::memory::PAGE_SIZE,
+            kernel::memory::PAGE_SIZE
         );
 
         NVME_COMMAND create_cq{};
@@ -508,7 +508,7 @@ namespace nvme {
         }
 
         if (pages == 2) {
-            return phys_raw(phys_add(dma_phys, PAGE_SIZE));
+            return phys_raw(phys_add(dma_phys, kernel::memory::PAGE_SIZE));
         }
 
         const phys_addr_t prp_list_phys = kernel::memory::request_page_phys();
@@ -520,7 +520,7 @@ namespace nvme {
         auto* prp_list = virt_as<u64>(prp_list_virt);
 
         for (usize i = 1; i < pages; i++) {
-            prp_list[i - 1] = phys_raw(phys_add(dma_phys, i * PAGE_SIZE));
+            prp_list[i - 1] = phys_raw(phys_add(dma_phys, i * kernel::memory::PAGE_SIZE));
         }
 
         return phys_raw(prp_list_phys);
@@ -721,7 +721,7 @@ namespace nvme {
         const usize bytes = sector_count * sector_size_;
         if (!buffer || sector_count == 0 || buffer_size < bytes) return -EINVAL;
 
-        const usize pages = (bytes + PAGE_SIZE - 1) / PAGE_SIZE;
+        const usize pages = (bytes + kernel::memory::PAGE_SIZE - 1) / kernel::memory::PAGE_SIZE;
         const phys_addr_t dma_phys = kernel::memory::request_pages_phys(pages);
         if (phys_null(dma_phys)) return -ENOMEM;
 
@@ -765,7 +765,7 @@ namespace nvme {
         const usize bytes = sector_count * sector_size_;
         if (!buffer || sector_count == 0 || buffer_size < bytes) return -EINVAL;
 
-        const usize pages = (bytes + PAGE_SIZE - 1) / PAGE_SIZE;
+        const usize pages = (bytes + kernel::memory::PAGE_SIZE - 1) / kernel::memory::PAGE_SIZE;
         const phys_addr_t dma_phys = kernel::memory::request_pages_phys(pages);
         if (phys_null(dma_phys)) return -ENOMEM;
 
@@ -817,7 +817,7 @@ namespace nvme {
             if (phys_null(dma_phys)) return false;
 
             auto* payload = static_cast<NVME_LBA_RANGE*>(virt_ptr(phys_to_virt(dma_phys)));
-            memset(payload, 0, PAGE_SIZE);
+            memset(payload, 0, kernel::memory::PAGE_SIZE);
 
             for (usize i = 0; i < batch; i++) {
                 payload[i].starting_lba = ranges[offset + i].lba;

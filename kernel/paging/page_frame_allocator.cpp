@@ -25,7 +25,7 @@ void PageFrameAllocator::read_efi_memory_map(
 
         if (desc->type != 7) continue;  // EfiConventionalMemory only
 
-        const usize seg_size = desc->num_pages * PAGE_SIZE;
+        const usize seg_size = desc->num_pages * kernel::memory::PAGE_SIZE;
 
         if (seg_size > largest_free_mem_seg_size) {
             largest_free_mem_seg = reinterpret_cast<void*>(desc->phys_addr);
@@ -48,10 +48,10 @@ void PageFrameAllocator::read_efi_memory_map(
     reserved_memory_ = 0;
     used_memory_ = 0;
 
-    const u64 bitmap_size = memory_size / PAGE_SIZE / 8 + 1;
+    const u64 bitmap_size = memory_size / kernel::memory::PAGE_SIZE / 8 + 1;
     init_bitmap(bitmap_size, bitmap_seg);
 
-    reserve_pages(nullptr, memory_size / PAGE_SIZE + 1);
+    reserve_pages(nullptr, memory_size / kernel::memory::PAGE_SIZE + 1);
 
     for (usize i = 0; i < m_map_entries; i++) {
         const auto* desc = reinterpret_cast<EFI_MEMORY_DESCRIPTOR*>(reinterpret_cast<u64>(m_map) + i * m_map_desc_size);
@@ -66,7 +66,7 @@ void PageFrameAllocator::read_efi_memory_map(
     }
 
     reserve_pages(nullptr, 0x100);  // 0x0..0xFFFFF, low memory
-    lock_pages(page_bitmap.buffer, page_bitmap.size / PAGE_SIZE + 1);
+    lock_pages(page_bitmap.buffer, page_bitmap.size / kernel::memory::PAGE_SIZE + 1);
 }
 
 void PageFrameAllocator::init_bitmap(const usize bitmap_size, void* buffer_address) {
@@ -83,39 +83,39 @@ void PageFrameAllocator::relocate_bitmap_to_hhdm() {
 }
 
 void PageFrameAllocator::lock_page_nolock(void* address) {
-    const u64 index = reinterpret_cast<u64>(address) / PAGE_SIZE;
+    const u64 index = reinterpret_cast<u64>(address) / kernel::memory::PAGE_SIZE;
     if (page_bitmap[index]) return;
     if (page_bitmap.set(index, true)) {
-        free_memory_ -= PAGE_SIZE;
-        used_memory_ += PAGE_SIZE;
+        free_memory_ -= kernel::memory::PAGE_SIZE;
+        used_memory_ += kernel::memory::PAGE_SIZE;
     }
 }
 
 void PageFrameAllocator::free_page_nolock(const u64 phys_addr) {
-    const u64 index = phys_addr / PAGE_SIZE;
+    const u64 index = phys_addr / kernel::memory::PAGE_SIZE;
     if (!page_bitmap[index]) return;
     if (page_bitmap.set(index, false)) {
-        free_memory_ += PAGE_SIZE;
-        used_memory_ -= PAGE_SIZE;
+        free_memory_ += kernel::memory::PAGE_SIZE;
+        used_memory_ -= kernel::memory::PAGE_SIZE;
         if (page_bitmap_index_ > index) page_bitmap_index_ = index;
     }
 }
 
 void PageFrameAllocator::reserve_page_nolock(void* address) {
-    const u64 index = reinterpret_cast<u64>(address) / PAGE_SIZE;
+    const u64 index = reinterpret_cast<u64>(address) / kernel::memory::PAGE_SIZE;
     if (page_bitmap[index]) return;
     if (page_bitmap.set(index, true)) {
-        free_memory_ -= PAGE_SIZE;
-        reserved_memory_ += PAGE_SIZE;
+        free_memory_ -= kernel::memory::PAGE_SIZE;
+        reserved_memory_ += kernel::memory::PAGE_SIZE;
     }
 }
 
 void PageFrameAllocator::unreserve_page_nolock(const u64 address) {
-    const u64 index = address / PAGE_SIZE;
+    const u64 index = address / kernel::memory::PAGE_SIZE;
     if (!page_bitmap[index]) return;
     if (page_bitmap.set(index, false)) {
-        free_memory_ += PAGE_SIZE;
-        reserved_memory_ -= PAGE_SIZE;
+        free_memory_ += kernel::memory::PAGE_SIZE;
+        reserved_memory_ -= kernel::memory::PAGE_SIZE;
         if (page_bitmap_index_ > index) page_bitmap_index_ = index;
     }
 }
@@ -124,8 +124,8 @@ u64 PageFrameAllocator::request_page_nolock() {
     const usize max_index = page_bitmap.size * 8;
     for (; page_bitmap_index_ < max_index; page_bitmap_index_++) {
         if (page_bitmap[page_bitmap_index_]) continue;
-        lock_page_nolock(reinterpret_cast<void*>(page_bitmap_index_ * PAGE_SIZE));
-        return page_bitmap_index_ * PAGE_SIZE;
+        lock_page_nolock(reinterpret_cast<void*>(page_bitmap_index_ * kernel::memory::PAGE_SIZE));
+        return page_bitmap_index_ * kernel::memory::PAGE_SIZE;
     }
     return 0;  // OOM
 }
@@ -159,9 +159,9 @@ u64 PageFrameAllocator::request_pages(const usize page_count) {
 
         if (block_free) {
             for (usize j = 0; j < page_count; j++) {
-                lock_page_nolock(reinterpret_cast<void*>((i + j) * PAGE_SIZE));
+                lock_page_nolock(reinterpret_cast<void*>((i + j) * kernel::memory::PAGE_SIZE));
             }
-            return i * PAGE_SIZE;
+            return i * kernel::memory::PAGE_SIZE;
         }
     }
 
@@ -176,7 +176,7 @@ void PageFrameAllocator::free_page(const u64 phys_addr) {
 void PageFrameAllocator::free_pages(const u64 address, const usize page_count) {
     SpinlockGuardIrq guard(lock_);
     for (usize t = 0; t < page_count; t++) {
-        free_page_nolock(address + t * PAGE_SIZE);
+        free_page_nolock(address + t * kernel::memory::PAGE_SIZE);
     }
 }
 
@@ -188,7 +188,7 @@ void PageFrameAllocator::lock_page(void* address) {
 void PageFrameAllocator::lock_pages(void* address, const usize page_count) {
     SpinlockGuardIrq guard(lock_);
     for (usize t = 0; t < page_count; t++) {
-        lock_page_nolock(reinterpret_cast<void*>(reinterpret_cast<u64>(address) + t * PAGE_SIZE));
+        lock_page_nolock(reinterpret_cast<void*>(reinterpret_cast<u64>(address) + t * kernel::memory::PAGE_SIZE));
     }
 }
 
@@ -200,7 +200,7 @@ void PageFrameAllocator::reserve_page(void* address) {
 void PageFrameAllocator::reserve_pages(void* address, const usize page_count) {
     SpinlockGuardIrq guard(lock_);
     for (usize t = 0; t < page_count; t++) {
-        reserve_page_nolock(reinterpret_cast<void*>(reinterpret_cast<u64>(address) + t * PAGE_SIZE));
+        reserve_page_nolock(reinterpret_cast<void*>(reinterpret_cast<u64>(address) + t * kernel::memory::PAGE_SIZE));
     }
 }
 
@@ -212,7 +212,7 @@ void PageFrameAllocator::unreserve_page(const u64 address) {
 void PageFrameAllocator::unreserve_pages(const u64 address, const usize page_count) {
     SpinlockGuardIrq guard(lock_);
     for (usize t = 0; t < page_count; t++) {
-        unreserve_page_nolock(address + t * PAGE_SIZE);
+        unreserve_page_nolock(address + t * kernel::memory::PAGE_SIZE);
     }
 }
 

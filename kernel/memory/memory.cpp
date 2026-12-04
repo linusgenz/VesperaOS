@@ -15,7 +15,7 @@ u64 get_memory_size(EFI_MEMORY_DESCRIPTOR* m_map, const usize m_map_entries, con
     for (usize i = 0; i < m_map_entries; i++) {
         const auto* desc =
             reinterpret_cast<EFI_MEMORY_DESCRIPTOR*>(reinterpret_cast<u64>(m_map) + (i * m_map_desc_size));
-        memory_size_bytes += desc->num_pages * 4096;
+        memory_size_bytes += desc->num_pages * kernel::memory::PAGE_SIZE;
     }
 
     return memory_size_bytes;
@@ -45,7 +45,7 @@ namespace kernel::memory {
         g_kernel_virt_base = boot_info->kernel_virt_base;
 
         auto* pml4 = reinterpret_cast<PageTable*>(phys_raw(request_page_phys()));
-        memset(pml4, 0, 0x1000);
+        memset(pml4, 0, PAGE_SIZE);
 
         page_table_manager = PageTableManager(pml4);
 
@@ -69,18 +69,18 @@ namespace kernel::memory {
                     continue;  // MMIO, Reserved, etc.
             }
 
-            if (const u64 end = desc->phys_addr + desc->num_pages * 0x1000; end > max_phys)
+            if (const u64 end = desc->phys_addr + desc->num_pages * PAGE_SIZE; end > max_phys)
                 max_phys = end;
         }
         max_phys = (max_phys + 0x1FFFFF) & ~0x1FFFFFULL;
 
-        for (u64 phys = 0; phys < max_phys; phys += 0x1000) {
+        for (u64 phys = 0; phys < max_phys; phys += PAGE_SIZE) {
             page_table_manager.map_memory(virt_from_raw(boot_info->hhdm_offset + phys), make_phys(phys), (1ULL << PtFlag::ReadWrite));
         }
 
         const u64 k_virt_start = reinterpret_cast<u64>(&kernel_start);
         const u64 k_virt_end = reinterpret_cast<u64>(&kernel_end);
-        for (u64 virt = k_virt_start; virt < k_virt_end; virt += 0x1000) {
+        for (u64 virt = k_virt_start; virt < k_virt_end; virt += PAGE_SIZE) {
             const u64 phys = virt - g_kernel_virt_base + g_kernel_phys_base;
             page_table_manager.map_memory(virt_from_raw(virt), make_phys(phys), (1ULL << PtFlag::ReadWrite));
         }
