@@ -26,14 +26,68 @@
 
 #include <uapi/vespera/dev/ioctl_framebuffer.h>
 #include <vespera/graphics/display_manager.h>
+#include <vespera/system/system_manager.h>
+#include <vespera/terminal.h>
 #include <vespera_errno.h>
 
 int FramebufferDevice::open(CharFile**) {
     return 0;
 }
 
-int FramebufferDevice::release(CharFile*) {
+int FramebufferDevice::release(CharFile* cf) {
+    release_master(cf, false);
     return 0;
+}
+
+int FramebufferDevice::acquire_master(CharFile* cf) {
+    if (!cf) {
+        return -EINVAL;
+    }
+
+    bool newly_acquired = false;
+    {
+        SpinlockGuard g(master_lock_);
+        if (master_cf_ != nullptr && master_cf_ != cf) {
+            return -EBUSY;
+        }
+        newly_acquired = (master_cf_ == nullptr);
+        master_cf_ = cf;
+    }
+
+    if (newly_acquired) {
+        if (Terminal* term = kernel::SystemManager::get_system_terminal()) {
+            term->set_display_active(false);
+        }
+    }
+    return 0;
+}
+
+int FramebufferDevice::release_master(CharFile* cf, const bool strict) {
+    bool released = false;
+    {
+        SpinlockGuard g(master_lock_);
+        if (master_cf_ != cf || cf == nullptr) {
+            return strict ? -EPERM : 0;
+        }
+        master_cf_ = nullptr;
+        released = true;
+    }
+
+    if (released) {
+        auto [drv, kd] = DisplayManager::primary();
+        if (drv && drv->has_hw_cursor()) {
+            drv->set_cursor_visible(false);
+        }
+        if (Terminal* term = kernel::SystemManager::get_system_terminal()) {
+            term->set_display_active(true);
+        }
+    }
+    return 0;
+}
+
+bool FramebufferDevice::is_draw_allowed(const CharFile* cf) {
+    SpinlockGuard g(master_lock_);
+    return master_cf_ == nullptr || master_cf_ == cf;
 }
 
 isize FramebufferDevice::read(CharFile* /*cf*/, void* /*buffer*/, usize /*count*/, usize /*offset*/) {
@@ -50,7 +104,7 @@ int FramebufferDevice::poll(CharFile*, PollTable* pt) {
     return drv->poll(pt);
 }
 
-int FramebufferDevice::ioctl(CharFile*, const u32 cmd, void* arg) {
+int FramebufferDevice::ioctl(CharFile* cf, const u32 cmd, void* arg) {
     auto [drv, kd] = DisplayManager::primary();
     if (!drv) return -ENODEV;
 
@@ -72,21 +126,32 @@ int FramebufferDevice::ioctl(CharFile*, const u32 cmd, void* arg) {
             return 0;
         }
 
+        case FB_IOCTL_ACQUIRE:
+            return acquire_master(cf);
+
+        case FB_IOCTL_RELEASE:
+            return release_master(cf, true);
+
         case FB_IOCTL_FILL_RECT:
+            if (!is_draw_allowed(cf)) return -EBUSY;
             if (!arg) return -EINVAL;
             return fill_rect(static_cast<const FbRect*>(arg));
         case FB_IOCTL_DRAW_RECT:
+            if (!is_draw_allowed(cf)) return -EBUSY;
             if (!arg) return -EINVAL;
             return draw_rect_outline(static_cast<const FbRectOutline*>(arg));
         case FB_IOCTL_CLEAR:
+            if (!is_draw_allowed(cf)) return -EBUSY;
             if (!arg) return -EINVAL;
             return clear_screen(static_cast<const FbClear*>(arg));
         case FB_IOCTL_CURSOR_SET_IMAGE: {
+            if (!is_draw_allowed(cf)) return -EBUSY;
             if (!arg) return -EINVAL;
             if (!drv->has_hw_cursor()) return -EUNSUPPORTED;
             return set_cursor_image(static_cast<const FbCursorImage*>(arg));
         }
         case FB_IOCTL_CURSOR_MOVE: {
+            if (!is_draw_allowed(cf)) return -EBUSY;
             if (!arg) return -EINVAL;
             if (!drv->has_hw_cursor()) return -EUNSUPPORTED;
             const auto* pos = static_cast<const FbCursorPos*>(arg);
@@ -94,6 +159,7 @@ int FramebufferDevice::ioctl(CharFile*, const u32 cmd, void* arg) {
             return 0;
         }
         case FB_IOCTL_CURSOR_VISIBLE: {
+            if (!is_draw_allowed(cf)) return -EBUSY;
             if (!arg) return -EINVAL;
             if (!drv->has_hw_cursor()) return -EUNSUPPORTED;
             const u32 visible = *static_cast<const u32*>(arg);
@@ -101,12 +167,15 @@ int FramebufferDevice::ioctl(CharFile*, const u32 cmd, void* arg) {
             return 0;
         }
         case FB_IOCTL_BLIT:
+            if (!is_draw_allowed(cf)) return -EBUSY;
             if (!arg) return -EINVAL;
             return blit_pixels(static_cast<const FbBlit*>(arg));
         case FB_IOCTL_PRESENT:
+            if (!is_draw_allowed(cf)) return -EBUSY;
             drv->present();
             return 0;
         case FB_IOCTL_PRESENT_ASYNC:
+            if (!is_draw_allowed(cf)) return -EBUSY;
             return drv->present_async();
 
         default:

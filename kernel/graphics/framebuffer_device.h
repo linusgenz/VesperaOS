@@ -24,9 +24,9 @@
 #ifndef VESPERAOS_FRAMEBUFFER_DEVICE_H
 #define VESPERAOS_FRAMEBUFFER_DEVICE_H
 
+#include <uapi/vespera/dev/ioctl_framebuffer.h>
 #include <vespera/devices/char_device.h>
-
-#include "uapi/vespera/dev/ioctl_framebuffer.h"
+#include <vespera/sync/spinlock.h>
 
 // TODO, single source of truth for structs
 
@@ -81,8 +81,9 @@ using FbCursorPos = fb_cursor_pos_t;
 
 class FramebufferDevice final : public CharDevice {
    public:
-    FramebufferDevice(const char *name, BusType bus)
-        : CharDevice( bus) {
+    FramebufferDevice(const char* /*name*/, BusType bus)
+        : CharDevice(bus) {
+        master_lock_.init();
     }
 
     int open(CharFile **out_cf) override;
@@ -106,6 +107,14 @@ private:
     int draw_rect_outline(const FbRectOutline *rect);
     int clear_screen(const FbClear *clear);
     int blit_pixels(const FbBlit *blit);
+
+    // Display master ownership
+    int acquire_master(CharFile* cf);
+    int release_master(CharFile* cf, bool strict);
+    bool is_draw_allowed(const CharFile* cf);
+
+    CharFile* master_cf_{nullptr};
+    Spinlock master_lock_{};
 };
 
 #endif  // VESPERAOS_FRAMEBUFFER_DEVICE_H

@@ -73,6 +73,7 @@ Terminal::Terminal(IRenderDriver* d, const u32 char_width, const u32 char_height
           static_cast<u32*>(kernel::memory::malloc(d->screen_width_px() * d->screen_height_px() * sizeof(u32)))
       ) {
     DisplayManager::register_backend_hook(backend_hook, this);
+    display_active_.init(true);
     clear();
 }
 
@@ -102,8 +103,10 @@ void Terminal::on_backend_changed(const DisplayInfo& info) {
     cache_->invalidate_all();
 
     fill_buf_rect(0, 0, screen_w_, screen_h_, bg_);
-    mark_dirty_px(0, 0, screen_w_, screen_h_);
-    commit_dirty();
+    if (display_active_.load()) {
+        mark_dirty_px(0, 0, screen_w_, screen_h_);
+        commit_dirty();
+    }
 }
 
 void Terminal::fill_buf_rect(const u32 x, const u32 y, const u32 w, const u32 h, const u32 color) {
@@ -133,7 +136,13 @@ void Terminal::mark_dirty_px(const u32 x, const u32 y, const u32 w, const u32 h)
 }
 
 void Terminal::commit_dirty() {
-    if (!has_dirty_) return;
+    if (!has_dirty_) {
+        return;
+    }
+    if (!display_active_.load()) {
+        has_dirty_ = false;
+        return;
+    }
 
     const u32 w = dirty_x1_ - dirty_x0_;
     const u32 h = dirty_y1_ - dirty_y0_;
@@ -203,6 +212,10 @@ void Terminal::draw_cell(const u32 cx, const u32 cy) {
 }
 
 void Terminal::flush() {
+    if (!display_active_.load()) {
+        return;
+    }
+
     for (usize y = 0; y < rows_; y++) {
         for (usize x = 0; x < cols_; x++) {
             Cell& c = sb_->at(x, y);
@@ -215,6 +228,20 @@ void Terminal::flush() {
 
     draw_cursor();
     commit_dirty();
+}
+
+void Terminal::set_display_active(const bool active) {
+    if (display_active_.load() == active) {
+        return;
+    }
+    display_active_.set(active);
+    if (active) {
+        has_dirty_ = false;
+        fill_buf_rect(0, 0, screen_w_, screen_h_, bg_);
+        sb_->mark_viewport_dirty();
+        mark_dirty_px(0, 0, screen_w_, screen_h_);
+        flush();
+    }
 }
 
 void Terminal::put_codepoint(const u32 cp) {
@@ -233,6 +260,14 @@ void Terminal::put_codepoint(const u32 cp) {
 }
 
 void Terminal::put_char_fast(const char c) {
+    if (!display_active_.load()) {
+        if (c == '\r') {
+            cursor_col_ = 0;
+            return;
+        }
+        put_char(c);
+        return;
+    }
     if (c == '\n') {
         new_line();
         return;
@@ -317,6 +352,10 @@ void Terminal::clear() {
     cursor_col_ = 0;
     cursor_row_ = 0;
 
+    if (!display_active_.load()) {
+        return;
+    }
+
     fill_buf_rect(0, 0, screen_w_, screen_h_, bg_);
     mark_dirty_px(0, 0, screen_w_, screen_h_);
     commit_dirty();
@@ -338,6 +377,9 @@ void Terminal::clear_char() {
 
     Cell& cell = sb_->write_at(cursor_col_);
     cell = {' ', fg_, bg_, true};
+    if (!display_active_.load()) {
+        return;
+    }
     draw_cell(cursor_col_, cursor_row_);
     cell.dirty = false;
 
@@ -352,6 +394,10 @@ void Terminal::new_line() {
 
     const bool did_hw_scroll = sb_->new_line(fg_, bg_);
     cursor_row_ = sb_->write_row();
+
+    if (!display_active_.load()) {
+        return;
+    }
 
     if (did_hw_scroll) {
         const usize keep_rows = screen_h_ - char_h_;
