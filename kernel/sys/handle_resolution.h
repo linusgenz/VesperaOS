@@ -77,6 +77,22 @@ namespace syscalls {
             return entry_->resource ? entry_->resource->as_pollable() : nullptr;
         }
 
+        [[nodiscard]] Readable* readable() const {
+            return entry_->resource ? entry_->resource->as_readable() : nullptr;
+        }
+
+        [[nodiscard]] Writable* writable() const {
+            return entry_->resource ? entry_->resource->as_writable() : nullptr;
+        }
+
+        [[nodiscard]] Ioctlable* ioctlable() const {
+            return entry_->resource ? entry_->resource->as_ioctlable() : nullptr;
+        }
+
+        [[nodiscard]] Statable* statable() const {
+            return entry_->resource ? entry_->resource->as_statable() : nullptr;
+        }
+
         void release() const;
 
         [[nodiscard]] HandleEntry* entry() const {

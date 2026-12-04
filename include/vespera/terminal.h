@@ -25,6 +25,7 @@
 #define VESPERAOS_TERMINAL_H
 
 #include <vespera/graphics/IRenderDriver.h>
+#include <vespera/sync/atomic.h>
 #include <vespera/types.h>
 
 #include "graphics/psf.h"
@@ -66,6 +67,7 @@ class Terminal {
     mutable bool has_dirty_ = false;
     mutable u32 dirty_x0_ = 0, dirty_y0_ = 0;
     mutable u32 dirty_x1_ = 0, dirty_y1_ = 0;
+    AtomicFlag display_active_{};
 
     void fill_buf_rect(u32 x, u32 y, u32 w, u32 h, u32 color);
     void mark_dirty_px(u32 x, u32 y, u32 w, u32 h);
@@ -118,6 +120,11 @@ class Terminal {
     void new_line();
     void erase_in_line(int mode, u32 col, u32 row);
     void flush();
+
+    void set_display_active(bool active);
+    [[nodiscard]] bool is_display_active() const {
+        return display_active_.load();
+    }
 };
 
 extern PsfFont* system_font;

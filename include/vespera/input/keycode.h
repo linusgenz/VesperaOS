@@ -93,6 +93,7 @@ enum class KeyCode : u32 {
     COMMA = 0x36,          // ,
     PERIOD = 0x37,         // . >
     SLASH = 0x38,          // / ?
+    CAPS_LOCK = 0x39,
 
     // Function keys
     F1 = 0x3A,
@@ -139,12 +140,13 @@ enum class KeyCode : u32 {
     KP_3,
     KP_4,
     KP_5,
-    KP_6 = 0x5F,
-    KP_7,
+    KP_6 = 0x5E,
+    KP_7 = 0x5F,
     KP_8,
     KP_9,
     KP_0 = 0x62,
     KP_DOT = 0x63,
+    NON_US_BACKSLASH = 0x64,
 
     // Modifier keys (HID 0xE0–0xE7)
     LEFT_CTRL = 0xE0,

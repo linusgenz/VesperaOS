@@ -362,3 +362,33 @@ int ChannelEndpoint::poll(PollTable* pt) {
     if (!channel) return POLLHUP;
     return channel->poll(is_reader, is_writer, pt);
 }
+
+isize ChannelEndpoint::read(void* buf, const usize count) {
+    if (!channel || is_writer) {
+        return -EBADH;
+    }
+
+    isize r = 0;
+    while ((r = channel->recv(buf, count)) == -EAGAIN) {
+        kernel::scheduling::yield();
+    }
+    return r;
+}
+
+isize ChannelEndpoint::write(const void* buf, const usize count) {
+    if (!channel || !is_writer || is_reader) {
+        return -EBADH;
+    }
+
+    isize r = 0;
+    while ((r = channel->send(buf, count)) == -EAGAIN) {
+        kernel::scheduling::yield();
+    }
+    return r;
+}
+
+VoidResult ChannelEndpoint::stat(struct stat* out) {
+    (void)out;
+    // TODO not implemented yet
+    return Error::NoSys;
+}

@@ -214,4 +214,19 @@ typedef struct fb_cursor_pos {
  */
 #define FB_IOCTL_CURSOR_VISIBLE     IOW('F', 0x10, uint32_t)
 
+/**
+ * @brief Acquires exclusive display master ownership of /dev/fb0.
+ *
+ * Detaches the kernel console terminal from presenting to the framebuffer
+ * (console output continues to be recorded in scrollback and serial/DbC logs).
+ * Returns -EBUSY if another open file handle currently owns the display.
+ * Ownership is automatically released when the file descriptor is closed.
+ */
+#define FB_IOCTL_ACQUIRE            IO('F', 0x11)
+
+/**
+ * @brief Releases display master ownership and restores kernel console rendering.
+ */
+#define FB_IOCTL_RELEASE            IO('F', 0x12)
+
 #endif //VESPERAOS_IOCTL_FRAMEBUFFER_H

@@ -29,11 +29,12 @@
 
 #include "callback_timer.h"
 #include "vespera/pollable.h"
+#include "vespera/readable.h"
 #include "vespera/handle_resource.h"
 
 class Unit;
 
-class Timerfd final : public HandleResource, public Pollable {
+class Timerfd final : public HandleResource, public Pollable, public Readable {
     Spinlock lock_;
     u64 expirations_;
     u64 interval_ns_;
@@ -56,9 +57,10 @@ public:
     static void destroy(void* res);
 
     Pollable* as_pollable() override { return this; }
+    Readable* as_readable() override { return this; }
     int poll(PollTable* pt) override;
 
-    isize read(void* out, usize count);
+    isize read(void* out, usize count) override;
 
     i64 settime(
         int flags, u64 value_ns, u64 interval_ns, bool abstime,

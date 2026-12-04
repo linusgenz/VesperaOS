@@ -6,6 +6,7 @@
 #define VESPERAOS_DMABUF_H
 
 #include <uapi/vespera/dev/dma-buf.h>
+#include <vespera/ioctlable.h>
 #include <vespera/mm/vm_backing.h>
 #include <vespera/types.h>
 #include <vespera_errno.h>
@@ -14,7 +15,7 @@
 
 namespace kernel::vm {
 
-    class DmaBuf : public VmBackingObject {
+    class DmaBuf : public VmBackingObject, public Ioctlable {
     public:
         DmaBuf() = default;
         ~DmaBuf() override = default;
@@ -35,14 +36,21 @@ namespace kernel::vm {
         void add_mapping() override { ref(); }
         void remove_mapping() override { unref(); }
 
-        /// Generischer ioctl-Handler für DMA_BUF_IOCTL_SYNC
-        virtual int ioctl(const u32 request, void* arg) {
+        Ioctlable* as_ioctlable() override { return this; }
+
+        isize ioctl(const u32 request, void* arg) override {
             if (request != DMA_BUF_IOCTL_SYNC) return -ENOTTY;
 
             const auto* s = static_cast<const dma_buf_sync*>(arg);
-            if (!s) return -EINVAL;
-            if (s->flags & ~DMA_BUF_SYNC_VALID_FLAGS_MASK) return -EINVAL;
-            if ((s->flags & DMA_BUF_SYNC_RW) == 0) return -EINVAL;
+            if (!s) {
+                return -EINVAL;
+            }
+            if (s->flags & ~DMA_BUF_SYNC_VALID_FLAGS_MASK) {
+                return -EINVAL;
+            }
+            if ((s->flags & DMA_BUF_SYNC_RW) == 0) {
+                return -EINVAL;
+            }
 
             return sync(s->flags);
         }

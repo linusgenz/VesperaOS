@@ -21,36 +21,25 @@
 // You should have received a copy of the GNU General Public License
 // along with VesperaOS. If not, see <https://www.gnu.org/licenses/>.
 
-#include <filesystem/vfs_handle.h>
-#include <tty/tty_device.h>
-#include <uapi/vespera/handles.h>
-
-#include "../handle_resolution.h"
-#include "vespera/mm/dmabuf.h"
+#include <sys/handle_resolution.h>
+#include <uapi/vespera/capabilities.h>
+#include <vespera/ioctlable.h>
+#include <vespera/types.h>
+#include <vespera_errno.h>
 
 namespace syscalls::internal {
     i64 sys_ioctl(u64 arg0, u64 arg1, u64 arg2, u64, u64, u64) {
         const HandleId hid = arg0;
-        const u64 req = arg1;
+        const auto req = static_cast<u32>(arg1);
         const auto arg = reinterpret_cast<void*>(arg2);
 
         const auto rh = SYSCALL_TRY(resolve_handle(hid, /*type_mask=*/0, CAP_DEVICE_ACCESS));
 
-        switch (rh.type()) {
-            case HANDLE_TYPE_DEVICE: {
-                const auto* vh = rh.resource_as<VfsHandle>();
-                if (!vh || !vh->node || !vh->node->ops || !vh->node->ops->ioctl) return -ENOTTY;
-                return vh->node->ops->ioctl(vh->node, req, arg, vh->context);
-            }
-            case HANDLE_TYPE_FILE:
-                return -ENOTTY;
-            case HANDLE_TYPE_DMABUF: {
-                auto* dmabuf = rh.resource_as<kernel::vm::DmaBuf>();
-                if (!dmabuf) return -EBADH;
-                return dmabuf->ioctl(req, arg);
-            }
-            default:
-                return -EBADH;
+        Ioctlable* ioctlable = rh.ioctlable();
+        if (!ioctlable) {
+            return -EBADH;
         }
+
+        return ioctlable->ioctl(req, arg);
     }
 }  // namespace syscalls::internal

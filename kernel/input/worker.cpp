@@ -21,30 +21,17 @@
 // You should have received a copy of the GNU General Public License
 // along with VesperaOS. If not, see <https://www.gnu.org/licenses/>.
 
-#include <vespera/graphics/colors.h>
 #include <vespera/input/input_manager.h>
 #include <vespera/realm/realm_types.h>
-#include <vespera/scheduling.h>
-#include <vespera/system/system_manager.h>
 #include <vespera/tty/tty.h>
+#include <vespera/unit/unit_manager.h>
 #include <vespera/unit_config.h>
 
-#include "vespera/unit/unit_manager.h"
-
-[[noreturn]] void input_poll_thread(void* arg) {
-    kernel::input::InputEvent ev{};
+[[noreturn]] void input_poll_thread(void*) {
+    kernel::input::KeyboardEvent ev{};
     while (true) {
-        while (kernel::input::InputManager::pop_event(ev)) {
-            switch (ev.device) {
-                case kernel::input::InputDeviceType::KEYBOARD: {
-                    kernel::tty::tty_handle_input(ev.key);
-                    break;
-                }
-                default:
-                    break;
-            }
-        }
-        kernel::scheduling::yield();
+        kernel::input::InputManager::wait_pop_tty_event(ev);
+        kernel::tty::tty_handle_input(ev);
     }
 }
 

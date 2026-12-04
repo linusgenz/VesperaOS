@@ -29,10 +29,12 @@
 
 #include "vespera/handle_resource.h"
 #include "vespera/pollable.h"
+#include "vespera/readable.h"
+#include "vespera/writable.h"
 
 class Unit;
 
-class Eventfd final : public HandleResource, public Pollable {
+class Eventfd final : public HandleResource, public Pollable, public Readable, public Writable {
     Spinlock lock_;
     u64 counter_;
     bool semaphore_mode_;
@@ -48,10 +50,12 @@ public:
     static void destroy(void* res);
 
     Pollable* as_pollable() override { return this; }
+    Readable* as_readable() override { return this; }
+    Writable* as_writable() override { return this; }
     int poll(PollTable* pt) override;
 
-    isize read(void* out, usize count);
-    isize write(const void* in, usize count);
+    isize read(void* out, usize count) override;
+    isize write(const void* in, usize count) override;
 };
 
 #endif // VESPERAOS_EVENTFD_H

@@ -32,6 +32,11 @@
 #include <uapi/vespera/capabilities.h>
 #include <uapi/vespera/fcntl.h>
 #include <uapi/vespera/limits.h>
+#include <vespera/ioctlable.h>
+#include <vespera/readable.h>
+#include <vespera/statable.h>
+#include <vespera/writable.h>
+#include <vespera_errno.h>
 
 struct VfsHandleContext {
     u32 open_flags; // O_RDONLY, O_WRONLY, O_RDWR
@@ -52,7 +57,7 @@ struct VfsHandleContext {
     char path[PATH_MAX]{}; // fully resolved path this handle was opened with; required for openat()
 };
 
-struct VfsHandle final : HandleResource, Pollable {
+struct VfsHandle final : HandleResource, Pollable, Readable, Writable, Ioctlable, Statable {
     VfsNode* node;
     VfsHandleContext* context;
     int refcount{1};
@@ -70,6 +75,89 @@ struct VfsHandle final : HandleResource, Pollable {
     }
 
     Pollable* as_pollable() override { return this; }
+    Readable* as_readable() override {
+        if (!node || node->type == VfsNodeType::Directory) {
+            return nullptr;
+        }
+        return this;
+    }
+    Writable* as_writable() override {
+        if (!node || node->type == VfsNodeType::Directory) {
+            return nullptr;
+        }
+        return this;
+    }
+    Ioctlable* as_ioctlable() override {
+        if (!node || node->type == VfsNodeType::Directory || node->type == VfsNodeType::Fifo) {
+            return nullptr;
+        }
+        return this;
+    }
+    Statable* as_statable() override { return this; }
+
+    isize read(void* buf, const usize count) override {
+        if (!node || !context || node->type == VfsNodeType::Directory) {
+            return -EBADH;
+        }
+
+        const i64 off = VFS::is_seekable(node) ? static_cast<i64>(context->position) : -1;
+        const auto res = VFS::read(
+            node,
+            off < 0 ? 0 : off,
+            count,
+            buf,
+            context,
+            context->open_flags
+        );
+        if (res.is_err()) {
+            return res.to_errno();
+        }
+
+        const usize bytes = res.unwrap();
+        if (bytes > 0 && off >= 0) {
+            context->position += bytes;
+        }
+        return static_cast<isize>(bytes);
+    }
+
+    isize write(const void* buf, const usize count) override {
+        if (!node || !context || node->type == VfsNodeType::Directory) {
+            return -EBADH;
+        }
+
+        const i64 off = VFS::is_seekable(node) ? static_cast<i64>(context->position) : -1;
+        const auto res = VFS::write(
+            node,
+            static_cast<usize>(off < 0 ? 0 : off),
+            count,
+            buf,
+            context,
+            context->open_flags
+        );
+        if (res.is_err()) {
+            return res.to_errno();
+        }
+
+        const usize bytes = res.unwrap();
+        if (bytes > 0 && off >= 0) {
+            context->position += bytes;
+        }
+        return static_cast<isize>(bytes);
+    }
+
+    isize ioctl(const u32 request, void* arg) override {
+        if (!node || node->type == VfsNodeType::File || !node->ops || !node->ops->ioctl) {
+            return -ENOTTY;
+        }
+        return node->ops->ioctl(node, request, arg, context);
+    }
+
+    VoidResult stat(struct stat* out) override {
+        if (!node) {
+            return Error::BadH;
+        }
+        return VFS::stat(node, out);
+    }
 
     int poll(PollTable* pt) override {
         if (!node) return POLLHUP;

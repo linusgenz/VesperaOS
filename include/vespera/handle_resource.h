@@ -22,11 +22,15 @@
 #define VESPERAOS_HANDLE_RESOURCE_H
 
 class Pollable;
+class Readable;
+class Writable;
+class Ioctlable;
+class Statable;
 
 /**
  * @brief Common base class for all resources in a HandleTable.
  *
- * Replaces RTTI with explicit capability queries (as_pollable(), etc.).
+ * Replaces RTTI with explicit capability queries.
  * Every class registered via HandleTable::add() must inherit from
  * HandleResource - in cases of multiple inheritance, it must ALWAYS be the first base class.
  */
@@ -36,8 +40,21 @@ public:
         return nullptr;
     }
 
-    // virtual Readable* as_readable() { return nullptr; }
-    // virtual Writable* as_writable() { return nullptr; }
+    virtual Readable* as_readable() {
+        return nullptr;
+    }
+
+    virtual Writable* as_writable() {
+        return nullptr;
+    }
+
+    virtual Ioctlable* as_ioctlable() {
+        return nullptr;
+    }
+
+    virtual Statable* as_statable() {
+        return nullptr;
+    }
 
 protected:
     virtual ~HandleResource() = default;

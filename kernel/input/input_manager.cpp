@@ -21,44 +21,99 @@
 // You should have received a copy of the GNU General Public License
 // along with VesperaOS. If not, see <https://www.gnu.org/licenses/>.
 
+#include <klib/string.h>
 #include <vespera/input/input_event.h>
 #include <vespera/input/input_manager.h>
+#include <vespera/input/kbd_device.h>
 #include <vespera/input/mice_device.h>
-#include <vespera/log.h>
-#include <klib/string.h>
+#include <vespera/scheduling.h>
 
 namespace kernel::input {
 
-    static MiceDevice* global_mice_dev = nullptr;
-
     void InputManager::init() {
-        s_lock_.init();
-        s_head_ = 0;
-        s_tail_ = 0;
-        memset(s_buffer_, 0, sizeof(s_buffer_));
+        s_tty_lock_.init();
+        s_tty_head_ = 0;
+        s_tty_tail_ = 0;
+        memset(s_tty_buffer_, 0, sizeof(s_tty_buffer_));
 
-        global_mice_dev = new MiceDevice();
+        s_tty_wait_queue_ = new WaitQueue();
+        s_mice_dev_ = new MiceDevice();
+        s_kbd_dev_ = new KbdDevice();
     }
 
     void InputManager::push_event(const InputEvent& ev) {
-        SpinlockGuardIrq g(s_lock_);
-        if (const usize next = (s_head_ + 1) % BUFFER_SIZE; next != s_tail_) {
-            s_buffer_[s_head_] = ev;
-            s_head_ = next;
+        switch (ev.device) {
+            case InputDeviceType::KEYBOARD:
+                push_key_event(ev.key);
+                break;
+            case InputDeviceType::MOUSE:
+                push_mouse_event(ev.mouse);
+                break;
+            default:
+                break;
         }
     }
 
-    bool InputManager::pop_event(InputEvent& ev) {
-        SpinlockGuardIrq g(s_lock_);
-        if (s_head_ == s_tail_) return false;
-        ev = s_buffer_[s_tail_];
-        s_tail_ = (s_tail_ + 1) % BUFFER_SIZE;
+    void InputManager::push_key_event(const KeyboardEvent& ev) {
+        if (s_kbd_dev_ && s_kbd_dev_->is_grabbed()) {
+            s_kbd_dev_->push_event(ev);
+            return;
+        }
+
+        bool pushed = false;
+        {
+            SpinlockGuardIrq g(s_tty_lock_);
+            const usize next = (s_tty_head_ + 1) % TTY_BUFFER_SIZE;
+            if (next != s_tty_tail_) {
+                s_tty_buffer_[s_tty_head_] = ev;
+                s_tty_head_ = next;
+                pushed = true;
+            }
+        }
+
+        if (pushed && s_tty_wait_queue_) {
+            s_tty_wait_queue_->wake_one_irq();
+        }
+    }
+
+    void InputManager::push_mouse_event(const MouseEvent& ev) {
+        if (s_mice_dev_) {
+            s_mice_dev_->push_event(ev);
+        }
+    }
+
+    bool InputManager::pop_tty_event(KeyboardEvent& ev) {
+        SpinlockGuardIrq g(s_tty_lock_);
+        if (s_tty_head_ == s_tty_tail_) {
+            return false;
+        }
+        ev = s_tty_buffer_[s_tty_tail_];
+        s_tty_tail_ = (s_tty_tail_ + 1) % TTY_BUFFER_SIZE;
         return true;
     }
 
-    bool InputManager::is_empty() {
-        SpinlockGuard g(s_lock_);
-        return s_head_ == s_tail_;
+    void InputManager::wait_pop_tty_event(KeyboardEvent& ev) {
+        while (true) {
+            bool should_block = false;
+            {
+                SpinlockGuardIrq g(s_tty_lock_);
+                if (s_tty_head_ != s_tty_tail_) {
+                    ev = s_tty_buffer_[s_tty_tail_];
+                    s_tty_tail_ = (s_tty_tail_ + 1) % TTY_BUFFER_SIZE;
+                    return;
+                }
+                if (s_tty_wait_queue_) {
+                    s_tty_wait_queue_->add_wait(kernel::scheduling::get_current_unit());
+                    should_block = true;
+                }
+            }
+
+            if (should_block) {
+                kernel::scheduling::yield();
+            } else {
+                kernel::scheduling::yield();
+            }
+        }
     }
 
 }  // namespace kernel::input

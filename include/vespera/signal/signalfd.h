@@ -29,11 +29,12 @@
 
 #include "vespera/handle_resource.h"
 #include "vespera/pollable.h"
+#include "vespera/readable.h"
 
 class Realm;
 enum class Signal : u32;
 
-class Signalfd final : public HandleResource, public Pollable {
+class Signalfd final : public HandleResource, public Pollable, public Readable {
     Spinlock lock_;
     Realm* owner_;
     u64 mask_;
@@ -50,9 +51,10 @@ public:
     static void destroy(void* res);
 
     Pollable* as_pollable() override { return this; }
+    Readable* as_readable() override { return this; }
     int poll(PollTable* pt) override;
 
-    isize read(void* out, usize count);
+    isize read(void* out, usize count) override;
 
     void set_mask(u64 mask);
 

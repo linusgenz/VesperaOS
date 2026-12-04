@@ -21,6 +21,7 @@
 // along with VesperaOS. If not, see <https://www.gnu.org/licenses/>.
 
 #include <vespera/ipc/socket_handle.h>
+#include <vespera_errno.h>
 
 #include "uapi/vespera/poll.h"
 
@@ -65,4 +66,20 @@ int SocketHandle::poll(PollTable* pt) {
         return listener->poll(pt);
     }
     return POLLHUP;
+}
+
+isize SocketHandle::read(void* buf, const usize count) {
+    if (state != SocketState::CONNECTED || !endpoint) {
+        return -ENOTCONN;
+    }
+
+    return endpoint->recv(buf, count, !nonblock);
+}
+
+isize SocketHandle::write(const void* buf, const usize count) {
+    if (state != SocketState::CONNECTED || !endpoint) {
+        return -ENOTCONN;
+    }
+
+    return endpoint->send(buf, count, !nonblock);
 }

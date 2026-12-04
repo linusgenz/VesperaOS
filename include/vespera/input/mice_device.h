@@ -43,22 +43,21 @@ namespace kernel::input {
         isize write(CharFile*, const void* buf, usize count) override;
         int poll(CharFile*, PollTable* pt) override;
 
-        static void share_mouse_event(const InputEvent& ev);
+        void push_event(const MouseEvent& ev);
 
        private:
-        static void push_to_queue(MiceDevice* dev, const mice_event& ev);
+        void push_to_queue(const mice_event& ev);
 
         static constexpr usize BUFFER_SIZE = 128;
-        mice_event buffer_[BUFFER_SIZE];
+        mice_event buffer_[BUFFER_SIZE]{};
         volatile usize head_{0};
         volatile usize tail_{0};
+        u32 last_buttons_{0};
         Spinlock lock_;
 
-        KernelDevice* devnode_;
+        KernelDevice* devnode_{nullptr};
 
         WaitQueue wait_queue_;
-
-        static MiceDevice* s_instance_;
     };
 
 }  // namespace kernel::input

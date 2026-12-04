@@ -25,6 +25,8 @@
 
 #include <vespera/ipc/socket.h>
 #include <vespera/ipc/socket_listener.h>
+#include <vespera/readable.h>
+#include <vespera/writable.h>
 #include <vespera/types.h>
 
 struct VfsNode;
@@ -36,7 +38,7 @@ enum class SocketState : u8 {
     CONNECTED,
 };
 
-struct SocketHandle final : HandleResource, Pollable {
+struct SocketHandle final : HandleResource, Pollable, Readable, Writable {
     SocketState state{SocketState::UNBOUND};
     SocketListener* listener{nullptr}; // valid once BOUND/LISTENING
     SocketEndpoint* endpoint{nullptr}; // valid once CONNECTED
@@ -45,8 +47,12 @@ struct SocketHandle final : HandleResource, Pollable {
     i32 refcount{1};
 
     Pollable* as_pollable() override { return this; }
+    Readable* as_readable() override { return this; }
+    Writable* as_writable() override { return this; }
 
     int poll(PollTable* pt) override;
+    isize read(void* buf, usize count) override;
+    isize write(const void* buf, usize count) override;
 
     static SocketHandle* create(bool nonblock = false);
 

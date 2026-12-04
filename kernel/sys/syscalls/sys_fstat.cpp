@@ -20,18 +20,17 @@
 // You should have received a copy of the GNU General Public License
 // along with VesperaOS. If not, see <https://www.gnu.org/licenses/>.
 
+#include <klib/string.h>
+#include <sys/handle_resolution.h>
+#include <uapi/vespera/capabilities.h>
 #include <uapi/vespera/stat.h>
-#include <filesystem/vfs.h>
-#include <vespera/scheduling.h>
+#include <vespera/statable.h>
 #include <vespera_errno.h>
-#include <filesystem/vfs_node.h>
-#include "filesystem/vfs_handle.h"
-#include "sys/handle_resolution.h"
 
 namespace syscalls::internal {
     i64 sys_fstat(u64 arg0, u64 arg1, u64, u64, u64, u64) {
         const auto hid = static_cast<HandleId>(arg0);
-        auto* out_buf = reinterpret_cast<stat*>(arg1);
+        auto* out_buf = reinterpret_cast<struct stat*>(arg1);
 
         if (!out_buf) {
             return -EINVAL;
@@ -39,30 +38,13 @@ namespace syscalls::internal {
 
         const auto rh = SYSCALL_TRY(resolve_handle(hid, /*type_mask=*/0, CAP_NONE));
 
-        VfsNode* node = nullptr;
-
-        switch (rh.type()) {
-            case HANDLE_TYPE_DEVICE:
-            case HANDLE_TYPE_FILE:
-            case HANDLE_TYPE_DIRECTORY:
-            case HANDLE_TYPE_FIFO: {
-                const auto* vh = rh.resource_as<VfsHandle>();
-                if (!vh || !vh->node) {
-                    return -EBADH;
-                }
-                node = vh->node;
-                break;
-            }
-            case HANDLE_TYPE_PIPE: {
-                // TODO not implemented yet
-                return -ENOSYS;
-            }
-            default:
-                return -EBADH;
+        Statable* statable = rh.statable();
+        if (!statable) {
+            return -EBADH;
         }
 
-        stat st{};
-        SYSCALL_TRY_VOID(VFS::stat(node, &st));
+        struct stat st{};
+        SYSCALL_TRY_VOID(statable->stat(&st));
 
         memcpy(out_buf, &st, sizeof(st));
         return SUCCESS_CODE;

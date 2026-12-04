@@ -30,6 +30,9 @@
 #include "klib/result.h"
 #include "vespera/handle_resource.h"
 #include "vespera/pollable.h"
+#include "vespera/readable.h"
+#include "vespera/statable.h"
+#include "vespera/writable.h"
 #include "vespera/sync/wait_queue.h"
 
 struct ChannelEndpoint;
@@ -97,15 +100,21 @@ public:
     static Result<::PipePair> create_pipe(usize capacity);
 };
 
-struct ChannelEndpoint final : HandleResource, Pollable {
+struct ChannelEndpoint final : HandleResource, Pollable, Readable, Writable, Statable {
     Channel* channel{nullptr};
     bool is_reader{false};
     bool is_writer{false};
     int refcount{1};
 
     Pollable* as_pollable() override { return this; }
+    Readable* as_readable() override { return (is_reader && !is_writer) ? this : nullptr; }
+    Writable* as_writable() override { return (is_writer && !is_reader) ? this : nullptr; }
+    Statable* as_statable() override { return (is_reader != is_writer) ? this : nullptr; }
 
     int poll(PollTable* pt) override;
+    isize read(void* buf, usize count) override;
+    isize write(const void* buf, usize count) override;
+    VoidResult stat(struct stat* out) override;
 
     static ChannelEndpoint* create(usize capacity, bool r, bool w);
     static ChannelEndpoint* create_with_channel(Channel* ch, bool r, bool w);
