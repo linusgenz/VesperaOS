@@ -25,7 +25,7 @@
 
 #include <vespera/cpu/io.h>
 #include <vespera/graphics/display_manager.h>
-#include <vespera/input/mice_device.h>
+#include <vespera/input/input_manager.h>
 #include <vespera/types.h>
 
 #include "../i8042.h"
@@ -175,7 +175,7 @@ namespace ps2::synaptics {
                     .buttons_pressed = buttons,
                 }
             };
-            kernel::input::MiceDevice::share_mouse_event(ev);
+            kernel::input::InputManager::push_event(ev);
         }
 
         // ── Button mask from buf[0] (applies to all absolute packet types) ────

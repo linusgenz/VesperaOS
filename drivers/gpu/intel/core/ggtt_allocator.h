@@ -22,14 +22,14 @@
 #ifndef VESPERAOS_GGTT_ALLOCATOR_H
 #define VESPERAOS_GGTT_ALLOCATOR_H
 
+#include <klib/vector.h>
 #include <pci/pci_id.h>
 #include <vespera/mm/addr.h>
+#include <vespera/mm/memory.h>
 #include <vespera/sync/spinlock.h>
 #include <vespera/types.h>
 
 #include <gpu/intel/regs/pci_config_regs.h>
-
-#include "vespera/mm/memory.h"
 
 namespace gpu::intel::core {
 
@@ -56,8 +56,6 @@ namespace gpu::intel::core {
     constexpr u8 MOCS_LLC_ONLY = 0x02;
     constexpr u8 MOCS_DISPLAY_BUFFER = 0x03;
     constexpr u8 MOCS_CACHED_WB = 0x09;
-
-    static constexpr usize GGTT_MAX_FREE_BLOCKS = 64;
 
     // Fraction of the usable GGTT reserved for transient allocations (1/4).
     static constexpr usize GGTT_TRANSIENT_FRACTION = 4;
@@ -154,8 +152,7 @@ namespace gpu::intel::core {
         u32 transient_base_ = 0;
         u32 transient_end_ = 0;
 
-        GgttBlock free_list_[GGTT_MAX_FREE_BLOCKS] = {};
-        usize free_list_count_ = 0;
+        Vector<GgttBlock> free_list_{};
 
         mutable Spinlock lock_;
     };

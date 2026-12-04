@@ -135,6 +135,7 @@ static KeyCode hid_to_keycode(u8 usage) {
 
 void XhciKeyboardDriver::on_device_init(usb::XhciDriver* hcd) {
     memset(prev_keys_, 0, sizeof(prev_keys_));
+    prev_modifier_byte_ = 0;
 
     char name[16];
     DeviceManager::alloc_unique_device_name("usb_kbd", name, sizeof(name));
@@ -151,6 +152,26 @@ void XhciKeyboardDriver::on_device_event(u8* data) {
 void XhciKeyboardDriver::process_input_report(const u8* current_keys, const u8 modifier_byte) {
     update_modifiers(modifier_byte);
     const u32 modifiers = g_keyboard.modifiers;
+
+    // --- Handle Modifier Key Changes (HID Usages 0xE0–0xE7) ---
+    if (const u8 changed_mods = modifier_byte ^ prev_modifier_byte_; changed_mods != 0) {
+        for (u8 bit = 0; bit < 8; ++bit) {
+            if (changed_mods & (1u << bit)) {
+                const bool pressed = (modifier_byte & (1u << bit)) != 0;
+                const kernel::input::InputEvent ev{
+                    .device = kernel::input::InputDeviceType::KEYBOARD,
+                    .key = {
+                        .keycode = static_cast<KeyCode>(0xE0u + bit),
+                        .modifiers = modifiers,
+                        .action = pressed ? kernel::input::KeyAction::PRESS : kernel::input::KeyAction::RELEASE,
+                        .ascii = 0
+                    }
+                };
+                kernel::input::InputManager::push_event(ev);
+            }
+        }
+        prev_modifier_byte_ = modifier_byte;
+    }
 
     // --- Handle Key Presses ---
     for (usize i = 0; i < MAX_KEYS; ++i) {

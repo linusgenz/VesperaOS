@@ -24,7 +24,7 @@
 #include <drivers/ps2/mouse.h>
 #include <vespera/cpu/io.h>
 #include <vespera/graphics/display_manager.h>
-#include <vespera/input/mice_device.h>
+#include <vespera/input/input_manager.h>
 #include "../synaptics/synaptics_ps2.h"
 #include "ps2/i8042.h"
 #include "ps2/ps2_defs.h"
@@ -220,7 +220,7 @@ namespace ps2::mouse {
             }
         };
 
-        kernel::input::MiceDevice::share_mouse_event(ev);
+        kernel::input::InputManager::push_event(ev);
 
         position_old_ = position_;
     }

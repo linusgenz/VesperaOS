@@ -195,12 +195,12 @@ namespace gpu::intel::core {
         transient_end_ = total_entries;
 
         // Register the entire transient region as one large free block.
-        free_list_[0] = GgttBlock{
+        free_list_.clear();
+        free_list_.push_back(GgttBlock{
             .start_index = transient_base_,
             .num_pages = transient_sz,
             .in_use = false,
-        };
-        free_list_count_ = 1;
+        });
 
         lock_.init("ggtt_alloc");
 
@@ -238,61 +238,54 @@ namespace gpu::intel::core {
         SpinlockGuardIrq guard(lock_);
         const u32 align = align_pages > 0 ? align_pages : 1;
 
-        for (usize i = 0; i < free_list_count_; i++) {
-            GgttBlock& block = free_list_[i];
+        for (usize i = 0; i < free_list_.size(); i++) {
+            const u32 block_start = free_list_[i].start_index;
+            const u32 block_pages = free_list_[i].num_pages;
 
-            if (block.in_use) continue;
+            if (free_list_[i].in_use) {
+                continue;
+            }
 
-            const u32 alloc_index = (block.start_index + align - 1) / align * align;
-            if (alloc_index < block.start_index) continue;
+            const u32 alloc_index = (block_start + align - 1) / align * align;
+            if (alloc_index < block_start) {
+                continue;
+            }
 
-            const u32 padding = alloc_index - block.start_index;
+            const u32 padding = alloc_index - block_start;
+            if (block_pages < num_pages + padding) {
+                continue;
+            }
 
-            if (block.num_pages < num_pages + padding) continue;
-
-            const u32 remainder_pages = block.num_pages - (num_pages + padding);
+            const u32 remainder_pages = block_pages - (num_pages + padding);
             const u32 remainder_start = alloc_index + num_pages;
 
             if (padding == 0) {
-                if (remainder_pages == 0) {
-                    block.in_use = true;
-                } else {
-                    if (free_list_count_ >= GGTT_MAX_FREE_BLOCKS) {
-                        Log::log_dbc("ggtt: freelist full, wasting %u pages", remainder_pages);
-                        block.in_use = true;
-                        block.num_pages = num_pages;
-                    } else {
-                        block.start_index = alloc_index;
-                        block.num_pages = num_pages;
-                        block.in_use = true;
-
-                        free_list_[free_list_count_++] = GgttBlock{
-                            .start_index = remainder_start,
-                            .num_pages = remainder_pages,
-                            .in_use = false,
-                        };
-                    }
-                }
-            } else {
-                if (free_list_count_ + (remainder_pages > 0 ? 1 : 0) >= GGTT_MAX_FREE_BLOCKS) {
-                    Log::log_dbc("ggtt: freelist full, cannot split for alignment");
-                    continue;
-                }
-
-                block.num_pages = padding;
-
-                free_list_[free_list_count_++] = GgttBlock{
-                    .start_index = alloc_index,
-                    .num_pages = num_pages,
-                    .in_use = true,
-                };
+                free_list_[i].start_index = alloc_index;
+                free_list_[i].num_pages = num_pages;
+                free_list_[i].in_use = true;
 
                 if (remainder_pages > 0) {
-                    free_list_[free_list_count_++] = GgttBlock{
+                    free_list_.push_back(GgttBlock{
                         .start_index = remainder_start,
                         .num_pages = remainder_pages,
                         .in_use = false,
-                    };
+                    });
+                }
+            } else {
+                free_list_[i].num_pages = padding;
+
+                free_list_.push_back(GgttBlock{
+                    .start_index = alloc_index,
+                    .num_pages = num_pages,
+                    .in_use = true,
+                });
+
+                if (remainder_pages > 0) {
+                    free_list_.push_back(GgttBlock{
+                        .start_index = remainder_start,
+                        .num_pages = remainder_pages,
+                        .in_use = false,
+                    });
                 }
             }
 
@@ -332,14 +325,18 @@ namespace gpu::intel::core {
         while (merged) {
             merged = false;
 
-            for (usize i = 0; i < free_list_count_ && !merged; i++) {
-                if (free_list_[i].in_use) continue;
+            for (usize i = 0; i < free_list_.size() && !merged; i++) {
+                if (free_list_[i].in_use) {
+                    continue;
+                }
 
-                for (usize j = 0; j < free_list_count_ && !merged; j++) {
-                    if (i == j || free_list_[j].in_use) continue;
+                for (usize j = 0; j < free_list_.size() && !merged; j++) {
+                    if (i == j || free_list_[j].in_use) {
+                        continue;
+                    }
 
                     GgttBlock& a = free_list_[i];
-                    GgttBlock& b = free_list_[j];
+                    const GgttBlock& b = free_list_[j];
 
                     const bool a_before_b = (a.start_index + a.num_pages == b.start_index);
                     const bool b_before_a = (b.start_index + b.num_pages == a.start_index);
@@ -354,7 +351,8 @@ namespace gpu::intel::core {
                         a.in_use = false;
 
                         // Remove B by swapping it with the last entry.
-                        free_list_[j] = free_list_[--free_list_count_];
+                        free_list_[j] = free_list_.back();
+                        free_list_.pop();
 
                         merged = true;
                     }
@@ -364,7 +362,7 @@ namespace gpu::intel::core {
     }
 
     int GgttAllocator::find_block(const u32 start_index) const {
-        for (usize i = 0; i < free_list_count_; i++) {
+        for (usize i = 0; i < free_list_.size(); i++) {
             if (free_list_[i].start_index == start_index) {
                 return static_cast<int>(i);
             }
@@ -373,8 +371,9 @@ namespace gpu::intel::core {
     }
 
     u32 GgttAllocator::transient_free_pages() const {
+        SpinlockGuardIrq guard(lock_);
         u32 free = 0;
-        for (usize i = 0; i < free_list_count_; i++) {
+        for (usize i = 0; i < free_list_.size(); i++) {
             if (!free_list_[i].in_use) {
                 free += free_list_[i].num_pages;
             }
@@ -413,9 +412,11 @@ namespace gpu::intel::core {
 
     GgttAllocation GgttAllocator::alloc_persistent_aligned(usize num_pages, u32 align_pages, u64 flags, CacheMode cache_mode, u8 pat_index) {
         const phys_addr_t phys = kernel::memory::request_pages_phys(num_pages);
+        if (phys_null(phys)) {
+            Log::log_dbc("ggtt: alloc_persistent: physical RAM exhausted (%zu pages)", num_pages);
+            return {};
+        }
         const virt_addr_t cpu = phys_to_virt(phys);
-
-        kernel::memory::map_range(cpu, phys, num_pages * PAGE_SIZE, flags | (1ULL << PtFlag::ReadWrite), cache_mode);
 
         const u32 gtt_index = index_alloc_persistent(static_cast<u32>(num_pages), align_pages);
 
@@ -425,6 +426,7 @@ namespace gpu::intel::core {
             return {};
         }
 
+        kernel::memory::map_range(cpu, phys, num_pages * PAGE_SIZE, flags | (1ULL << PtFlag::ReadWrite), cache_mode);
         write_entries(gtt_index, phys, num_pages, pat_index);
 
         return {cpu, make_gfx(static_cast<u64>(gtt_index) * PAGE_SIZE), phys};
@@ -432,9 +434,11 @@ namespace gpu::intel::core {
 
     GgttAllocation GgttAllocator::alloc_transient_aligned(usize num_pages, u32 align_pages, u64 flags, CacheMode cache_mode, u8 pat_index) {
         const phys_addr_t phys = kernel::memory::request_pages_phys(num_pages);
+        if (phys_null(phys)) {
+            Log::log_dbc("ggtt: alloc_transient: physical RAM exhausted (%zu pages)", num_pages);
+            return {};
+        }
         const virt_addr_t cpu = phys_to_virt(phys);
-
-        kernel::memory::map_range(cpu, phys, num_pages * PAGE_SIZE, flags | (1ULL << PtFlag::ReadWrite), cache_mode);
 
         const u32 gtt_index = index_alloc_transient(static_cast<u32>(num_pages), align_pages);
 
@@ -444,6 +448,7 @@ namespace gpu::intel::core {
             return {};
         }
 
+        kernel::memory::map_range(cpu, phys, num_pages * PAGE_SIZE, flags | (1ULL << PtFlag::ReadWrite), cache_mode);
         write_entries(gtt_index, phys, num_pages, pat_index);
 
         return {cpu, make_gfx(static_cast<u64>(gtt_index) * PAGE_SIZE), phys};
@@ -460,7 +465,7 @@ namespace gpu::intel::core {
         index_free_transient(gtt_index);
 
         const phys_addr_t phys = virt_to_phys(alloc.cpu_addr);
-
+        kernel::memory::map_range(alloc.cpu_addr, phys, num_pages * PAGE_SIZE, (1ULL << PtFlag::ReadWrite), CacheMode::WriteBack);
         kernel::memory::free_pages_phys(phys, num_pages);
     }
 

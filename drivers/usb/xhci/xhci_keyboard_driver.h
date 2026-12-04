@@ -75,6 +75,7 @@ private:
     //  void emit_key_event(u8 key, input::input_event_type type, u32 modifiers);
 
     u8 prev_keys_[6]{};
+    u8 prev_modifier_byte_{0};
 
     UsbKeyboardDevice* device_;
 };

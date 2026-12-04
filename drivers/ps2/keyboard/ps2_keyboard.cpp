@@ -138,29 +138,15 @@ namespace ps2::keyboard {
             }
         }
 
-        // E0-prefixed keys have no ascii, keycode-only event
-        if (e0_was_set) {
-            const kernel::input::InputEvent ev{
-                .device = kernel::input::InputDeviceType::KEYBOARD,
-                .key{
-                     .keycode = ps2_to_keycode(base_scancode, true),
-                     .modifiers = g_keyboard.modifiers,
-                     .action = pressed ? kernel::input::KeyAction::PRESS : kernel::input::KeyAction::RELEASE,
-                     .ascii = 0
-                }
-            };
-            kernel::input::InputManager::push_event(ev);
-            return;
-        }
-
-        if (ascii != 0) {
+        const KeyCode kc = ps2_to_keycode(base_scancode, e0_was_set);
+        if (kc != KeyCode::UNKNOWN || (!e0_was_set && ascii != 0)) {
             const kernel::input::InputEvent ev{
                 .device = kernel::input::InputDeviceType::KEYBOARD,
                 .key = {
-                        .keycode = ps2_to_keycode(base_scancode, e0_was_set),
+                        .keycode = kc,
                         .modifiers = g_keyboard.modifiers,
                         .action = pressed ? kernel::input::KeyAction::PRESS : kernel::input::KeyAction::RELEASE,
-                        .ascii = ascii
+                        .ascii = e0_was_set ? '\0' : ascii
                 }
             };
             kernel::input::InputManager::push_event(ev);

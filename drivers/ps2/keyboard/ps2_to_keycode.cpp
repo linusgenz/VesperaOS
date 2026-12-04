@@ -31,8 +31,14 @@ namespace ps2::keyboard {
     KeyCode ps2_to_keycode(const u8 base_scancode, const bool e0) {
         if (e0) {
             switch (base_scancode) {
+                case 0x1C:
+                    return KeyCode::KP_ENTER;
                 case 0x1D:
                     return KeyCode::RIGHT_CTRL;
+                case 0x35:
+                    return KeyCode::KP_SLASH;
+                case 0x37:
+                    return KeyCode::PRINT_SCREEN;
                 case 0x38:
                     return KeyCode::RIGHT_ALT;
                 case 0x47:
@@ -87,10 +93,38 @@ namespace ps2::keyboard {
                 return KeyCode::N9;
             case 0x0B:
                 return KeyCode::N0;
+            case 0x0C:
+                return KeyCode::MINUS;
+            case 0x0D:
+                return KeyCode::EQUALS;
             case 0x0E:
                 return KeyCode::BACKSPACE;
             case 0x0F:
                 return KeyCode::TAB;
+            case 0x10:
+                return KeyCode::Q;
+            case 0x11:
+                return KeyCode::W;
+            case 0x12:
+                return KeyCode::E;
+            case 0x13:
+                return KeyCode::R;
+            case 0x14:
+                return KeyCode::T;
+            case 0x15:
+                return KeyCode::Y;
+            case 0x16:
+                return KeyCode::U;
+            case 0x17:
+                return KeyCode::I;
+            case 0x18:
+                return KeyCode::O;
+            case 0x19:
+                return KeyCode::P;
+            case 0x1A:
+                return KeyCode::LEFT_BRACKET;
+            case 0x1B:
+                return KeyCode::RIGHT_BRACKET;
             case 0x1C:
                 return KeyCode::ENTER;
             case 0x1D:
@@ -113,16 +147,46 @@ namespace ps2::keyboard {
                 return KeyCode::K;
             case 0x26:
                 return KeyCode::L;
+            case 0x27:
+                return KeyCode::SEMICOLON;
+            case 0x28:
+                return KeyCode::APOSTROPHE;
+            case 0x29:
+                return KeyCode::GRAVE;
             case 0x2A:
                 return KeyCode::LEFT_SHIFT;
+            case 0x2B:
+                return KeyCode::BACKSLASH;
+            case 0x2C:
+                return KeyCode::Z;
+            case 0x2D:
+                return KeyCode::X;
+            case 0x2E:
+                return KeyCode::C;
+            case 0x2F:
+                return KeyCode::V;
+            case 0x30:
+                return KeyCode::B;
+            case 0x31:
+                return KeyCode::N;
+            case 0x32:
+                return KeyCode::M;
+            case 0x33:
+                return KeyCode::COMMA;
+            case 0x34:
+                return KeyCode::PERIOD;
+            case 0x35:
+                return KeyCode::SLASH;
             case 0x36:
                 return KeyCode::RIGHT_SHIFT;
+            case 0x37:
+                return KeyCode::KP_STAR;
             case 0x38:
                 return KeyCode::LEFT_ALT;
             case 0x39:
                 return KeyCode::SPACE;
             case 0x3A:
-                return KeyCode::F1;  // Caps Lock — optional
+                return KeyCode::CAPS_LOCK;
             case 0x3B:
                 return KeyCode::F1;
             case 0x3C:
@@ -143,44 +207,42 @@ namespace ps2::keyboard {
                 return KeyCode::F9;
             case 0x44:
                 return KeyCode::F10;
+            case 0x45:
+                return KeyCode::NUM_LOCK;
+            case 0x46:
+                return KeyCode::SCROLL_LOCK;
+            case 0x47:
+                return KeyCode::KP_7;
+            case 0x48:
+                return KeyCode::KP_8;
+            case 0x49:
+                return KeyCode::KP_9;
+            case 0x4A:
+                return KeyCode::KP_MINUS;
+            case 0x4B:
+                return KeyCode::KP_4;
+            case 0x4C:
+                return KeyCode::KP_5;
+            case 0x4D:
+                return KeyCode::KP_6;
+            case 0x4E:
+                return KeyCode::KP_PLUS;
+            case 0x4F:
+                return KeyCode::KP_1;
+            case 0x50:
+                return KeyCode::KP_2;
+            case 0x51:
+                return KeyCode::KP_3;
+            case 0x52:
+                return KeyCode::KP_0;
+            case 0x53:
+                return KeyCode::KP_DOT;
+            case 0x56:
+                return KeyCode::NON_US_BACKSLASH;
             case 0x57:
                 return KeyCode::F11;
             case 0x58:
                 return KeyCode::F12;
-            case 0x10:
-                return KeyCode::Q;
-            case 0x11:
-                return KeyCode::W;
-            case 0x12:
-                return KeyCode::E;
-            case 0x13:
-                return KeyCode::R;
-            case 0x14:
-                return KeyCode::T;
-            case 0x15:
-                return KeyCode::Y;
-            case 0x16:
-                return KeyCode::U;
-            case 0x17:
-                return KeyCode::I;
-            case 0x18:
-                return KeyCode::O;
-            case 0x19:
-                return KeyCode::P;
-            case 0x2C:
-                return KeyCode::Z;
-            case 0x2D:
-                return KeyCode::X;
-            case 0x2E:
-                return KeyCode::C;
-            case 0x2F:
-                return KeyCode::V;
-            case 0x30:
-                return KeyCode::B;
-            case 0x31:
-                return KeyCode::N;
-            case 0x32:
-                return KeyCode::M;
             default:
                 return KeyCode::UNKNOWN;
         }

@@ -94,7 +94,7 @@ namespace gpu::intel::core {
             return 0;
         }
 
-        auto* ppgtt = new IntelPpgtt(device_.ggtt());
+        auto* ppgtt = new IntelPpgtt();
         if (!ppgtt->init()) {
             delete ppgtt;
             Log::log_dbc("intel-gpu: VM_CREATE failed (IntelPpgtt::init)");

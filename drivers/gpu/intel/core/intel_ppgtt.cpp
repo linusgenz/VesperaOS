@@ -25,6 +25,7 @@
 #include <klib/string.h>
 #include <vespera/log.h>
 #include <vespera/mm/addr.h>
+#include <vespera/mm/memory.h>
 
 namespace gpu::intel::core {
     namespace {
@@ -63,59 +64,52 @@ namespace gpu::intel::core {
         pml4_i = static_cast<u32>(a % PPGTT_ENTRIES_PER_TABLE);
     }
 
-    gen_pte_t* IntelPpgtt::table_virt(const u64 ggtt_addr) const {
-        return static_cast<gen_pte_t*>(virt_ptr(ggtt_.gfx_to_virt(make_gfx(ggtt_addr))));
+    phys_addr_t IntelPpgtt::alloc_table_page() {
+        const phys_addr_t phys = kernel::memory::request_page_phys();
+        if (phys_null(phys)) {
+            return make_phys(0);
+        }
+        kernel::memory::map_memory(
+            phys_to_virt(phys), phys, (1ULL << PtFlag::ReadWrite), CacheMode::Uncacheable
+        );
+        return phys;
     }
 
-    void IntelPpgtt::record_table_page(const GgttAllocation& alloc) {
-        if (table_page_count_ >= MAX_TABLE_PAGES) {
-            Log::error("intel-ppgtt: table_pages_ full, cannot record phys=0x%llx ggtt=0x%llx",
-                       phys_raw(alloc.phys_addr), gfx_raw(alloc.gfx_addr));
+    void IntelPpgtt::free_table_page(const phys_addr_t phys) {
+        if (phys_null(phys)) {
             return;
         }
-        table_pages_[table_page_count_++] = TablePage{alloc};
+        kernel::memory::map_memory(
+            phys_to_virt(phys), phys, (1ULL << PtFlag::ReadWrite), CacheMode::WriteBack
+        );
+        kernel::memory::free_page_phys(phys);
     }
 
-    u64 IntelPpgtt::ggtt_for_phys(const u64 phys_addr) const {
-        for (usize i = 0; i < table_page_count_; i++) {
-            if (phys_raw(table_pages_[i].alloc.phys_addr) == phys_addr) {
-                return gfx_raw(table_pages_[i].alloc.gfx_addr);
-            }
-        }
-        Log::error("intel-ppgtt: no GGTT mapping recorded for phys=0x%llx", phys_addr);
-        return 0;
+    gen_pte_t* IntelPpgtt::table_virt(const u64 phys_addr) {
+        return static_cast<gen_pte_t*>(virt_ptr(phys_to_virt(make_phys(phys_addr))));
     }
 
     bool IntelPpgtt::alloc_scratch_chain() {
         // Scratch page: the leaf every unmapped PT entry points at. Present +
         // read-only, matching Fuchsia's "readable because overfetch isn't
-        // supposed to fault" rationale - our command streams don't rely on
-        // overfetch, but read-only-present is still safer bring-up behavior than
-        // leaving entries absent (absent -> page fault -> FAULT_AND_HANG).
-        auto scratch_page = ggtt_.alloc_transient(1, (1ULL << PtFlag::ReadWrite), CacheMode::Uncacheable, MOCS_UNCACHED);
-        if (virt_null(scratch_page.cpu_addr)) {
+        // supposed to fault" rationale.
+        const phys_addr_t scratch_page = alloc_table_page();
+        if (phys_null(scratch_page)) {
             Log::error("intel-ppgtt: scratch page allocation failed");
             return false;
         }
-        memset(virt_ptr(scratch_page.cpu_addr), 0, PAGE_SIZE);
-        scratch_page_phys_addr_ = phys_raw(scratch_page.phys_addr);
-        scratch_page_alloc_ = scratch_page;
-        // The scratch page is only ever used as a PTE leaf target, never as a
-        // parent whose entries we need to CPU-edit later, so it doesn't need a
-        // table_pages_ entry -- destroy() frees scratch_page_alloc_ directly
-        // instead.
+        scratch_page_phys_addr_ = phys_raw(scratch_page);
+        memset(table_virt(scratch_page_phys_addr_), 0, PAGE_SIZE);
 
         // Scratch PT: every entry points at the scratch page.
-        auto scratch_pt = ggtt_.alloc_transient(1, (1ULL << PtFlag::ReadWrite), CacheMode::Uncacheable, MOCS_UNCACHED);
-        if (virt_null(scratch_pt.cpu_addr)) {
+        const phys_addr_t scratch_pt = alloc_table_page();
+        if (phys_null(scratch_pt)) {
             Log::error("intel-ppgtt: scratch PT allocation failed");
             return false;
         }
-        scratch_pt_phys_addr_ = phys_raw(scratch_pt.phys_addr);
-        scratch_pt_alloc_ = scratch_pt;
-        record_table_page(scratch_pt);
+        scratch_pt_phys_addr_ = phys_raw(scratch_pt);
         {
-            auto* entries = static_cast<gen_pte_t*>(virt_ptr(scratch_pt.cpu_addr));
+            gen_pte_t* entries = table_virt(scratch_pt_phys_addr_);
             const gen_pte_t leaf = encode_leaf(scratch_page_phys_addr_, PpgttCaching::NONE, false);
             for (usize i = 0; i < PPGTT_ENTRIES_PER_TABLE; i++) {
                 entries[i] = leaf;
@@ -123,16 +117,14 @@ namespace gpu::intel::core {
         }
 
         // Scratch PD: every entry points at the scratch PT.
-        auto scratch_pd = ggtt_.alloc_transient(1, (1ULL << PtFlag::ReadWrite), CacheMode::Uncacheable, MOCS_UNCACHED);
-        if (virt_null(scratch_pd.cpu_addr)) {
+        const phys_addr_t scratch_pd = alloc_table_page();
+        if (phys_null(scratch_pd)) {
             Log::error("intel-ppgtt: scratch PD allocation failed");
             return false;
         }
-        scratch_pd_phys_addr_ = phys_raw(scratch_pd.phys_addr);
-        scratch_pd_alloc_ = scratch_pd;
-        record_table_page(scratch_pd);
+        scratch_pd_phys_addr_ = phys_raw(scratch_pd);
         {
-            auto* entries = static_cast<gen_pte_t*>(virt_ptr(scratch_pd.cpu_addr));
+            gen_pte_t* entries = table_virt(scratch_pd_phys_addr_);
             const gen_pte_t ptr = encode_table_pointer(scratch_pt_phys_addr_);
             for (usize i = 0; i < PPGTT_ENTRIES_PER_TABLE; i++) {
                 entries[i] = ptr;
@@ -140,16 +132,14 @@ namespace gpu::intel::core {
         }
 
         // Scratch PDPT: every entry points at the scratch PD.
-        auto scratch_pdpt = ggtt_.alloc_transient(1, (1ULL << PtFlag::ReadWrite), CacheMode::Uncacheable, MOCS_UNCACHED);
-        if (virt_null(scratch_pdpt.cpu_addr)) {
+        const phys_addr_t scratch_pdpt = alloc_table_page();
+        if (phys_null(scratch_pdpt)) {
             Log::error("intel-ppgtt: scratch PDPT allocation failed");
             return false;
         }
-        scratch_pdpt_phys_addr_ = phys_raw(scratch_pdpt.phys_addr);
-        scratch_pdpt_alloc_ = scratch_pdpt;
-        record_table_page(scratch_pdpt);
+        scratch_pdpt_phys_addr_ = phys_raw(scratch_pdpt);
         {
-            auto* entries = static_cast<gen_pte_t*>(virt_ptr(scratch_pdpt.cpu_addr));
+            gen_pte_t* entries = table_virt(scratch_pdpt_phys_addr_);
             const gen_pte_t ptr = encode_table_pointer(scratch_pd_phys_addr_);
             for (usize i = 0; i < PPGTT_ENTRIES_PER_TABLE; i++) {
                 entries[i] = ptr;
@@ -160,17 +150,13 @@ namespace gpu::intel::core {
     }
 
     bool IntelPpgtt::alloc_root() {
-        auto pml4 = ggtt_.alloc_transient(1, (1ULL << PtFlag::ReadWrite), CacheMode::Uncacheable, MOCS_UNCACHED);
-        if (virt_null(pml4.cpu_addr)) {
+        const phys_addr_t pml4 = alloc_table_page();
+        if (phys_null(pml4)) {
             Log::error("intel-ppgtt: PML4 allocation failed");
             return false;
         }
-        pml4_phys_addr_ = phys_raw(pml4.phys_addr);
-        pml4_virt_ = static_cast<gen_pte_t*>(virt_ptr(pml4.cpu_addr));
-        pml4_alloc_ = pml4;
-        // PML4 is the root - nothing ever reads a "parent" entry pointing at it,
-        // so no table_pages_ entry is needed for it either -- destroy() frees
-        // pml4_alloc_ directly instead.
+        pml4_phys_addr_ = phys_raw(pml4);
+        pml4_virt_ = table_virt(pml4_phys_addr_);
 
         const gen_pte_t ptr = encode_table_pointer(scratch_pdpt_phys_addr_);
         for (usize i = 0; i < PPGTT_ENTRIES_PER_TABLE; i++) {
@@ -182,11 +168,15 @@ namespace gpu::intel::core {
 
     bool IntelPpgtt::init() {
         if (!alloc_scratch_chain()) {
+            destroy();
             return false;
         }
         if (!alloc_root()) {
+            destroy();
             return false;
         }
+
+        asm volatile("mfence" ::: "memory");
 
         Log::info(
             "intel-ppgtt: initialized, PML4 phys=0x%llx (scratch PDPT=0x%llx PD=0x%llx PT=0x%llx page=0x%llx)",
@@ -199,23 +189,20 @@ namespace gpu::intel::core {
 
     gen_pte_t* IntelPpgtt::ensure_pt(const u32 pml4_i, const u32 pdpt_i, const u32 pd_i) {
         // PML4 entry: allocate a real PDPT if this slot still points at scratch.
-        // pml4_virt_[pml4_i] holds a phys address (that's what the GPU walker
-        // needs); ggtt_for_phys() recovers the GGTT mapping we need for CPU
-        // access into that child table.
-        gen_pte_t pml4_entry = pml4_virt_[pml4_i];
+        const gen_pte_t pml4_entry = pml4_virt_[pml4_i];
         u64 pdpt_phys_addr = pml4_entry & ~static_cast<u64>(0xFFF);
 
         if (pdpt_phys_addr == scratch_pdpt_phys_addr_) {
-            auto alloc = ggtt_.alloc_transient(1, (1ULL << PtFlag::ReadWrite), CacheMode::Uncacheable, MOCS_UNCACHED);
-            if (virt_null(alloc.cpu_addr)) {
+            const phys_addr_t phys = alloc_table_page();
+            if (phys_null(phys)) {
                 Log::error("intel-ppgtt: PDPT allocation failed (pml4_i=%u)", pml4_i);
                 return nullptr;
             }
 
-            pdpt_phys_addr = phys_raw(alloc.phys_addr);
-            record_table_page(alloc);
+            pdpt_phys_addr = phys_raw(phys);
+            table_pages_.push_back(phys);
 
-            auto* entries = static_cast<gen_pte_t*>(virt_ptr(alloc.cpu_addr));
+            gen_pte_t* entries = table_virt(pdpt_phys_addr);
             const gen_pte_t ptr = encode_table_pointer(scratch_pd_phys_addr_);
             for (usize i = 0; i < PPGTT_ENTRIES_PER_TABLE; i++) {
                 entries[i] = ptr;
@@ -224,28 +211,22 @@ namespace gpu::intel::core {
             pml4_virt_[pml4_i] = encode_table_pointer(pdpt_phys_addr);
         }
 
-        const u64 pdpt_ggtt_addr = ggtt_for_phys(pdpt_phys_addr);
-        if (pdpt_ggtt_addr == 0) {
-            Log::error("intel-ppgtt: PDPT phys=0x%llx has no GGTT mapping (pml4_i=%u)", pdpt_phys_addr, pml4_i);
-            return nullptr;
-        }
-
         // PDPT entry: allocate a real PD if this slot still points at scratch.
-        auto* pdpt_virt = table_virt(pdpt_ggtt_addr);
-        gen_pte_t pdpt_entry = pdpt_virt[pdpt_i];
+        gen_pte_t* pdpt_virt = table_virt(pdpt_phys_addr);
+        const gen_pte_t pdpt_entry = pdpt_virt[pdpt_i];
         u64 pd_phys_addr = pdpt_entry & ~static_cast<u64>(0xFFF);
 
         if (pd_phys_addr == scratch_pd_phys_addr_) {
-            auto alloc = ggtt_.alloc_transient(1, (1ULL << PtFlag::ReadWrite), CacheMode::Uncacheable, MOCS_UNCACHED);
-            if (virt_null(alloc.cpu_addr)) {
+            const phys_addr_t phys = alloc_table_page();
+            if (phys_null(phys)) {
                 Log::error("intel-ppgtt: PD allocation failed (pml4_i=%u pdpt_i=%u)", pml4_i, pdpt_i);
                 return nullptr;
             }
 
-            pd_phys_addr = phys_raw(alloc.phys_addr);
-            record_table_page(alloc);
+            pd_phys_addr = phys_raw(phys);
+            table_pages_.push_back(phys);
 
-            auto* entries = static_cast<gen_pte_t*>(virt_ptr(alloc.cpu_addr));
+            gen_pte_t* entries = table_virt(pd_phys_addr);
             const gen_pte_t ptr = encode_table_pointer(scratch_pt_phys_addr_);
             for (usize i = 0; i < PPGTT_ENTRIES_PER_TABLE; i++) {
                 entries[i] = ptr;
@@ -254,29 +235,22 @@ namespace gpu::intel::core {
             pdpt_virt[pdpt_i] = encode_table_pointer(pd_phys_addr);
         }
 
-        const u64 pd_ggtt_addr = ggtt_for_phys(pd_phys_addr);
-        if (pd_ggtt_addr == 0) {
-            Log::error("intel-ppgtt: PD phys=0x%llx has no GGTT mapping (pml4_i=%u pdpt_i=%u)", pd_phys_addr, pml4_i,
-                       pdpt_i);
-            return nullptr;
-        }
-
         // PD entry: allocate a real PT if this slot still points at scratch.
-        auto* pd_virt = table_virt(pd_ggtt_addr);
-        gen_pte_t pd_entry = pd_virt[pd_i];
+        gen_pte_t* pd_virt = table_virt(pd_phys_addr);
+        const gen_pte_t pd_entry = pd_virt[pd_i];
         u64 pt_phys_addr = pd_entry & ~static_cast<u64>(0xFFF);
 
         if (pt_phys_addr == scratch_pt_phys_addr_) {
-            auto alloc = ggtt_.alloc_transient(1, (1ULL << PtFlag::ReadWrite), CacheMode::Uncacheable, MOCS_UNCACHED);
-            if (virt_null(alloc.cpu_addr)) {
+            const phys_addr_t phys = alloc_table_page();
+            if (phys_null(phys)) {
                 Log::error("intel-ppgtt: PT allocation failed (pml4_i=%u pdpt_i=%u pd_i=%u)", pml4_i, pdpt_i, pd_i);
                 return nullptr;
             }
 
-            pt_phys_addr = phys_raw(alloc.phys_addr);
-            record_table_page(alloc);
+            pt_phys_addr = phys_raw(phys);
+            table_pages_.push_back(phys);
 
-            auto* entries = static_cast<gen_pte_t*>(virt_ptr(alloc.cpu_addr));
+            gen_pte_t* entries = table_virt(pt_phys_addr);
             const gen_pte_t leaf = encode_leaf(scratch_page_phys_addr_, PpgttCaching::NONE, false);
             for (usize i = 0; i < PPGTT_ENTRIES_PER_TABLE; i++) {
                 entries[i] = leaf;
@@ -285,14 +259,7 @@ namespace gpu::intel::core {
             pd_virt[pd_i] = encode_table_pointer(pt_phys_addr);
         }
 
-        const u64 pt_ggtt_addr = ggtt_for_phys(pt_phys_addr);
-        if (pt_ggtt_addr == 0) {
-            Log::error("intel-ppgtt: PT phys=0x%llx has no GGTT mapping (pml4_i=%u pdpt_i=%u pd_i=%u)", pt_phys_addr,
-                       pml4_i, pdpt_i, pd_i);
-            return nullptr;
-        }
-
-        return table_virt(pt_ggtt_addr);
+        return table_virt(pt_phys_addr);
     }
 
     bool IntelPpgtt::insert_range(
@@ -321,6 +288,9 @@ namespace gpu::intel::core {
             if (!pt) {
                 Log::error("intel-ppgtt: insert_range failed at page %u/%u", static_cast<u32>(page),
                            static_cast<u32>(page_count));
+                if (page > 0) {
+                    clear_range(gpu_addr, page * PAGE_SIZE);
+                }
                 return false;
             }
 
@@ -332,37 +302,56 @@ namespace gpu::intel::core {
     }
 
     bool IntelPpgtt::clear_range(const gfx_addr_t gpu_addr, const usize size) {
-        if ((gfx_raw(gpu_addr) & 0xFFF) || (size & 0xFFF)) return false;
+        if ((gfx_raw(gpu_addr) & 0xFFF) || (size & 0xFFF)) {
+            return false;
+        }
+        if (!pml4_virt_) {
+            return false;
+        }
+
         const usize page_count = size / PAGE_SIZE;
         const gen_pte_t scratch_pte = encode_leaf(scratch_page_phys_addr_, PpgttCaching::NONE, false);
 
         for (usize page = 0; page < page_count; page++) {
             const PpgttIndexer idx(gfx_add(gpu_addr, page * PAGE_SIZE));
-            gen_pte_t* pt = ensure_pt(idx.pml4_i, idx.pdpt_i, idx.pd_i);
-            if (!pt) return false;
-            pt[idx.pt_i] = scratch_pte;
+
+            const u64 pdpt_phys = pml4_virt_[idx.pml4_i] & ~static_cast<u64>(0xFFF);
+            if (pdpt_phys == scratch_pdpt_phys_addr_) {
+                continue;
+            }
+
+            const u64 pd_phys = table_virt(pdpt_phys)[idx.pdpt_i] & ~static_cast<u64>(0xFFF);
+            if (pd_phys == scratch_pd_phys_addr_) {
+                continue;
+            }
+
+            const u64 pt_phys = table_virt(pd_phys)[idx.pd_i] & ~static_cast<u64>(0xFFF);
+            if (pt_phys == scratch_pt_phys_addr_) {
+                continue;
+            }
+
+            table_virt(pt_phys)[idx.pt_i] = scratch_pte;
         }
+
         asm volatile("mfence" ::: "memory");
         return true;
     }
 
     void* IntelPpgtt::gpu_to_virt(const gfx_addr_t gpu_addr) const {
+        if (!pml4_virt_) {
+            return nullptr;
+        }
+
         const PpgttIndexer indexer(gpu_addr);
 
-        u64 pdpt_phys = pml4_virt_[indexer.pml4_i] & ~static_cast<u64>(0xFFF);
-        u64 pdpt_ggtt = ggtt_for_phys(pdpt_phys);
-        if (pdpt_ggtt == 0) return nullptr;
-        auto* pdpt = table_virt(pdpt_ggtt);
+        const u64 pdpt_phys = pml4_virt_[indexer.pml4_i] & ~static_cast<u64>(0xFFF);
+        const gen_pte_t* pdpt = table_virt(pdpt_phys);
 
-        u64 pd_phys = pdpt[indexer.pdpt_i] & ~static_cast<u64>(0xFFF);
-        u64 pd_ggtt = ggtt_for_phys(pd_phys);
-        if (pd_ggtt == 0) return nullptr;
-        auto* pd = table_virt(pd_ggtt);
+        const u64 pd_phys = pdpt[indexer.pdpt_i] & ~static_cast<u64>(0xFFF);
+        const gen_pte_t* pd = table_virt(pd_phys);
 
-        u64 pt_phys = pd[indexer.pd_i] & ~static_cast<u64>(0xFFF);
-        u64 pt_ggtt = ggtt_for_phys(pt_phys);
-        if (pt_ggtt == 0) return nullptr;
-        auto* pt = table_virt(pt_ggtt);
+        const u64 pt_phys = pd[indexer.pd_i] & ~static_cast<u64>(0xFFF);
+        const gen_pte_t* pt = table_virt(pt_phys);
 
         const u64 page_phys = pt[indexer.pt_i] & ~static_cast<u64>(0xFFF);
         const u64 page_off = gfx_raw(gpu_addr) & 0xFFF;
@@ -371,35 +360,32 @@ namespace gpu::intel::core {
     }
 
     void IntelPpgtt::destroy() {
-        for (usize i = 0; i < table_page_count_; i++) {
-            ggtt_.free_transient(table_pages_[i].alloc, 1);
+        for (usize i = 0; i < table_pages_.size(); i++) {
+            free_table_page(table_pages_[i]);
         }
-        table_page_count_ = 0;
+        table_pages_.clear();
 
-        if (!virt_null(scratch_page_alloc_.cpu_addr)) {
-            ggtt_.free_transient(scratch_page_alloc_, 1);
+        if (pml4_phys_addr_ != 0) {
+            free_table_page(make_phys(pml4_phys_addr_));
+            pml4_phys_addr_ = 0;
+            pml4_virt_ = nullptr;
         }
-        if (!virt_null(pml4_alloc_.cpu_addr)) {
-            ggtt_.free_transient(pml4_alloc_, 1);
+        if (scratch_pdpt_phys_addr_ != 0) {
+            free_table_page(make_phys(scratch_pdpt_phys_addr_));
+            scratch_pdpt_phys_addr_ = 0;
         }
-
-        for (auto & table_page : table_pages_) {
-            table_page = TablePage{};
+        if (scratch_pd_phys_addr_ != 0) {
+            free_table_page(make_phys(scratch_pd_phys_addr_));
+            scratch_pd_phys_addr_ = 0;
         }
-
-        scratch_page_alloc_ = GgttAllocation{};
-        scratch_pt_alloc_ = GgttAllocation{};
-        scratch_pd_alloc_ = GgttAllocation{};
-        scratch_pdpt_alloc_ = GgttAllocation{};
-        pml4_alloc_ = GgttAllocation{};
-
-        scratch_page_phys_addr_ = 0;
-        scratch_pt_phys_addr_ = 0;
-        scratch_pd_phys_addr_ = 0;
-        scratch_pdpt_phys_addr_ = 0;
-
-        pml4_phys_addr_ = 0;
-        pml4_virt_ = nullptr;
+        if (scratch_pt_phys_addr_ != 0) {
+            free_table_page(make_phys(scratch_pt_phys_addr_));
+            scratch_pt_phys_addr_ = 0;
+        }
+        if (scratch_page_phys_addr_ != 0) {
+            free_table_page(make_phys(scratch_page_phys_addr_));
+            scratch_page_phys_addr_ = 0;
+        }
     }
 
     void IntelPpgtt::dump_batch_buffer(const gfx_addr_t batch_addr, const u32 batch_len) const {
@@ -409,8 +395,6 @@ namespace gpu::intel::core {
         for (u32 i = 0; i < dword_count; i += 4) {
             const gfx_addr_t line_addr = gfx_add(batch_addr, i * sizeof(u32));
 
-            // Batch kann über mehrere Pages laufen -> pro Dword einzeln walken,
-            // oder (schneller) nur bei Page-Grenzübertritt neu walken.
             const u32* w0 = static_cast<const u32*>(gpu_to_virt(line_addr));
             const u32 v0 = w0 ? *w0 : 0xDEADBEEF;
             const u32 v1 = (i + 1 < dword_count)
