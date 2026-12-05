@@ -4,6 +4,7 @@
 
 #include <klib/intrusive_queue.h>
 #include <units/unit.h>
+#include <vespera/cpu/intrinsics.h>
 #include <vespera/scheduling.h>
 #include <vespera/sync/atomic.h>
 #include <vespera/sync/mutex.h>
@@ -18,7 +19,7 @@ namespace kernel {
     void Mutex::lock() {
         if (!scheduling::is_curent_cpu_enabled()) {
             while (locked_.test_and_set()) {
-                __asm__ volatile("pause");
+                kernel::cpu::pause();
             }
             return;
         }

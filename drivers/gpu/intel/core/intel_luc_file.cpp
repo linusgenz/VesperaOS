@@ -23,6 +23,7 @@
 #include "intel_luc_file.h"
 
 #include <klib/string.h>
+#include <vespera/cpu/intrinsics.h>
 #include <vespera/log.h>
 #include <vespera/mm/memory.h>
 #include <vespera/scheduling.h>
@@ -148,8 +149,8 @@ namespace gpu::intel::core {
         u8* p = static_cast<u8*>(virt_ptr(phys_to_virt(phys)));
         memset(p, 0, kernel::memory::PAGE_SIZE * page_count);
         for (usize o = 0; o < kernel::memory::PAGE_SIZE * page_count; o += 64)
-            asm volatile("clflush (%0)" :: "r"(p + o) : "memory");
-        asm volatile("mfence" ::: "memory");
+            kernel::cpu::clflush(p + o);
+        kernel::cpu::memory_fence();
 
         auto* obj = new GemObject{
             .size        = args.size,

@@ -23,6 +23,7 @@
 
 #include <limine.h>
 #include <vespera/boot/boot.h>
+#include <vespera/cpu/intrinsics.h>
 #include <vespera/mm/memory.h>
 
 
@@ -64,7 +65,7 @@ static PsfFont embedded_font;
 static EFI_MEMORY_DESCRIPTOR efi_map[512];
 
 [[noreturn]] static void hlt_forever() {
-    while (true) asm volatile("cli; hlt");
+    kernel::cpu::halt_forever();
 }
 
 static void parse_psf_font() {

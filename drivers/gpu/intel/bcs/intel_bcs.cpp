@@ -27,6 +27,7 @@
 #include <filesystem/devfs.h>
 #include <klib/string.h>
 #include <pci/pci.h>
+#include <vespera/cpu/intrinsics.h>
 #include <vespera/devices/device_manager.h>
 #include <vespera/log.h>
 #include <vespera/mm/memory.h>
@@ -550,7 +551,7 @@ namespace gpu::intel::bcs {
         surf.set_address(static_cast<u32>(gfx_raw(fb_.gfx_addr)));
         mmio_write(PLANE_SURF_1_A, surf);
 
-        asm volatile("mfence" ::: "memory");
+        kernel::cpu::memory_fence();
 
         Log::log_dbc(
             "intel-bcs: display surface addr=0x%llx %dx%d pitch=%d tiling=%d",
@@ -684,7 +685,7 @@ namespace gpu::intel::bcs {
         for (u32 y = 0; y < req->h; y++) {
             memcpy(dst + static_cast<usize>(y) * scratch_.pitch, src + static_cast<usize>(y) * row_bytes, row_bytes);
         }
-        asm volatile("mfence" ::: "memory");
+        kernel::cpu::memory_fence();
 
         gpu_health_check();
         //if (!ring_wait_space(RING_SPACE_FOR_BLIT, 1'000'000)) return false;
@@ -734,9 +735,9 @@ namespace gpu::intel::bcs {
         device().de_pipe_a_arm_vblank_oneshot();
 
         flip_pending_ = true;
-        asm volatile("mfence" ::: "memory");
+        kernel::cpu::memory_fence();
         mmio_write(PLANE_SURF_1_A, surf);
-        asm volatile("mfence" ::: "memory");
+        kernel::cpu::memory_fence();
 
         constexpr u32 total_required_bytes = RING_SPACE_FOR_BLIT + sizeof(core::MI_WAIT_FOR_EVENT_CMD);
 

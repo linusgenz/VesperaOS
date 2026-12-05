@@ -23,6 +23,7 @@
 #include <acpi/madt.h>
 #include <arch/x86_64/apic.h>
 #include <vespera/cpu/cpu_manager.h>
+#include <vespera/cpu/intrinsics.h>
 #include <vespera/mm/memory.h>
 #include <vespera/sync/atomic.h>
 
@@ -56,45 +57,21 @@ namespace arch::x86_64::tlb {
         // CAS, and the target CPU atomically drains the entire list via exchange.
         PerCpuTlbQueue g_queues[kernel::acpi::madt::MAX_CPU_CORES]{};
 
-        u64 read_cr3() {
-            u64 cr3 = 0;
-            asm volatile("mov %%cr3, %0" : "=r"(cr3) : : "memory");
-            return cr3;
-        }
-
-        u64 read_cr4() {
-            u64 cr4 = 0;
-            asm volatile("mov %%cr4, %0" : "=r"(cr4) : : "memory");
-            return cr4;
-        }
-
-        void write_cr4(const u64 cr4) {
-            asm volatile("mov %0, %%cr4" : : "r"(cr4) : "memory");
-        }
-
         inline bool are_irqs_enabled() {
-            u64 rflags = 0;
-            asm volatile(
-                "pushfq\n\t"
-                "popq %0"
-                : "=r"(rflags)
-                :
-                : "memory"
-            );
-            return (rflags & RFLAGS_IF) != 0;
+            return (kernel::cpu::read_rflags() & RFLAGS_IF) != 0;
         }
 
         void flush_local_all(const bool flush_global) {
             if (flush_global) {
-                const u64 cr4 = read_cr4();
+                const u64 cr4 = kernel::cpu::read_cr4();
                 if ((cr4 & CR4_PGE) != 0) {
-                    write_cr4(cr4 & ~CR4_PGE);
-                    write_cr4(cr4);
+                    kernel::cpu::write_cr4(cr4 & ~CR4_PGE);
+                    kernel::cpu::write_cr4(cr4);
                     return;
                 }
             }
-            const u64 cr3 = read_cr3();
-            asm volatile("mov %0, %%cr3" : : "r"(cr3) : "memory");
+            const u64 cr3 = kernel::cpu::read_cr3();
+            kernel::cpu::write_cr3(cr3);
         }
 
         void flush_local_range(const uptr start_va, const usize page_count, const bool flush_global) {
@@ -104,7 +81,7 @@ namespace arch::x86_64::tlb {
             }
             for (usize i = 0; i < page_count; ++i) {
                 const uptr va = start_va + i * kernel::memory::PAGE_SIZE;
-                asm volatile("invlpg (%0)" : : "r"(va) : "memory");
+                kernel::cpu::invlpg(va);
             }
         }
 
@@ -121,7 +98,7 @@ namespace arch::x86_64::tlb {
             }
 
             ShootdownNode* node = g_queues[cpu_id].head.exchange(nullptr);
-            const u64 current_cr3 = read_cr3() & CR3_ADDR_MASK;
+            const u64 current_cr3 = kernel::cpu::read_cr3() & CR3_ADDR_MASK;
 
             while (node != nullptr) {
                 // Capture next and request fields BEFORE decrementing pending_cpus,
@@ -152,7 +129,7 @@ namespace arch::x86_64::tlb {
 
         // Early boot (before APIC / cpu_manager init) or single-core: local flush only.
         if (cpu_manager::get_online_cpu_count() <= 1) {
-            if (all_spaces || (read_cr3() & CR3_ADDR_MASK) == target_cr3) {
+            if (all_spaces || (kernel::cpu::read_cr3() & CR3_ADDR_MASK) == target_cr3) {
                 flush_local_range(start_va, page_count, all_spaces);
             }
             return;
@@ -178,7 +155,7 @@ namespace arch::x86_64::tlb {
         });
 
         if (target_count == 0) {
-            if (all_spaces || (read_cr3() & CR3_ADDR_MASK) == target_cr3) {
+            if (all_spaces || (kernel::cpu::read_cr3() & CR3_ADDR_MASK) == target_cr3) {
                 flush_local_range(start_va, page_count, all_spaces);
             }
             return;
@@ -203,7 +180,7 @@ namespace arch::x86_64::tlb {
         }
 
         // Flush local TLB while target cores are servicing the IPI.
-        if (all_spaces || (read_cr3() & CR3_ADDR_MASK) == target_cr3) {
+        if (all_spaces || (kernel::cpu::read_cr3() & CR3_ADDR_MASK) == target_cr3) {
             flush_local_range(start_va, page_count, all_spaces);
         }
 
@@ -214,7 +191,7 @@ namespace arch::x86_64::tlb {
             if (!irqs_enabled) {
                 drain_local_queue(self_cpu_id);
             }
-            asm volatile("pause");
+            kernel::cpu::pause();
         }
     }
 

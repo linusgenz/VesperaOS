@@ -1,6 +1,7 @@
 #include <acpi/acpi_subsystem.h>
 #include <acpi/madt.h>
 #include <arch/x86_64/ioapic.h>
+#include <vespera/cpu/intrinsics.h>
 #include <vespera/realm/realm_types.h>
 
 #include "vespera/interrupts.h"
@@ -185,7 +186,7 @@ void AcpiOsWaitEventsComplete() {
         if (kernel::scheduling::is_curent_cpu_enabled()) {
             kernel::scheduling::yield();
         } else {
-            asm volatile("pause");
+            kernel::cpu::pause();
         }
     }
 }
@@ -195,7 +196,7 @@ void AcpiOsSleep(UINT64 ms) {
 }
 
 void AcpiOsStall(UINT32 us) {
-    for (u32 i = 0; i < us * 10; i++) asm volatile("pause");
+    for (u32 i = 0; i < us * 10; i++) kernel::cpu::pause();
 }
 
 // interrupts
@@ -431,8 +432,7 @@ ACPI_CPU_FLAGS AcpiOsAcquireLock(ACPI_SPINLOCK handle) {
     if (!handle) return 0;
 
     // Save and clear interrupt flag so the lock is truly IRQ-safe.
-    u64 flags;
-    asm volatile("pushfq; pop %0; cli" : "=r"(flags)::"memory");
+    const u64 flags = kernel::cpu::save_and_disable_interrupts();
 
     reinterpret_cast<Spinlock*>(handle)->lock();
     return static_cast<ACPI_CPU_FLAGS>(flags);
@@ -444,7 +444,7 @@ void AcpiOsReleaseLock(ACPI_SPINLOCK handle, ACPI_CPU_FLAGS flags) {
     reinterpret_cast<Spinlock*>(handle)->unlock();
 
     // Restore interrupt flag from saved state.
-    asm volatile("push %0; popfq" ::"r"(static_cast<u64>(flags)) : "memory", "cc");
+    kernel::cpu::restore_interrupts(static_cast<u64>(flags));
 }
 
 // mutex

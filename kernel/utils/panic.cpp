@@ -2,6 +2,7 @@
 
 #include <arch/x86_64/apic.h>
 #include <klib/string.h>
+#include <vespera/cpu/intrinsics.h>
 #include <vespera/kernel_utils.h>
 
 #include "../cpu/cpu_manager.h"
@@ -131,5 +132,5 @@ void put_string(const Framebuffer* fb, const char* str, const u32 x, const u32 y
     put_string(fb, "KERNEL PANIC", x1, y1, 0x00FFFFFF);
     put_string(fb, panic_msg, x2, y2, 0x00FFFFFF);
 
-    while (true) asm volatile("cli; hlt");
+    kernel::cpu::halt_forever();
 }

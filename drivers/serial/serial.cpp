@@ -20,6 +20,7 @@
 // You should have received a copy of the GNU General Public License
 // along with VesperaOS. If not, see <https://www.gnu.org/licenses/>.
 
+#include <vespera/cpu/intrinsics.h>
 #include <vespera/cpu/io.h>
 
 namespace serial {
@@ -31,7 +32,7 @@ namespace serial {
 
     void write_char(char c) {
         while (!tx_empty()) {
-            asm volatile("pause");
+            kernel::cpu::pause();
         }
 
         outb(COM1, static_cast<u8>(c));

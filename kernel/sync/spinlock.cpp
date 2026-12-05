@@ -21,6 +21,7 @@
 // You should have received a copy of the GNU General Public License
 // along with VesperaOS. If not, see <https://www.gnu.org/licenses/>.
 
+#include <vespera/cpu/intrinsics.h>
 #include <vespera/sync/spinlock.h>
 
 #if DEBUG_SPINLOCK
@@ -49,7 +50,7 @@ void Spinlock::lock() {
 
     while (xchg(&locked_, 1)) {
         //  lock_debug_before_acquire(this, uid);
-        asm volatile("pause");
+        kernel::cpu::pause();
     }
 
     // lock_debug_after_acquire(this, uid);

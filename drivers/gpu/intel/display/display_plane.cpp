@@ -22,6 +22,7 @@
 
 #include "display_plane.h"
 
+#include <vespera/cpu/intrinsics.h>
 #include <vespera/log.h>
 #include <vespera/scheduling.h>
 #include <vespera/time.h>
@@ -98,9 +99,9 @@ namespace gpu::intel::display {
         __atomic_store_n(&flip_pending_, 1u, __ATOMIC_RELEASE);
         pipe_->vblank_arm_locked();
 
-        asm volatile("mfence" ::: "memory");
+        kernel::cpu::memory_fence();
         mmio_write(*device_, reg(PLANE_SURF_1_A), surf);
-        asm volatile("mfence" ::: "memory");
+        kernel::cpu::memory_fence();
     }
 
     bool DisplayPlane::commit(const PlaneConfig& cfg) {

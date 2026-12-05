@@ -23,6 +23,7 @@
 #include "intel_ppgtt.h"
 
 #include <klib/string.h>
+#include <vespera/cpu/intrinsics.h>
 #include <vespera/log.h>
 #include <vespera/mm/addr.h>
 #include <vespera/mm/memory.h>
@@ -176,7 +177,7 @@ namespace gpu::intel::core {
             return false;
         }
 
-        asm volatile("mfence" ::: "memory");
+        kernel::cpu::memory_fence();
 
         Log::info(
             "intel-ppgtt: initialized, PML4 phys=0x%llx (scratch PDPT=0x%llx PD=0x%llx PT=0x%llx page=0x%llx)",
@@ -297,7 +298,7 @@ namespace gpu::intel::core {
             pt[indexer.pt_i] = encode_leaf(page_phys, caching, writable);
         }
 
-        asm volatile("mfence" ::: "memory");
+        kernel::cpu::memory_fence();
         return true;
     }
 
@@ -333,7 +334,7 @@ namespace gpu::intel::core {
             table_virt(pt_phys)[idx.pt_i] = scratch_pte;
         }
 
-        asm volatile("mfence" ::: "memory");
+        kernel::cpu::memory_fence();
         return true;
     }
 

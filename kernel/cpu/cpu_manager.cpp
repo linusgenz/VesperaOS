@@ -3,6 +3,7 @@
 #include <acpi/madt.h>
 #include <arch/x86_64/apic.h>
 #include <klib/string.h>
+#include <vespera/cpu/intrinsics.h>
 #include <vespera/interrupts.h>
 #include <vespera/log.h>
 #include <vespera/mm/memory.h>
@@ -88,7 +89,7 @@ namespace cpu_manager {
             cpu_infos[i].kernel_stack = virt_raw(stack_virt);
             cpu_infos[i].kernel_stack_top = reinterpret_cast<u64>(stack_top_virt);
 
-            asm volatile("mfence" ::: "memory");
+            kernel::cpu::memory_fence();
         }
 
         for (u32 i = 0; i < total_cpus; ++i) {
@@ -114,7 +115,7 @@ namespace cpu_manager {
             __atomic_store(&cpu_infos[i].state, &starting, __ATOMIC_RELEASE);
             report->go = true;
 
-            asm volatile("mfence" ::: "memory");
+            kernel::cpu::memory_fence();
         }
 
         // Wait until all started APs have enabled their LAPIC and marked themselves Online

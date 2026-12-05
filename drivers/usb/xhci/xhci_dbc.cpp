@@ -23,6 +23,7 @@
 #include "xhci_dbc.h"
 
 #include <klib/string.h>
+#include <vespera/cpu/intrinsics.h>
 #include <vespera/log.h>
 #include <vespera/time.h>
 #include <vespera/types.h>
@@ -546,7 +547,7 @@ namespace usb {
                         return true;
                     }
                 }
-                __asm__ volatile("pause" ::: "memory");
+                kernel::cpu::pause();
             }
             return false;
         }

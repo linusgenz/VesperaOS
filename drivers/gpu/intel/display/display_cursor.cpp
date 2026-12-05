@@ -20,6 +20,7 @@
 
 #include "display_cursor.h"
 
+#include <vespera/cpu/intrinsics.h>
 #include <vespera/log.h>
 
 #include <gpu/intel/core/intel_gpu_device.h>
@@ -106,9 +107,9 @@ namespace gpu::intel::display {
         base.set_address(static_cast<u32>(gfx_raw(surface)));
 
         // Flush any Write-Combining pixel writes before arming the hardware.
-        asm volatile("mfence" ::: "memory");
+        kernel::cpu::memory_fence();
         mmio_write(*device_, reg(CUR_BASE_A), base);
-        asm volatile("mfence" ::: "memory");
+        kernel::cpu::memory_fence();
     }
 
     bool DisplayCursor::commit(const CursorConfig& cfg) {

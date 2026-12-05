@@ -22,6 +22,7 @@
 // along with VesperaOS. If not, see <https://www.gnu.org/licenses/>.
 
 #include <vespera/boot/boot.h>
+#include <vespera/cpu/intrinsics.h>
 #include <vespera/kernel_utils.h>
 #include <vespera/mm/memory.h>
 
@@ -59,7 +60,7 @@ namespace kernel::memory {
             );
         }
 
-        asm volatile("mov %0, %%cr3" : : "r"(get_pagetable_address()) : "memory");
+        kernel::cpu::write_cr3(get_pagetable_address());
         g_hhdm_offset = boot_info->hhdm_offset;
         relocate_bitmap_to_hhdm();
     }

@@ -22,6 +22,7 @@
 
 #include "pit.h"
 
+#include <vespera/cpu/intrinsics.h>
 #include <vespera/cpu/io.h>
 #include <vespera/interrupts.h>
 #include <vespera/log.h>
@@ -112,7 +113,7 @@ namespace kernel::time {
 
         // Spin until OUT2 (bit 5 of port 0x61) goes high.
         while (!(inb(PIT_PORT_GATE) & 0x20u)) {
-            asm volatile("pause");
+            kernel::cpu::pause();
         }
 
         // Disable gate to leave channel 2 in a known idle state.

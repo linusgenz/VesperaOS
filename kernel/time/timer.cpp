@@ -2,6 +2,7 @@
 // Created by linus on 02.07.25.
 //
 
+#include <vespera/cpu/intrinsics.h>
 #include <vespera/scheduling.h>
 #include <units/unit.h>
 #include <vespera/time.h>
@@ -60,26 +61,12 @@ namespace kernel::time {
             current->sleep_context.wakeup_ns = target_ns;
             current->sleep_context.interrupted = false;
 
-            u64 flags{};
-            asm volatile(
-                "pushfq\n\t"
-                "popq %0\n\t"
-                "cli"
-                : "=r"(flags)
-                :
-                : "memory"
-            );
+            const u64 flags = kernel::cpu::save_and_disable_interrupts();
 
             sleep_timer::notify_sleep(static_cast<u8>(cpu_id), target_ns);
             kernel::scheduling::add_blocked_unit(current, cpu_id);
 
-            asm volatile(
-                "pushq %0\n\t"
-                "popfq"
-                :
-                : "r"(flags)
-                : "memory", "cc"
-            );
+            kernel::cpu::restore_interrupts(flags);
 
             if (current->state == UnitState::Blocked)
                 scheduling::yield();
@@ -93,7 +80,7 @@ namespace kernel::time {
 
         void busy_sleep_until_ns(const u64 target_ns) {
             while (get_uptime_ns() < target_ns) {
-                asm volatile("hlt");
+                kernel::cpu::halt();
             }
         }
 

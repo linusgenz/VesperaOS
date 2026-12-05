@@ -24,6 +24,7 @@
 
 #include <pci/pci_device.h>
 #include <pci/pci_host_bridge.h>
+#include <vespera/cpu/intrinsics.h>
 #include <vespera/log.h>
 #include <vespera/mm/memory.h>
 
@@ -390,14 +391,14 @@ namespace gpu::intel::core {
 
             gtt_entries_[gtt_index + i] = gtt_entry;
         }
-        asm volatile("mfence" ::: "memory");
+        kernel::cpu::memory_fence();
     }
 
     void GgttAllocator::clear_entries(u32 gtt_index, usize num_pages) const {
         for (usize i = 0; i < num_pages; i++) {
             gtt_entries_[gtt_index + i] = 0;
         }
-        asm volatile("mfence" ::: "memory");
+        kernel::cpu::memory_fence();
     }
 
     virt_addr_t GgttAllocator::gfx_to_virt(const gfx_addr_t addr) const {

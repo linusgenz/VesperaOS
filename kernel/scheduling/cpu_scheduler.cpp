@@ -4,6 +4,7 @@
 #include <arch/x86_64/cpu/msr.h>
 #include <arch/x86_64/gdt.h>
 #include <cpu/cpu_manager.h>
+#include <vespera/cpu/intrinsics.h>
 #include <klib/string.h>
 #include <units/unit.h>
 #include <vespera/log.h>
@@ -20,7 +21,7 @@ GsData g_per_cpu[kernel::acpi::madt::MAX_CPU_CORES];
 
 extern "C" [[noreturn]] void idle_unit_func(void* /*arg*/) {
     while (true) {
-        __asm__ volatile("sti; hlt");
+        kernel::cpu::enable_interrupts_and_halt();
     }
 }
 
@@ -28,7 +29,7 @@ extern "C" [[noreturn]] void idle_unit_func(void* /*arg*/) {
 /// Marks it Terminated, removes it from all queues, hands it to the reaper,
 /// then spins on HLT – the next tick/yield will switch to another unit.
 [[noreturn]] static void terminate_current_unit() {
-    asm volatile("cli");
+    kernel::cpu::disable_interrupts();
 
     const u8 cpu_id = cpu_manager::get_current_cpu_id();
     kernel::scheduling::cpu_scheduler::CpuScheduler* cpu = kernel::scheduling::cpu_scheduler::get_cpu_data(cpu_id);
@@ -42,9 +43,9 @@ extern "C" [[noreturn]] void idle_unit_func(void* /*arg*/) {
     }
 
     cpu->need_resched = true;
-    asm volatile("sti");
+    kernel::cpu::enable_interrupts();
 
-    while (true) asm volatile("hlt");
+    while (true) kernel::cpu::halt();
 }
 
 /// Entry trampoline for every new unit.
@@ -132,9 +133,9 @@ namespace kernel::scheduling::cpu_scheduler {
 
         // only user units get the cr3 field set so we do not have to check for the type of unit
         if (next->cr3 != 0) {
-            asm volatile("mov %0, %%cr3" :: "r"(next->cr3) : "memory");
+            kernel::cpu::write_cr3(next->cr3);
         } else {
-            asm volatile("mov %0, %%cr3" ::"r"(memory::get_pagetable_address()) : "memory");
+            kernel::cpu::write_cr3(memory::get_pagetable_address());
         }
 
         tss_set_rsp0(next->cpu_id, virt_raw(next->context.stack_pointer));

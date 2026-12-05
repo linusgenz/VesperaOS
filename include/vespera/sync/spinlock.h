@@ -4,6 +4,7 @@
 
 #ifndef SPINLOCK_H
 #define SPINLOCK_H
+#include <vespera/cpu/intrinsics.h>
 #include <vespera/types.h>
 
 #if defined(__JETBRAINS_IDE__) || defined(__RESHARPER__)
@@ -46,26 +47,11 @@ class Spinlock {
     }
 
     static u64 irq_save() {
-        u64 flags = 0;
-        asm volatile(
-            "pushfq\n\t"
-            "popq %0\n\t"
-            "cli"
-            : "=r"(flags)
-            :
-            : "memory"
-        );
-        return flags;
+        return kernel::cpu::save_and_disable_interrupts();
     }
 
     static void irq_restore(u64 flags) {
-        asm volatile(
-            "pushq %0\n\t"
-            "popfq"
-            :
-            : "r"(flags)
-            : "memory", "cc"
-        );
+        kernel::cpu::restore_interrupts(flags);
     }
 };
 

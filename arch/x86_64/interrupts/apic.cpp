@@ -1,5 +1,6 @@
 #include <acpi/acpi_subsystem.h>
 #include <klib/string.h>
+#include <vespera/cpu/intrinsics.h>
 
 #include "idt.h"
 #include "vespera/log.h"
@@ -38,7 +39,7 @@ namespace arch::x86_64::interrupts::apic {
     void wait_for_delivery() {
         // Wait for delivery to complete
         while (read(LAPIC_ICRLO) & ICR_DELIVS) {
-            asm volatile("pause");  // TODO
+            kernel::cpu::pause();  // TODO
         }
     }
 
@@ -181,7 +182,7 @@ namespace arch::x86_64::interrupts::apic {
         u64 target = apic_ticks[cpu] + ticks_to_wait;
 
         while (apic_ticks[cpu] < target) {
-            asm volatile("hlt");
+            kernel::cpu::halt();
         }
     }
 

@@ -2,6 +2,7 @@
 
 #include "apic.h"
 #include "interrupts_internal.h"
+#include <vespera/cpu/intrinsics.h>
 #include <vespera/mm/memory.h>
 #include <klib/string.h>
 
@@ -106,7 +107,7 @@ namespace arch::x86_64::interrupts::idt {
         }
 
         asm volatile("lidt %0" : : "m"(idtr));
-        asm volatile("cli");
+        kernel::cpu::disable_interrupts();
     }
 
     IDTR* get_idtr_address() {

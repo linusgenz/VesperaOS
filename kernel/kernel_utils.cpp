@@ -1,5 +1,6 @@
 #include <arch/x86_64/gdt.h>
 #include <vespera/cpu/cpu.h>
+#include <vespera/cpu/intrinsics.h>
 
 #include "../drivers/fb/framebuffer_driver.h"
 #include "acpi/acpi_subsystem.h"
@@ -118,7 +119,7 @@ static void initialize_acpi_and_interrupts(BootInfo* boot_info) {
     kernel::acpi::early_init(boot_info);
 
     kernel::interrupts::initialize();
-    asm("sti");
+    kernel::cpu::enable_interrupts();
 
     kernel::time::init_clock();
     kernel::time::epoch_init();

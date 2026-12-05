@@ -24,6 +24,7 @@
 #ifndef VESPERAOS_REENTRANT_SPINLOCK_H
 #define VESPERAOS_REENTRANT_SPINLOCK_H
 
+#include <vespera/cpu/intrinsics.h>
 #include <vespera/types.h>
 
 struct ReentrantSpinlock
@@ -70,27 +71,12 @@ private:
 
     u64 irq_save()
     {
-        u64 flags = 0;
-        asm volatile(
-            "pushfq\n\t"
-            "popq %0\n\t"
-            "cli"
-            : "=r"(flags)
-            :
-            : "memory"
-        );
-        return flags;
+        return kernel::cpu::save_and_disable_interrupts();
     }
 
     void irq_restore(u64 flags)
     {
-        asm volatile(
-            "pushq %0\n\t"
-            "popfq"
-            :
-            : "r"(flags)
-            : "memory", "cc"
-        );
+        kernel::cpu::restore_interrupts(flags);
     }
 };
 

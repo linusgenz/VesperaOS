@@ -27,6 +27,7 @@ extern "C" {
 }
 
 #include <klib/string.h>
+#include <vespera/cpu/intrinsics.h>
 #include <vespera/log.h>
 
 namespace kernel::acpi {
@@ -349,12 +350,12 @@ namespace kernel::acpi {
         if (ACPI_FAILURE(st)) {
             Log::error("acpi: power_off: AcpiEnterSleepStatePrep failed: %s", AcpiFormatException(st));
         }
-        asm volatile("cli");
+        kernel::cpu::disable_interrupts();
         st = AcpiEnterSleepState(ACPI_STATE_S5);
         if (ACPI_FAILURE(st)) {
             Log::error("acpi: power_off: AcpiEnterSleepState failed: %s", AcpiFormatException(st));
         }
-        while (true) asm volatile("cli; hlt");
+        kernel::cpu::halt_forever();
     }
 
     [[noreturn]] void reboot() {
@@ -364,6 +365,6 @@ namespace kernel::acpi {
             // PS/2 controller reset
             asm volatile("outb %0, %1" : : "a"(static_cast<u8>(0xFE)), "d"(static_cast<u16>(0x64)));
         }
-        while (true) asm volatile("cli; hlt");
+        kernel::cpu::halt_forever();
     }
 } // namespace kernel::acpi

@@ -3,6 +3,7 @@
 #include <filesystem/devfs.h>
 #include <pci/msix.h>
 #include <uapi/vespera/dev/ioctl_smart.h>
+#include <vespera/cpu/intrinsics.h>
 #include <vespera/devices/device_manager.h>
 #include <vespera/interrupts.h>
 #include <vespera/io/block_io_queue.h>
@@ -193,7 +194,7 @@ namespace ahci {
 
     void Port::start_cmd() const {
         while (hba_port->cmd_sts & HBA_PX_CMD_CR) {
-            asm volatile("pause");
+            kernel::cpu::pause();
         }
 
         hba_port->cmd_sts |= HBA_PX_CMD_FRE;
@@ -944,7 +945,7 @@ namespace ahci {
 
             u32 timeout = 500000;
             while (port->hba_port->command_issue != 0 && --timeout) {
-                asm volatile("pause");
+                kernel::cpu::pause();
             }
             if (timeout == 0) {
                 Log::warning("[ AHCI ] Port %u: commands did not drain on shutdown", port->port_number);

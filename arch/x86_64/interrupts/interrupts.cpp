@@ -1,6 +1,7 @@
 #include <drivers/ps2/keyboard.h>
 #include <drivers/ps2/mouse.h>
 #include <vespera/cpu/cpu_manager.h>
+#include <vespera/cpu/intrinsics.h>
 #include <vespera/cpu/io.h>
 #include <vespera/debug/fault_logger.h>
 #include <vespera/interrupts.h>
@@ -43,8 +44,7 @@ void double_fault_handler(const TrapFrame* frame) {
 }
 
 void page_fault_handler(TrapFrame* frame) {
-    u64 fault_addr = 0;
-    asm volatile("mov %%cr2, %0" : "=r"(fault_addr));
+    const u64 fault_addr = kernel::cpu::read_cr2();
 
     Unit* u = kernel::scheduling::get_current_unit();
     if (u && u->is_user && kernel::vm::handle_page_fault(u, fault_addr, frame->error_code)) {
@@ -197,7 +197,7 @@ void spurious_int_handler(TrapFrame*) {
 [[noreturn]] void panic_ipi_handler(TrapFrame*) {
     u32 apic_id = arch::x86_64::interrupts::apic::get_id();
     cpu_manager::halt_cpu(apic_id);
-    while (true) asm volatile("cli; hlt");
+    kernel::cpu::halt_forever();
 }
 
 static void handle_dynamic_irq(TrapFrame* tf) {

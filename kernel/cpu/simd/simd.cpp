@@ -20,6 +20,7 @@
 // You should have received a copy of the GNU General Public License
 // along with VesperaOS. If not, see <https://www.gnu.org/licenses/>.
 
+#include <vespera/cpu/intrinsics.h>
 #include <vespera/cpu/simd.h>
 #include <vespera/types.h>
 #include <klib/string.h>
@@ -95,23 +96,19 @@ namespace {
     }
 
     [[nodiscard]] u64 read_cr0() noexcept {
-        u64 v{};
-        asm volatile("mov %%cr0, %0" : "=r"(v));
-        return v;
+        return kernel::cpu::read_cr0();
     }
 
     void write_cr0(u64 v) noexcept {
-        asm volatile("mov %0, %%cr0" :: "r"(v) : "memory");
+        kernel::cpu::write_cr0(v);
     }
 
     [[nodiscard]] u64 read_cr4() noexcept {
-        u64 v{};
-        asm volatile("mov %%cr4, %0" : "=r"(v));
-        return v;
+        return kernel::cpu::read_cr4();
     }
 
     void write_cr4(u64 v) noexcept {
-        asm volatile("mov %0, %%cr4" :: "r"(v) : "memory");
+        kernel::cpu::write_cr4(v);
     }
 
     void enable_sse_cr() noexcept {

@@ -28,6 +28,7 @@
 #include <tty/tty_device.h>
 #include <uapi/vespera/mount.h>
 #include <units/unit.h>
+#include <vespera/cpu/intrinsics.h>
 #include <vespera/realm/realm_manager.h>
 #include <vespera/scheduling.h>
 #include <vespera/unit/unit_manager.h>
@@ -203,7 +204,7 @@ namespace kernel::exec {
         r->address_space->set_heap_start(r->tls_region_next + TLS_REGION_SIZE);
         r->address_space->set_heap_end(r->tls_region_next + TLS_REGION_SIZE);
 
-        asm volatile("mfence" ::: "memory");
+        kernel::cpu::memory_fence();
 
         kernel::scheduling::add_unit(u);
         return Result<RealmId>::ok(r->id);

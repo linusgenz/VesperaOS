@@ -21,6 +21,7 @@
 // You should have received a copy of the GNU General Public License
 // along with VesperaOS. If not, see <https://www.gnu.org/licenses/>.
 
+#include <vespera/cpu/intrinsics.h>
 #include <vespera/scheduling.h>
 #include <vespera/sync/reentrant_spinlock.h>
 
@@ -36,7 +37,7 @@ void ReentrantSpinlock::lock() {
 
     // normalen Spinlock nehmen
     while (xchg(&locked, 1)) {
-        asm volatile("pause");
+        kernel::cpu::pause();
     }
 
     owner_unit = uid;

@@ -22,6 +22,7 @@
 
 #include <vespera/log.h>
 #include <units/unit.h>
+#include <vespera/cpu/intrinsics.h>
 #include <vespera/mm/memory.h>
 #include <vespera/scheduling.h>
 #include <vespera/sync/semaphore.h>
@@ -72,7 +73,7 @@ bool Semaphore::wait(u16 timeout_ms) {
                 if (elapsed_ms >= timeout_ms) return false;
             }
 
-            asm volatile("pause");
+            kernel::cpu::pause();
         }
     }
 

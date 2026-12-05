@@ -24,6 +24,8 @@
 #ifndef MSIX_H
 #define MSIX_H
 
+#include <vespera/cpu/intrinsics.h>
+
 #include "pci.h"
 
 namespace pci {
@@ -202,7 +204,7 @@ namespace pci {
         entry_addr[2] = entry.message_data;
         entry_addr[3] = entry.vector_control;
 
-        __asm__ volatile("sfence" ::: "memory");
+        kernel::cpu::store_fence();
     }
 
     /**

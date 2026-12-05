@@ -25,6 +25,7 @@
 
 #include <ap_trampoline_blob.h>
 #include <klib/string.h>
+#include <vespera/cpu/intrinsics.h>
 #include <vespera/interrupts.h>
 #include <vespera/mm/memory.h>
 #include <x86_64/interrupts/idt.h>
@@ -51,6 +52,6 @@ namespace arch::x86_64::smp {
         *reinterpret_cast<arch::x86_64::interrupts::idt::IDTR*>(IDTR_PHYS) = *interrupts::idt::get_idtr_address();
         *reinterpret_cast<u64*>(ENTRY_PTR_PHYS) = reinterpret_cast<u64>(ap_main);
 
-        asm volatile("wbinvd" ::: "memory");
+        kernel::cpu::wbinvd();
     }
 }  // namespace arch::x86_64::smp

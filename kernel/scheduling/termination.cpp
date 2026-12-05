@@ -26,6 +26,7 @@
 #include <realm/realm.h>
 #include <scheduling/scheduler_types.h>
 #include <units/unit.h>
+#include <vespera/cpu/intrinsics.h>
 #include <vespera/kerrno.h>
 #include <vespera/log.h>
 #include <vespera/realm/exit_code_table.h>
@@ -107,7 +108,7 @@ namespace kernel::scheduling {
     }
 
     [[noreturn]] void kill_current_realm(Signal sig, const char* reason) {
-        asm volatile("cli");
+        kernel::cpu::disable_interrupts();
 
         u8 cpu_id = cpu_manager::get_current_cpu_id();
         auto* cpu = cpu_scheduler::get_cpu_data(cpu_id);
@@ -124,7 +125,7 @@ namespace kernel::scheduling {
     }
 
     [[noreturn]] void exit_current_realm(i32 status) {
-        asm volatile("cli");
+        kernel::cpu::disable_interrupts();
         u8 cpu_id = cpu_manager::get_current_cpu_id();
         auto* cpu = cpu_scheduler::get_cpu_data(cpu_id);
 
@@ -213,6 +214,6 @@ namespace kernel::scheduling {
         cpu->current_unit = nullptr;
 
         yield();
-        for (;;) asm volatile("hlt");
+        for (;;) kernel::cpu::halt();
     }
 }  // namespace kernel::scheduling

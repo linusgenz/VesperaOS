@@ -25,6 +25,7 @@
 
 #include <vespera_errno.h>
 #include <arch/x86_64/cpu/msr.h>
+#include <vespera/cpu/intrinsics.h>
 #include <vespera/log.h>
 #include <vespera/scheduling.h>
 #include <vespera/signals.h>
@@ -147,7 +148,7 @@ extern "C" i64 syscall_handler(u64 num, u64 arg0, u64 arg1, u64 arg2, u64 arg3, 
     u64 ret = 0;
 
     if (num < MAX_SYSCALLS && syscall_table[num]) [[likely]] {
-        asm volatile("sti");
+        kernel::cpu::enable_interrupts();
         ret = syscall_table[num](arg0, arg1, arg2, arg3, arg4, arg5);
     } else {
         Log::print_ln("[SYSCALL] Invalid syscall number: %u", num);
@@ -159,7 +160,7 @@ extern "C" i64 syscall_handler(u64 num, u64 arg0, u64 arg1, u64 arg2, u64 arg3, 
         ret = -ENOSYS;
     }
 
-    asm volatile("cli"); // disable interrupts again, as the syscall epilog has to be interrupt free
+    kernel::cpu::disable_interrupts();  // disable interrupts again, as the syscall epilog has to be interrupt free
     kernel::scheduling::on_syscall_exit(ret);
 
     return ret;

@@ -11,6 +11,7 @@
 #include <vespera/system/system_manager.h>
 #include <vespera/time.h>
 #include <vespera/cpu/cpu.h>
+#include <vespera/cpu/intrinsics.h>
 
 #include "drivers/usb/usb_manager.h"
 #include "xhci_common.h"
@@ -315,7 +316,7 @@ namespace usb {
                     UsbManager::notify_controller_ready();
 
                     while (1) {
-                        asm volatile("pause" ::: "memory");
+                        kernel::cpu::pause();
                     };  // TODO we get a error when the xhci hc resumes init.
                 }
             }
@@ -606,7 +607,7 @@ namespace usb {
         op_regs_->usbcmd |= XHCI_USBCMD_INTERRUPTER_ENABLE;
 
         op_regs_->usbcmd |= XHCI_USBCMD_HOSTSYS_ERROR_ENABLE;
-        asm volatile("" ::: "memory");
+        kernel::cpu::compiler_barrier();
 
         op_regs_->usbcmd |= XHCI_USBCMD_RUN_STOP;
 

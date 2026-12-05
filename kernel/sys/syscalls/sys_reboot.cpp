@@ -21,6 +21,7 @@
 // You should have received a copy of the GNU General Public License
 // along with VesperaOS. If not, see <https://www.gnu.org/licenses/>.
 
+#include <vespera/cpu/intrinsics.h>
 #include <vespera/system/system_manager.h>
 #define REBOOT_MAGIC1 0xfee1dead
 #define REBOOT_MAGIC2 672274793
@@ -43,7 +44,7 @@ namespace syscalls::internal {
                 kernel::SystemManager::initiate_shutdown(nullptr, false);
                 break;
             case REBOOT_HALT:
-                asm volatile("cli; hlt");
+                kernel::cpu::halt_forever();
             default:
                 return -1;
         }

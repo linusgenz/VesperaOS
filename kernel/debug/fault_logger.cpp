@@ -13,6 +13,7 @@
 #include "trace.h"
 #endif
 #include <scheduling/scheduler_types.h>
+#include <vespera/cpu/intrinsics.h>
 #include <vespera/debug/fault_logger.h>
 #include <vespera/log.h>
 #include <vespera/realm/realm_manager.h>
@@ -68,8 +69,7 @@ namespace kernel::debug {
         }
 
         Log::error("  RIP=0x%llx CS=0x%llx RSP=0x%llx RFLAGS=0x%llx", ctx->rip, ctx->cs, ctx->rsp, ctx->rflags);
-        u64 fault_addr = 0;
-        asm volatile("mov %%cr2, %0" : "=r"(fault_addr));
+        const u64 fault_addr = kernel::cpu::read_cr2();
         Log::error("pml4 kernel: %p", memory::get_pagetable_address());
         Log::error("  CR2=0x%llx ERROR=0x%llx", fault_addr, ctx->error_code);
         Log::error(

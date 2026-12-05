@@ -24,6 +24,7 @@
 #include "log_device.h"
 
 #include <uapi/vespera/poll.h>
+#include <vespera/cpu/intrinsics.h>
 #include <vespera_errno.h>
 
 int LogDevice::open(CharFile** out_cf) {
@@ -46,7 +47,7 @@ isize LogDevice::write(CharFile* cf, const void* buffer, usize count) {
 
     isize w;
     while ((w = channel->send(buffer, count)) == -EAGAIN) {
-        asm volatile("pause");
+        kernel::cpu::pause();
     }
 
     return w;
@@ -58,7 +59,7 @@ isize LogDevice::read(CharFile* cf, void* buffer, usize count, usize offset) {
 
     isize r;
     while ((r = channel->recv(buffer, count)) == -EAGAIN) {
-        asm volatile("pause");
+        kernel::cpu::pause();
     }
 
     return r;

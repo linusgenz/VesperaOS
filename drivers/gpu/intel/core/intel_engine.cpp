@@ -21,6 +21,7 @@
 #include "intel_engine.h"
 
 #include <klib/string.h>
+#include <vespera/cpu/intrinsics.h>
 #include <vespera/log.h>
 #include <vespera/mm/memory.h>
 #include <vespera/time.h>
@@ -166,7 +167,7 @@ namespace gpu::intel::core {
     void IntelEngine::ring_write(Ring& ring, u32 dword) {
         volatile auto* r = virt_as<u32>(ring.cpu_addr);
         r[ring.tail / 4] = dword;
-        asm volatile("sfence" ::: "memory");
+        kernel::cpu::store_fence();
 
         ring.tail += 4;
         if (ring.tail >= ring.size) ring.tail = 0;
@@ -178,7 +179,7 @@ namespace gpu::intel::core {
             ring_write(engine_ring_, MI_NOOP);
         }
 
-        asm volatile("mfence" ::: "memory");
+        kernel::cpu::memory_fence();
 
         RING_BUFFER_TAIL tail{};
         tail.set_tail_offset_bytes(engine_ring_.tail);
@@ -191,7 +192,7 @@ namespace gpu::intel::core {
                 while (engine_ring_.tail & 0x7) {
                     ring_write(engine_ring_, MI_NOOP);
                 }
-                asm volatile("mfence" ::: "memory");
+                kernel::cpu::memory_fence();
 
                 RING_BUFFER_TAIL tail{};
                 tail.set_tail_offset_bytes(engine_ring_.tail);
@@ -210,7 +211,7 @@ namespace gpu::intel::core {
                 }
                 lrc_update_tail(ctx, ctx.ring.tail);
 
-                asm volatile("mfence" ::: "memory");
+                kernel::cpu::memory_fence();
                 lrc_submit(ctx, sibling);
                 break;
             }
@@ -252,7 +253,7 @@ namespace gpu::intel::core {
                 return true;
             }
             // Hinweis: dispatch_batch() hält submit_lock_ (IRQs aus), daher pause statt sleep_us!
-            asm volatile("pause");
+            kernel::cpu::pause();
         }
 
         return false;
@@ -433,7 +434,7 @@ namespace gpu::intel::core {
             }
         }
 
-        asm volatile("mfence" ::: "memory");
+        kernel::cpu::memory_fence();
         return true;
     }
 
@@ -648,7 +649,7 @@ namespace gpu::intel::core {
         // the caller, so seeding it here with anything would just be a
         // value that gets clobbered before the first real batch runs.
 
-        asm volatile("mfence" ::: "memory");
+        kernel::cpu::memory_fence();
 
         return true;
     }

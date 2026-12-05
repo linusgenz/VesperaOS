@@ -29,6 +29,7 @@ extern "C" {
 }
 
 #include <klib/string.h>
+#include <vespera/cpu/intrinsics.h>
 #include <vespera/cpu/io.h>
 #include <vespera/log.h>
 #include <vespera/sync/semaphore.h>
@@ -67,7 +68,7 @@ namespace kernel::acpi::ec {
         const u64 deadline = kernel::time::get_uptime_ms() + EC_POLL_TIMEOUT_MS;
         while (kernel::time::get_uptime_ms() < deadline) {
             if (!(ec_read_status() & EC_SC_IBF)) return true;
-            asm volatile("pause");
+            kernel::cpu::pause();
         }
         Log::error("EC: IBF timeout");
         return false;
@@ -77,7 +78,7 @@ namespace kernel::acpi::ec {
         const u64 deadline = kernel::time::get_uptime_ms() + EC_POLL_TIMEOUT_MS;
         while (kernel::time::get_uptime_ms() < deadline) {
             if (ec_read_status() & EC_SC_OBF) return true;
-            asm volatile("pause");
+            kernel::cpu::pause();
         }
         Log::error("EC: OBF timeout");
         return false;

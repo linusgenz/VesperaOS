@@ -27,6 +27,7 @@
 #include <realm/realm.h>
 #include <uapi/vespera/dev/unit_info.h>
 #include <uapi/vespera/limits.h>
+#include <vespera/cpu/intrinsics.h>
 #include <vespera/log.h>
 #include <vespera/mm/vm.h>
 #include <vespera/realm/realm_manager.h>
@@ -427,7 +428,7 @@ void UnitManager::register_unit(Unit* u, Realm* realm, const UnitConfig* cfg) {
         realm->unit_count++;
     }
 
-    asm volatile("mfence" ::: "memory");
+    kernel::cpu::memory_fence();
 
     SYS_EVENT_UNIT_CREATED(u->id, u->rid);
     RealmFs::register_unit(u->id, u->name, u, realm->name);
