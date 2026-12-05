@@ -34,3 +34,6 @@ todo.txt
 kernel/kversion.h
 
 sysroot
+
+__pycache__/
+*.py[cod]
