@@ -28,8 +28,6 @@
 
 #include <vespera/mm/addr.h>
 
-#define PAGE_SIZE 4096
-
 enum PtFlag {
     Present = 0,
     ReadWrite = 1,
@@ -51,6 +49,9 @@ inline void memset(virt_addr_t dest, uint8_t val, uint64_t num) {
 }
 
 namespace kernel::memory {
+    constexpr size_t PAGE_SIZE = 0x1000;
+    constexpr size_t PAGE_MASK = PAGE_SIZE - 1;
+    constexpr size_t PAGE_SHIFT = 12;
 
     void* malloc(size_t size);
     void* realloc(void* old_ptr, size_t old_size, size_t new_size);
