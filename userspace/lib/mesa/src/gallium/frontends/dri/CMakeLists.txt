@@ -64,14 +64,13 @@ target_compile_options(mesa_dri_frontend PRIVATE
         ${MESA_COMMON_C_FLAGS}
 )
 
-# dependencies: dep_libdrm, idep_mesautil (mesa_util), libloader
-# (link_with in meson -> target_link_libraries hier, PUBLIC weil
-# dri_util.h Loader-Typen in seiner API-Signatur durchreicht — falls
-# das bei euch nicht der Fall ist, kann's auch PRIVATE sein)
+target_compile_definitions(mesa_dri_frontend PRIVATE HAVE_LIBDRM)
+
 target_link_libraries(mesa_dri_frontend PUBLIC
         mesa_util
         mesa_loader
         mesa_gallium_aux
+        mesa_dri_target
 )
 
-add_dependencies(mesa_dri_frontend host-tools)
+add_dependencies(mesa_dri_frontend mesa_dri_target host-tools)

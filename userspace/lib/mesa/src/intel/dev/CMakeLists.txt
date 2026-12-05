@@ -55,7 +55,7 @@ set(INTEL_DEV_GEN_DIR ${CMAKE_CURRENT_BINARY_DIR})
 # --- CURRENT (shim): nothing to set, HAVE_LIBDRM stays undefined ---
 set(INTEL_DEV_LIBDRM_INCLUDE "")
 set(INTEL_DEV_LIBDRM_LINK "")
-set(INTEL_DEV_LIBDRM_DEFINITIONS "")
+set(INTEL_DEV_LIBDRM_DEFINITIONS "HAVE_LIBDRM")
 
 # --- FUTURE (real libdrm): uncomment once your own libdrm exists ---
 # set(INTEL_DEV_LIBDRM_INCLUDE ${VESPERA_LIBDRM_INCLUDE_DIR})

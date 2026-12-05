@@ -172,8 +172,6 @@ set(GALLIUM_AUX_SOURCES
         ${GALLIUM_AUX_ROOT}/pipe-loader/pipe_loader.c
         ${GALLIUM_AUX_ROOT}/pipe-loader/pipe_loader_drm.c
         ${GALLIUM_AUX_ROOT}/pipe-loader/pipe_loader_sw.c
-
-        ${GALLIUM_AUX_ROOT}/sw_screen_create_vk.c
 )
 
 set(GALLIUM_AUX_CSO_SOURCES
@@ -471,7 +469,4 @@ add_dependencies(mesa_gallium_aux
         mesa_gallium_aux_gen
         mesa_util
         mesa_nir
-        swdri
-        wsw
-        ws_null
 )

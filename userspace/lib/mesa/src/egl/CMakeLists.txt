@@ -122,6 +122,7 @@ target_compile_definitions(egl PRIVATE
         _EGL_NATIVE_PLATFORM=_EGL_PLATFORM_WAYLAND
         WL_EGL_PLATFORM=1
         HAVE_WAYLAND_PLATFORM
+        HAVE_LIBDRM
 )
 
 target_compile_options(egl PRIVATE
@@ -137,13 +138,13 @@ target_link_options(egl PRIVATE
 set_target_properties(egl PROPERTIES LINK_DEPENDS ${EGL_DIR}/egl.sym)
 
 target_link_libraries(egl PRIVATE
-        mesa_gallium_aux
         mesa_dri_frontend
+        mesa_gallium_dri
         mesa_loader
         mesa_loader_wayland_helper
         mesa_iris_driver
         glapi
-        GLESv2
+        GL
         mesa
         wayland-client
         wayland-server

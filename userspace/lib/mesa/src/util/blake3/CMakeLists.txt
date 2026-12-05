@@ -1,11 +1,3 @@
-# CMakeLists.txt fuer blake3 - Portierung von meson.build
-#
-# Meson nutzt fuer x86_64/Unix vorkompilierte Assembler-Dateien (.S), nicht
-# die C-Intrinsics-Dateien (blake3_sse2.c usw.) - die gibt es in diesem
-# Tree fuer diesen Pfad gar nicht. Daher hier kein file(GLOB) + Filter,
-# sondern explizite Auswahl analog zur cpu_family-Fallunterscheidung in
-# meson.build.
-
 set(BLAKE3_SOURCES
         ${CMAKE_CURRENT_SOURCE_DIR}/blake3.c
         ${CMAKE_CURRENT_SOURCE_DIR}/blake3_dispatch.c
@@ -13,10 +5,6 @@ set(BLAKE3_SOURCES
 )
 set(BLAKE3_DEFS "")
 
-# --- Ziel-CPU-Familie bestimmen ---------------------------------------------
-# Entspricht host_machine.cpu_family() in meson. Passe die Variable ggf. an
-# das an, was euer Toolchain-File fuer VesperaOS bereits setzt
-# (z.B. VESPERA_TARGET_ARCH); hier per CMAKE_SYSTEM_PROCESSOR abgeleitet.
 string(TOLOWER "${CMAKE_SYSTEM_PROCESSOR}" _blake3_arch)
 
 set(BLAKE3_X86_NO_SIMD_DEFS
@@ -42,28 +30,16 @@ if(_blake3_arch MATCHES "^(x86_64|amd64)$")
                 ${CMAKE_CURRENT_SOURCE_DIR}/blake3_avx512_x86-64_unix.S
         )
         if(NOT CMAKE_ASM_COMPILER)
-            # Generische ASM-Sprache braucht einen GAS-kompatiblen Treiber
-            # (AT&T-Syntax, CPP-Direktiven). NASM (falls im Projekt fuer den
-            # Kernel konfiguriert) ist hierfuer NICHT geeignet - die
-            # blake3_*_unix.S Dateien sind GNU-Assembler-Syntax.
             set(CMAKE_ASM_COMPILER ${CMAKE_C_COMPILER})
         endif()
     endif()
 elseif(_blake3_arch MATCHES "^(x86|i386|i486|i586|i686)$")
-    # entspricht meson: cpu_family == 'x86'
-    # keine 32-bit-x86-Assembly vorhanden; C-Intrinsics-Varianten brauchen
-    # pro Datei eigene Compile-Flags, was hier (wie in meson) bewusst
-    # ausgelassen wird -> SIMD deaktiviert
     list(APPEND BLAKE3_DEFS ${BLAKE3_X86_NO_SIMD_DEFS})
 elseif(_blake3_arch MATCHES "^(aarch64|arm64)$" AND CMAKE_C_BYTE_ORDER STREQUAL "LITTLE_ENDIAN")
-    # entspricht meson: cpu_family == 'aarch64' and little endian
     list(APPEND BLAKE3_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/blake3_neon.c)
     list(APPEND BLAKE3_DEFS -DBLAKE3_USE_NEON=1)
 endif()
-# Fuer alle anderen Architekturen: kein SIMD, keine zusaetzlichen Defines
-# (entspricht dem impliziten "sonst nichts tun" in meson.build)
 
-# --- Bibliothek --------------------------------------------------------------
 add_library(mesa_blake3 STATIC ${BLAKE3_SOURCES})
 
 target_include_directories(mesa_blake3

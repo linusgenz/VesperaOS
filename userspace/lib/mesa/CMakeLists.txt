@@ -17,6 +17,7 @@
 # der jeweils vorherige Layer sauber durchkompiliert.
 
 set(MESA_ROOT ${CMAKE_CURRENT_SOURCE_DIR})
+set(MESA_BUILD_ROOT ${CMAKE_CURRENT_BINARY_DIR})
 
 file(STRINGS "${CMAKE_CURRENT_SOURCE_DIR}/VERSION" MESA_VERSION)
 add_compile_definitions(PACKAGE_VERSION="${MESA_VERSION}"
@@ -32,7 +33,6 @@ add_compile_definitions(PACKAGE_VERSION="${MESA_VERSION}"
 )
 
 set(MESA_COMMON_C_FLAGS
-        -target x86_64-vespera-elf
         -fno-omit-frame-pointer
         -nostdinc
         -ftls-model=initial-exec
@@ -96,6 +96,7 @@ add_subdirectory(src/intel/ds)
 add_subdirectory(src/gallium/auxiliary)
 add_subdirectory(src/gallium/drivers/iris)
 add_subdirectory(src/gallium/frontends/dri)
+add_subdirectory(src/gallium/targets/dri)
 add_subdirectory(src/gallium/winsys/sw/dri)
 add_subdirectory(src/gallium/winsys/sw/wrapper)
 add_subdirectory(src/gallium/winsys/sw/null)
@@ -129,6 +130,7 @@ add_custom_target(mesa_root
         mesa_loader
         glapi
         GLESv2
+        GL
         mesa
         egl
         COMMENT "Building all wired Mesa layers"

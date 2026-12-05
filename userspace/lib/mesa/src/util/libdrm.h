@@ -35,11 +35,13 @@
 #else
 
 #include <errno.h>
+#include <fcntl.h>
 #include <stddef.h>
 #include <stdlib.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
+#include <unistd.h>
 #include <sys/types.h>
 #include <sys/stat.h>
 #include <sys/ioctl.h>
@@ -55,13 +57,23 @@
 #define DRM_BUS_PLATFORM  2
 #define DRM_BUS_HOST1X    3
 
+#ifndef LUCIFER_DRM_NODE_CANDIDATES
+#define LUCIFER_DRM_NODE_CANDIDATES \
+    "/dev/dri/renderD128", "/dev/dri/renderD129", \
+    "/dev/dri/card0", "/dev/dri/card1"
+#endif
+
+
 typedef unsigned int drm_magic_t;
 
-static int
+int
 drmGetMagic(int fd, drm_magic_t * magic)
 {
+  (void)fd; (void)magic;
   return -EINVAL;
 }
+
+#if 0
 
 typedef struct _drmPciDeviceInfo {
     uint16_t vendor_id;
@@ -109,167 +121,7 @@ typedef struct _drmDevice {
     /* ... */
 } drmDevice, *drmDevicePtr;
 
-int drmIoctl(int fd, unsigned long request, void *arg);
-
 #define DRM_DEVICE_GET_PCI_REVISION (1 << 0)
-static inline int
-drmGetDevice2(int fd, uint32_t flags, drmDevicePtr *device)
-{
-    struct lucifer_query query;
-    struct lucifer_query_pci_info info;
-    struct stat sbuf;
-    drmDevicePtr d = NULL;
-    drmPciBusInfoPtr businfo = NULL;
-    drmPciDeviceInfoPtr deviceinfo = NULL;
-    char *node_path = NULL;
-    size_t node_path_len;
-    int ret;
-
-    if (device == NULL)
-        return -EINVAL;
-
-    if (fd == -1)
-        return -EINVAL;
-
-    if (fstat(fd, &sbuf))
-        return -errno;
-
-    if (!S_ISCHR(sbuf.st_mode))
-        return -EINVAL;
-
-    /* Phase 1: probe required size (matches the two-phase pattern the
-     * ioctl uses everywhere else in this driver -- data == 0 means
-     * "just tell me the size"). We already know the size at compile
-     * time via sizeof(), but go through the same probe/fetch shape as
-     * the rest of the query family so a future ABI-incompatible kernel
-     * fails loudly instead of silently truncating. */
-    memset(&query, 0, sizeof(query));
-    query.query = LUCIFER_QUERY_PCI_INFO;
-    query.size = 0;
-    query.data = 0;
-
-    ret = drmIoctl(fd, LUCIFER_IOCTL_QUERY, &query);
-    if (ret != 0)
-        return -errno;
-
-    if (query.size != sizeof(info))
-        return -EINVAL; /* kernel/userspace ABI mismatch */
-
-    /* Phase 2: fetch. */
-    memset(&info, 0, sizeof(info));
-    query.size = sizeof(info);
-    query.data = (uint64_t)(uintptr_t)&info;
-
-    ret = drmIoctl(fd, LUCIFER_IOCTL_QUERY, &query);
-    if (ret != 0)
-        return -errno;
-
-    d = calloc(1, sizeof(*d));
-    if (!d)
-        return -ENOMEM;
-
-    businfo = calloc(1, sizeof(*businfo));
-    deviceinfo = calloc(1, sizeof(*deviceinfo));
-    if (!businfo || !deviceinfo) {
-        ret = -ENOMEM;
-        goto err_free;
-    }
-
-    /* Bus info: 1:1 field copy, no translation needed. */
-    businfo->domain = info.domain;
-    businfo->bus = info.bus;
-    businfo->dev = info.dev;
-    businfo->func = info.func;
-
-    /* Device info: revision + IDs. subvendor/subdevice fields mirror
-     * upstream drmPciDeviceInfo naming. */
-    deviceinfo->vendor_id = info.vendor_id;
-    deviceinfo->device_id = info.device_id;
-    deviceinfo->subvendor_id = info.subsystem_vendor_id;
-    deviceinfo->subdevice_id = info.subsystem_device_id;
-    deviceinfo->revision_id = info.revision;
-
-    d->bustype = DRM_BUS_PCI;
-    d->businfo.pci = businfo;
-    d->deviceinfo.pci = deviceinfo;
-
-    /* Single node: primary. VesperaOS doesn't split primary/render nodes
-     * yet -- one fd, one node, no render-node isolation model to speak
-     * of currently. Revisit if/when that changes. */
-    d->available_nodes = (1 << DRM_NODE_PRIMARY);
-    d->nodes = calloc(DRM_NODE_MAX, sizeof(*d->nodes));
-    if (!d->nodes) {
-        ret = -ENOMEM;
-        goto err_free;
-    }
-
-    if (info.name[0] != '\0') {
-        /* info.name is e.g. "dri/card0" (DeviceManager-assigned, no
-         * leading slash) -- prepend the /dev mount point ourselves. */
-        node_path_len = strlen("/dev/") + strlen(info.name) + 1;
-        node_path = malloc(node_path_len);
-        if (!node_path) {
-            ret = -ENOMEM;
-            goto err_free;
-        }
-        snprintf(node_path, node_path_len, "/dev/%s", info.name);
-    } else {
-        /* Kernel didn't give us a name (shouldn't happen, but don't
-         * fail the whole call over a cosmetic field) -- fall back to
-         * an empty placeholder rather than leaving nodes[] unset. */
-        node_path = strdup("");
-        if (!node_path) {
-            ret = -ENOMEM;
-            goto err_free;
-        }
-    }
-
-    d->nodes[DRM_NODE_PRIMARY] = node_path;
-
-    *device = d;
-    return 0;
-
-err_free:
-    free(businfo);
-    free(deviceinfo);
-    if (d)
-        free(d->nodes);
-    free(d);
-    return ret;
-}
-
-static inline int
-drmGetDevices2(uint32_t flags, drmDevicePtr devices[], int max_devices)
-{
-   return -ENOENT;
-}
-
-static inline int
-drmGetDeviceFromDevId(dev_t dev_id, uint32_t flags, drmDevicePtr *device)
-{
-   return -ENOENT;
-}
-
-static inline void
-drmFreeDevice(drmDevicePtr *device) {}
-
-static inline void
-drmFreeDevices(drmDevicePtr devices[], int count) {}
-
-static inline char*
-drmGetDeviceNameFromFd2(int fd) { return NULL;}
-
-static inline int
-drmGetNodeTypeFromFd(int fd)
-{
-   return -1;
-}
-
-static inline char *
-drmGetRenderDeviceNameFromFd(int fd)
-{
-   return NULL;
-}
 
 typedef struct _drmVersion {
     int     version_major;        /**< Major version */
@@ -283,7 +135,292 @@ typedef struct _drmVersion {
     char    *desc;                /**< User-space buffer to hold desc */
 } drmVersion, *drmVersionPtr;
 
-static inline struct _drmVersion *
+#endif
+
+inline int
+drmIoctl(int fd, unsigned long request, void *arg)
+{
+    int ret;
+
+    do {
+        ret = ioctl(fd, request, arg);
+    } while (ret == -1 && (errno == EINTR || errno == EAGAIN));
+    return ret;
+}
+
+/* Zwei-Phasen-Query (size==0 -> Groesse erfragen, dann holen). */
+inline int
+lucifer_drm_query_pci(int fd, struct lucifer_query_pci_info *info)
+{
+    struct lucifer_query query;
+
+    if (fd < 0)
+        return -EINVAL;
+
+    memset(&query, 0, sizeof(query));
+    query.query = LUCIFER_QUERY_PCI_INFO;
+    query.size = 0;
+    query.data = 0;
+
+    if (drmIoctl(fd, LUCIFER_IOCTL_QUERY, &query) != 0)
+        return -errno;
+
+    if (query.size != sizeof(*info))
+        return -EINVAL; /* kernel/userspace ABI mismatch */
+
+    memset(info, 0, sizeof(*info));
+    query.size = sizeof(*info);
+    query.data = (uint64_t)(uintptr_t)info;
+
+    if (drmIoctl(fd, LUCIFER_IOCTL_QUERY, &query) != 0)
+        return -errno;
+
+    return 0;
+}
+
+/* "/dev/" + name  (name z.B. "dri/card0"), malloc'd; NULL bei leerem Namen. */
+inline char *
+lucifer_drm_path_from_name(const char *name)
+{
+    size_t len;
+    char *p;
+
+    if (name[0] == '\0')
+        return NULL;
+
+    len = strlen("/dev/") + strlen(name) + 1;
+    p = malloc(len);
+    if (p)
+        snprintf(p, len, "/dev/%s", name);
+    return p;
+}
+
+/* Erster vorhandener GPU-Node, oder -1. */
+inline int
+lucifer_drm_open_first_node(void)
+{
+    const char *const candidates[] = { LUCIFER_DRM_NODE_CANDIDATES };
+    size_t i;
+
+    for (i = 0; i < sizeof(candidates) / sizeof(candidates[0]); i++) {
+        int fd = open(candidates[i], O_RDWR);
+        if (fd >= 0)
+            return fd;
+    }
+    return -1;
+}
+
+inline void
+drmFreeDevice(drmDevicePtr *device)
+{
+    drmDevicePtr d;
+    int i;
+
+    if (!device || !*device)
+        return;
+
+    d = *device;
+    if (d->nodes) {
+        for (i = 0; i < DRM_NODE_MAX; i++)
+            free(d->nodes[i]);
+        free(d->nodes);
+    }
+    free(d->businfo.pci);
+    free(d->deviceinfo.pci);
+    free(d);
+    *device = NULL;
+}
+
+inline void
+drmFreeDevices(drmDevicePtr devices[], int count)
+{
+    int i;
+
+    if (!devices)
+        return;
+    for (i = 0; i < count; i++)
+        drmFreeDevice(&devices[i]);
+}
+
+inline int
+drmGetDevice2(int fd, uint32_t flags, drmDevicePtr *device)
+{
+    struct lucifer_query_pci_info info;
+    struct stat sbuf;
+    drmDevicePtr d = NULL;
+    char *path;
+    int ret;
+
+    (void)flags;
+
+    if (device == NULL || fd == -1)
+        return -EINVAL;
+
+    if (fstat(fd, &sbuf))
+        return -errno;
+
+    if (!S_ISCHR(sbuf.st_mode))
+        return -EINVAL;
+
+    ret = lucifer_drm_query_pci(fd, &info);
+    if (ret != 0)
+        return ret;
+
+    d = calloc(1, sizeof(*d));
+    if (!d)
+        return -ENOMEM;
+
+    d->businfo.pci = calloc(1, sizeof(*d->businfo.pci));
+    d->deviceinfo.pci = calloc(1, sizeof(*d->deviceinfo.pci));
+    d->nodes = calloc(DRM_NODE_MAX, sizeof(*d->nodes));
+    if (!d->businfo.pci || !d->deviceinfo.pci || !d->nodes) {
+        ret = -ENOMEM;
+        goto err;
+    }
+
+    d->bustype = DRM_BUS_PCI;
+
+    d->businfo.pci->domain = info.domain;
+    d->businfo.pci->bus = info.bus;
+    d->businfo.pci->dev = info.dev;
+    d->businfo.pci->func = info.func;
+
+    d->deviceinfo.pci->vendor_id = info.vendor_id;
+    d->deviceinfo.pci->device_id = info.device_id;
+    d->deviceinfo.pci->subvendor_id = info.subsystem_vendor_id;
+    d->deviceinfo.pci->subdevice_id = info.subsystem_device_id;
+    d->deviceinfo.pci->revision_id = info.revision;
+
+    path = lucifer_drm_path_from_name(info.name);
+    d->nodes[DRM_NODE_PRIMARY] = path ? path : strdup("");
+
+    path = lucifer_drm_path_from_name(info.render_name);
+    if (!path)
+        path = lucifer_drm_path_from_name(info.name);
+    d->nodes[DRM_NODE_RENDER] = path ? path : strdup("");
+
+    if (!d->nodes[DRM_NODE_PRIMARY] || !d->nodes[DRM_NODE_RENDER]) {
+        ret = -ENOMEM;
+        goto err;
+    }
+    d->available_nodes = (1 << DRM_NODE_PRIMARY) | (1 << DRM_NODE_RENDER);
+
+    *device = d;
+    return 0;
+
+err:
+    drmFreeDevice(&d);
+    return ret;
+}
+
+inline int
+drmGetDevices2(uint32_t flags, drmDevicePtr devices[], int max_devices)
+{
+    drmDevicePtr d = NULL;
+    int fd, ret;
+
+    fd = lucifer_drm_open_first_node();
+    if (fd < 0)
+        return 0;
+
+    ret = drmGetDevice2(fd, flags, &d);
+    close(fd);
+    if (ret != 0)
+        return 0;
+
+    if (devices == NULL || max_devices <= 0) {
+        drmFreeDevice(&d);
+        return 1;
+    }
+
+    devices[0] = d;
+    return 1;
+}
+
+inline int
+drmGetDeviceFromDevId(dev_t dev_id, uint32_t flags, drmDevicePtr *device)
+{
+    const char *const candidates[] = { LUCIFER_DRM_NODE_CANDIDATES };
+    size_t i;
+
+    if (!device)
+        return -EINVAL;
+
+    for (i = 0; i < sizeof(candidates) / sizeof(candidates[0]); i++) {
+        struct stat sbuf;
+        int fd = open(candidates[i], O_RDWR);
+        int ret;
+
+        if (fd < 0)
+            continue;
+
+        if (fstat(fd, &sbuf) != 0 ||
+            (sbuf.st_rdev != 0 && sbuf.st_rdev != dev_id)) {
+            close(fd);
+            continue;
+        }
+
+        ret = drmGetDevice2(fd, flags, device);
+        close(fd);
+        return ret;
+    }
+
+    return -ENOENT;
+}
+
+inline char *
+drmGetDeviceNameFromFd2(int fd)
+{
+    struct lucifer_query_pci_info info;
+    struct stat sbuf;
+
+    if (fstat(fd, &sbuf) != 0 || !S_ISCHR(sbuf.st_mode))
+        return NULL;
+    if (lucifer_drm_query_pci(fd, &info) != 0)
+        return NULL;
+
+    if (info.node_type == LUCIFER_NODE_RENDER && info.render_name[0] != '\0')
+        return lucifer_drm_path_from_name(info.render_name);
+    return lucifer_drm_path_from_name(info.name);
+}
+
+inline char *
+drmGetRenderDeviceNameFromFd(int fd)
+{
+    struct lucifer_query_pci_info info;
+    struct stat sbuf;
+
+    if (fstat(fd, &sbuf) != 0 || !S_ISCHR(sbuf.st_mode))
+        return NULL;
+    if (lucifer_drm_query_pci(fd, &info) != 0)
+        return NULL;
+
+    if (info.render_name[0] != '\0')
+        return lucifer_drm_path_from_name(info.render_name);
+    return lucifer_drm_path_from_name(info.name); /* Ein-Node-Kernel */
+}
+
+inline int
+drmGetNodeTypeFromFd(int fd)
+{
+    struct lucifer_query_pci_info info;
+    struct stat sbuf;
+
+    if (fstat(fd, &sbuf) != 0)
+        return -1;
+    if (!S_ISCHR(sbuf.st_mode) || lucifer_drm_query_pci(fd, &info) != 0) {
+        errno = ENODEV;
+        return -1;
+    }
+
+    if (info.render_name[0] == '\0')
+        return DRM_NODE_RENDER;
+
+    return info.node_type == LUCIFER_NODE_RENDER ? DRM_NODE_RENDER
+                                                 : DRM_NODE_PRIMARY;
+}
+
+inline struct _drmVersion *
     drmGetVersion(int fd) {
     struct lucifer_version kver;
     drmVersionPtr retval;
@@ -331,7 +468,7 @@ static inline struct _drmVersion *
 }
 
 
-static inline void
+inline void
 drmFreeVersion(struct _drmVersion *v) {
     if (!v)
         return;

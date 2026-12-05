@@ -199,7 +199,7 @@ intel_device_info_lucifer_get_info_from_fd(int fd,
    devinfo->has_mmap_offset       = true;
    devinfo->has_partial_mmap_offset = true;
    devinfo->has_llc               = true; /* Gen9.5 hat LLC (Last Level Cache) */
-   devinfo->has_tiling_uapi = true;
+   //devinfo->has_tiling_uapi = true;
    devinfo->has_bit6_swizzle = false;
 
    return true;

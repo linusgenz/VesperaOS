@@ -52,7 +52,6 @@ target_link_libraries(GLESv2 PRIVATE
         -Wl,--whole-archive $<TARGET_FILE:vesplib_cpp> -Wl,--no-whole-archive
         glapi                   # Das Target aus shared-glapi/CMakeLists.txt
         # ${DEP_LIBDRM}
-        ${CMAKE_DL_LIBS}        # Entspricht dep_dl
         mesa_util_c11
         mesa_util
         mesa
@@ -72,6 +71,59 @@ if(LD_ARGS_GC_SECTIONS)
 endif()
 
 install(FILES       $<TARGET_FILE:GLESv2>
+        DESTINATION "${VESPERA_SYSROOT}/usr/lib"
+        COMPONENT   runtime
+)
+
+# --- 4. Target: libGL (Desktop OpenGL) --------------------------------------
+set(GLAPI_GEN_DIR ${MESA_BUILD_ROOT}/src/mesa/glapi/glapi/gen)
+
+add_library(GL STATIC
+        $<TARGET_OBJECTS:dso_handle_stub>
+        ${ES2API_ROOT}/../glapi/libgl_public.c
+)
+
+set_target_properties(GL PROPERTIES
+        OUTPUT_NAME "GL"
+        VERSION "1.2.0"
+        SOVERSION "1"
+        C_VISIBILITY_PRESET hidden
+        VISIBILITY_INLINES_HIDDEN ON
+)
+
+add_dependencies(GL glapi_gen)
+
+target_include_directories(GL PRIVATE
+        ${ES2API_ROOT}/../glapi
+        ${GLAPI_GEN_DIR}
+        ${MESA_ROOT}/include
+        ${MESA_ROOT}/src
+        ${MESA_ROOT}/src/mesa
+)
+
+target_link_libraries(GL PRIVATE
+        vesplib
+        -Wl,--whole-archive $<TARGET_FILE:vesplib_cpp> -Wl,--no-whole-archive
+        glapi
+        mesa_util_c11
+        mesa_util
+        mesa
+)
+
+target_compile_options(GL PRIVATE ${MESA_COMMON_C_FLAGS})
+
+target_link_options(GL PRIVATE
+        ${MESA_COMMON_C_FLAGS}
+        -nostdlib
+        -nodefaultlibs
+        -Wl,-dynamic-linker,/lib/ld-vespera.so
+)
+
+if(LD_ARGS_GC_SECTIONS)
+    target_link_options(GL PRIVATE ${LD_ARGS_GC_SECTIONS})
+endif()
+
+install(FILES       $<TARGET_FILE:GL>
         DESTINATION "${VESPERA_SYSROOT}/usr/lib"
         COMPONENT   runtime
 )

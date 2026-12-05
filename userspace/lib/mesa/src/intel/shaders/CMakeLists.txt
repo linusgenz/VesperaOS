@@ -149,4 +149,4 @@ target_link_libraries(mesa_intel_shaders PUBLIC
         mesa_nir
 )
 
-add_dependencies(mesa_intel_shaders sysroot_headers mesa_nir mesa_genxml mesa_util mesa_intel_dev)
+add_dependencies(mesa_intel_shaders sysroot_headers mesa_nir mesa_genxml mesa_util mesa_intel_dev host-tools)
