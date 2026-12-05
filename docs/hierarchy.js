@@ -91,6 +91,7 @@ var hierarchy =
     [ "jmp_buf", "structjmp__buf.html", null ],
     [ "jpeg_load_options_t", "structjpeg__load__options__t.html", null ],
     [ "jpeg_save_options_t", "structjpeg__save__options__t.html", null ],
+    [ "kbd_event", "structkbd__event.html", null ],
     [ "large_seg", "structlarge__seg.html", null ],
     [ "lconv", "structlconv.html", null ],
     [ "linger", "structlinger.html", null ],

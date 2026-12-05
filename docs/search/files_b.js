@@ -1,11 +1,10 @@
 var searchData=
 [
-  ['mainpage_2edox_0',['mainpage.dox',['../mainpage_8dox.html',1,'']]],
-  ['malloc_2eh_1',['malloc.h',['../malloc_8h.html',1,'']]],
-  ['math_2eh_2',['math.h',['../math_8h.html',1,'']]],
-  ['meminfo_2eh_3',['meminfo.h',['../meminfo_8h.html',1,'']]],
-  ['memory_2eh_4',['memory.h',['../memory_8h.html',1,'']]],
-  ['mice_2eh_5',['mice.h',['../mice_8h.html',1,'']]],
-  ['mman_2eh_6',['mman.h',['../mman_8h.html',1,'']]],
-  ['mount_2eh_7',['mount.h',['../include_2uapi_2vespera_2mount_8h.html',1,'(Global Namespace)'],['../userspace_2lib_2include_2mount_8h.html',1,'(Global Namespace)']]]
+  ['langinfo_2eh_0',['langinfo.h',['../langinfo_8h.html',1,'']]],
+  ['libgen_2eh_1',['libgen.h',['../libgen_8h.html',1,'']]],
+  ['limits_2eh_2',['limits.h',['../include_2uapi_2vespera_2limits_8h.html',1,'(Global Namespace)'],['../userspace_2lib_2include_2limits_8h.html',1,'(Global Namespace)']]],
+  ['locale_2eh_3',['locale.h',['../locale_8h.html',1,'']]],
+  ['log_5fclient_2eh_4',['log_client.h',['../log__client_8h.html',1,'']]],
+  ['luautil_2eh_5',['luautil.h',['../luautil_8h.html',1,'']]],
+  ['lucifer_5fdrm_2eh_6',['lucifer_drm.h',['../lucifer__drm_8h.html',1,'']]]
 ];

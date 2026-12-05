@@ -134,6 +134,10 @@ Macros</h2></td></tr>
 <tr class="memdesc:afe3892b26273e9f1419cb483b3c67b20"><td class="mdescLeft">&#160;</td><td class="mdescRight">Moves the hardware cursor hotspot to (x, y). Takes effect on the next VBlank without requiring FB_IOCTL_PRESENT.  <br /></td></tr>
 <tr class="memitem:a5bfaa04737766234939781922237c00a" id="r_a5bfaa04737766234939781922237c00a"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5bfaa04737766234939781922237c00a">FB_IOCTL_CURSOR_VISIBLE</a>&#160;&#160;&#160;<a class="el" href="include_2uapi_2vespera_2ioctl_8h.html#aaeaa9a3c5d36256209ca5c628b75df91">IOW</a>('F', 0x10, <a class="el" href="stdint_8h.html#a435d1572bf3f880d55459d9805097f62">uint32_t</a>)</td></tr>
 <tr class="memdesc:a5bfaa04737766234939781922237c00a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Shows (1) or hides (0) the hardware cursor. Pass a pointer to <a class="el" href="stdint_8h.html#a435d1572bf3f880d55459d9805097f62">uint32_t</a>. By default the cursor is hidden and has to be enabled with this ioctl.  <br /></td></tr>
+<tr class="memitem:a75358b88eff350d960fcd426a5010c07" id="r_a75358b88eff350d960fcd426a5010c07"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a75358b88eff350d960fcd426a5010c07">FB_IOCTL_ACQUIRE</a>&#160;&#160;&#160;<a class="el" href="include_2uapi_2vespera_2ioctl_8h.html#af4c2af5d9d0f423792c40a43aad3b703">IO</a>('F', 0x11)</td></tr>
+<tr class="memdesc:a75358b88eff350d960fcd426a5010c07"><td class="mdescLeft">&#160;</td><td class="mdescRight">Acquires exclusive display master ownership of /dev/fb0.  <br /></td></tr>
+<tr class="memitem:a5bd054e24e1df508bdbbdec26555e9a4" id="r_a5bd054e24e1df508bdbbdec26555e9a4"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5bd054e24e1df508bdbbdec26555e9a4">FB_IOCTL_RELEASE</a>&#160;&#160;&#160;<a class="el" href="include_2uapi_2vespera_2ioctl_8h.html#af4c2af5d9d0f423792c40a43aad3b703">IO</a>('F', 0x12)</td></tr>
+<tr class="memdesc:a5bd054e24e1df508bdbbdec26555e9a4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Releases display master ownership and restores kernel console rendering.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-typedef-members" class="groupheader"><a id="typedef-members" name="typedef-members"></a>
 Typedefs</h2></td></tr>
@@ -151,6 +155,23 @@ Typedefs</h2></td></tr>
 <tr class="memitem:a54327700573cd0fa788b86c4709b3847" id="r_a54327700573cd0fa788b86c4709b3847"><td class="memItemLeft" align="right" valign="top">typedef struct <a class="el" href="structfb__cursor__pos.html">fb_cursor_pos</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a54327700573cd0fa788b86c4709b3847">fb_cursor_pos_t</a></td></tr>
 </table>
 <a name="doc-define-members" id="doc-define-members"></a><h2 id="header-doc-define-members" class="groupheader">Macro Definition Documentation</h2>
+<a id="a75358b88eff350d960fcd426a5010c07" name="a75358b88eff350d960fcd426a5010c07"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a75358b88eff350d960fcd426a5010c07">&#9670;&#160;</a></span>FB_IOCTL_ACQUIRE</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define FB_IOCTL_ACQUIRE&#160;&#160;&#160;<a class="el" href="include_2uapi_2vespera_2ioctl_8h.html#af4c2af5d9d0f423792c40a43aad3b703">IO</a>('F', 0x11)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Acquires exclusive display master ownership of /dev/fb0. </p>
+<p>Detaches the kernel console terminal from presenting to the framebuffer (console output continues to be recorded in scrollback and serial/DbC logs). Returns -EBUSY if another open file handle currently owns the display. Ownership is automatically released when the file descriptor is closed. </p>
+
+</div>
+</div>
 <a id="ad71190457db3eb8efc3c39ca2bb49fea" name="ad71190457db3eb8efc3c39ca2bb49fea"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ad71190457db3eb8efc3c39ca2bb49fea">&#9670;&#160;</a></span>FB_IOCTL_BLIT</h2>
 
@@ -326,6 +347,22 @@ Typedefs</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+</div>
+</div>
+<a id="a5bd054e24e1df508bdbbdec26555e9a4" name="a5bd054e24e1df508bdbbdec26555e9a4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5bd054e24e1df508bdbbdec26555e9a4">&#9670;&#160;</a></span>FB_IOCTL_RELEASE</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define FB_IOCTL_RELEASE&#160;&#160;&#160;<a class="el" href="include_2uapi_2vespera_2ioctl_8h.html#af4c2af5d9d0f423792c40a43aad3b703">IO</a>('F', 0x12)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Releases display master ownership and restores kernel console rendering. </p>
 
 </div>
 </div>

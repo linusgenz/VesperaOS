@@ -9,6 +9,7 @@ var dir_9231d380b3b1b890f7cb1d03615c52d2 =
     [ "ioctl_smart.h", "ioctl__smart_8h.html", "ioctl__smart_8h" ],
     [ "ioctl_tty.h", "ioctl__tty_8h.html", "ioctl__tty_8h" ],
     [ "ioctl_usb_device.h", "ioctl__usb__device_8h.html", "ioctl__usb__device_8h" ],
+    [ "kbd.h", "kbd_8h.html", "kbd_8h" ],
     [ "lucifer_drm.h", "lucifer__drm_8h.html", "lucifer__drm_8h" ],
     [ "meminfo.h", "meminfo_8h.html", "meminfo_8h" ],
     [ "mice.h", "mice_8h.html", "mice_8h" ],

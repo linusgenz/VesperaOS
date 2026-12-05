@@ -1,5 +1,6 @@
 var NAVTREEINDEX6 =
 {
+"include_2uapi_2vespera_2socket_8h.html#a45e0799e18be88783b49ef04660ad05f":[5,0,0,0,0,16,94],
 "include_2uapi_2vespera_2socket_8h.html#a4b1144bcd169f942cce1b82d75c8d543":[5,0,0,0,0,16,69],
 "include_2uapi_2vespera_2socket_8h.html#a4cdfb34600f12cfebb5e6be48306e2f4":[5,0,0,0,0,16,87],
 "include_2uapi_2vespera_2socket_8h.html#a4e682376e8ed63823427bc9fad323b86":[5,0,0,0,0,16,39],
@@ -248,6 +249,5 @@ var NAVTREEINDEX6 =
 "inttypes_8h.html#a35974d44b5dcebcb222b8e2c1384241d":[5,0,1,0,0,31,93],
 "inttypes_8h.html#a37bbde0e3f124b7f482d54adb13b0248":[5,0,1,0,0,31,135],
 "inttypes_8h.html#a37f93445f1795033c9ba577661da6a91":[5,0,1,0,0,31,44],
-"inttypes_8h.html#a39be8ffb41be80bc951e955f111e4121":[5,0,1,0,0,31,116],
-"inttypes_8h.html#a3eda49c829de683e701eaed3cbaf0e73":[5,0,1,0,0,31,41]
+"inttypes_8h.html#a39be8ffb41be80bc951e955f111e4121":[5,0,1,0,0,31,116]
 };

@@ -101,6 +101,7 @@ var annotated_dup =
     [ "jmp_buf", "structjmp__buf.html", "structjmp__buf" ],
     [ "jpeg_load_options_t", "structjpeg__load__options__t.html", "structjpeg__load__options__t" ],
     [ "jpeg_save_options_t", "structjpeg__save__options__t.html", "structjpeg__save__options__t" ],
+    [ "kbd_event", "structkbd__event.html", "structkbd__event" ],
     [ "large_seg", "structlarge__seg.html", "structlarge__seg" ],
     [ "lconv", "structlconv.html", "structlconv" ],
     [ "linger", "structlinger.html", "structlinger" ],

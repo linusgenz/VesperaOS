@@ -1,7 +1,26 @@
 var searchData=
 [
-  ['kernel_5fstack_5fend_0',['kernel_stack_end',['../structunit__info.html#a5de53b0dcfabbac001ca36a0540f641c',1,'unit_info']]],
-  ['kernel_5fstack_5fstart_1',['kernel_stack_start',['../structunit__info.html#acf5e617e0fd64757ebed9490689a2035',1,'unit_info']]],
-  ['key_5ft_2',['key_t',['../alltypes_8h.html#a99c5bd20241a4a2708237037a1857062',1,'alltypes.h']]],
-  ['kill_3',['kill',['../userspace_2lib_2include_2signal_8h.html#a954ebc1cfd4a2abafd8cc846afc0ab3a',1,'kill(int pid, int signum):&#160;signal.h'],['../tmp_8h.html#a954ebc1cfd4a2abafd8cc846afc0ab3a',1,'kill(int pid, int signum):&#160;tmp.h']]]
+  ['kbd_2eh_0',['kbd.h',['../kbd_8h.html',1,'']]],
+  ['kbd_5faction_1',['kbd_action',['../kbd_8h.html#ac5c8e5f9455bd5405254e50493aa79de',1,'kbd_action:&#160;kbd.h'],['../kbd_8h.html#aeaf68053c67cb4de83d232e7d476e4d4',1,'kbd_action:&#160;kbd.h']]],
+  ['kbd_5faction_5fpress_2',['KBD_ACTION_PRESS',['../kbd_8h.html#ac5c8e5f9455bd5405254e50493aa79dea08494d17a4753444cda6fc7a40a16543',1,'kbd.h']]],
+  ['kbd_5faction_5frelease_3',['KBD_ACTION_RELEASE',['../kbd_8h.html#ac5c8e5f9455bd5405254e50493aa79deaf2e8f38437f9eec4da813ed9c44bca2f',1,'kbd.h']]],
+  ['kbd_5faction_5frepeat_4',['KBD_ACTION_REPEAT',['../kbd_8h.html#ac5c8e5f9455bd5405254e50493aa79deaaac52361e88a6ec885f18ed038d145d3',1,'kbd.h']]],
+  ['kbd_5fevent_5',['kbd_event',['../structkbd__event.html',1,'kbd_event'],['../kbd_8h.html#ada9be690376e424e7066b3b88e3a5c11',1,'kbd_event:&#160;kbd.h']]],
+  ['kbd_5fmod_5falt_6',['KBD_MOD_ALT',['../kbd_8h.html#af14d8027ac278ee48de503809420b48b',1,'kbd.h']]],
+  ['kbd_5fmod_5fctrl_7',['KBD_MOD_CTRL',['../kbd_8h.html#a3ee7944cc347f0620e5ce8a1c87af924',1,'kbd.h']]],
+  ['kbd_5fmod_5flalt_8',['KBD_MOD_LALT',['../kbd_8h.html#a949ce84d670b7a410be8fb1ab8cd826b',1,'kbd.h']]],
+  ['kbd_5fmod_5flctrl_9',['KBD_MOD_LCTRL',['../kbd_8h.html#aa6924cbc23deb7af28a2f3e3f9daa7e5',1,'kbd.h']]],
+  ['kbd_5fmod_5flshift_10',['KBD_MOD_LSHIFT',['../kbd_8h.html#afe05befae1585e25429452cd78471518',1,'kbd.h']]],
+  ['kbd_5fmod_5flsuper_11',['KBD_MOD_LSUPER',['../kbd_8h.html#a8db9d1abbd09a46e24ba06b4fc664003',1,'kbd.h']]],
+  ['kbd_5fmod_5fralt_12',['KBD_MOD_RALT',['../kbd_8h.html#a169e9ce2f39d2b4c485f06d50697b858',1,'kbd.h']]],
+  ['kbd_5fmod_5frctrl_13',['KBD_MOD_RCTRL',['../kbd_8h.html#acca306540e3e173cf37ce31d8eff4912',1,'kbd.h']]],
+  ['kbd_5fmod_5frshift_14',['KBD_MOD_RSHIFT',['../kbd_8h.html#a5caa25efff3e20645c18cad7dc8eb868',1,'kbd.h']]],
+  ['kbd_5fmod_5frsuper_15',['KBD_MOD_RSUPER',['../kbd_8h.html#a850ce6fcaad3178eb766057bf44d27bc',1,'kbd.h']]],
+  ['kbd_5fmod_5fshift_16',['KBD_MOD_SHIFT',['../kbd_8h.html#a98b7c5097ed625483f1b6a8cb0dc4b2e',1,'kbd.h']]],
+  ['kbd_5fmod_5fsuper_17',['KBD_MOD_SUPER',['../kbd_8h.html#a26a2fdb4af154957a45ba940eaca77dd',1,'kbd.h']]],
+  ['kernel_5fstack_5fend_18',['kernel_stack_end',['../structunit__info.html#a5de53b0dcfabbac001ca36a0540f641c',1,'unit_info']]],
+  ['kernel_5fstack_5fstart_19',['kernel_stack_start',['../structunit__info.html#acf5e617e0fd64757ebed9490689a2035',1,'unit_info']]],
+  ['key_5ft_20',['key_t',['../alltypes_8h.html#a99c5bd20241a4a2708237037a1857062',1,'alltypes.h']]],
+  ['keycode_21',['keycode',['../structkbd__event.html#ab2bdb5a84c995e97b153f53b30da1e42',1,'kbd_event']]],
+  ['kill_22',['kill',['../userspace_2lib_2include_2signal_8h.html#a954ebc1cfd4a2abafd8cc846afc0ab3a',1,'kill(int pid, int signum):&#160;signal.h'],['../tmp_8h.html#a954ebc1cfd4a2abafd8cc846afc0ab3a',1,'kill(int pid, int signum):&#160;tmp.h']]]
 ];

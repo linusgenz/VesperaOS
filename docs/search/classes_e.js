@@ -1,27 +1,9 @@
 var searchData=
 [
-  ['sem_5ft_0',['sem_t',['../structsem__t.html',1,'']]],
-  ['servent_1',['servent',['../structservent.html',1,'']]],
-  ['sigaction_2',['sigaction',['../structsigaction.html',1,'']]],
-  ['siginfo_5ft_3',['siginfo_t',['../structsiginfo__t.html',1,'']]],
-  ['sigjmp_5fbuf_4',['sigjmp_buf',['../structsigjmp__buf.html',1,'']]],
-  ['signalfd_5fsiginfo_5',['signalfd_siginfo',['../structsignalfd__siginfo.html',1,'']]],
-  ['smart_5fata_6',['smart_ata',['../structsmart__ata.html',1,'']]],
-  ['smart_5fattribute_7',['smart_attribute',['../structsmart__attribute.html',1,'']]],
-  ['smart_5fcommon_8',['smart_common',['../structsmart__common.html',1,'']]],
-  ['smart_5fnvme_9',['smart_nvme',['../structsmart__nvme.html',1,'']]],
-  ['smart_5fraw_10',['smart_raw',['../structsmart__raw.html',1,'']]],
-  ['sockaddr_11',['sockaddr',['../structsockaddr.html',1,'']]],
-  ['sockaddr_5fin_12',['sockaddr_in',['../structsockaddr__in.html',1,'']]],
-  ['sockaddr_5fin6_13',['sockaddr_in6',['../structsockaddr__in6.html',1,'']]],
-  ['sockaddr_5fstorage_14',['sockaddr_storage',['../structsockaddr__storage.html',1,'']]],
-  ['sockaddr_5fun_15',['sockaddr_un',['../structsockaddr__un.html',1,'']]],
-  ['spawn_5fconfig_16',['spawn_config',['../structspawn__config.html',1,'']]],
-  ['stack_5ft_17',['stack_t',['../structstack__t.html',1,'']]],
-  ['stat_18',['stat',['../structstat.html',1,'']]],
-  ['stat64_19',['stat64',['../structstat64.html',1,'']]],
-  ['statvfs_20',['statvfs',['../structstatvfs.html',1,'']]],
-  ['stella_5fcolor_5ft_21',['stella_color_t',['../structstella__color__t.html',1,'']]],
-  ['stella_5fconfig_22',['stella_config',['../structstella__config.html',1,'']]],
-  ['sysinfo_23',['sysinfo',['../structsysinfo.html',1,'']]]
+  ['re_5fpattern_5fbuffer_0',['re_pattern_buffer',['../structre__pattern__buffer.html',1,'']]],
+  ['realm_5finfo_1',['realm_info',['../structrealm__info.html',1,'']]],
+  ['regmatch_5ft_2',['regmatch_t',['../structregmatch__t.html',1,'']]],
+  ['rlimit_3',['rlimit',['../structrlimit.html',1,'']]],
+  ['rtc_5fdata_4',['rtc_data',['../structrtc__data.html',1,'']]],
+  ['rusage_5',['rusage',['../structrusage.html',1,'']]]
 ];
