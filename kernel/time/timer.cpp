@@ -119,7 +119,14 @@ namespace kernel::time {
     }
 
     callback_timer::CallbackHandle schedule_callback(u64 deadline_ns, callback_timer::CallbackFn fn, void* arg) {
-        return callback_timer::schedule(cpu_manager::get_current_cpu_id(), deadline_ns, fn, arg);
+        const u64 flags = kernel::cpu::save_and_disable_interrupts();
+        const u8 cpu_id = static_cast<u8>(cpu_manager::get_current_cpu_id());
+        const auto handle = callback_timer::schedule(cpu_id, deadline_ns, fn, arg);
+        if (handle.valid()) {
+            sleep_timer::notify_callback(cpu_id, deadline_ns);
+        }
+        kernel::cpu::restore_interrupts(flags);
+        return handle;
     }
 
     void cancel_callback(callback_timer::CallbackHandle h) {

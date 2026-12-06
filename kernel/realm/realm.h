@@ -28,6 +28,7 @@
 #include <uapi/vespera/limits.h>
 #include <vespera/sync/spinlock.h>
 #include <vespera/sync/wait_queue.h>
+#include <vespera/time/itimer.h>
 
 #include "klib/intrusive_queue.h"
 #include "vespera/security/credentials.h"
@@ -96,6 +97,11 @@ class Realm {
     u64 signals_pending{0lu};
     SignalAction signal_actions[32]{};
     IntrusiveQueue<Signalfd> signalfd_list;
+
+    Spinlock itimer_lock;
+    kernel::time::itimer::RealIntervalTimer itimer_real{};
+    kernel::time::itimer::CpuIntervalTimer itimer_virtual{};
+    kernel::time::itimer::CpuIntervalTimer itimer_prof{};
 
     Realm();
     TtyDevice* get_tty_device();

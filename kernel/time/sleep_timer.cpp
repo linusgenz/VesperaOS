@@ -64,6 +64,10 @@ namespace kernel::time::sleep_timer {
         arm_if_earlier(cpu_id, wakeup_ns);
     }
 
+    void notify_callback(const u8 cpu_id, const u64 deadline_ns) {
+        arm_if_earlier(cpu_id, deadline_ns);
+    }
+
     void update_min_wakeup(const u8 cpu_id, const u64 new_min_ns) {
         g_state[cpu_id].next_sleep_wakeup_ns = new_min_ns;
     }

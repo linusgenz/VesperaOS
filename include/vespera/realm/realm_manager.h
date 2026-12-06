@@ -39,6 +39,8 @@ class RealmManager {
     static bool is_initialized();
     static Realm* create(const RealmConfig* cfg);
     static Realm* get(RealmId id);
+    static Realm* get_slot(usize slot_idx);
+    static usize slot_of(const Realm* realm);
     static bool destroy(RealmId id, int exit_code);
     static void mark_teardown_complete(RealmId id);
     static void finalize_locked(Realm& realm);

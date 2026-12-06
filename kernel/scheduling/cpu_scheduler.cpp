@@ -10,6 +10,7 @@
 #include <vespera/log.h>
 #include <vespera/realm/realm_types.h>
 #include <vespera/time.h>
+#include <vespera/time/itimer.h>
 #include <vespera/unit/unit_manager.h>
 #include <vespera/unit_config.h>
 
@@ -106,6 +107,11 @@ namespace kernel::scheduling::cpu_scheduler {
             if (prev->run_start_ns != 0) {
                 prev->cpu_time_ns += now - prev->run_start_ns;
             }
+            if (prev->is_user && prev->parent && prev->itimer_last_ns != 0 && now > prev->itimer_last_ns) {
+                const u64 delta_ns = now - prev->itimer_last_ns;
+                prev->itimer_last_ns = now;
+                time::itimer::account_cpu_time(prev->parent, delta_ns, (tf->cs & 0x3) != 0);
+            }
             prev->context.fs_base = rdmsr(MSR_FS_BASE);
             cpu_context_save(tf, &prev->context.cpu_ctx);
             if (tf->fpu_state) {
@@ -116,6 +122,7 @@ namespace kernel::scheduling::cpu_scheduler {
         }
 
         next->run_start_ns = now;
+        next->itimer_last_ns = now;
         if (tf->fpu_state) {
             memcpy(tf->fpu_state, next->context.fpu_ctx.area, fpu_copy_size);
         } else {

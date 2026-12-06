@@ -61,6 +61,8 @@ namespace kernel::time {
 
         void notify_sleep(u8 cpu_id, u64 wakeup_ns);
 
+        void notify_callback(u8 cpu_id, u64 deadline_ns);
+
         void update_min_wakeup(u8 cpu_id, u64 new_min_ns);
 
         void set_quantum_deadline(u8 cpu_id, u64 deadline_ns);

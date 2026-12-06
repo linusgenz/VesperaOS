@@ -31,6 +31,7 @@
 #include <vespera/realm/realm_types.h>
 #include <vespera/sync/atomic.h>
 #include <vespera/system/system_manager.h>
+#include <vespera/time/itimer.h>
 #include <vespera/tty/tty.h>
 #include <vespera/unit_config.h>
 
@@ -93,6 +94,7 @@ void RealmManager::initialize() {
         realm.id = 0;
         realm.unit_list = nullptr;
         realm.unit_count = 0;
+        realm.itimer_lock.init("realm_itimer_lock");
     }
     next_id_ = 1;
     initialized_ = true;
@@ -147,6 +149,7 @@ Realm* RealmManager::create(const RealmConfig* cfg) {
             r->teardown_complete = false;
             r->signals_pending = 0;
             memset(r->signal_actions, 0, sizeof(r->signal_actions));
+            kernel::time::itimer::cancel_all(r);
 
             if (cfg->is_user) {
                 auto* as = new kernel::realm::AddressSpace();
@@ -190,6 +193,18 @@ Realm* RealmManager::get(const RealmId id) {
     }
 }
 
+Realm* RealmManager::get_slot(const usize slot_idx) {
+    if (slot_idx >= MAX_REALMS) return nullptr;
+    return &realms_[slot_idx];
+}
+
+usize RealmManager::slot_of(const Realm* realm) {
+    if (!realm || realm < realms_ || realm >= realms_ + MAX_REALMS) {
+        return MAX_REALMS;
+    }
+    return static_cast<usize>(realm - realms_);
+}
+
 Realm* RealmManager::find_realm_locked(const RealmId id) {
     return nullptr;
 }
@@ -198,6 +213,7 @@ void RealmManager::abort(const RealmId id) {
     SpinlockGuard g(global_lock_);
     for (auto& realm : realms_) {
         if (!realm.active || realm.id != id) continue;
+        kernel::time::itimer::cancel_all(&realm);
         if (realm.address_space) {
             realm.address_space->destroy();
             delete realm.address_space;
@@ -216,6 +232,8 @@ bool RealmManager::destroy(const RealmId id, int exit_code) {
 
     for (auto& realm : realms_) {
         if (!realm.active || realm.id != id) continue;
+
+        kernel::time::itimer::cancel_all(&realm);
 
         if (realm.controlling_tty) {
             kernel::tty::TTY* tty = realm.controlling_tty->tty;

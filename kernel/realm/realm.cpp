@@ -50,6 +50,7 @@ Realm::Realm()
     char buf[50];
     snprintf(buf, sizeof(buf), "realm_%s:%u_lock", name, id);
     lock.init(buf);
+    itimer_lock.init("realm_itimer_lock");
 }
 
 TtyDevice* Realm::get_tty_device() {

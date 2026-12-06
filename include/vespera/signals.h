@@ -48,6 +48,8 @@ enum class Signal : u32 {
     SIGCONT = 18,
     SIGTTOU = 22,
     SIGTTIN = 21,
+    SIGVTALRM = 26,
+    SIGPROF = 27,
     SIGSYS  = 31,
 };
 

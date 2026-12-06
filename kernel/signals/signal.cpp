@@ -82,6 +82,10 @@ static const char* signal_name(Signal sig) {
             return "child exited";
         case Signal::SIGALRM:
             return "alarm";
+        case Signal::SIGVTALRM:
+            return "virtual alarm";
+        case Signal::SIGPROF:
+            return "profiling timer";
         case Signal::SIGUSR1:
             return "user 1";
         case Signal::SIGUSR2:
@@ -104,6 +108,8 @@ bool is_valid_signal(i32 signum) {
         case Signal::SIGTERM:
         case Signal::SIGCHLD:
         case Signal::SIGALRM:
+        case Signal::SIGVTALRM:
+        case Signal::SIGPROF:
         case Signal::SIGPIPE:
         case Signal::SIGUSR1:
         case Signal::SIGUSR2:

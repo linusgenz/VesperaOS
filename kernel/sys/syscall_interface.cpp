@@ -52,6 +52,8 @@ void install_syscalls() {
     syscall_table[SYSCALL_UNLINK] = syscalls::internal::sys_unlink;
     syscall_table[SYSCALL_REBOOT] = syscalls::internal::sys_reboot;
     syscall_table[SYSCALL_NANOSLEEP] = syscalls::internal::sys_nanosleep;
+    syscall_table[SYSCALL_GETITIMER] = syscalls::internal::sys_getitimer;
+    syscall_table[SYSCALL_SETITIMER] = syscalls::internal::sys_setitimer;
     syscall_table[SYSCALL_IOCTL] = syscalls::internal::sys_ioctl;
     syscall_table[SYSCALL_SPAWN] = syscalls::internal::sys_spawn;
     syscall_table[SYSCALL_READDIR] = syscalls::internal::sys_readdir;
@@ -88,6 +90,7 @@ void install_syscalls() {
     syscall_table[SYSCALL_GETPGID] = syscalls::internal::sys_getpgid;
     syscall_table[SYSCALL_TCSETPGRP] = syscalls::internal::sys_tcsetpgrp;
     syscall_table[SYSCALL_TCGETPGRP] = syscalls::internal::sys_tcgetpgrp;
+    syscall_table[SYSCALL_GETSID] = syscalls::internal::sys_getsid;
     syscall_table[SYSCALL_GETUID] = syscalls::internal::sys_getuid;
     syscall_table[SYSCALL_GETEUID] = syscalls::internal::sys_geteuid;
     syscall_table[SYSCALL_SETUID] = syscalls::internal::sys_setuid;

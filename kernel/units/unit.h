@@ -102,6 +102,7 @@ class Unit {
 
     u64 cpu_time_ns{0};
     u64 run_start_ns{0};
+    u64 itimer_last_ns{0};
 
     int exit_code{0};
     u32 user_stack_slot{0};

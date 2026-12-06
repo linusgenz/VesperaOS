@@ -10,6 +10,7 @@
 #include <vespera/realm/realm_manager.h>
 #include <vespera/scheduling.h>
 #include <vespera/time.h>
+#include <vespera/time/itimer.h>
 
 #include "cpu/cpu_manager.h"
 #include "cpu_scheduler.h"
@@ -214,11 +215,22 @@ namespace kernel::scheduling {
     }
 
     void on_timer_tick(TrapFrame* frame) {
+        Unit* u = get_current_unit();
+        if (u && u->is_user && u->state == UnitState::Running && u->parent) {
+            const u64 now = time::get_uptime_ns();
+            if (u->itimer_last_ns != 0 && now > u->itimer_last_ns) {
+                const u64 delta_ns = now - u->itimer_last_ns;
+                u->itimer_last_ns = now;
+                time::itimer::account_cpu_time(u->parent, delta_ns, (frame->cs & 0x3) != 0);
+            } else {
+                u->itimer_last_ns = now;
+            }
+        }
+
         if (!(frame->cs & 0x3)) {
             return;
         }
 
-        Unit* u = get_current_unit();
         if (u && u->is_user && u->state == UnitState::Running) {
             signal_dispatch(u, frame);
         }
