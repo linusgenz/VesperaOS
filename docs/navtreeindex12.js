@@ -1,5 +1,6 @@
 var NAVTREEINDEX12 =
 {
+"stella_8h.html#a3a4e8ad96a6a4ba6ab131d66d843543f":[5,0,1,0,0,61,27],
 "stella_8h.html#a3a62a52157982df7016ebe6768dfb21c":[5,0,1,0,0,61,28],
 "stella_8h.html#a3e36c40b534307ee38a1156bd9e2a09d":[5,0,1,0,0,61,84],
 "stella_8h.html#a45aa97bf26a346aec3e7b98233a3605d":[5,0,1,0,0,61,21],
@@ -248,6 +249,5 @@ var NAVTREEINDEX12 =
 "structElf64__Rela.html#a9ea7e07ec6e0d57bf4bcd53b89de7948":[4,0,42,2],
 "structElf64__Rela.html#aeab8bc0f9035184127ec02d947bf2c76":[4,0,42,1],
 "structElf64__Shdr.html":[4,0,43],
-"structElf64__Shdr.html#a18f4475eeec871316099323b512d999d":[4,0,43,6],
-"structElf64__Shdr.html#a20aab677eb99c91c0e6c3c5dc8f0f3db":[4,0,43,3]
+"structElf64__Shdr.html#a18f4475eeec871316099323b512d999d":[4,0,43,6]
 };

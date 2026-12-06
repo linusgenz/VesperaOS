@@ -94,6 +94,7 @@ $(function(){initNavTree('mman_8h.html','',''); });
 <div class="contents">
 <div class="textblock"><code>#include &lt;<a class="el" href="stddef_8h_source.html">stddef.h</a>&gt;</code><br />
 <code>#include &lt;<a class="el" href="stdint_8h_source.html">stdint.h</a>&gt;</code><br />
+<code>#include &lt;vespera/memfd.h&gt;</code><br />
 <code>#include &quot;<a class="el" href="include_2uapi_2vespera_2types_8h_source.html">vespera/types.h</a>&quot;</code><br />
 </div>
 <p><a href="mman_8h_source.html">Go to the source code of this file.</a></p>
@@ -148,6 +149,7 @@ Functions</h2></td></tr>
 <tr class="memitem:af9989368c37ebcbda0353c7217d3f054" id="r_af9989368c37ebcbda0353c7217d3f054"><td class="memItemLeft" align="right" valign="top">void *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af9989368c37ebcbda0353c7217d3f054">mremap</a> (void *old_address, <a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a> old_size, <a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a> new_size, int <a class="el" href="ioctl__smart_8h.html#a1e87af3c18a2fd36c61faf89949bdc3f">flags</a>,...)</td></tr>
 <tr class="memitem:abef113c04cdf88b279b9d4204a63d448" id="r_abef113c04cdf88b279b9d4204a63d448"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abef113c04cdf88b279b9d4204a63d448">msync</a> (void *addr, <a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a> length, int <a class="el" href="ioctl__smart_8h.html#a1e87af3c18a2fd36c61faf89949bdc3f">flags</a>)</td></tr>
 <tr class="memitem:aa993d6878e7ecb9cb565e8bea3523776" id="r_aa993d6878e7ecb9cb565e8bea3523776"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa993d6878e7ecb9cb565e8bea3523776">mincore</a> (void *addr, <a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a> length, unsigned char *vec)</td></tr>
+<tr class="memitem:aafc80637780f38587cd923ebc8d1ca7a" id="r_aafc80637780f38587cd923ebc8d1ca7a"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aafc80637780f38587cd923ebc8d1ca7a">memfd_create</a> (const char *name, unsigned int <a class="el" href="ioctl__smart_8h.html#a1e87af3c18a2fd36c61faf89949bdc3f">flags</a>)</td></tr>
 </table>
 <a name="doc-define-members" id="doc-define-members"></a><h2 id="header-doc-define-members" class="groupheader">Macro Definition Documentation</h2>
 <a id="adef2b7285968a843b78ba48fcd4d8c03" name="adef2b7285968a843b78ba48fcd4d8c03"></a>
@@ -483,6 +485,27 @@ Functions</h2></td></tr>
           <td class="paramkey"></td>
           <td></td>
           <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>advice</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="aafc80637780f38587cd923ebc8d1ca7a" name="aafc80637780f38587cd923ebc8d1ca7a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aafc80637780f38587cd923ebc8d1ca7a">&#9670;&#160;</a></span>memfd_create()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int memfd_create </td>
+          <td>(</td>
+          <td class="paramtype">const char *</td>          <td class="paramname"><span class="paramname"><em>name</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">unsigned int</td>          <td class="paramname"><span class="paramname"><em>flags</em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">

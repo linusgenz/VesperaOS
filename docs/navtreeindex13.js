@@ -1,5 +1,6 @@
 var NAVTREEINDEX13 =
 {
+"structElf64__Shdr.html#a20aab677eb99c91c0e6c3c5dc8f0f3db":[4,0,43,3],
 "structElf64__Shdr.html#a29812c42d9310eb3ad17dcd68ec25536":[4,0,43,5],
 "structElf64__Shdr.html#a6379cd77214969499ae99e6e8a46405c":[4,0,43,9],
 "structElf64__Shdr.html#a72dd754689db27582817c0691f7d0c77":[4,0,43,4],
@@ -248,6 +249,5 @@ var NAVTREEINDEX13 =
 "structfb__rect__outline.html#a00785e8d90e472d287a9a170952ff17b":[4,0,55,4],
 "structfb__rect__outline.html#a2d79fd90e04473a6a0a123f99fbb3f0d":[4,0,55,3],
 "structfb__rect__outline.html#ab5de8e4564e567d207fc03ecde7cd867":[4,0,55,5],
-"structfb__rect__outline.html#ad32eda07da76eaca41f7b6a842d0b1fb":[4,0,55,0],
-"structfb__rect__outline.html#aec951effb218b7c56c5b709876411a63":[4,0,55,2]
+"structfb__rect__outline.html#ad32eda07da76eaca41f7b6a842d0b1fb":[4,0,55,0]
 };

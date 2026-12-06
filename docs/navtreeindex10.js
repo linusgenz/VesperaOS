@@ -1,5 +1,6 @@
 var NAVTREEINDEX10 =
 {
+"netdb_8h.html":[5,0,1,0,0,42],
 "netdb_8h.html#a01d6798d308152b919a0b9f998bbd336":[5,0,1,0,0,42,17],
 "netdb_8h.html#a0bb00f48d6ba1e8c55b7d85c8e3a19a7":[5,0,1,0,0,42,16],
 "netdb_8h.html#a110777c2c99dab32101324b3b1dd1df5":[5,0,1,0,0,42,19],
@@ -248,6 +249,5 @@ var NAVTREEINDEX10 =
 "shm_8h_source.html":[5,0,1,0,0,6,10],
 "spawn_8h.html":[5,0,0,0,0,17],
 "spawn_8h.html#a4aa52f5ab4b04a4abcfb683294b68d6b":[5,0,0,0,0,17,1],
-"spawn_8h_source.html":[5,0,0,0,0,17],
-"statvfs_8h.html":[5,0,1,0,0,6,15]
+"spawn_8h_source.html":[5,0,0,0,0,17]
 };

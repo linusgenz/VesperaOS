@@ -21,6 +21,7 @@ var mman_8h =
     [ "PROT_READ", "mman_8h.html#a15bf68ce8b590838b3a5c0b639d8d519", null ],
     [ "PROT_WRITE", "mman_8h.html#a2a79c8ceefb8fc25a940ae07a3d94429", null ],
     [ "madvise", "mman_8h.html#ac1842269384644cb3cf52919b6a0c014", null ],
+    [ "memfd_create", "mman_8h.html#aafc80637780f38587cd923ebc8d1ca7a", null ],
     [ "mincore", "mman_8h.html#aa993d6878e7ecb9cb565e8bea3523776", null ],
     [ "mmap", "mman_8h.html#a3fa07c484f2e670904fa92c94e4225da", null ],
     [ "mmap64", "mman_8h.html#a0bdbcbefdb4a8274044bf78785f1c06a", null ],

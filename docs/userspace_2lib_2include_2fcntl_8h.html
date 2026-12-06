@@ -121,6 +121,13 @@ Macros</h2></td></tr>
 <tr class="memitem:aa84a29b01674781315161337a761189c" id="r_aa84a29b01674781315161337a761189c"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa84a29b01674781315161337a761189c">F_SETLK64</a>&#160;&#160;&#160;<a class="el" href="#a68a7fc570f2fc271acc5358a6418504e">F_SETLK</a></td></tr>
 <tr class="memitem:a739ea97948e7b0344fdb22a1224a11ff" id="r_a739ea97948e7b0344fdb22a1224a11ff"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a739ea97948e7b0344fdb22a1224a11ff">F_SETLKW64</a>&#160;&#160;&#160;<a class="el" href="#aabb866cd0cf7ed3544dfc335e0e360fd">F_SETLKW</a></td></tr>
 <tr class="memitem:a7e7a00c884ea124bb9f687b16cb5db9b" id="r_a7e7a00c884ea124bb9f687b16cb5db9b"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7e7a00c884ea124bb9f687b16cb5db9b">FD_CLOEXEC</a>&#160;&#160;&#160;1</td></tr>
+<tr class="memitem:a3c9cb62957637bb3b3a869cbbe5e4aaa" id="r_a3c9cb62957637bb3b3a869cbbe5e4aaa"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3c9cb62957637bb3b3a869cbbe5e4aaa">F_ADD_SEALS</a>&#160;&#160;&#160;1033</td></tr>
+<tr class="memitem:a0d7e40a9933d11da2fc1b0b1b863eec3" id="r_a0d7e40a9933d11da2fc1b0b1b863eec3"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0d7e40a9933d11da2fc1b0b1b863eec3">F_GET_SEALS</a>&#160;&#160;&#160;1034</td></tr>
+<tr class="memitem:a68a01fe6f7305883d5f15ddfd1ebfd84" id="r_a68a01fe6f7305883d5f15ddfd1ebfd84"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a68a01fe6f7305883d5f15ddfd1ebfd84">F_SEAL_SEAL</a>&#160;&#160;&#160;0x0001</td></tr>
+<tr class="memitem:a98ea0829a6ae8b9adb9910457f4ca4cd" id="r_a98ea0829a6ae8b9adb9910457f4ca4cd"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a98ea0829a6ae8b9adb9910457f4ca4cd">F_SEAL_SHRINK</a>&#160;&#160;&#160;0x0002</td></tr>
+<tr class="memitem:a6ae683cd27bb82613d1c025277b69b48" id="r_a6ae683cd27bb82613d1c025277b69b48"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6ae683cd27bb82613d1c025277b69b48">F_SEAL_GROW</a>&#160;&#160;&#160;0x0004</td></tr>
+<tr class="memitem:a82af8008b212e99dd3a8b8daa2138170" id="r_a82af8008b212e99dd3a8b8daa2138170"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a82af8008b212e99dd3a8b8daa2138170">F_SEAL_WRITE</a>&#160;&#160;&#160;0x0008</td></tr>
+<tr class="memitem:ade5d6664d204b80d62f8c38def015393" id="r_ade5d6664d204b80d62f8c38def015393"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ade5d6664d204b80d62f8c38def015393">F_SEAL_FUTURE_WRITE</a>&#160;&#160;&#160;0x0010</td></tr>
 <tr class="memitem:a1dfb7f83dd3989782404c0204484655b" id="r_a1dfb7f83dd3989782404c0204484655b"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1dfb7f83dd3989782404c0204484655b">F_RDLCK</a>&#160;&#160;&#160;0</td></tr>
 <tr class="memitem:a708b81093fd9c80a2adc260b3e9ca623" id="r_a708b81093fd9c80a2adc260b3e9ca623"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a708b81093fd9c80a2adc260b3e9ca623">F_WRLCK</a>&#160;&#160;&#160;1</td></tr>
 <tr class="memitem:a2ace36798dbaef59cf9c99a4bf14fb96" id="r_a2ace36798dbaef59cf9c99a4bf14fb96"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2ace36798dbaef59cf9c99a4bf14fb96">F_UNLCK</a>&#160;&#160;&#160;2</td></tr>
@@ -168,6 +175,20 @@ Functions</h2></td></tr>
 
 </div>
 </div>
+<a id="a3c9cb62957637bb3b3a869cbbe5e4aaa" name="a3c9cb62957637bb3b3a869cbbe5e4aaa"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3c9cb62957637bb3b3a869cbbe5e4aaa">&#9670;&#160;</a></span>F_ADD_SEALS</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define F_ADD_SEALS&#160;&#160;&#160;1033</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="ab93a8621587aba90181efd7d3aeea67e" name="ab93a8621587aba90181efd7d3aeea67e"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ab93a8621587aba90181efd7d3aeea67e">&#9670;&#160;</a></span>F_DUPFD</h2>
 
@@ -180,6 +201,20 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 <p>Duplicate handle. Backed by <a class="el" href="sysstd_8h.html#a98a54849b2819885b93734c49dd88c91">sys_dup()</a>; see <a class="el" href="#ad39ebe4c4767eaa9a680777400cfaafe" title="Perform a control operation on an open file handle.">fcntl()</a> note on F_DUPFD's minimum-fd semantics. </p>
+
+</div>
+</div>
+<a id="a0d7e40a9933d11da2fc1b0b1b863eec3" name="a0d7e40a9933d11da2fc1b0b1b863eec3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0d7e40a9933d11da2fc1b0b1b863eec3">&#9670;&#160;</a></span>F_GET_SEALS</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define F_GET_SEALS&#160;&#160;&#160;1034</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
 
 </div>
 </div>
@@ -250,6 +285,76 @@ Functions</h2></td></tr>
       <table class="memname">
         <tr>
           <td class="memname">#define F_RDLCK&#160;&#160;&#160;0</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ade5d6664d204b80d62f8c38def015393" name="ade5d6664d204b80d62f8c38def015393"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ade5d6664d204b80d62f8c38def015393">&#9670;&#160;</a></span>F_SEAL_FUTURE_WRITE</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define F_SEAL_FUTURE_WRITE&#160;&#160;&#160;0x0010</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a6ae683cd27bb82613d1c025277b69b48" name="a6ae683cd27bb82613d1c025277b69b48"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6ae683cd27bb82613d1c025277b69b48">&#9670;&#160;</a></span>F_SEAL_GROW</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define F_SEAL_GROW&#160;&#160;&#160;0x0004</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a68a01fe6f7305883d5f15ddfd1ebfd84" name="a68a01fe6f7305883d5f15ddfd1ebfd84"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a68a01fe6f7305883d5f15ddfd1ebfd84">&#9670;&#160;</a></span>F_SEAL_SEAL</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define F_SEAL_SEAL&#160;&#160;&#160;0x0001</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a98ea0829a6ae8b9adb9910457f4ca4cd" name="a98ea0829a6ae8b9adb9910457f4ca4cd"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a98ea0829a6ae8b9adb9910457f4ca4cd">&#9670;&#160;</a></span>F_SEAL_SHRINK</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define F_SEAL_SHRINK&#160;&#160;&#160;0x0002</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a82af8008b212e99dd3a8b8daa2138170" name="a82af8008b212e99dd3a8b8daa2138170"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a82af8008b212e99dd3a8b8daa2138170">&#9670;&#160;</a></span>F_SEAL_WRITE</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define F_SEAL_WRITE&#160;&#160;&#160;0x0008</td>
         </tr>
       </table>
 </div><div class="memdoc">

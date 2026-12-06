@@ -73,17 +73,17 @@ var NAVTREEINDEX =
 "inttypes_8h.html#a3eda49c829de683e701eaed3cbaf0e73",
 "jpeg_8h.html#a202329ecc20fb330676eca4fc96da992afe866cb21c555563f6327642d20c3be9",
 "math_8h.html#a660dd661ca1336737739215f835447f8",
-"netdb_8h.html#a01d6798d308152b919a0b9f998bbd336",
-"statvfs_8h.html#a02b235a78d41666613b021a053607d9c",
-"stella_8h.html#a3a62a52157982df7016ebe6768dfb21c",
-"structElf64__Shdr.html#a29812c42d9310eb3ad17dcd68ec25536",
-"structfb__rect__outline.html#afc00a5cf143b759a9a0d220942bcd192",
-"structlconv.html#abaeeafb02b68ba58c549458b196b9325",
-"structrusage.html#aba44a9e7cf6d29a0fb9fb774fc1054df",
-"structtty__size__t.html#a7cc56f2ce229e2e2b6c950f51a4c07a2",
-"sysstd_8h.html#a4e3f30fc4026da8b376f22bb32d81d38",
-"unit_8h.html#a30987e027df86fe7c7c5e188d3aef037",
-"userspace_2lib_2include_2signal_8h.html#ae89f9a1282bd2d1b2a2b310c12ea16a5"
+"netdb_8h.html",
+"statvfs_8h.html",
+"stella_8h.html#a3a4e8ad96a6a4ba6ab131d66d843543f",
+"structElf64__Shdr.html#a20aab677eb99c91c0e6c3c5dc8f0f3db",
+"structfb__rect__outline.html#aec951effb218b7c56c5b709876411a63",
+"structlconv.html#ab7ac20ce034900155183b32fc3c6d9a3",
+"structrusage.html#aa864ea2c906ab13a9a537a99522ae1f2",
+"structtty__size__t.html",
+"sysstd_8h.html#a4882f781f8ba6413024661846aff39aa",
+"unistd_8h_source.html",
+"userspace_2lib_2include_2signal_8h.html#ad9ff13149e36144a4ea28788948c34dd"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronization';

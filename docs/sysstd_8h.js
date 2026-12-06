@@ -46,6 +46,7 @@ var sysstd_8h =
     [ "sys_join_unit", "sysstd_8h.html#a9ad40346fdfff9672fe930ca69903412", null ],
     [ "sys_kill", "sysstd_8h.html#a33604b8ea36876168ea59ad5277b467b", null ],
     [ "sys_listen", "sysstd_8h.html#af200ac1118f5bdb5666416f4f84e973d", null ],
+    [ "sys_memfd_create", "sysstd_8h.html#a3da297fe6e4ca3773bd2cc0cd27dbdf9", null ],
     [ "sys_mkdir", "sysstd_8h.html#a5ae7ad8f83c25086b7f012cda63f43be", null ],
     [ "sys_mknod", "sysstd_8h.html#aa80b2de2719582560cd28fab68686d34", null ],
     [ "sys_mknodat", "sysstd_8h.html#a888c41a134d4ef068dd9ac7e82dbd271", null ],

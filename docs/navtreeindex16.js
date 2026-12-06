@@ -1,5 +1,6 @@
 var NAVTREEINDEX16 =
 {
+"structrusage.html#aa864ea2c906ab13a9a537a99522ae1f2":[4,0,141,4],
 "structrusage.html#aba44a9e7cf6d29a0fb9fb774fc1054df":[4,0,141,0],
 "structrusage.html#ac577efad747b76666e163b843286380a":[4,0,141,10],
 "structrusage.html#adc1e0b2e4ede24b5d1f21c2ea0d82d13":[4,0,141,8],
@@ -248,6 +249,5 @@ var NAVTREEINDEX16 =
 "structtms.html#adc1a7576a7287de70b7611047829ab6f":[4,0,172,1],
 "structtty__mode__t.html":[4,0,173],
 "structtty__mode__t.html#a77f631f319bb290247e49346ba12adcc":[4,0,173,0],
-"structtty__mode__t.html#ad313a33d80336ecd38d1c8cb03883336":[4,0,173,1],
-"structtty__size__t.html":[4,0,174]
+"structtty__mode__t.html#ad313a33d80336ecd38d1c8cb03883336":[4,0,173,1]
 };
