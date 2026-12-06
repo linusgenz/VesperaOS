@@ -25,6 +25,7 @@
 #include <realm/realm.h>
 #include <vespera/log.h>
 #include <uapi/vespera/fcntl.h>
+#include <uapi/vespera/memfd.h>
 #include <vespera/mm/memory.h>
 #include <vespera/mm/shm.h>
 #include <vespera_errno.h>
@@ -288,4 +289,30 @@ i64 kernel::shm::shm_truncate(unsigned long long handle_id, unsigned long length
     }
 
     return shm->resize(length);
+}
+
+i64 kernel::shm::memfd_create(const char* name, u32 flags, Realm* current_realm) {
+    if (!current_realm || !current_realm->handle_table) return -ESRCH;
+
+    constexpr u32 valid_flags = MFD_CLOEXEC | MFD_ALLOW_SEALING | MFD_NOEXEC_SEAL | MFD_EXEC;
+    if (flags & ~valid_flags) return -EINVAL;
+    if ((flags & MFD_NOEXEC_SEAL) && (flags & MFD_EXEC)) return -EINVAL;
+
+    auto* shm = ShmObject::create(name, 0);
+    if (!shm) return -ENOMEM;
+
+    // Anonymous memory file: not registered in global_shm_objects, so it is
+    // automatically freed once all handles and mappings are released.
+    shm->mark_unlinked();
+
+    auto res = current_realm->handle_table->add(
+        HANDLE_TYPE_SHM, shm, CAP_READ | CAP_WRITE, true, shm_handle_destroy, shm_handle_acquire
+    );
+
+    if (!res.is_ok()) {
+        shm->release_handle();
+        return -EMFILE;
+    }
+
+    return static_cast<i64>(res.unwrap());
 }

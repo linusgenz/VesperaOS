@@ -233,6 +233,8 @@ namespace syscalls::internal {
     i64 sys_fchdir(u64 arg0, u64, u64, u64, u64, u64);
 
     i64 sys_sysinfo(u64 arg0, u64, u64, u64, u64, u64);
+
+    i64 sys_memfd_create(u64 arg0, u64 arg1, u64, u64, u64, u64);
 } // namespace syscalls::internal
 
 void install_syscalls();

@@ -264,17 +264,16 @@ namespace syscalls::internal {
     }
 
     i64 sys_openat(u64 arg0, u64 arg1, u64 arg2, u64 arg3, u64, u64) {
-        const auto dirfd = static_cast<int>(arg0);
         const auto user_path = reinterpret_cast<const char*>(arg1);
         const auto flags = static_cast<u32>(arg2);
         const auto mode = static_cast<mode_t>(arg3);
 
-        if (dirfd == AT_FDCWD) return openat_impl(user_path, flags, mode, nullptr);
+        if (static_cast<i64>(arg0) == AT_FDCWD) return openat_impl(user_path, flags, mode, nullptr);
 
         // Absolute paths ignore dirfd entirely
         if (user_path && user_path[0] == '/') return openat_impl(user_path, flags, mode, nullptr);
 
-        const auto rh = SYSCALL_TRY(resolve_handle(static_cast<HandleId>(dirfd), HANDLE_TYPE_DIRECTORY, CAP_READ));
+        const auto rh = SYSCALL_TRY(resolve_handle(static_cast<HandleId>(arg0), HANDLE_TYPE_DIRECTORY, CAP_READ));
 
         const auto* dir_handle = rh.resource_as<VfsHandle>();
         if (!dir_handle || !dir_handle->node || !dir_handle->context) return -EBADH;

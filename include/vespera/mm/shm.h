@@ -68,6 +68,7 @@ namespace kernel::shm {
     i64 shm_open(const char* name, int oflag, u32 mode, Realm* current_realm);
     i64 shm_unlink(const char* name);
     i64 shm_truncate(HandleId hid, usize length, Realm* current_realm);
+    i64 memfd_create(const char* name, u32 flags, Realm* current_realm);
 }
 
 #endif  // VESPERAOS_SHM_H
