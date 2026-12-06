@@ -9,7 +9,7 @@
 #cmakedefine01 HAVE_POSIX_FALLOCATE
 //#cmakedefine01 HAVE_PPOLL
 #cmakedefine01 HAVE_PRCTL
-// #cmakedefine01 HAVE_MEMFD_CREATE
+#cmakedefine01 HAVE_MEMFD_CREATE
 #cmakedefine01 HAVE_MREMAP
 #cmakedefine01 HAVE_STRNDUP
 #cmakedefine01 HAVE_SYS_UCRED_H

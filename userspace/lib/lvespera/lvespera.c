@@ -40,6 +40,7 @@
 #include <dirent.h>
 #include <errno.h>
 #include <fcntl.h>
+#include <limits.h>
 #include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -108,44 +109,75 @@ static int lproc_spawn(lua_State* L) {
     const char* path = luaL_checkstring(L, 1);
 
     /* Build argv */
-    const char* argv_static[64];
-    const char** argv = argv_static;
-    int argc = 0;
+    size_t argv_cap = 2;
+    if (lua_type(L, 2) == LUA_TTABLE) {
+        size_t n = (size_t)luaL_len(L, 2);
+        if (n > (size_t)(EXEC_MAX_ARGS - 1)) {
+            n = (size_t)(EXEC_MAX_ARGS - 1);
+        }
+        argv_cap = n + 2;
+    }
+
+    const char** argv = (const char**)malloc(argv_cap * sizeof(const char*));
+    if (!argv) {
+        return luaL_error(L, "out of memory");
+    }
+
+    size_t argc = 0;
     argv[argc++] = path; /* argv[0] is always the path */
 
     if (lua_type(L, 2) == LUA_TTABLE) {
-        int n = (int)luaL_len(L, 2);
-        for (int i = 1; i <= n && argc < 63; i++) {
-            lua_rawgeti(L, 2, i);
-            argv[argc++] = lua_tostring(L, -1);
+        size_t n = (size_t)luaL_len(L, 2);
+        for (size_t i = 1; i <= n && argc < (size_t)EXEC_MAX_ARGS; i++) {
+            lua_rawgeti(L, 2, (lua_Integer)i);
+            const char* s = lua_tostring(L, -1);
+            if (s) {
+                argv[argc++] = s;
+            }
             lua_pop(L, 1);
         }
     }
     argv[argc] = NULL;
 
     /* Build envp */
-    const char* envp_static[64];
-    const char** envp = envp_static;
-    int envc = 0;
+    const char** envp = (const char**)malloc(((size_t)EXEC_MAX_ENVP + 1) * sizeof(const char*));
+    char** env_owned = NULL;
+    size_t env_owned_count = 0;
+    if (!envp) {
+        free(argv);
+        return luaL_error(L, "out of memory");
+    }
 
+    size_t envc = 0;
     if (lua_type(L, 3) == LUA_TTABLE) {
         if (luaL_len(L, 3) > 0) {
-            int n = (int)luaL_len(L, 3);
-            for (int i = 1; i <= n && envc < 63; i++) {
-                lua_rawgeti(L, 3, i);
-                envp[envc++] = lua_tostring(L, -1);
+            size_t n = (size_t)luaL_len(L, 3);
+            for (size_t i = 1; i <= n && envc < (size_t)EXEC_MAX_ENVP; i++) {
+                lua_rawgeti(L, 3, (lua_Integer)i);
+                const char* s = lua_tostring(L, -1);
+                if (s) {
+                    envp[envc++] = s;
+                }
                 lua_pop(L, 1);
             }
         } else {
+            env_owned = (char**)malloc((size_t)EXEC_MAX_ENVP * sizeof(char*));
             lua_pushnil(L);
-            while (lua_next(L, 3) != 0 && envc < 63) {
+            while (lua_next(L, 3) != 0 && envc < (size_t)EXEC_MAX_ENVP) {
                 const char* key = lua_tostring(L, -2);
                 const char* val = lua_tostring(L, -1);
 
-                if (key && val) {
-                    static char buf[64][256];
-                    snprintf(buf[envc], sizeof(buf[envc]), "%s=%s", key, val);
-                    envp[envc++] = buf[envc];
+                if (key && val && env_owned) {
+                    size_t klen = strlen(key);
+                    size_t vlen = strlen(val);
+                    char* kv = (char*)malloc(klen + 1 + vlen + 1);
+                    if (kv) {
+                        memcpy(kv, key, klen);
+                        kv[klen] = '=';
+                        memcpy(kv + klen + 1, val, vlen + 1);
+                        env_owned[env_owned_count++] = kv;
+                        envp[envc++] = kv;
+                    }
                 }
 
                 lua_pop(L, 1);
@@ -184,9 +216,11 @@ static int lproc_spawn(lua_State* L) {
 
         lua_getfield(L, 4, "name");
         if (lua_isstring(L, -1)) cfg.realm_name = (char*)lua_tostring(L, -1);
+        lua_pop(L, 1);
 
         lua_getfield(L, 4, "home");
         if (lua_isstring(L, -1)) cfg.home = (char*)lua_tostring(L, -1);
+        lua_pop(L, 1);
 
         lua_getfield(L, 4, "uid");
         if (lua_isnumber(L, -1)) cfg.uid = lua_tointeger(L, -1);
@@ -195,11 +229,17 @@ static int lproc_spawn(lua_State* L) {
         lua_getfield(L, 4, "gid");
         if (lua_isnumber(L, -1)) cfg.gid = lua_tointeger(L, -1);
         lua_pop(L, 1);
-
-        lua_pop(L, 1);
     }
 
     int64_t result = sys_spawn((uint64_t)path, (uint64_t)argv, (uint64_t)envp, (uint64_t)&cfg, 0, 0);
+
+    for (size_t i = 0; i < env_owned_count; i++) {
+        free(env_owned[i]);
+    }
+    free(env_owned);
+    free(envp);
+    free(argv);
+
     return push_result(L, result);
 }
 
@@ -1460,9 +1500,9 @@ static const int_const_t vesp_constants[] = {
     {"SIGCHLD", SIGCHLD},
 
     /* ── sigaction flags ────────────────────────────────────────────────── */
-    {"SA_RESTART", SA_RESTART},
+ //   {"SA_RESTART", SA_RESTART},
     {"SA_NODEFER", SA_NODEFER},
-    {"SA_RESETHAND", SA_RESETHAND},
+ //   {"SA_RESETHAND", SA_RESETHAND},
 
     /* ── Clock IDs ──────────────────────────────────────────────────────── */
     {"CLOCK_REALTIME", CLOCK_REALTIME},

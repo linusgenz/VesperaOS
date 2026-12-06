@@ -128,6 +128,8 @@
 #define SYSCALL_SHM_UNLINK       304
 #define SYSCALL_HANDLE_TRUNCATE       305
 
+#define SYSCALL_MEMFD_CREATE 319
+
 #define SYSCALL_CHRONOS_CHECKPOINT 321
 #define SYSCALL_CHRONOS_SUMMARY 322
 
@@ -558,4 +560,8 @@ int64_t sys_signalfd4(uint64_t arg0, uint64_t arg1, uint64_t arg2, uint64_t arg3
 
 int64_t sys_unit_info(uint64_t arg0, uint64_t arg1, uint64_t, uint64_t, uint64_t, uint64_t) {
     return syscall(SYSCALL_UNIT_INFO, arg0, arg1, 0, 0, 0, 0);
+}
+
+int64_t sys_memfd_create(uint64_t arg0, uint64_t arg1, uint64_t, uint64_t, uint64_t, uint64_t) {
+    return syscall(SYSCALL_MEMFD_CREATE, arg0, arg1, 0, 0, 0, 0);
 }

@@ -228,6 +228,7 @@ target_compile_definitions(mesa_util
         HAVE_ENDIAN_H=1
         HAVE_STRUCT_TIMESPEC
         HAVE_SYSCONF
+        HAVE_MEMFD_CREATE
         HAS_SCHED_GETAFFINITY
         HAS_SCHED_H
         HAVE_FUNC_ATTRIBUTE_PACKED

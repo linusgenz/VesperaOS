@@ -31,12 +31,12 @@
 int eventfd(unsigned int initval, int flags) {
     const int64_t ret = sys_eventfd2((uint64_t)initval, (uint64_t)flags, 0, 0, 0, 0);
 
-    if (ret < 0) {
-        errno = (int)-ret;
+    if (IS_ERR(ret)) {
+        errno = GET_ERR(ret);
         return -1;
     }
 
-    const int fd = fd_table_insert(ret);
+    const int fd = fd_table_insert((FILE_HANDLE)ret);
     if (fd < 0) {
         sys_close((uint64_t)ret, 0, 0, 0, 0, 0);
         return -1;

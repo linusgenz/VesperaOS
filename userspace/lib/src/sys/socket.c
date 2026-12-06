@@ -38,8 +38,8 @@
 
 int socket(int domain, int type, int protocol) {
     int64_t ret = sys_socket((uint64_t)domain, (uint64_t)type, (uint64_t)protocol, 0, 0, 0);
-    if (ret < 0) {
-        errno = (int)(-ret);
+    if (IS_ERR(ret)) {
+        errno = GET_ERR(ret);
         return -1;
     }
 
@@ -123,8 +123,8 @@ int accept4(int sockfd, struct sockaddr *restrict addr, socklen_t *restrict addr
     }
 
     int64_t ret = sys_accept4((uint64_t)handle, (uint64_t)(uintptr_t)addr, (uint64_t)(uintptr_t)addrlen, flags, 0, 0);
-    if (ret < 0) {
-        errno = (int)(-ret);
+    if (IS_ERR(ret)) {
+        errno = GET_ERR(ret);
         return -1;
     }
 

@@ -27,6 +27,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include <vespera/memfd.h>
 #include "vespera/types.h"
 
 
@@ -103,6 +104,8 @@ void *mremap(void *old_address, size_t old_size, size_t new_size, int flags, ...
 int msync(void *addr, size_t length, int flags);
 
 int mincore(void *addr, size_t length, unsigned char *vec);
+
+int memfd_create(const char* name, unsigned int flags);
 
 #ifdef __cplusplus
 }

@@ -770,4 +770,6 @@ int64_t sys_timerfd_settime(uint64_t arg0, uint64_t arg1, uint64_t arg2, uint64_
 int64_t sys_signalfd4(uint64_t arg0, uint64_t arg1, uint64_t arg2, uint64_t arg3, uint64_t, uint64_t);
 
 int64_t sys_unit_info(uint64_t arg0, uint64_t arg1, uint64_t, uint64_t, uint64_t, uint64_t);
+
+int64_t sys_memfd_create(uint64_t arg0, uint64_t arg1, uint64_t, uint64_t, uint64_t, uint64_t);
 #endif  // SYSSTD_H

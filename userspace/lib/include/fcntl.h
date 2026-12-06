@@ -73,6 +73,16 @@ extern "C" {
 // see F_GETFD/F_SETFD notes above.
 #define FD_CLOEXEC 1
 
+// File sealing commands & flags (memfd). Accepted as no-ops for compatibility.
+#define F_ADD_SEALS 1033
+#define F_GET_SEALS 1034
+
+#define F_SEAL_SEAL         0x0001
+#define F_SEAL_SHRINK       0x0002
+#define F_SEAL_GROW         0x0004
+#define F_SEAL_WRITE        0x0008
+#define F_SEAL_FUTURE_WRITE 0x0010
+
 // Record lock types for struct flock (F_GETLK / F_SETLK / F_SETLKW).
 #define F_RDLCK 0
 #define F_WRLCK 1

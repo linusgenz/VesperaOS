@@ -232,8 +232,8 @@ int dup(int fd) {
     }
 
     int64_t ret = sys_dup((uint64_t)handle, 0, 0, 0, 0, 0);
-    if (ret < 0) {
-        errno = (int)(-ret);
+    if (IS_ERR(ret)) {
+        errno = GET_ERR(ret);
         return -1;
     }
 
@@ -263,8 +263,8 @@ int dup2(int fd, int new_fd) {
 
     FILE_HANDLE dup_handle;
     int64_t ret = sys_dup((uint64_t)handle, 0, 0, 0, 0, 0);
-    if (ret < 0) {
-        errno = (int)(-ret);
+    if (IS_ERR(ret)) {
+        errno = GET_ERR(ret);
         return -1;
     }
     dup_handle = (FILE_HANDLE)ret;

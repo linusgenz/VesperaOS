@@ -1,6 +1,4 @@
 # lib/mesa/src/gallium/drivers/softpipe/CMakeLists.txt
-#
-# CMake-Port von Mesas src/gallium/drivers/softpipe/meson.build.
 
 set(SOFTPIPE_SOURCES
         sp_buffer.c

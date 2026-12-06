@@ -52,8 +52,8 @@ int signalfd(const int fd, const sigset_t* mask, const int flags) {
         (uint64_t)sizeof(sigset_t),
         (uint64_t)flags, 0, 0);
 
-    if (ret < 0) {
-        errno = (int)(-ret);
+    if (IS_ERR(ret)) {
+        errno = GET_ERR(ret);
         return -1;
     }
 
@@ -61,7 +61,7 @@ int signalfd(const int fd, const sigset_t* mask, const int flags) {
         return fd;
     }
 
-    const int new_fd = fd_table_insert(ret);
+    const int new_fd = fd_table_insert((FILE_HANDLE)ret);
     if (new_fd < 0) {
         sys_close((uint64_t)ret, 0, 0, 0, 0, 0);
         return -1;

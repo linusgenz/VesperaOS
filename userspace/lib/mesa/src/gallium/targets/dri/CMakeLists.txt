@@ -17,6 +17,7 @@ target_compile_options(mesa_dri_target PRIVATE
 
 target_compile_definitions(mesa_dri_target PRIVATE
         GALLIUM_IRIS
+        GALLIUM_SOFTPIPE
 )
 
 add_dependencies(mesa_dri_target mesa_util)
@@ -25,6 +26,7 @@ add_library(mesa_gallium_dri INTERFACE)
 target_link_libraries(mesa_gallium_dri INTERFACE
         $<TARGET_OBJECTS:mesa_dri_target>
         mesa_iris_driver
+        mesa_softpipe_driver
         mesa_dri_frontend
         mesa_gallium_aux
         mesa

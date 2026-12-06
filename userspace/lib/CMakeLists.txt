@@ -176,18 +176,24 @@ set(LIB_SOURCES
         src/iswctype.c
         src/poll.c
         src/netdb.c
+        src/ifaddrs.c
+        src/pwd.c
+        src/grp.c
         src/inttypes.c
 
         src/bits/fenv.c
 
 
         src/sys/shm.c
+        src/sys/uio.c
         src/sys/ioctl.c
         src/sys/mman.c
         src/sys/time.c
         src/sys/stat.c
         src/sys/syslog.c
         src/sys/sysinfo.c
+        src/sys/utsname.c
+        src/sys/resource.c
         src/sys/file.c
         src/sys/epoll.c
         src/sys/socket.c

@@ -67,8 +67,8 @@ DIR* opendir(const char* path) {
     }
 
     int64_t ret = sys_open((uint64_t)(uintptr_t)path, (uint64_t)(O_RDONLY | O_DIRECTORY), 0, 0, 0, 0);
-    if (ret < 0) {
-        errno = (int)(-ret);
+    if (IS_ERR(ret)) {
+        errno = GET_ERR(ret);
         return (DIR*)0;
     }
 
@@ -177,8 +177,8 @@ void rewinddir(DIR* dirp) {
     FILE_HANDLE old_handle = fd_table_get(dirp->fd);
 
     int64_t open_ret = sys_open((uint64_t)(uintptr_t)dirp->path, (uint64_t)(O_RDONLY | O_DIRECTORY), 0, 0, 0, 0);
-    if (open_ret < 0) {
-        errno = (int)(-open_ret);
+    if (IS_ERR(open_ret)) {
+        errno = GET_ERR(open_ret);
         return;
     }
     FILE_HANDLE new_handle = (FILE_HANDLE)open_ret;

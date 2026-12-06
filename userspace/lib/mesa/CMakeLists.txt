@@ -95,6 +95,7 @@ add_subdirectory(src/intel/blorp)
 add_subdirectory(src/intel/ds)
 add_subdirectory(src/gallium/auxiliary)
 add_subdirectory(src/gallium/drivers/iris)
+add_subdirectory(src/gallium/drivers/softpipe)
 add_subdirectory(src/gallium/frontends/dri)
 add_subdirectory(src/gallium/targets/dri)
 add_subdirectory(src/gallium/winsys/sw/dri)
@@ -127,6 +128,7 @@ add_custom_target(mesa_root
         mesa_gallium_aux
         mesa_dri_frontend
         mesa_iris_driver
+        mesa_softpipe_driver
         mesa_loader
         glapi
         GLESv2

@@ -26,6 +26,7 @@
 #include <sysstd.h>
 
 #include "errno.h"
+#include "stdio.h"
 #include "stdlib.h"
 #include "vespera/handles.h"
 #include "../internal/fd_table.h"
@@ -46,8 +47,8 @@ void* mmap(void* addr, size_t length, int prot, int flags, int fd, off_t offset)
     }
 
     int64_t ret = sys_mmap((uint64_t)addr, length, (uint64_t)prot, (uint64_t)flags, (uint64_t)handle, (size_t)offset);
-    if (ret < 0) {
-        errno = (int)(-ret);
+    if (IS_ERR(ret)) {
+        errno = GET_ERR(ret);
         return MAP_FAILED;
     }
 
@@ -103,4 +104,28 @@ int mincore(void *addr, size_t length, unsigned char *vec) {
     (void)vec;
     errno = ENOSYS;
     return -1;
+}
+
+int memfd_create(const char *name, unsigned int flags) {
+    if (!name) {
+        errno = EFAULT;
+        return -1;
+    }
+
+    const int64_t ret = sys_memfd_create((uint64_t)(uintptr_t)name,
+                                         (uint64_t)flags,
+                                         0, 0, 0, 0);
+    if (IS_ERR(ret)) {
+        errno = GET_ERR(ret);
+        return -1;
+    }
+
+    FILE_HANDLE handle = (FILE_HANDLE)ret;
+    int fd = fd_table_insert(handle);
+    if (fd < 0) {
+        sys_close((uint64_t)handle, 0, 0, 0, 0, 0);
+        return -1;
+    }
+
+    return fd;
 }

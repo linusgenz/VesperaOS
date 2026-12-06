@@ -32,6 +32,7 @@
 
 #include "elf.h"
 #include "elf_loader.h"
+#include "internal/fd_table.h"
 
 #define DL_MAX_LOADED     64
 #define DL_MAX_PATH       256
@@ -112,7 +113,7 @@ static dl_object_t* find_object_by_path(const char* path) {
 
 static void* read_whole_file(const char* path, uint64_t* out_size) {
     int64_t hid = sys_open((uint64_t)path, O_RDONLY, 0, 0, 0, 0);
-    if (hid < 0) {
+    if (IS_ERR(hid)) {
         return NULL;
     }
 
@@ -155,7 +156,7 @@ static int resolve_path(const char* name, char* out, size_t out_size) {
     for (int i = 0; i < DL_SEARCH_PATHS_N; i++) {
         snprintf(out, out_size, "%s%s", kDefaultSearchPaths[i], name);
         int64_t hid = sys_open((uint64_t)out, O_RDONLY, 0, 0, 0, 0);
-        if (hid >= 0) {
+        if (!IS_ERR(hid)) {
             sys_close((uint64_t)hid, 0, 0, 0, 0, 0);
             return 1;
         }

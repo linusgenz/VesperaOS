@@ -34,6 +34,7 @@
 #include <vespera/handles.h>
 
 #include "errno.h"
+#include "internal/fd_table.h"
 
 static FILE __stdin_file;
 static FILE __stdout_file;
@@ -1106,11 +1107,11 @@ FILE* fopen(const char* path, const char* mode) {
     if (parse_fopen_mode(mode, &flags) < 0) return NULL;
 
     int64_t res = sys_open((uint64_t)path, flags, 0, 0, 0, 0);
-    if (res < 0) {
-        errno = -(int)res;
+    if (IS_ERR(res)) {
+        errno = GET_ERR(res);
         return NULL;
-    };
-    const FILE_HANDLE handle = res;
+    }
+    const FILE_HANDLE handle = (FILE_HANDLE)res;
 
     FILE* f = malloc(sizeof(FILE));
     if (!f) {
@@ -1138,8 +1139,12 @@ FILE* freopen(const char* path, const char* mode, FILE* f) {
     fflush(f);
     if (f->io_funcs.close) f->io_funcs.close(f->cookie);
 
-    FILE_HANDLE handle = sys_open((uint64_t)path, flags, 0, 0, 0, 0);
-    if (handle < 0) return NULL;
+    int64_t res = sys_open((uint64_t)path, flags, 0, 0, 0, 0);
+    if (IS_ERR(res)) {
+        errno = GET_ERR(res);
+        return NULL;
+    }
+    FILE_HANDLE handle = (FILE_HANDLE)res;
 
     f->error = 0;
     f->eof = 0;
@@ -1364,8 +1369,8 @@ int fflush(FILE* f) {
 
 FILE_HANDLE vopen(const char* path, int flags) {
     int64_t ret = sys_open((uint64_t)path, flags, 0, 0, 0, 0);
-    if (ret < 0) {
-        errno = (int)(-ret);
+    if (IS_ERR(ret)) {
+        errno = GET_ERR(ret);
         return (FILE_HANDLE)-1;  // u64::MAX
     }
     return (FILE_HANDLE)ret;
@@ -1442,8 +1447,8 @@ void rewind(FILE* f) {
 
 DIR_HANDLE vopendir(const char* path) {
     int64_t ret = sys_open((uint64_t)path, O_DIRECTORY, 0, 0, 0, 0);
-    if (ret < 0) {
-        errno = (int)(-ret);
+    if (IS_ERR(ret)) {
+        errno = GET_ERR(ret);
         return (DIR_HANDLE)-1; // u64::MAX
     }
     return (DIR_HANDLE)ret;

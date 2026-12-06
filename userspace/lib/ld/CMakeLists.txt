@@ -1,5 +1,5 @@
 set(LD_COMMON_C_FLAGS
-        -target x86_64-unknown-linux-gnu
+        # -target x86_64-vespera-elf
         -nostdlib -nostdinc -ffreestanding
         -fno-stack-protector -fPIC -fno-plt
         -fno-asynchronous-unwind-tables

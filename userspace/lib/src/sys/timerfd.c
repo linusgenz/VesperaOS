@@ -23,18 +23,19 @@
 #include <errno.h>
 #include <stdint.h>
 #include <sysstd.h>
+#include <vespera/handles.h>
 
 #include "../internal/fd_table.h"
 
 int timerfd_create(const int clockid, const int flags) {
     const int64_t ret = sys_timerfd_create((uint64_t)clockid, (uint64_t)flags, 0, 0, 0, 0);
 
-    if (ret < 0) {
-        errno = (int)(-ret);
+    if (IS_ERR(ret)) {
+        errno = GET_ERR(ret);
         return -1;
     }
 
-    const int fd = fd_table_insert(ret);
+    const int fd = fd_table_insert((FILE_HANDLE)ret);
     if (fd < 0) {
         sys_close((uint64_t)ret, 0, 0, 0, 0, 0);
         return -1;
@@ -51,11 +52,17 @@ int timerfd_settime(const int fd, const int flags,
         return -1;
     }
 
-    const int64_t ret = sys_timerfd_settime(fd, flags, (uint64_t)new_value, (uint64_t)old_value, 0, 0);
-
-    if (ret < 0) {
-        errno = (int)(-ret);
+    FILE_HANDLE handle = fd_table_get(fd);
+    if (handle == INVALID_HANDLE) {
+        errno = EBADH;
         return -1;
     }
-    return ret;
+
+    const int64_t ret = sys_timerfd_settime((uint64_t)handle, (uint64_t)flags, (uint64_t)new_value, (uint64_t)old_value, 0, 0);
+
+    if (IS_ERR(ret)) {
+        errno = GET_ERR(ret);
+        return -1;
+    }
+    return (int)ret;
 }

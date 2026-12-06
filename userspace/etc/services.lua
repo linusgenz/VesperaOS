@@ -25,7 +25,7 @@ S.ignis = {
     umbra            = true
 }
 
-S.nox = {
+nox = {
     name             = "nox",
     exec             = "/bin/nox",
     user             = "vespera",
@@ -35,7 +35,7 @@ S.nox = {
     umbra            = false
 }
 
-crepusculum = {
+S.crepusculum = {
     name             = "crepusculum",
     exec             = "/bin/crepusculum",
     user             = "vespera",

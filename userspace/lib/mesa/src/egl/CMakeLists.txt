@@ -143,6 +143,7 @@ target_link_libraries(egl PRIVATE
         mesa_loader
         mesa_loader_wayland_helper
         mesa_iris_driver
+        mesa_softpipe_driver
         glapi
         GL
         mesa
