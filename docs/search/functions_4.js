@@ -13,5 +13,6 @@ var searchData=
   ['drem_10',['drem',['../math_8h.html#a79f05e005777d80722e4a845af9ce085',1,'math.h']]],
   ['dremf_11',['dremf',['../math_8h.html#a098b1c5ea6ee7223d425aec31b4d20d8',1,'math.h']]],
   ['dup_12',['dup',['../unistd_8h.html#a4c16b3e0f35d0e104aa87db705451f2f',1,'unistd.h']]],
-  ['dup2_13',['dup2',['../unistd_8h.html#a324659434edc336235d789274e95fb5c',1,'unistd.h']]]
+  ['dup2_13',['dup2',['../unistd_8h.html#a324659434edc336235d789274e95fb5c',1,'unistd.h']]],
+  ['duplocale_14',['duplocale',['../locale_8h.html#a64319b933187f4a2baf5f87e3f17e9af',1,'locale.h']]]
 ];

@@ -17,5 +17,6 @@ var userspace_2lib_2include_2sys_2stat_8h =
     [ "mknod", "userspace_2lib_2include_2sys_2stat_8h.html#ae92589973c691560ce2a6a97043872cf", null ],
     [ "mknodat", "userspace_2lib_2include_2sys_2stat_8h.html#adc6e1727972ad50c867409ac13500826", null ],
     [ "stat", "userspace_2lib_2include_2sys_2stat_8h.html#af33f7e02d6b1207d62997105df0d9b32", null ],
-    [ "stat64", "userspace_2lib_2include_2sys_2stat_8h.html#a55f07aed1fadee04e338faee8077f02b", null ]
+    [ "stat64", "userspace_2lib_2include_2sys_2stat_8h.html#a55f07aed1fadee04e338faee8077f02b", null ],
+    [ "umask", "userspace_2lib_2include_2sys_2stat_8h.html#a8788159ad927954699f80970a1d04462", null ]
 ];

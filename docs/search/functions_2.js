@@ -14,6 +14,7 @@ var searchData=
   ['bswap_5f16_11',['bswap_16',['../byteswap_8h.html#a7816b820be13f140862356d38675f98e',1,'byteswap.h']]],
   ['bswap_5f32_12',['bswap_32',['../byteswap_8h.html#aa53beff24130cbb31e79f9ec0717ae8b',1,'byteswap.h']]],
   ['bswap_5f64_13',['bswap_64',['../byteswap_8h.html#a5325f6c64ce9a23fbe3881714d095c24',1,'byteswap.h']]],
-  ['button_14',['Button',['../classstella_1_1Button.html#abb3c733b1ffd45edcb98ab069cd40f93',1,'stella::Button']]],
-  ['bzero_15',['bzero',['../strings_8h.html#a59505af7f1c47ff01fdb944801642033',1,'strings.h']]]
+  ['btowc_14',['btowc',['../wchar_8h.html#a263759bc74f8621e89e6077095caa942',1,'wchar.h']]],
+  ['button_15',['Button',['../classstella_1_1Button.html#abb3c733b1ffd45edcb98ab069cd40f93',1,'stella::Button']]],
+  ['bzero_16',['bzero',['../strings_8h.html#a59505af7f1c47ff01fdb944801642033',1,'strings.h']]]
 ];

@@ -126,8 +126,8 @@ Macros</h2></td></tr>
 <tr class="memitem:ad9ff13149e36144a4ea28788948c34dd" id="r_ad9ff13149e36144a4ea28788948c34dd"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad9ff13149e36144a4ea28788948c34dd">SIGURG</a>&#160;&#160;&#160;23  /* Urgent condition on <a class="el" href="userspace_2lib_2include_2sys_2socket_8h.html#af4e0711877c45a41168ac677b0670ccd">socket</a> (reserved)             */</td></tr>
 <tr class="memitem:a7265cbba4972503c1c30a2e52a929874" id="r_a7265cbba4972503c1c30a2e52a929874"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7265cbba4972503c1c30a2e52a929874">SIGXCPU</a>&#160;&#160;&#160;24  /* CPU limit exceeded (reserved)                     */</td></tr>
 <tr class="memitem:a75440a7aa885a1052dfd3b4393fd9baa" id="r_a75440a7aa885a1052dfd3b4393fd9baa"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a75440a7aa885a1052dfd3b4393fd9baa">SIGXFSZ</a>&#160;&#160;&#160;25  /* File size limit exceeded (reserved)               */</td></tr>
-<tr class="memitem:a71403d2f5240e409e213060ea3301851" id="r_a71403d2f5240e409e213060ea3301851"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a71403d2f5240e409e213060ea3301851">SIGVTALRM</a>&#160;&#160;&#160;26  /* Virtual alarm <a class="el" href="userspace_2lib_2include_2time_8h.html#ade863cfcca9ee19f20ca95796f8ddc1e">clock</a> (reserved)                    */</td></tr>
-<tr class="memitem:ab6bd2a2ff7e58d45965ef257f96dfe65" id="r_ab6bd2a2ff7e58d45965ef257f96dfe65"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab6bd2a2ff7e58d45965ef257f96dfe65">SIGPROF</a>&#160;&#160;&#160;27  /* Profiling alarm <a class="el" href="userspace_2lib_2include_2time_8h.html#ade863cfcca9ee19f20ca95796f8ddc1e">clock</a> (reserved)                  */</td></tr>
+<tr class="memitem:a71403d2f5240e409e213060ea3301851" id="r_a71403d2f5240e409e213060ea3301851"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a71403d2f5240e409e213060ea3301851">SIGVTALRM</a>&#160;&#160;&#160;26  /* Virtual <a class="el" href="unistd_8h.html#a8c476685d78ea93ee343f8a0580c79fe">alarm</a> <a class="el" href="userspace_2lib_2include_2time_8h.html#ade863cfcca9ee19f20ca95796f8ddc1e">clock</a>                               */</td></tr>
+<tr class="memitem:ab6bd2a2ff7e58d45965ef257f96dfe65" id="r_ab6bd2a2ff7e58d45965ef257f96dfe65"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab6bd2a2ff7e58d45965ef257f96dfe65">SIGPROF</a>&#160;&#160;&#160;27  /* Profiling <a class="el" href="unistd_8h.html#a8c476685d78ea93ee343f8a0580c79fe">alarm</a> <a class="el" href="userspace_2lib_2include_2time_8h.html#ade863cfcca9ee19f20ca95796f8ddc1e">clock</a>                             */</td></tr>
 <tr class="memitem:a13ba0e7c4365813312eb4566907bce4f" id="r_a13ba0e7c4365813312eb4566907bce4f"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a13ba0e7c4365813312eb4566907bce4f">SIGWINCH</a>&#160;&#160;&#160;28  /* Window size change (reserved)                     */</td></tr>
 <tr class="memitem:a929c5eace94ce2e099c6fa732450ce86" id="r_a929c5eace94ce2e099c6fa732450ce86"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a929c5eace94ce2e099c6fa732450ce86">SIGIO</a>&#160;&#160;&#160;29  /* I/O now possible (reserved)                       */</td></tr>
 <tr class="memitem:a1614264a836d6a5642554775ef0134d0" id="r_a1614264a836d6a5642554775ef0134d0"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1614264a836d6a5642554775ef0134d0">SIGPOLL</a>&#160;&#160;&#160;<a class="el" href="#a929c5eace94ce2e099c6fa732450ce86">SIGIO</a> /* Pollable event occurred (System V)              */</td></tr>
@@ -1250,7 +1250,7 @@ Variables</h2></td></tr>
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">#define SIGPROF&#160;&#160;&#160;27  /* Profiling alarm <a class="el" href="userspace_2lib_2include_2time_8h.html#ade863cfcca9ee19f20ca95796f8ddc1e">clock</a> (reserved)                  */</td>
+          <td class="memname">#define SIGPROF&#160;&#160;&#160;27  /* Profiling <a class="el" href="unistd_8h.html#a8c476685d78ea93ee343f8a0580c79fe">alarm</a> <a class="el" href="userspace_2lib_2include_2time_8h.html#ade863cfcca9ee19f20ca95796f8ddc1e">clock</a>                             */</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -1488,7 +1488,7 @@ Variables</h2></td></tr>
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">#define SIGVTALRM&#160;&#160;&#160;26  /* Virtual alarm <a class="el" href="userspace_2lib_2include_2time_8h.html#ade863cfcca9ee19f20ca95796f8ddc1e">clock</a> (reserved)                    */</td>
+          <td class="memname">#define SIGVTALRM&#160;&#160;&#160;26  /* Virtual <a class="el" href="unistd_8h.html#a8c476685d78ea93ee343f8a0580c79fe">alarm</a> <a class="el" href="userspace_2lib_2include_2time_8h.html#ade863cfcca9ee19f20ca95796f8ddc1e">clock</a>                               */</td>
         </tr>
       </table>
 </div><div class="memdoc">

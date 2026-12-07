@@ -99,20 +99,18 @@ $(function(){initNavTree('userspace_2lib_2include_2sys_2time_8h.html','',''); })
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
 <tr class="memitem:timezone" id="r_timezone"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structtimezone.html">timezone</a></td></tr>
-<tr class="memitem:itimerval" id="r_itimerval"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structitimerval.html">itimerval</a></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-define-members" class="groupheader"><a id="define-members" name="define-members"></a>
 Macros</h2></td></tr>
 <tr class="memitem:a1b323191a938e99215e6579a2149c2e1" id="r_a1b323191a938e99215e6579a2149c2e1"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1b323191a938e99215e6579a2149c2e1">_SUSECONDS_T_DEFINED</a></td></tr>
-<tr class="memitem:ace5b149f36c4133045c32d756e2b9a82" id="r_ace5b149f36c4133045c32d756e2b9a82"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ace5b149f36c4133045c32d756e2b9a82">ITIMER_REAL</a>&#160;&#160;&#160;0</td></tr>
-<tr class="memitem:a330e4df6b49a32d370804104ee3eecce" id="r_a330e4df6b49a32d370804104ee3eecce"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a330e4df6b49a32d370804104ee3eecce">ITIMER_VIRTUAL</a>&#160;&#160;&#160;1</td></tr>
-<tr class="memitem:a7d71f3bf9d4bc0941c00d3135f808f06" id="r_a7d71f3bf9d4bc0941c00d3135f808f06"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7d71f3bf9d4bc0941c00d3135f808f06">ITIMER_PROF</a>&#160;&#160;&#160;2</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
 <tr class="memitem:a84c652dfb868d97bb0aeeff3aeb95bdf" id="r_a84c652dfb868d97bb0aeeff3aeb95bdf"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a84c652dfb868d97bb0aeeff3aeb95bdf">gettimeofday</a> (struct <a class="el" href="structtimeval.html">timeval</a> *<a class="el" href="features_8h.html#a4127c12268159bf73f8e69b23c34c610">__restrict</a> tv, void *<a class="el" href="features_8h.html#a4127c12268159bf73f8e69b23c34c610">__restrict</a> tz)</td></tr>
 <tr class="memitem:a6e6617fc349ed4777425d667ff250fa7" id="r_a6e6617fc349ed4777425d667ff250fa7"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6e6617fc349ed4777425d667ff250fa7">settimeofday</a> (const struct <a class="el" href="structtimeval.html">timeval</a> *tv, const struct <a class="el" href="structtimezone.html">timezone</a> *tz)</td></tr>
 <tr class="memitem:aacebe90feccfdf45139ae5fa32548d79" id="r_aacebe90feccfdf45139ae5fa32548d79"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aacebe90feccfdf45139ae5fa32548d79">utimes</a> (const char *filename, const struct <a class="el" href="structtimeval.html">timeval</a> <a class="el" href="times_8h.html#a73fc89d71a97e11d44bdd0bbb851a9cb">times</a>[2])</td></tr>
+<tr class="memitem:aee0b91fe1ac5bce5f9457628289b8146" id="r_aee0b91fe1ac5bce5f9457628289b8146"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aee0b91fe1ac5bce5f9457628289b8146">getitimer</a> (int which, struct <a class="el" href="structitimerval.html">itimerval</a> *curr_value)</td></tr>
+<tr class="memitem:a415580cf951082188f0f9577bc510c55" id="r_a415580cf951082188f0f9577bc510c55"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a415580cf951082188f0f9577bc510c55">setitimer</a> (int which, const struct <a class="el" href="structitimerval.html">itimerval</a> *<a class="el" href="features_8h.html#a4127c12268159bf73f8e69b23c34c610">__restrict</a> new_value, struct <a class="el" href="structitimerval.html">itimerval</a> *<a class="el" href="features_8h.html#a4127c12268159bf73f8e69b23c34c610">__restrict</a> old_value)</td></tr>
 </table>
 <a name="doc-define-members" id="doc-define-members"></a><h2 id="header-doc-define-members" class="groupheader">Macro Definition Documentation</h2>
 <a id="a1b323191a938e99215e6579a2149c2e1" name="a1b323191a938e99215e6579a2149c2e1"></a>
@@ -129,49 +127,28 @@ Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="a7d71f3bf9d4bc0941c00d3135f808f06" name="a7d71f3bf9d4bc0941c00d3135f808f06"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a7d71f3bf9d4bc0941c00d3135f808f06">&#9670;&#160;</a></span>ITIMER_PROF</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">#define ITIMER_PROF&#160;&#160;&#160;2</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a id="ace5b149f36c4133045c32d756e2b9a82" name="ace5b149f36c4133045c32d756e2b9a82"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ace5b149f36c4133045c32d756e2b9a82">&#9670;&#160;</a></span>ITIMER_REAL</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">#define ITIMER_REAL&#160;&#160;&#160;0</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a id="a330e4df6b49a32d370804104ee3eecce" name="a330e4df6b49a32d370804104ee3eecce"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a330e4df6b49a32d370804104ee3eecce">&#9670;&#160;</a></span>ITIMER_VIRTUAL</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">#define ITIMER_VIRTUAL&#160;&#160;&#160;1</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-</div>
-</div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
+<a id="aee0b91fe1ac5bce5f9457628289b8146" name="aee0b91fe1ac5bce5f9457628289b8146"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aee0b91fe1ac5bce5f9457628289b8146">&#9670;&#160;</a></span>getitimer()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int getitimer </td>
+          <td>(</td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>which</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">struct <a class="el" href="structitimerval.html">itimerval</a> *</td>          <td class="paramname"><span class="paramname"><em>curr_value</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a84c652dfb868d97bb0aeeff3aeb95bdf" name="a84c652dfb868d97bb0aeeff3aeb95bdf"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a84c652dfb868d97bb0aeeff3aeb95bdf">&#9670;&#160;</a></span>gettimeofday()</h2>
 
@@ -187,6 +164,32 @@ Functions</h2></td></tr>
           <td class="paramkey"></td>
           <td></td>
           <td class="paramtype">void *<a class="el" href="features_8h.html#a4127c12268159bf73f8e69b23c34c610">__restrict</a></td>          <td class="paramname"><span class="paramname"><em>tz</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a415580cf951082188f0f9577bc510c55" name="a415580cf951082188f0f9577bc510c55"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a415580cf951082188f0f9577bc510c55">&#9670;&#160;</a></span>setitimer()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int setitimer </td>
+          <td>(</td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>which</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const struct <a class="el" href="structitimerval.html">itimerval</a> *<a class="el" href="features_8h.html#a4127c12268159bf73f8e69b23c34c610">__restrict</a></td>          <td class="paramname"><span class="paramname"><em>new_value</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">struct <a class="el" href="structitimerval.html">itimerval</a> *<a class="el" href="features_8h.html#a4127c12268159bf73f8e69b23c34c610">__restrict</a></td>          <td class="paramname"><span class="paramname"><em>old_value</em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">

@@ -92,7 +92,8 @@ $(function(){initNavTree('string_8h.html','',''); });
   <div class="headertitle"><div class="title">string.h File Reference</div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><code>#include &lt;<a class="el" href="stddef_8h_source.html">stddef.h</a>&gt;</code><br />
+<div class="textblock"><code>#include &lt;<a class="el" href="locale__t_8h_source.html">bits/locale_t.h</a>&gt;</code><br />
+<code>#include &lt;<a class="el" href="stddef_8h_source.html">stddef.h</a>&gt;</code><br />
 <code>#include &lt;<a class="el" href="stdint_8h_source.html">stdint.h</a>&gt;</code><br />
 <code>#include &lt;<a class="el" href="strings_8h_source.html">strings.h</a>&gt;</code><br />
 </div>
@@ -117,6 +118,9 @@ Functions</h2></td></tr>
 <tr class="memdesc:a617eed2430471abc2c2ac192bd280869"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compare N characters of A and B.  <br /></td></tr>
 <tr class="memitem:aa4718e50ed45c2275c5d85a121d68097" id="r_aa4718e50ed45c2275c5d85a121d68097"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa4718e50ed45c2275c5d85a121d68097">strcoll</a> (const char *s1, const char *s2)</td></tr>
 <tr class="memdesc:aa4718e50ed45c2275c5d85a121d68097"><td class="mdescLeft">&#160;</td><td class="mdescRight">Stub, same as strcmp.  <br /></td></tr>
+<tr class="memitem:ab9851fd7f7e74e281973e74263d2a889" id="r_ab9851fd7f7e74e281973e74263d2a889"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab9851fd7f7e74e281973e74263d2a889">strcoll_l</a> (const char *s1, const char *s2, <a class="el" href="alltypes_8h.html#a2f6b92d5be3056babe7009d3b7e49a9f">locale_t</a> loc)</td></tr>
+<tr class="memitem:a7c5c909c76161771add29b8e152698d3" id="r_a7c5c909c76161771add29b8e152698d3"><td class="memItemLeft" align="right" valign="top"><a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7c5c909c76161771add29b8e152698d3">strxfrm</a> (char *__restrict__ dest, const char *__restrict__ src, <a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a> n)</td></tr>
+<tr class="memitem:a7a96e07bb15af7effe4fdb73fcf06642" id="r_a7a96e07bb15af7effe4fdb73fcf06642"><td class="memItemLeft" align="right" valign="top"><a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7a96e07bb15af7effe4fdb73fcf06642">strxfrm_l</a> (char *__restrict__ dest, const char *__restrict__ src, <a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a> n, <a class="el" href="alltypes_8h.html#a2f6b92d5be3056babe7009d3b7e49a9f">locale_t</a> loc)</td></tr>
 <tr class="memitem:ad7c16a2447154107d5ecd28434993443" id="r_ad7c16a2447154107d5ecd28434993443"><td class="memItemLeft" align="right" valign="top">char *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad7c16a2447154107d5ecd28434993443">strchr</a> (const char *s, int c)</td></tr>
 <tr class="memdesc:ad7c16a2447154107d5ecd28434993443"><td class="mdescLeft">&#160;</td><td class="mdescRight">Find the first occurrence of C in S.  <br /></td></tr>
 <tr class="memitem:af87bb1cdc3d71abcd9aa0bd6d36e50a8" id="r_af87bb1cdc3d71abcd9aa0bd6d36e50a8"><td class="memItemLeft" align="right" valign="top">char *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af87bb1cdc3d71abcd9aa0bd6d36e50a8">strrchr</a> (const char *s, int c)</td></tr>
@@ -149,6 +153,7 @@ Functions</h2></td></tr>
 <tr class="memitem:a32d0c8ef07d91f908bcad850e14d752c" id="r_a32d0c8ef07d91f908bcad850e14d752c"><td class="memItemLeft" align="right" valign="top">char *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a32d0c8ef07d91f908bcad850e14d752c">stpcpy</a> (char *__restrict__ dest, const char *__restrict__ src)</td></tr>
 <tr class="memitem:a8eb35ac4a1ef0895bd55832db9df6d9b" id="r_a8eb35ac4a1ef0895bd55832db9df6d9b"><td class="memItemLeft" align="right" valign="top">char *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8eb35ac4a1ef0895bd55832db9df6d9b">strerror</a> (int err)</td></tr>
 <tr class="memitem:a6db27bca6b78ae5edce67de8cd620039" id="r_a6db27bca6b78ae5edce67de8cd620039"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6db27bca6b78ae5edce67de8cd620039">strerror_r</a> (int errnum, char *buf, <a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a> buflen)</td></tr>
+<tr class="memitem:a5fbf5e1c1115ee4a45c1bb4651845fe3" id="r_a5fbf5e1c1115ee4a45c1bb4651845fe3"><td class="memItemLeft" align="right" valign="top">char *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5fbf5e1c1115ee4a45c1bb4651845fe3">strsignal</a> (int sig)</td></tr>
 </table>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
 <a id="a840ecc6fc750bf00e99015d2817b0e12" name="a840ecc6fc750bf00e99015d2817b0e12"></a>
@@ -456,6 +461,32 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Stub, same as strcmp. </p>
+
+</div>
+</div>
+<a id="ab9851fd7f7e74e281973e74263d2a889" name="ab9851fd7f7e74e281973e74263d2a889"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab9851fd7f7e74e281973e74263d2a889">&#9670;&#160;</a></span>strcoll_l()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int strcoll_l </td>
+          <td>(</td>
+          <td class="paramtype">const char *</td>          <td class="paramname"><span class="paramname"><em>s1</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const char *</td>          <td class="paramname"><span class="paramname"><em>s2</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="alltypes_8h.html#a2f6b92d5be3056babe7009d3b7e49a9f">locale_t</a></td>          <td class="paramname"><span class="paramname"><em>loc</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
 
 </div>
 </div>
@@ -801,6 +832,23 @@ Functions</h2></td></tr>
 
 </div>
 </div>
+<a id="a5fbf5e1c1115ee4a45c1bb4651845fe3" name="a5fbf5e1c1115ee4a45c1bb4651845fe3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5fbf5e1c1115ee4a45c1bb4651845fe3">&#9670;&#160;</a></span>strsignal()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">char * strsignal </td>
+          <td>(</td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>sig</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a900a0edfa51f601d479244f7451cedd1" name="a900a0edfa51f601d479244f7451cedd1"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a900a0edfa51f601d479244f7451cedd1">&#9670;&#160;</a></span>strspn()</h2>
 
@@ -890,6 +938,63 @@ Functions</h2></td></tr>
           <td class="paramkey"></td>
           <td></td>
           <td class="paramtype">char **</td>          <td class="paramname"><span class="paramname"><em>saveptr</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a7c5c909c76161771add29b8e152698d3" name="a7c5c909c76161771add29b8e152698d3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7c5c909c76161771add29b8e152698d3">&#9670;&#160;</a></span>strxfrm()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a> strxfrm </td>
+          <td>(</td>
+          <td class="paramtype">char *__restrict__</td>          <td class="paramname"><span class="paramname"><em>dest</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const char *__restrict__</td>          <td class="paramname"><span class="paramname"><em>src</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a></td>          <td class="paramname"><span class="paramname"><em>n</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a7a96e07bb15af7effe4fdb73fcf06642" name="a7a96e07bb15af7effe4fdb73fcf06642"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7a96e07bb15af7effe4fdb73fcf06642">&#9670;&#160;</a></span>strxfrm_l()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a> strxfrm_l </td>
+          <td>(</td>
+          <td class="paramtype">char *__restrict__</td>          <td class="paramname"><span class="paramname"><em>dest</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const char *__restrict__</td>          <td class="paramname"><span class="paramname"><em>src</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a></td>          <td class="paramname"><span class="paramname"><em>n</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="alltypes_8h.html#a2f6b92d5be3056babe7009d3b7e49a9f">locale_t</a></td>          <td class="paramname"><span class="paramname"><em>loc</em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">

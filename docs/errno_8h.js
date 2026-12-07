@@ -35,6 +35,7 @@ var errno_8h =
     [ "ENAMETOOLONG", "errno_8h.html#a41d5ab3a8a05f9c5eab536c9cfba305b", null ],
     [ "ENETUNREACH", "errno_8h.html#a3f91f1ad503432783c7a5d1481b45419", null ],
     [ "ENFILE", "errno_8h.html#a5554094b3fb4bb6ebeb0157cb3f82a55", null ],
+    [ "ENODATA", "errno_8h.html#a0030614bc864d1b24eaedd71585acc27", null ],
     [ "ENODEV", "errno_8h.html#ab9b8cc17d1947160d13faaba7a18d6d1", null ],
     [ "ENOENT", "errno_8h.html#a03e689f378f643d16ea7537918528a48", null ],
     [ "ENOEXEC", "errno_8h.html#a4d0b1b435ec441e7d50a430b83df5832", null ],

@@ -13,5 +13,6 @@ var langinfo_8h =
     [ "THOUSEP", "langinfo_8h.html#a2ab2be95bff422c929b27d1850397f50", null ],
     [ "YESEXPR", "langinfo_8h.html#a8b6eaaa9099e7a30d0067f2cd40a5a6e", null ],
     [ "nl_item", "langinfo_8h.html#a3e837d7c96871f164e3c8b28159f01bc", null ],
-    [ "nl_langinfo", "langinfo_8h.html#a8bcac5618ca298a4fb96bb6ac6bf08dc", null ]
+    [ "nl_langinfo", "langinfo_8h.html#a8bcac5618ca298a4fb96bb6ac6bf08dc", null ],
+    [ "nl_langinfo_l", "langinfo_8h.html#a464221c0b0d85ba370dccfc31af4d784", null ]
 ];

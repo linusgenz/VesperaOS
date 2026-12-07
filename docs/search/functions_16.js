@@ -27,6 +27,7 @@ var searchData=
   ['vsnprintf_24',['vsnprintf',['../stdio_8h.html#a65926e55e94f64697275e8a0bc3760bb',1,'stdio.h']]],
   ['vsprintf_25',['vsprintf',['../stdio_8h.html#a2e5ac5784918cb9274d9feceae032ee6',1,'stdio.h']]],
   ['vsscanf_26',['vsscanf',['../stdio_8h.html#a3852c8a5749f9b3843985294bfa26ce9',1,'stdio.h']]],
-  ['vsyslog_27',['vsyslog',['../sys_2syslog_8h.html#a65daf5cc086584fab7e8babac474f325',1,'syslog.h']]],
-  ['vwrite_28',['vwrite',['../stdio_8h.html#a2e0b167583a4d18e5849c27369daa4aa',1,'stdio.h']]]
+  ['vswprintf_27',['vswprintf',['../wchar_8h.html#a3eb784d37d5f0d1b4977fe1011354b60',1,'wchar.h']]],
+  ['vsyslog_28',['vsyslog',['../sys_2syslog_8h.html#a65daf5cc086584fab7e8babac474f325',1,'syslog.h']]],
+  ['vwrite_29',['vwrite',['../stdio_8h.html#a2e0b167583a4d18e5849c27369daa4aa',1,'stdio.h']]]
 ];

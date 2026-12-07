@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=11"/>
 <meta name="generator" content="Doxygen 1.15.0"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>vesplib: include/uapi/vespera/spawn.h File Reference</title>
+<title>vesplib: userspace/lib/include/bits/types/mbstate_t.h File Reference</title>
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="jquery.js"></script>
 <script type="text/javascript" src="dynsections.js"></script>
@@ -63,7 +63,7 @@ $(function() {
   </div>
 </div>
 <script type="text/javascript">
-$(function(){initNavTree('spawn_8h.html','',''); });
+$(function(){initNavTree('mbstate__t_8h.html','',''); });
 </script>
 <div id="container">
 <div id="doc-content">
@@ -89,35 +89,32 @@ $(function(){initNavTree('spawn_8h.html','',''); });
 </div>
 
 <div class="header">
-  <div class="headertitle"><div class="title">spawn.h File Reference</div></div>
+  <div class="headertitle"><div class="title">mbstate_t.h File Reference</div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><code>#include &lt;<a class="el" href="include_2uapi_2vespera_2types_8h_source.html">vespera/types.h</a>&gt;</code><br />
-</div>
-<p><a href="spawn_8h_source.html">Go to the source code of this file.</a></p>
+
+<p><a href="mbstate__t_8h_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
-<tr class="memitem:spawn_5Fconfig" id="r_spawn_5Fconfig"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structspawn__config.html">spawn_config</a></td></tr>
+<tr class="memitem:mbstate_5Ft" id="r_mbstate_5Ft"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmbstate__t.html">mbstate_t</a></td></tr>
 </table><table class="memberdecls">
-<tr class="heading"><td colspan="2"><h2 id="header-typedef-members" class="groupheader"><a id="typedef-members" name="typedef-members"></a>
-Typedefs</h2></td></tr>
-<tr class="memitem:a4aa52f5ab4b04a4abcfb683294b68d6b" id="r_a4aa52f5ab4b04a4abcfb683294b68d6b"><td class="memItemLeft" align="right" valign="top">typedef struct <a class="el" href="structspawn__config.html">spawn_config</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4aa52f5ab4b04a4abcfb683294b68d6b">spawn_config_t</a></td></tr>
+<tr class="heading"><td colspan="2"><h2 id="header-define-members" class="groupheader"><a id="define-members" name="define-members"></a>
+Macros</h2></td></tr>
+<tr class="memitem:a46a89aa68dc8edff78f0eba1c5a9aa46" id="r_a46a89aa68dc8edff78f0eba1c5a9aa46"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a46a89aa68dc8edff78f0eba1c5a9aa46">_MBSTATE_T_DEFINED</a></td></tr>
 </table>
-<a name="doc-typedef-members" id="doc-typedef-members"></a><h2 id="header-doc-typedef-members" class="groupheader">Typedef Documentation</h2>
-<a id="a4aa52f5ab4b04a4abcfb683294b68d6b" name="a4aa52f5ab4b04a4abcfb683294b68d6b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a4aa52f5ab4b04a4abcfb683294b68d6b">&#9670;&#160;</a></span>spawn_config_t</h2>
+<a name="doc-define-members" id="doc-define-members"></a><h2 id="header-doc-define-members" class="groupheader">Macro Definition Documentation</h2>
+<a id="a46a89aa68dc8edff78f0eba1c5a9aa46" name="a46a89aa68dc8edff78f0eba1c5a9aa46"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a46a89aa68dc8edff78f0eba1c5a9aa46">&#9670;&#160;</a></span>_MBSTATE_T_DEFINED</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">typedef struct <a class="el" href="structspawn__config.html">spawn_config</a> <a class="el" href="#a4aa52f5ab4b04a4abcfb683294b68d6b">spawn_config_t</a></td>
+          <td class="memname">#define _MBSTATE_T_DEFINED</td>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Optional configuration for sys_spawn. Pass nullptr to get default behavior (inherit TTY stdin/stdout/stderr).</p>
-<p>Handle IDs refer to handles in the CALLING realm. Use 0 to mean "use default" for each field. </p>
 
 </div>
 </div>
@@ -134,7 +131,7 @@ Typedefs</h2></td></tr>
 <!-- start footer part -->
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
-    <li class="navelem"><a href="dir_d44c64559bbebec7f509842c48db8b23.html">include</a></li><li class="navelem"><a href="dir_fb42a3b80b368a2ced97e36eea6bf3da.html">uapi</a></li><li class="navelem"><a href="dir_e2b52b92f5077a849e2a3072fb331546.html">vespera</a></li><li class="navelem"><a href="spawn_8h.html">spawn.h</a></li>
+    <li class="navelem"><a href="dir_e97933879fd7fd8a82ba7d3e7b04caa6.html">userspace</a></li><li class="navelem"><a href="dir_caca541db38907716bcacd7a4b5a3aa5.html">lib</a></li><li class="navelem"><a href="dir_248bf60b518f6803bea125e4c4a2da53.html">include</a></li><li class="navelem"><a href="dir_5243f7c5a7248a6160dbd9c77ae73972.html">bits</a></li><li class="navelem"><a href="dir_49595e1f699898b74b447c4e47c731cf.html">types</a></li><li class="navelem"><a href="mbstate__t_8h.html">mbstate_t.h</a></li>
     <li class="footer">Generated by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.15.0 </li>
   </ul>
 </div>

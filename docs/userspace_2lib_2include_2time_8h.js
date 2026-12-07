@@ -18,6 +18,7 @@ var userspace_2lib_2include_2time_8h =
     [ "mktime", "userspace_2lib_2include_2time_8h.html#afc0e3f373a3ea00b37714f1b621ae0b1", null ],
     [ "nanosleep", "userspace_2lib_2include_2time_8h.html#a8cd8e52a299d81cb4ab074de1e300f85", null ],
     [ "strftime", "userspace_2lib_2include_2time_8h.html#a49a1866c7618fef74c0cc900be1f1c45", null ],
+    [ "strftime_l", "userspace_2lib_2include_2time_8h.html#a4b6f6aa5fbaec541405bf8f4fa7c7dc3", null ],
     [ "strftime_unix", "userspace_2lib_2include_2time_8h.html#a12f4f72041531ca95837d525961dc777", null ],
     [ "time", "userspace_2lib_2include_2time_8h.html#a99ef1cb2c789827dd5db3886dccf9067", null ],
     [ "tzset", "userspace_2lib_2include_2time_8h.html#a7089a565743ec7206aa9de50705b2041", null ],

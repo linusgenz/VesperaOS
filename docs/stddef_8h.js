@@ -1,5 +1,6 @@
 var stddef_8h =
 [
+    [ "max_align_t", "structmax__align__t.html", "structmax__align__t" ],
     [ "NULL", "stddef_8h.html#a070d2ce7b6bb7e5c05602aa8c308d0c4", null ],
     [ "offsetof", "stddef_8h.html#a276e8a32e0bbf024aadd9420b8f2d3b3", null ],
     [ "ptrdiff_t", "stddef_8h.html#a6d26a0475a6d6c897e655cdc5d8019d2", null ],

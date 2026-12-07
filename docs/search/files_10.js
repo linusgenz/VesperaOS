@@ -8,7 +8,7 @@ var searchData=
   ['signal_2eh_5',['signal.h',['../include_2uapi_2vespera_2signal_8h.html',1,'(Global Namespace)'],['../userspace_2lib_2include_2signal_8h.html',1,'(Global Namespace)'],['../userspace_2lib_2include_2sys_2signal_8h.html',1,'(Global Namespace)']]],
   ['signalfd_2eh_6',['signalfd.h',['../include_2uapi_2vespera_2signalfd_8h.html',1,'(Global Namespace)'],['../userspace_2lib_2include_2sys_2signalfd_8h.html',1,'(Global Namespace)']]],
   ['socket_2eh_7',['socket.h',['../include_2uapi_2vespera_2socket_8h.html',1,'(Global Namespace)'],['../userspace_2lib_2include_2sys_2socket_8h.html',1,'(Global Namespace)']]],
-  ['spawn_2eh_8',['spawn.h',['../spawn_8h.html',1,'']]],
+  ['spawn_2eh_8',['spawn.h',['../include_2uapi_2vespera_2spawn_8h.html',1,'(Global Namespace)'],['../userspace_2lib_2include_2spawn_8h.html',1,'(Global Namespace)']]],
   ['stat_2eh_9',['stat.h',['../include_2uapi_2vespera_2stat_8h.html',1,'(Global Namespace)'],['../userspace_2lib_2include_2sys_2stat_8h.html',1,'(Global Namespace)']]],
   ['statvfs_2eh_10',['statvfs.h',['../statvfs_8h.html',1,'']]],
   ['stdalign_2eh_11',['stdalign.h',['../stdalign_8h.html',1,'']]],
@@ -23,8 +23,9 @@ var searchData=
   ['string_2eh_20',['string.h',['../string_8h.html',1,'']]],
   ['strings_2eh_21',['strings.h',['../strings_8h.html',1,'']]],
   ['syscall_2eh_22',['syscall.h',['../sys_2syscall_8h.html',1,'(Global Namespace)'],['../syscall_8h.html',1,'(Global Namespace)']]],
-  ['sysinfo_2eh_23',['sysinfo.h',['../include_2uapi_2vespera_2sysinfo_8h.html',1,'(Global Namespace)'],['../userspace_2lib_2include_2sys_2sysinfo_8h.html',1,'(Global Namespace)']]],
-  ['syslog_2eh_24',['syslog.h',['../sys_2syslog_8h.html',1,'(Global Namespace)'],['../syslog_8h.html',1,'(Global Namespace)']]],
-  ['sysmacros_2eh_25',['sysmacros.h',['../sysmacros_8h.html',1,'']]],
-  ['sysstd_2eh_26',['sysstd.h',['../sysstd_8h.html',1,'']]]
+  ['sysexits_2eh_23',['sysexits.h',['../sysexits_8h.html',1,'']]],
+  ['sysinfo_2eh_24',['sysinfo.h',['../include_2uapi_2vespera_2sysinfo_8h.html',1,'(Global Namespace)'],['../userspace_2lib_2include_2sys_2sysinfo_8h.html',1,'(Global Namespace)']]],
+  ['syslog_2eh_25',['syslog.h',['../sys_2syslog_8h.html',1,'(Global Namespace)'],['../syslog_8h.html',1,'(Global Namespace)']]],
+  ['sysmacros_2eh_26',['sysmacros.h',['../sysmacros_8h.html',1,'']]],
+  ['sysstd_2eh_27',['sysstd.h',['../sysstd_8h.html',1,'']]]
 ];

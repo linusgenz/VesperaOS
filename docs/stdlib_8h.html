@@ -95,18 +95,21 @@ $(function(){initNavTree('stdlib_8h.html','',''); });
 <div class="textblock"><code>#include &lt;<a class="el" href="stddef_8h_source.html">stddef.h</a>&gt;</code><br />
 <code>#include &lt;<a class="el" href="sysstd_8h_source.html">sysstd.h</a>&gt;</code><br />
 <code>#include &lt;<a class="el" href="alloca_8h_source.html">alloca.h</a>&gt;</code><br />
+<code>#include &lt;<a class="el" href="locale__t_8h_source.html">bits/locale_t.h</a>&gt;</code><br />
 </div>
 <p><a href="stdlib_8h_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
-<tr class="memitem:max_5Falign_5Ft" id="r_max_5Falign_5Ft"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmax__align__t.html">max_align_t</a></td></tr>
+<tr class="memitem:ldiv_5Ft" id="r_ldiv_5Ft"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structldiv__t.html">ldiv_t</a></td></tr>
+<tr class="memitem:lldiv_5Ft" id="r_lldiv_5Ft"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structlldiv__t.html">lldiv_t</a></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-define-members" class="groupheader"><a id="define-members" name="define-members"></a>
 Macros</h2></td></tr>
 <tr class="memitem:a687984f47d8cce148d1b914d2b79612a" id="r_a687984f47d8cce148d1b914d2b79612a"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a687984f47d8cce148d1b914d2b79612a">EXIT_SUCCESS</a>&#160;&#160;&#160;0</td></tr>
 <tr class="memitem:a73efe787c131b385070f25d18b7c9aa4" id="r_a73efe787c131b385070f25d18b7c9aa4"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a73efe787c131b385070f25d18b7c9aa4">EXIT_FAILURE</a>&#160;&#160;&#160;1</td></tr>
-<tr class="memitem:aa1728270d73c5d1598de1fd691762eb1" id="r_aa1728270d73c5d1598de1fd691762eb1"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa1728270d73c5d1598de1fd691762eb1">NORETURN</a>&#160;&#160;&#160;<a class="el" href="features_8h.html#afdc60192553b70b37149691b71022d5a">_Noreturn</a></td></tr>
+<tr class="memitem:ad8d064501e964ad67a3269f7692bcd2b" id="r_ad8d064501e964ad67a3269f7692bcd2b"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad8d064501e964ad67a3269f7692bcd2b">__NORETURN</a>&#160;&#160;&#160;<a class="el" href="features_8h.html#afdc60192553b70b37149691b71022d5a">_Noreturn</a></td></tr>
+<tr class="memitem:a5455b7a60d7e3087ec55dfe37a088bd1" id="r_a5455b7a60d7e3087ec55dfe37a088bd1"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5455b7a60d7e3087ec55dfe37a088bd1">MB_CUR_MAX</a>&#160;&#160;&#160;(<a class="el" href="#acd4a13e01187e4e81211cf55743ba4f5">__ctype_get_mb_cur_max</a>())</td></tr>
 <tr class="memitem:a690f251553b39fd4f31894826141b61a" id="r_a690f251553b39fd4f31894826141b61a"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a690f251553b39fd4f31894826141b61a">RAND_MAX</a>&#160;&#160;&#160;2147483647</td></tr>
 <tr class="memitem:ad2560a07a7528c4975660f391320faca" id="r_ad2560a07a7528c4975660f391320faca"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad2560a07a7528c4975660f391320faca">L_tmpnam</a>&#160;&#160;&#160;32</td></tr>
 <tr class="memitem:a5b01b59ed3d085062320df3589722d37" id="r_a5b01b59ed3d085062320df3589722d37"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5b01b59ed3d085062320df3589722d37">__COMPAR_FN_T</a></td></tr>
@@ -120,6 +123,7 @@ Typedefs</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
+<tr class="memitem:acd4a13e01187e4e81211cf55743ba4f5" id="r_acd4a13e01187e4e81211cf55743ba4f5"><td class="memItemLeft" align="right" valign="top"><a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acd4a13e01187e4e81211cf55743ba4f5">__ctype_get_mb_cur_max</a> (void)</td></tr>
 <tr class="memitem:ab1ec8cf93b9478de49bb3e77465ab4af" id="r_ab1ec8cf93b9478de49bb3e77465ab4af"><td class="memItemLeft" align="right" valign="top">char *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab1ec8cf93b9478de49bb3e77465ab4af">getenv</a> (const char *name)</td></tr>
 <tr class="memdesc:ab1ec8cf93b9478de49bb3e77465ab4af"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the value of an environment variable.  <br /></td></tr>
 <tr class="memitem:a1c8b16a3abcb4dc450a0a62b42c554dd" id="r_a1c8b16a3abcb4dc450a0a62b42c554dd"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1c8b16a3abcb4dc450a0a62b42c554dd">setenv</a> (const char *name, const char *value, int overwrite)</td></tr>
@@ -134,8 +138,8 @@ Functions</h2></td></tr>
 <tr class="memdesc:a0f723f009d0b6f246530cbbac3ec1dd4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reallocates a memory block to a new size.  <br /></td></tr>
 <tr class="memitem:a2807e26a012717736641384f91ab2563" id="r_a2807e26a012717736641384f91ab2563"><td class="memItemLeft" align="right" valign="top">void *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2807e26a012717736641384f91ab2563">calloc</a> (<a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a> nmemb, <a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a> size)</td></tr>
 <tr class="memdesc:a2807e26a012717736641384f91ab2563"><td class="mdescLeft">&#160;</td><td class="mdescRight">Allocates zero-initialized memory for an array.  <br /></td></tr>
-<tr class="memitem:a9df46a21c34d7b6ce91542a4dabadb1e" id="r_a9df46a21c34d7b6ce91542a4dabadb1e"><td class="memItemLeft" align="right" valign="top"><a class="el" href="#aa1728270d73c5d1598de1fd691762eb1">NORETURN</a> void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9df46a21c34d7b6ce91542a4dabadb1e">exit</a> (int code)</td></tr>
-<tr class="memitem:a1964abca2fa8601fcc112f68ede27c63" id="r_a1964abca2fa8601fcc112f68ede27c63"><td class="memItemLeft" align="right" valign="top"><a class="el" href="#aa1728270d73c5d1598de1fd691762eb1">NORETURN</a> void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1964abca2fa8601fcc112f68ede27c63">_Exit</a> (int status)</td></tr>
+<tr class="memitem:a426ab6f0220ab80ebe7ea7993b2989c8" id="r_a426ab6f0220ab80ebe7ea7993b2989c8"><td class="memItemLeft" align="right" valign="top"><a class="el" href="#ad8d064501e964ad67a3269f7692bcd2b">__NORETURN</a> void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a426ab6f0220ab80ebe7ea7993b2989c8">exit</a> (int code)</td></tr>
+<tr class="memitem:a3ba8435c2945bc5a8c811734792762b0" id="r_a3ba8435c2945bc5a8c811734792762b0"><td class="memItemLeft" align="right" valign="top"><a class="el" href="#ad8d064501e964ad67a3269f7692bcd2b">__NORETURN</a> void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3ba8435c2945bc5a8c811734792762b0">_Exit</a> (int status)</td></tr>
 <tr class="memitem:a7fd89c82095df80e5e12d6b2834a2acc" id="r_a7fd89c82095df80e5e12d6b2834a2acc"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7fd89c82095df80e5e12d6b2834a2acc">atexit</a> (void(*func)(void))</td></tr>
 <tr class="memitem:a30670a60464f77af17dfb353353d6df8" id="r_a30670a60464f77af17dfb353353d6df8"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a30670a60464f77af17dfb353353d6df8">atoi</a> (const char *s)</td></tr>
 <tr class="memdesc:a30670a60464f77af17dfb353353d6df8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert a string to an integer.  <br /></td></tr>
@@ -149,12 +153,19 @@ Functions</h2></td></tr>
 <tr class="memitem:a656899e8c53a427f5dd4c72415569b37" id="r_a656899e8c53a427f5dd4c72415569b37"><td class="memItemLeft" align="right" valign="top">unsigned long long&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a656899e8c53a427f5dd4c72415569b37">strtoull</a> (const char *__restrict__ nptr, char **__restrict__ endptr, int base)</td></tr>
 <tr class="memitem:ac1fa8bdb73a5017102a4ae55b5325e8e" id="r_ac1fa8bdb73a5017102a4ae55b5325e8e"><td class="memItemLeft" align="right" valign="top">long long int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac1fa8bdb73a5017102a4ae55b5325e8e">strtoll</a> (const char *__restrict__ nptr, char **__restrict__ endptr, int base)</td></tr>
 <tr class="memitem:ac03da055b7752247b034fb582cb4372f" id="r_ac03da055b7752247b034fb582cb4372f"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac03da055b7752247b034fb582cb4372f">atof</a> (const char *nptr)</td></tr>
+<tr class="memitem:a94f8f87df6be969db953d19128381630" id="r_a94f8f87df6be969db953d19128381630"><td class="memItemLeft" align="right" valign="top">long&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a94f8f87df6be969db953d19128381630">strtol_l</a> (const char *nptr, char **endptr, int base, <a class="el" href="alltypes_8h.html#a2f6b92d5be3056babe7009d3b7e49a9f">locale_t</a> loc)</td></tr>
+<tr class="memitem:a18055d24dfe48efdafb3fb2bd9b852c3" id="r_a18055d24dfe48efdafb3fb2bd9b852c3"><td class="memItemLeft" align="right" valign="top">long long&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a18055d24dfe48efdafb3fb2bd9b852c3">strtoll_l</a> (const char *nptr, char **endptr, int base, <a class="el" href="alltypes_8h.html#a2f6b92d5be3056babe7009d3b7e49a9f">locale_t</a> loc)</td></tr>
+<tr class="memitem:ad9da9d487f9ef6ba14447c89f392885f" id="r_ad9da9d487f9ef6ba14447c89f392885f"><td class="memItemLeft" align="right" valign="top">unsigned long&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad9da9d487f9ef6ba14447c89f392885f">strtoul_l</a> (const char *nptr, char **endptr, int base, <a class="el" href="alltypes_8h.html#a2f6b92d5be3056babe7009d3b7e49a9f">locale_t</a> loc)</td></tr>
+<tr class="memitem:aba2a931ce321883383e58906f009b02e" id="r_aba2a931ce321883383e58906f009b02e"><td class="memItemLeft" align="right" valign="top">unsigned long long&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aba2a931ce321883383e58906f009b02e">strtoull_l</a> (const char *nptr, char **endptr, int base, <a class="el" href="alltypes_8h.html#a2f6b92d5be3056babe7009d3b7e49a9f">locale_t</a> loc)</td></tr>
+<tr class="memitem:a513373f9726a844da6333fe9b1a30fe6" id="r_a513373f9726a844da6333fe9b1a30fe6"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a513373f9726a844da6333fe9b1a30fe6">strtof_l</a> (const char *nptr, char **endptr, <a class="el" href="alltypes_8h.html#a2f6b92d5be3056babe7009d3b7e49a9f">locale_t</a> loc)</td></tr>
+<tr class="memitem:a13b3900e14aa006bfb830d40b696a2fa" id="r_a13b3900e14aa006bfb830d40b696a2fa"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a13b3900e14aa006bfb830d40b696a2fa">strtod_l</a> (const char *nptr, char **endptr, <a class="el" href="alltypes_8h.html#a2f6b92d5be3056babe7009d3b7e49a9f">locale_t</a> loc)</td></tr>
+<tr class="memitem:ab2aefbf9ed1b0ced0506ef0c9e643c07" id="r_ab2aefbf9ed1b0ced0506ef0c9e643c07"><td class="memItemLeft" align="right" valign="top">long double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab2aefbf9ed1b0ced0506ef0c9e643c07">strtold_l</a> (const char *nptr, char **endptr, <a class="el" href="alltypes_8h.html#a2f6b92d5be3056babe7009d3b7e49a9f">locale_t</a> loc)</td></tr>
 <tr class="memitem:a182ab0d37b2885d8da8f6364fb6d37ec" id="r_a182ab0d37b2885d8da8f6364fb6d37ec"><td class="memItemLeft" align="right" valign="top">static int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a182ab0d37b2885d8da8f6364fb6d37ec">abs</a> (int x)</td></tr>
 <tr class="memitem:a3102965969578ae09e43dfc53996e90e" id="r_a3102965969578ae09e43dfc53996e90e"><td class="memItemLeft" align="right" valign="top">static long&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3102965969578ae09e43dfc53996e90e">labs</a> (long x)</td></tr>
 <tr class="memitem:a79e098ceca824091ed146f1c25c89dd9" id="r_a79e098ceca824091ed146f1c25c89dd9"><td class="memItemLeft" align="right" valign="top">static long long&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a79e098ceca824091ed146f1c25c89dd9">llabs</a> (long long x)</td></tr>
 <tr class="memitem:ae23144bcbb8e3742b00eb687c36654d1" id="r_ae23144bcbb8e3742b00eb687c36654d1"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae23144bcbb8e3742b00eb687c36654d1">rand</a> (void)</td></tr>
 <tr class="memitem:a83a727cc697aea22e24cad5f39198dd2" id="r_a83a727cc697aea22e24cad5f39198dd2"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a83a727cc697aea22e24cad5f39198dd2">srand</a> (unsigned int seed)</td></tr>
-<tr class="memitem:a44ecd701acbb30c8fd00a40c5d353a5e" id="r_a44ecd701acbb30c8fd00a40c5d353a5e"><td class="memItemLeft" align="right" valign="top"><a class="el" href="#aa1728270d73c5d1598de1fd691762eb1">NORETURN</a> void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a44ecd701acbb30c8fd00a40c5d353a5e">abort</a> (void)</td></tr>
+<tr class="memitem:a9719253e93e04d9769f4448a0c27de08" id="r_a9719253e93e04d9769f4448a0c27de08"><td class="memItemLeft" align="right" valign="top"><a class="el" href="#ad8d064501e964ad67a3269f7692bcd2b">__NORETURN</a> void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9719253e93e04d9769f4448a0c27de08">abort</a> (void)</td></tr>
 <tr class="memitem:a5e43287e1dd4097af9094206a00d8806" id="r_a5e43287e1dd4097af9094206a00d8806"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5e43287e1dd4097af9094206a00d8806">system</a> (const char *cmd)</td></tr>
 <tr class="memitem:aaff28d1d411bc932ad8120940f0d0c96" id="r_aaff28d1d411bc932ad8120940f0d0c96"><td class="memItemLeft" align="right" valign="top">char *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aaff28d1d411bc932ad8120940f0d0c96">tmpnam</a> (char *buf)</td></tr>
 <tr class="memitem:a166d1f9c85394d1086977e2ced6f357b" id="r_a166d1f9c85394d1086977e2ced6f357b"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a166d1f9c85394d1086977e2ced6f357b">mkstemp</a> (char *tmpl)</td></tr>
@@ -168,6 +179,8 @@ Functions</h2></td></tr>
 <tr class="memitem:aed1e9c27ea92f5ae3a480059bf45c311" id="r_aed1e9c27ea92f5ae3a480059bf45c311"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aed1e9c27ea92f5ae3a480059bf45c311">posix_memalign</a> (void **memptr, <a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a> alignment, <a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a> size)</td></tr>
 <tr class="memitem:ad82b2a152ab6ae39632e760c186a827a" id="r_ad82b2a152ab6ae39632e760c186a827a"><td class="memItemLeft" align="right" valign="top">char *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad82b2a152ab6ae39632e760c186a827a">realpath</a> (const char *__restrict__ file_name, char *__restrict__ resolved_name)</td></tr>
 <tr class="memitem:a1a111cf01e81a86609e1e02bc61e5073" id="r_a1a111cf01e81a86609e1e02bc61e5073"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1a111cf01e81a86609e1e02bc61e5073">getloadavg</a> (double loadavg[], int nelem)</td></tr>
+<tr class="memitem:a66fb11dc4734db57fdda6f32f3977935" id="r_a66fb11dc4734db57fdda6f32f3977935"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structldiv__t.html">ldiv_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a66fb11dc4734db57fdda6f32f3977935">ldiv</a> (long numer, long denom)</td></tr>
+<tr class="memitem:abe38f453a5be2eff9faa5591de8cf8e4" id="r_abe38f453a5be2eff9faa5591de8cf8e4"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structlldiv__t.html">lldiv_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abe38f453a5be2eff9faa5591de8cf8e4">lldiv</a> (long long numer, long long denom)</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-var-members" class="groupheader"><a id="var-members" name="var-members"></a>
 Variables</h2></td></tr>
@@ -183,6 +196,20 @@ Variables</h2></td></tr>
       <table class="memname">
         <tr>
           <td class="memname">#define __COMPAR_FN_T</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ad8d064501e964ad67a3269f7692bcd2b" name="ad8d064501e964ad67a3269f7692bcd2b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad8d064501e964ad67a3269f7692bcd2b">&#9670;&#160;</a></span>__NORETURN</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define __NORETURN&#160;&#160;&#160;<a class="el" href="features_8h.html#afdc60192553b70b37149691b71022d5a">_Noreturn</a></td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -231,14 +258,14 @@ Variables</h2></td></tr>
 
 </div>
 </div>
-<a id="aa1728270d73c5d1598de1fd691762eb1" name="aa1728270d73c5d1598de1fd691762eb1"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aa1728270d73c5d1598de1fd691762eb1">&#9670;&#160;</a></span>NORETURN</h2>
+<a id="a5455b7a60d7e3087ec55dfe37a088bd1" name="a5455b7a60d7e3087ec55dfe37a088bd1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5455b7a60d7e3087ec55dfe37a088bd1">&#9670;&#160;</a></span>MB_CUR_MAX</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">#define NORETURN&#160;&#160;&#160;<a class="el" href="features_8h.html#afdc60192553b70b37149691b71022d5a">_Noreturn</a></td>
+          <td class="memname">#define MB_CUR_MAX&#160;&#160;&#160;(<a class="el" href="#acd4a13e01187e4e81211cf55743ba4f5">__ctype_get_mb_cur_max</a>())</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -317,14 +344,31 @@ Variables</h2></td></tr>
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
-<a id="a1964abca2fa8601fcc112f68ede27c63" name="a1964abca2fa8601fcc112f68ede27c63"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a1964abca2fa8601fcc112f68ede27c63">&#9670;&#160;</a></span>_Exit()</h2>
+<a id="acd4a13e01187e4e81211cf55743ba4f5" name="acd4a13e01187e4e81211cf55743ba4f5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#acd4a13e01187e4e81211cf55743ba4f5">&#9670;&#160;</a></span>__ctype_get_mb_cur_max()</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="#aa1728270d73c5d1598de1fd691762eb1">NORETURN</a> void _Exit </td>
+          <td class="memname"><a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a> __ctype_get_mb_cur_max </td>
+          <td>(</td>
+          <td class="paramtype">void</td>          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a3ba8435c2945bc5a8c811734792762b0" name="a3ba8435c2945bc5a8c811734792762b0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3ba8435c2945bc5a8c811734792762b0">&#9670;&#160;</a></span>_Exit()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="#ad8d064501e964ad67a3269f7692bcd2b">__NORETURN</a> void _Exit </td>
           <td>(</td>
           <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>status</em></span></td><td>)</td>
           <td></td>
@@ -334,14 +378,14 @@ Variables</h2></td></tr>
 
 </div>
 </div>
-<a id="a44ecd701acbb30c8fd00a40c5d353a5e" name="a44ecd701acbb30c8fd00a40c5d353a5e"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a44ecd701acbb30c8fd00a40c5d353a5e">&#9670;&#160;</a></span>abort()</h2>
+<a id="a9719253e93e04d9769f4448a0c27de08" name="a9719253e93e04d9769f4448a0c27de08"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9719253e93e04d9769f4448a0c27de08">&#9670;&#160;</a></span>abort()</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="#aa1728270d73c5d1598de1fd691762eb1">NORETURN</a> void abort </td>
+          <td class="memname"><a class="el" href="#ad8d064501e964ad67a3269f7692bcd2b">__NORETURN</a> void abort </td>
           <td>(</td>
           <td class="paramtype">void</td>          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
           <td></td>
@@ -556,14 +600,14 @@ Variables</h2></td></tr>
 
 </div>
 </div>
-<a id="a9df46a21c34d7b6ce91542a4dabadb1e" name="a9df46a21c34d7b6ce91542a4dabadb1e"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a9df46a21c34d7b6ce91542a4dabadb1e">&#9670;&#160;</a></span>exit()</h2>
+<a id="a426ab6f0220ab80ebe7ea7993b2989c8" name="a426ab6f0220ab80ebe7ea7993b2989c8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a426ab6f0220ab80ebe7ea7993b2989c8">&#9670;&#160;</a></span>exit()</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="#aa1728270d73c5d1598de1fd691762eb1">NORETURN</a> void exit </td>
+          <td class="memname"><a class="el" href="#ad8d064501e964ad67a3269f7692bcd2b">__NORETURN</a> void exit </td>
           <td>(</td>
           <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>code</em></span></td><td>)</td>
           <td></td>
@@ -675,6 +719,27 @@ Variables</h2></td></tr>
 
 </div>
 </div>
+<a id="a66fb11dc4734db57fdda6f32f3977935" name="a66fb11dc4734db57fdda6f32f3977935"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a66fb11dc4734db57fdda6f32f3977935">&#9670;&#160;</a></span>ldiv()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structldiv__t.html">ldiv_t</a> ldiv </td>
+          <td>(</td>
+          <td class="paramtype">long</td>          <td class="paramname"><span class="paramname"><em>numer</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">long</td>          <td class="paramname"><span class="paramname"><em>denom</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a79e098ceca824091ed146f1c25c89dd9" name="a79e098ceca824091ed146f1c25c89dd9"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a79e098ceca824091ed146f1c25c89dd9">&#9670;&#160;</a></span>llabs()</h2>
 
@@ -696,6 +761,27 @@ Variables</h2></td></tr>
 <span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel static">static</span></span>  </td>
   </tr>
 </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="abe38f453a5be2eff9faa5591de8cf8e4" name="abe38f453a5be2eff9faa5591de8cf8e4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abe38f453a5be2eff9faa5591de8cf8e4">&#9670;&#160;</a></span>lldiv()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structlldiv__t.html">lldiv_t</a> lldiv </td>
+          <td>(</td>
+          <td class="paramtype">long long</td>          <td class="paramname"><span class="paramname"><em>numer</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">long long</td>          <td class="paramname"><span class="paramname"><em>denom</em></span>&#160;)</td>
+        </tr>
+      </table>
 </div><div class="memdoc">
 
 </div>
@@ -1023,6 +1109,32 @@ Variables</h2></td></tr>
 
 </div>
 </div>
+<a id="a13b3900e14aa006bfb830d40b696a2fa" name="a13b3900e14aa006bfb830d40b696a2fa"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a13b3900e14aa006bfb830d40b696a2fa">&#9670;&#160;</a></span>strtod_l()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">double strtod_l </td>
+          <td>(</td>
+          <td class="paramtype">const char *</td>          <td class="paramname"><span class="paramname"><em>nptr</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">char **</td>          <td class="paramname"><span class="paramname"><em>endptr</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="alltypes_8h.html#a2f6b92d5be3056babe7009d3b7e49a9f">locale_t</a></td>          <td class="paramname"><span class="paramname"><em>loc</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a8cf9a69dd4ef0e36fb08425fff9cc59d" name="a8cf9a69dd4ef0e36fb08425fff9cc59d"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a8cf9a69dd4ef0e36fb08425fff9cc59d">&#9670;&#160;</a></span>strtof()</h2>
 
@@ -1038,6 +1150,32 @@ Variables</h2></td></tr>
           <td class="paramkey"></td>
           <td></td>
           <td class="paramtype">char **</td>          <td class="paramname"><span class="paramname"><em>endptr</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a513373f9726a844da6333fe9b1a30fe6" name="a513373f9726a844da6333fe9b1a30fe6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a513373f9726a844da6333fe9b1a30fe6">&#9670;&#160;</a></span>strtof_l()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">float strtof_l </td>
+          <td>(</td>
+          <td class="paramtype">const char *</td>          <td class="paramname"><span class="paramname"><em>nptr</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">char **</td>          <td class="paramname"><span class="paramname"><em>endptr</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="alltypes_8h.html#a2f6b92d5be3056babe7009d3b7e49a9f">locale_t</a></td>          <td class="paramname"><span class="paramname"><em>loc</em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -1070,6 +1208,37 @@ Variables</h2></td></tr>
 
 </div>
 </div>
+<a id="a94f8f87df6be969db953d19128381630" name="a94f8f87df6be969db953d19128381630"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a94f8f87df6be969db953d19128381630">&#9670;&#160;</a></span>strtol_l()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">long strtol_l </td>
+          <td>(</td>
+          <td class="paramtype">const char *</td>          <td class="paramname"><span class="paramname"><em>nptr</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">char **</td>          <td class="paramname"><span class="paramname"><em>endptr</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>base</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="alltypes_8h.html#a2f6b92d5be3056babe7009d3b7e49a9f">locale_t</a></td>          <td class="paramname"><span class="paramname"><em>loc</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a2fb0bb1a4be5c0865b119ce0d89145a7" name="a2fb0bb1a4be5c0865b119ce0d89145a7"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a2fb0bb1a4be5c0865b119ce0d89145a7">&#9670;&#160;</a></span>strtold()</h2>
 
@@ -1085,6 +1254,32 @@ Variables</h2></td></tr>
           <td class="paramkey"></td>
           <td></td>
           <td class="paramtype">char **</td>          <td class="paramname"><span class="paramname"><em>endptr</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ab2aefbf9ed1b0ced0506ef0c9e643c07" name="ab2aefbf9ed1b0ced0506ef0c9e643c07"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab2aefbf9ed1b0ced0506ef0c9e643c07">&#9670;&#160;</a></span>strtold_l()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">long double strtold_l </td>
+          <td>(</td>
+          <td class="paramtype">const char *</td>          <td class="paramname"><span class="paramname"><em>nptr</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">char **</td>          <td class="paramname"><span class="paramname"><em>endptr</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="alltypes_8h.html#a2f6b92d5be3056babe7009d3b7e49a9f">locale_t</a></td>          <td class="paramname"><span class="paramname"><em>loc</em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -1117,6 +1312,37 @@ Variables</h2></td></tr>
 
 </div>
 </div>
+<a id="a18055d24dfe48efdafb3fb2bd9b852c3" name="a18055d24dfe48efdafb3fb2bd9b852c3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a18055d24dfe48efdafb3fb2bd9b852c3">&#9670;&#160;</a></span>strtoll_l()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">long long strtoll_l </td>
+          <td>(</td>
+          <td class="paramtype">const char *</td>          <td class="paramname"><span class="paramname"><em>nptr</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">char **</td>          <td class="paramname"><span class="paramname"><em>endptr</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>base</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="alltypes_8h.html#a2f6b92d5be3056babe7009d3b7e49a9f">locale_t</a></td>          <td class="paramname"><span class="paramname"><em>loc</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a6d257fc3f00865d0556ed7327c312b55" name="a6d257fc3f00865d0556ed7327c312b55"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a6d257fc3f00865d0556ed7327c312b55">&#9670;&#160;</a></span>strtoul()</h2>
 
@@ -1143,6 +1369,37 @@ Variables</h2></td></tr>
 
 </div>
 </div>
+<a id="ad9da9d487f9ef6ba14447c89f392885f" name="ad9da9d487f9ef6ba14447c89f392885f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad9da9d487f9ef6ba14447c89f392885f">&#9670;&#160;</a></span>strtoul_l()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">unsigned long strtoul_l </td>
+          <td>(</td>
+          <td class="paramtype">const char *</td>          <td class="paramname"><span class="paramname"><em>nptr</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">char **</td>          <td class="paramname"><span class="paramname"><em>endptr</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>base</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="alltypes_8h.html#a2f6b92d5be3056babe7009d3b7e49a9f">locale_t</a></td>          <td class="paramname"><span class="paramname"><em>loc</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a656899e8c53a427f5dd4c72415569b37" name="a656899e8c53a427f5dd4c72415569b37"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a656899e8c53a427f5dd4c72415569b37">&#9670;&#160;</a></span>strtoull()</h2>
 
@@ -1163,6 +1420,37 @@ Variables</h2></td></tr>
           <td class="paramkey"></td>
           <td></td>
           <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>base</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="aba2a931ce321883383e58906f009b02e" name="aba2a931ce321883383e58906f009b02e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aba2a931ce321883383e58906f009b02e">&#9670;&#160;</a></span>strtoull_l()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">unsigned long long strtoull_l </td>
+          <td>(</td>
+          <td class="paramtype">const char *</td>          <td class="paramname"><span class="paramname"><em>nptr</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">char **</td>          <td class="paramname"><span class="paramname"><em>endptr</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>base</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="alltypes_8h.html#a2f6b92d5be3056babe7009d3b7e49a9f">locale_t</a></td>          <td class="paramname"><span class="paramname"><em>loc</em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">

@@ -93,21 +93,31 @@ $(function(){initNavTree('wchar_8h.html','',''); });
 </div><!--header-->
 <div class="contents">
 <div class="textblock"><code>#include &lt;<a class="el" href="alltypes_8h_source.html">bits/alltypes.h</a>&gt;</code><br />
+<code>#include &lt;<a class="el" href="stdarg_8h_source.html">stdarg.h</a>&gt;</code><br />
 </div>
 <p><a href="wchar_8h_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-define-members" class="groupheader"><a id="define-members" name="define-members"></a>
 Macros</h2></td></tr>
+<tr class="memitem:ad2d13638c9acdd7ef59640f90b36a556" id="r_ad2d13638c9acdd7ef59640f90b36a556"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad2d13638c9acdd7ef59640f90b36a556">__FILE_defined</a>&#160;&#160;&#160;1</td></tr>
 <tr class="memitem:a551670863eb3c1db08e4b28b7fc30cc1" id="r_a551670863eb3c1db08e4b28b7fc30cc1"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a551670863eb3c1db08e4b28b7fc30cc1">_WINT_T</a></td></tr>
 <tr class="memitem:a00d21696ad5bdb60d9aec03e3e5d9086" id="r_a00d21696ad5bdb60d9aec03e3e5d9086"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a00d21696ad5bdb60d9aec03e3e5d9086">WEOF</a>&#160;&#160;&#160;((<a class="el" href="alltypes_8h.html#abd99e7f4ef6b86204820c995f988403b">wint_t</a>)-1)</td></tr>
+<tr class="memitem:a051084d5ebcabf282d9ca9bb2b891a78" id="r_a051084d5ebcabf282d9ca9bb2b891a78"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a051084d5ebcabf282d9ca9bb2b891a78">WCHAR_MIN</a>&#160;&#160;&#160;(-__WCHAR_MAX__ - 1)</td></tr>
+<tr class="memitem:a2a823f3ccf2306cfbaa34d8addf66010" id="r_a2a823f3ccf2306cfbaa34d8addf66010"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2a823f3ccf2306cfbaa34d8addf66010">WCHAR_MAX</a>&#160;&#160;&#160;__WCHAR_MAX__</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
 <tr class="memitem:ae41a8f32addba50cbb4187c0eb257f73" id="r_ae41a8f32addba50cbb4187c0eb257f73"><td class="memItemLeft" align="right" valign="top"><a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae41a8f32addba50cbb4187c0eb257f73">wcslen</a> (const <a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *str)</td></tr>
 <tr class="memitem:a79dfa042809689b5192467b09d6be486" id="r_a79dfa042809689b5192467b09d6be486"><td class="memItemLeft" align="right" valign="top"><a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a79dfa042809689b5192467b09d6be486">wcscpy</a> (<a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *dest, const <a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *src)</td></tr>
-<tr class="memitem:ab361438866831d03563fbb430c1514c5" id="r_ab361438866831d03563fbb430c1514c5"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab361438866831d03563fbb430c1514c5">wcscmp</a> (const <a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *s1, const <a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *s2)</td></tr>
 <tr class="memitem:abfa3c32d6f89da0df683f437af671d78" id="r_abfa3c32d6f89da0df683f437af671d78"><td class="memItemLeft" align="right" valign="top"><a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abfa3c32d6f89da0df683f437af671d78">wcsncpy</a> (<a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *dest, const <a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *src, <a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a> n)</td></tr>
+<tr class="memitem:a363367134feb9fac459dbfc10d52b7ce" id="r_a363367134feb9fac459dbfc10d52b7ce"><td class="memItemLeft" align="right" valign="top"><a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a363367134feb9fac459dbfc10d52b7ce">wcscat</a> (<a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *dest, const <a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *src)</td></tr>
+<tr class="memitem:aa51c1518b9c9522fb2c24ee47cda0a9d" id="r_aa51c1518b9c9522fb2c24ee47cda0a9d"><td class="memItemLeft" align="right" valign="top"><a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa51c1518b9c9522fb2c24ee47cda0a9d">wcsncat</a> (<a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *dest, const <a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *src, <a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a> n)</td></tr>
+<tr class="memitem:ab361438866831d03563fbb430c1514c5" id="r_ab361438866831d03563fbb430c1514c5"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab361438866831d03563fbb430c1514c5">wcscmp</a> (const <a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *s1, const <a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *s2)</td></tr>
 <tr class="memitem:a422e6bb262f249f2d71b6a2d77408038" id="r_a422e6bb262f249f2d71b6a2d77408038"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a422e6bb262f249f2d71b6a2d77408038">wcsncmp</a> (const <a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *s1, const <a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *s2, <a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a> n)</td></tr>
+<tr class="memitem:abce1ca3cced256d87d05c52ca85d43d5" id="r_abce1ca3cced256d87d05c52ca85d43d5"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abce1ca3cced256d87d05c52ca85d43d5">wcscoll</a> (const <a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *s1, const <a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *s2)</td></tr>
+<tr class="memitem:acad89df8bcc2852d63d53f9c1ff908ba" id="r_acad89df8bcc2852d63d53f9c1ff908ba"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acad89df8bcc2852d63d53f9c1ff908ba">wcscoll_l</a> (const <a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *s1, const <a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *s2, <a class="el" href="alltypes_8h.html#a2f6b92d5be3056babe7009d3b7e49a9f">locale_t</a> loc)</td></tr>
+<tr class="memitem:a1cf9c53f989662d4ba85ae563a349afa" id="r_a1cf9c53f989662d4ba85ae563a349afa"><td class="memItemLeft" align="right" valign="top"><a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1cf9c53f989662d4ba85ae563a349afa">wcsxfrm</a> (<a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *__restrict__ dest, const <a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *__restrict__ src, <a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a> n)</td></tr>
+<tr class="memitem:a69a2cf41a7b610630e1c12d98898319a" id="r_a69a2cf41a7b610630e1c12d98898319a"><td class="memItemLeft" align="right" valign="top"><a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a69a2cf41a7b610630e1c12d98898319a">wcsxfrm_l</a> (<a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *__restrict__ dest, const <a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *__restrict__ src, <a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a> n, <a class="el" href="alltypes_8h.html#a2f6b92d5be3056babe7009d3b7e49a9f">locale_t</a> loc)</td></tr>
 <tr class="memitem:a529d940937496ac18e0736f0ec0a9557" id="r_a529d940937496ac18e0736f0ec0a9557"><td class="memItemLeft" align="right" valign="top"><a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a529d940937496ac18e0736f0ec0a9557">wmemchr</a> (const <a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *ptr, <a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> ch, <a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a> count)</td></tr>
 <tr class="memitem:a601fbb9a11c148a7ed2a22ba960618e6" id="r_a601fbb9a11c148a7ed2a22ba960618e6"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a601fbb9a11c148a7ed2a22ba960618e6">wmemcmp</a> (const <a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *ptr1, const <a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *ptr2, <a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a> count)</td></tr>
 <tr class="memitem:a91c64e9f98de36d8274699a84399ea22" id="r_a91c64e9f98de36d8274699a84399ea22"><td class="memItemLeft" align="right" valign="top"><a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a91c64e9f98de36d8274699a84399ea22">wmemcpy</a> (<a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *dest, const <a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *src, <a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a> count)</td></tr>
@@ -115,9 +125,53 @@ Functions</h2></td></tr>
 <tr class="memitem:ad5846ee5b58ebbd334a8a9cf82db2318" id="r_ad5846ee5b58ebbd334a8a9cf82db2318"><td class="memItemLeft" align="right" valign="top"><a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad5846ee5b58ebbd334a8a9cf82db2318">wmemset</a> (<a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *dest, <a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> ch, <a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a> count)</td></tr>
 <tr class="memitem:ac6ead98687966ae909a6fb01af553183" id="r_ac6ead98687966ae909a6fb01af553183"><td class="memItemLeft" align="right" valign="top"><a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac6ead98687966ae909a6fb01af553183">wcschr</a> (const <a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *s, <a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> c)</td></tr>
 <tr class="memitem:a45d1b0947251f4056a7b2369aa9a8397" id="r_a45d1b0947251f4056a7b2369aa9a8397"><td class="memItemLeft" align="right" valign="top"><a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a45d1b0947251f4056a7b2369aa9a8397">wcsrchr</a> (const <a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *s, <a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> c)</td></tr>
+<tr class="memitem:a99a018eaebefead08c4b791768f2d944" id="r_a99a018eaebefead08c4b791768f2d944"><td class="memItemLeft" align="right" valign="top"><a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a99a018eaebefead08c4b791768f2d944">wcspbrk</a> (const <a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *s1, const <a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *s2)</td></tr>
+<tr class="memitem:a01516c604d8cde66092accb6ef297f6b" id="r_a01516c604d8cde66092accb6ef297f6b"><td class="memItemLeft" align="right" valign="top"><a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a01516c604d8cde66092accb6ef297f6b">wcsstr</a> (const <a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *haystack, const <a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *needle)</td></tr>
+<tr class="memitem:a660357756686443d587c39ce816fd7ab" id="r_a660357756686443d587c39ce816fd7ab"><td class="memItemLeft" align="right" valign="top"><a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a660357756686443d587c39ce816fd7ab">wcscspn</a> (const <a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *s1, const <a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *s2)</td></tr>
+<tr class="memitem:a0aae2fc942b0211f49698858990d941f" id="r_a0aae2fc942b0211f49698858990d941f"><td class="memItemLeft" align="right" valign="top"><a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0aae2fc942b0211f49698858990d941f">wcsspn</a> (const <a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *s1, const <a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *s2)</td></tr>
+<tr class="memitem:ad7b685d9738b07eda4b57e39239c73d3" id="r_ad7b685d9738b07eda4b57e39239c73d3"><td class="memItemLeft" align="right" valign="top"><a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad7b685d9738b07eda4b57e39239c73d3">wcstok</a> (<a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *__restrict__ s1, const <a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *__restrict__ s2, <a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> **__restrict__ ptr)</td></tr>
+<tr class="memitem:a263759bc74f8621e89e6077095caa942" id="r_a263759bc74f8621e89e6077095caa942"><td class="memItemLeft" align="right" valign="top"><a class="el" href="alltypes_8h.html#abd99e7f4ef6b86204820c995f988403b">wint_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a263759bc74f8621e89e6077095caa942">btowc</a> (int c)</td></tr>
+<tr class="memitem:afea1d08554775797ac259bf0aea62938" id="r_afea1d08554775797ac259bf0aea62938"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afea1d08554775797ac259bf0aea62938">wctob</a> (<a class="el" href="alltypes_8h.html#abd99e7f4ef6b86204820c995f988403b">wint_t</a> c)</td></tr>
+<tr class="memitem:ac87bb41cb64e86b29faf5b569c2533b4" id="r_ac87bb41cb64e86b29faf5b569c2533b4"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac87bb41cb64e86b29faf5b569c2533b4">mbsinit</a> (const <a class="el" href="structmbstate__t.html">mbstate_t</a> *ps)</td></tr>
+<tr class="memitem:a66a6da0034cab4eb0af8a0556b267e5e" id="r_a66a6da0034cab4eb0af8a0556b267e5e"><td class="memItemLeft" align="right" valign="top"><a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a66a6da0034cab4eb0af8a0556b267e5e">mbrlen</a> (const char *__restrict__ s, <a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a> n, <a class="el" href="structmbstate__t.html">mbstate_t</a> *__restrict__ ps)</td></tr>
+<tr class="memitem:a78755eeb75af4b8e3d3e7c4370e54073" id="r_a78755eeb75af4b8e3d3e7c4370e54073"><td class="memItemLeft" align="right" valign="top"><a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a78755eeb75af4b8e3d3e7c4370e54073">mbrtowc</a> (<a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *__restrict__ pwc, const char *__restrict__ s, <a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a> n, <a class="el" href="structmbstate__t.html">mbstate_t</a> *__restrict__ ps)</td></tr>
+<tr class="memitem:afdd65ae012f684d81b8c598eb9bf7ce5" id="r_afdd65ae012f684d81b8c598eb9bf7ce5"><td class="memItemLeft" align="right" valign="top"><a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afdd65ae012f684d81b8c598eb9bf7ce5">wcrtomb</a> (char *__restrict__ s, <a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> wc, <a class="el" href="structmbstate__t.html">mbstate_t</a> *__restrict__ ps)</td></tr>
+<tr class="memitem:a436fa643b6ab28a922c5b29f4a374d16" id="r_a436fa643b6ab28a922c5b29f4a374d16"><td class="memItemLeft" align="right" valign="top"><a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a436fa643b6ab28a922c5b29f4a374d16">mbsrtowcs</a> (<a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *__restrict__ dst, const char **__restrict__ src, <a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a> len, <a class="el" href="structmbstate__t.html">mbstate_t</a> *__restrict__ ps)</td></tr>
+<tr class="memitem:af70c99a8c3667f13b592f9002f392911" id="r_af70c99a8c3667f13b592f9002f392911"><td class="memItemLeft" align="right" valign="top"><a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af70c99a8c3667f13b592f9002f392911">wcsrtombs</a> (char *__restrict__ dst, const <a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> **__restrict__ src, <a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a> len, <a class="el" href="structmbstate__t.html">mbstate_t</a> *__restrict__ ps)</td></tr>
+<tr class="memitem:ab6f7471e74676b8c26ef0fdc8b638d9c" id="r_ab6f7471e74676b8c26ef0fdc8b638d9c"><td class="memItemLeft" align="right" valign="top"><a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab6f7471e74676b8c26ef0fdc8b638d9c">mbsnrtowcs</a> (<a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *__restrict__ dst, const char **__restrict__ src, <a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a> nmc, <a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a> len, <a class="el" href="structmbstate__t.html">mbstate_t</a> *__restrict__ ps)</td></tr>
+<tr class="memitem:a5fea3f3a46c5404dbe8bd3ac463993af" id="r_a5fea3f3a46c5404dbe8bd3ac463993af"><td class="memItemLeft" align="right" valign="top"><a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5fea3f3a46c5404dbe8bd3ac463993af">wcsnrtombs</a> (char *__restrict__ dst, const <a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> **__restrict__ src, <a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a> nwc, <a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a> len, <a class="el" href="structmbstate__t.html">mbstate_t</a> *__restrict__ ps)</td></tr>
+<tr class="memitem:a168a07db1de7dc3fdc8e68b08f175fbb" id="r_a168a07db1de7dc3fdc8e68b08f175fbb"><td class="memItemLeft" align="right" valign="top">long&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a168a07db1de7dc3fdc8e68b08f175fbb">wcstol</a> (const <a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *__restrict__ nptr, <a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> **__restrict__ endptr, int base)</td></tr>
+<tr class="memitem:a3405ddc5c40263938ecb933220aa4e3a" id="r_a3405ddc5c40263938ecb933220aa4e3a"><td class="memItemLeft" align="right" valign="top">long long&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3405ddc5c40263938ecb933220aa4e3a">wcstoll</a> (const <a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *__restrict__ nptr, <a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> **__restrict__ endptr, int base)</td></tr>
+<tr class="memitem:a6fc0a9e89fc05a4eca2ef3560cc22f98" id="r_a6fc0a9e89fc05a4eca2ef3560cc22f98"><td class="memItemLeft" align="right" valign="top">unsigned long&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6fc0a9e89fc05a4eca2ef3560cc22f98">wcstoul</a> (const <a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *__restrict__ nptr, <a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> **__restrict__ endptr, int base)</td></tr>
+<tr class="memitem:a5904404be2c7011e3db287ef1e174891" id="r_a5904404be2c7011e3db287ef1e174891"><td class="memItemLeft" align="right" valign="top">unsigned long long&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5904404be2c7011e3db287ef1e174891">wcstoull</a> (const <a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *__restrict__ nptr, <a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> **__restrict__ endptr, int base)</td></tr>
+<tr class="memitem:a4e71d8925e537678a74e513514e906dd" id="r_a4e71d8925e537678a74e513514e906dd"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4e71d8925e537678a74e513514e906dd">wcstof</a> (const <a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *__restrict__ nptr, <a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> **__restrict__ endptr)</td></tr>
+<tr class="memitem:a56c13c4f96f6671dd87809aa64535ec0" id="r_a56c13c4f96f6671dd87809aa64535ec0"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a56c13c4f96f6671dd87809aa64535ec0">wcstod</a> (const <a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *__restrict__ nptr, <a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> **__restrict__ endptr)</td></tr>
+<tr class="memitem:afb1490276a862f637a47b37d328b6488" id="r_afb1490276a862f637a47b37d328b6488"><td class="memItemLeft" align="right" valign="top">long double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afb1490276a862f637a47b37d328b6488">wcstold</a> (const <a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *__restrict__ nptr, <a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> **__restrict__ endptr)</td></tr>
+<tr class="memitem:a2b545d8d6d3209a2eb6129d8ba646fe3" id="r_a2b545d8d6d3209a2eb6129d8ba646fe3"><td class="memItemLeft" align="right" valign="top"><a class="el" href="alltypes_8h.html#abd99e7f4ef6b86204820c995f988403b">wint_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2b545d8d6d3209a2eb6129d8ba646fe3">fgetwc</a> (<a class="el" href="structFILE.html">FILE</a> *stream)</td></tr>
+<tr class="memitem:aadd2028a176fe13a0d6090cec651a369" id="r_aadd2028a176fe13a0d6090cec651a369"><td class="memItemLeft" align="right" valign="top"><a class="el" href="alltypes_8h.html#abd99e7f4ef6b86204820c995f988403b">wint_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aadd2028a176fe13a0d6090cec651a369">getwc</a> (<a class="el" href="structFILE.html">FILE</a> *stream)</td></tr>
+<tr class="memitem:a6df1f70f261d5b756f67b76d9aaf4106" id="r_a6df1f70f261d5b756f67b76d9aaf4106"><td class="memItemLeft" align="right" valign="top"><a class="el" href="alltypes_8h.html#abd99e7f4ef6b86204820c995f988403b">wint_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6df1f70f261d5b756f67b76d9aaf4106">ungetwc</a> (<a class="el" href="alltypes_8h.html#abd99e7f4ef6b86204820c995f988403b">wint_t</a> wc, <a class="el" href="structFILE.html">FILE</a> *stream)</td></tr>
+<tr class="memitem:ab405f6ad88ebd1c6150206d19d3c7f12" id="r_ab405f6ad88ebd1c6150206d19d3c7f12"><td class="memItemLeft" align="right" valign="top"><a class="el" href="alltypes_8h.html#abd99e7f4ef6b86204820c995f988403b">wint_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab405f6ad88ebd1c6150206d19d3c7f12">fputwc</a> (<a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> wc, <a class="el" href="structFILE.html">FILE</a> *stream)</td></tr>
+<tr class="memitem:a578ce42fa0cf04469cff45134114b701" id="r_a578ce42fa0cf04469cff45134114b701"><td class="memItemLeft" align="right" valign="top"><a class="el" href="alltypes_8h.html#abd99e7f4ef6b86204820c995f988403b">wint_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a578ce42fa0cf04469cff45134114b701">putwc</a> (<a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> wc, <a class="el" href="structFILE.html">FILE</a> *stream)</td></tr>
+<tr class="memitem:a5438ce60b99b0455f356cd27726161ab" id="r_a5438ce60b99b0455f356cd27726161ab"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5438ce60b99b0455f356cd27726161ab">fwide</a> (<a class="el" href="structFILE.html">FILE</a> *stream, int mode)</td></tr>
+<tr class="memitem:a3eb784d37d5f0d1b4977fe1011354b60" id="r_a3eb784d37d5f0d1b4977fe1011354b60"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3eb784d37d5f0d1b4977fe1011354b60">vswprintf</a> (<a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *__restrict__ s, <a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a> n, const <a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *__restrict__ format, <a class="el" href="alltypes_8h.html#af53f622e3b6c080daeb167c1955d7ec1">va_list</a> arg)</td></tr>
+<tr class="memitem:a4e50a773bb1cff151fa54e2bd29dd65a" id="r_a4e50a773bb1cff151fa54e2bd29dd65a"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4e50a773bb1cff151fa54e2bd29dd65a">swprintf</a> (<a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *__restrict__ s, <a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a> n, const <a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *__restrict__ format,...)</td></tr>
 <tr class="memitem:a11e29da8def7f6d0b71cacc3064128a2" id="r_a11e29da8def7f6d0b71cacc3064128a2"><td class="memItemLeft" align="right" valign="top"><a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a11e29da8def7f6d0b71cacc3064128a2">wcsftime</a> (<a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *__restrict__ wcs, <a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a> maxsize, const <a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *__restrict__ format, const struct <a class="el" href="structtm.html">tm</a> *__restrict__ timeptr)</td></tr>
 </table>
 <a name="doc-define-members" id="doc-define-members"></a><h2 id="header-doc-define-members" class="groupheader">Macro Definition Documentation</h2>
+<a id="ad2d13638c9acdd7ef59640f90b36a556" name="ad2d13638c9acdd7ef59640f90b36a556"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad2d13638c9acdd7ef59640f90b36a556">&#9670;&#160;</a></span>__FILE_defined</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define __FILE_defined&#160;&#160;&#160;1</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a551670863eb3c1db08e4b28b7fc30cc1" name="a551670863eb3c1db08e4b28b7fc30cc1"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a551670863eb3c1db08e4b28b7fc30cc1">&#9670;&#160;</a></span>_WINT_T</h2>
 
@@ -126,6 +180,34 @@ Functions</h2></td></tr>
       <table class="memname">
         <tr>
           <td class="memname">#define _WINT_T</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a2a823f3ccf2306cfbaa34d8addf66010" name="a2a823f3ccf2306cfbaa34d8addf66010"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2a823f3ccf2306cfbaa34d8addf66010">&#9670;&#160;</a></span>WCHAR_MAX</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define WCHAR_MAX&#160;&#160;&#160;__WCHAR_MAX__</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a051084d5ebcabf282d9ca9bb2b891a78" name="a051084d5ebcabf282d9ca9bb2b891a78"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a051084d5ebcabf282d9ca9bb2b891a78">&#9670;&#160;</a></span>WCHAR_MIN</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define WCHAR_MIN&#160;&#160;&#160;(-__WCHAR_MAX__ - 1)</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -147,6 +229,391 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
+<a id="a263759bc74f8621e89e6077095caa942" name="a263759bc74f8621e89e6077095caa942"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a263759bc74f8621e89e6077095caa942">&#9670;&#160;</a></span>btowc()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="alltypes_8h.html#abd99e7f4ef6b86204820c995f988403b">wint_t</a> btowc </td>
+          <td>(</td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>c</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a2b545d8d6d3209a2eb6129d8ba646fe3" name="a2b545d8d6d3209a2eb6129d8ba646fe3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2b545d8d6d3209a2eb6129d8ba646fe3">&#9670;&#160;</a></span>fgetwc()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="alltypes_8h.html#abd99e7f4ef6b86204820c995f988403b">wint_t</a> fgetwc </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="structFILE.html">FILE</a> *</td>          <td class="paramname"><span class="paramname"><em>stream</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ab405f6ad88ebd1c6150206d19d3c7f12" name="ab405f6ad88ebd1c6150206d19d3c7f12"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab405f6ad88ebd1c6150206d19d3c7f12">&#9670;&#160;</a></span>fputwc()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="alltypes_8h.html#abd99e7f4ef6b86204820c995f988403b">wint_t</a> fputwc </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a></td>          <td class="paramname"><span class="paramname"><em>wc</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="structFILE.html">FILE</a> *</td>          <td class="paramname"><span class="paramname"><em>stream</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a5438ce60b99b0455f356cd27726161ab" name="a5438ce60b99b0455f356cd27726161ab"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5438ce60b99b0455f356cd27726161ab">&#9670;&#160;</a></span>fwide()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int fwide </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="structFILE.html">FILE</a> *</td>          <td class="paramname"><span class="paramname"><em>stream</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>mode</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="aadd2028a176fe13a0d6090cec651a369" name="aadd2028a176fe13a0d6090cec651a369"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aadd2028a176fe13a0d6090cec651a369">&#9670;&#160;</a></span>getwc()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="alltypes_8h.html#abd99e7f4ef6b86204820c995f988403b">wint_t</a> getwc </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="structFILE.html">FILE</a> *</td>          <td class="paramname"><span class="paramname"><em>stream</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a66a6da0034cab4eb0af8a0556b267e5e" name="a66a6da0034cab4eb0af8a0556b267e5e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a66a6da0034cab4eb0af8a0556b267e5e">&#9670;&#160;</a></span>mbrlen()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a> mbrlen </td>
+          <td>(</td>
+          <td class="paramtype">const char *__restrict__</td>          <td class="paramname"><span class="paramname"><em>s</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a></td>          <td class="paramname"><span class="paramname"><em>n</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="structmbstate__t.html">mbstate_t</a> *__restrict__</td>          <td class="paramname"><span class="paramname"><em>ps</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a78755eeb75af4b8e3d3e7c4370e54073" name="a78755eeb75af4b8e3d3e7c4370e54073"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a78755eeb75af4b8e3d3e7c4370e54073">&#9670;&#160;</a></span>mbrtowc()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a> mbrtowc </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *__restrict__</td>          <td class="paramname"><span class="paramname"><em>pwc</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const char *__restrict__</td>          <td class="paramname"><span class="paramname"><em>s</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a></td>          <td class="paramname"><span class="paramname"><em>n</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="structmbstate__t.html">mbstate_t</a> *__restrict__</td>          <td class="paramname"><span class="paramname"><em>ps</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ac87bb41cb64e86b29faf5b569c2533b4" name="ac87bb41cb64e86b29faf5b569c2533b4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac87bb41cb64e86b29faf5b569c2533b4">&#9670;&#160;</a></span>mbsinit()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int mbsinit </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structmbstate__t.html">mbstate_t</a> *</td>          <td class="paramname"><span class="paramname"><em>ps</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ab6f7471e74676b8c26ef0fdc8b638d9c" name="ab6f7471e74676b8c26ef0fdc8b638d9c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab6f7471e74676b8c26ef0fdc8b638d9c">&#9670;&#160;</a></span>mbsnrtowcs()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a> mbsnrtowcs </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *__restrict__</td>          <td class="paramname"><span class="paramname"><em>dst</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const char **__restrict__</td>          <td class="paramname"><span class="paramname"><em>src</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a></td>          <td class="paramname"><span class="paramname"><em>nmc</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a></td>          <td class="paramname"><span class="paramname"><em>len</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="structmbstate__t.html">mbstate_t</a> *__restrict__</td>          <td class="paramname"><span class="paramname"><em>ps</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a436fa643b6ab28a922c5b29f4a374d16" name="a436fa643b6ab28a922c5b29f4a374d16"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a436fa643b6ab28a922c5b29f4a374d16">&#9670;&#160;</a></span>mbsrtowcs()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a> mbsrtowcs </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *__restrict__</td>          <td class="paramname"><span class="paramname"><em>dst</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const char **__restrict__</td>          <td class="paramname"><span class="paramname"><em>src</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a></td>          <td class="paramname"><span class="paramname"><em>len</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="structmbstate__t.html">mbstate_t</a> *__restrict__</td>          <td class="paramname"><span class="paramname"><em>ps</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a578ce42fa0cf04469cff45134114b701" name="a578ce42fa0cf04469cff45134114b701"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a578ce42fa0cf04469cff45134114b701">&#9670;&#160;</a></span>putwc()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="alltypes_8h.html#abd99e7f4ef6b86204820c995f988403b">wint_t</a> putwc </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a></td>          <td class="paramname"><span class="paramname"><em>wc</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="structFILE.html">FILE</a> *</td>          <td class="paramname"><span class="paramname"><em>stream</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a4e50a773bb1cff151fa54e2bd29dd65a" name="a4e50a773bb1cff151fa54e2bd29dd65a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4e50a773bb1cff151fa54e2bd29dd65a">&#9670;&#160;</a></span>swprintf()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int swprintf </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *__restrict__</td>          <td class="paramname"><span class="paramname"><em>s</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a></td>          <td class="paramname"><span class="paramname"><em>n</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *__restrict__</td>          <td class="paramname"><span class="paramname"><em>format</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>...</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a6df1f70f261d5b756f67b76d9aaf4106" name="a6df1f70f261d5b756f67b76d9aaf4106"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6df1f70f261d5b756f67b76d9aaf4106">&#9670;&#160;</a></span>ungetwc()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="alltypes_8h.html#abd99e7f4ef6b86204820c995f988403b">wint_t</a> ungetwc </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="alltypes_8h.html#abd99e7f4ef6b86204820c995f988403b">wint_t</a></td>          <td class="paramname"><span class="paramname"><em>wc</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="structFILE.html">FILE</a> *</td>          <td class="paramname"><span class="paramname"><em>stream</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a3eb784d37d5f0d1b4977fe1011354b60" name="a3eb784d37d5f0d1b4977fe1011354b60"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3eb784d37d5f0d1b4977fe1011354b60">&#9670;&#160;</a></span>vswprintf()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int vswprintf </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *__restrict__</td>          <td class="paramname"><span class="paramname"><em>s</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a></td>          <td class="paramname"><span class="paramname"><em>n</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *__restrict__</td>          <td class="paramname"><span class="paramname"><em>format</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="alltypes_8h.html#af53f622e3b6c080daeb167c1955d7ec1">va_list</a></td>          <td class="paramname"><span class="paramname"><em>arg</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="afdd65ae012f684d81b8c598eb9bf7ce5" name="afdd65ae012f684d81b8c598eb9bf7ce5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afdd65ae012f684d81b8c598eb9bf7ce5">&#9670;&#160;</a></span>wcrtomb()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a> wcrtomb </td>
+          <td>(</td>
+          <td class="paramtype">char *__restrict__</td>          <td class="paramname"><span class="paramname"><em>s</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a></td>          <td class="paramname"><span class="paramname"><em>wc</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="structmbstate__t.html">mbstate_t</a> *__restrict__</td>          <td class="paramname"><span class="paramname"><em>ps</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a363367134feb9fac459dbfc10d52b7ce" name="a363367134feb9fac459dbfc10d52b7ce"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a363367134feb9fac459dbfc10d52b7ce">&#9670;&#160;</a></span>wcscat()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> * wcscat </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *</td>          <td class="paramname"><span class="paramname"><em>dest</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *</td>          <td class="paramname"><span class="paramname"><em>src</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="ac6ead98687966ae909a6fb01af553183" name="ac6ead98687966ae909a6fb01af553183"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ac6ead98687966ae909a6fb01af553183">&#9670;&#160;</a></span>wcschr()</h2>
 
@@ -189,6 +656,53 @@ Functions</h2></td></tr>
 
 </div>
 </div>
+<a id="abce1ca3cced256d87d05c52ca85d43d5" name="abce1ca3cced256d87d05c52ca85d43d5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abce1ca3cced256d87d05c52ca85d43d5">&#9670;&#160;</a></span>wcscoll()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int wcscoll </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *</td>          <td class="paramname"><span class="paramname"><em>s1</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *</td>          <td class="paramname"><span class="paramname"><em>s2</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="acad89df8bcc2852d63d53f9c1ff908ba" name="acad89df8bcc2852d63d53f9c1ff908ba"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#acad89df8bcc2852d63d53f9c1ff908ba">&#9670;&#160;</a></span>wcscoll_l()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int wcscoll_l </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *</td>          <td class="paramname"><span class="paramname"><em>s1</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *</td>          <td class="paramname"><span class="paramname"><em>s2</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="alltypes_8h.html#a2f6b92d5be3056babe7009d3b7e49a9f">locale_t</a></td>          <td class="paramname"><span class="paramname"><em>loc</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a79dfa042809689b5192467b09d6be486" name="a79dfa042809689b5192467b09d6be486"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a79dfa042809689b5192467b09d6be486">&#9670;&#160;</a></span>wcscpy()</h2>
 
@@ -204,6 +718,27 @@ Functions</h2></td></tr>
           <td class="paramkey"></td>
           <td></td>
           <td class="paramtype">const <a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *</td>          <td class="paramname"><span class="paramname"><em>src</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a660357756686443d587c39ce816fd7ab" name="a660357756686443d587c39ce816fd7ab"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a660357756686443d587c39ce816fd7ab">&#9670;&#160;</a></span>wcscspn()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a> wcscspn </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *</td>          <td class="paramname"><span class="paramname"><em>s1</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *</td>          <td class="paramname"><span class="paramname"><em>s2</em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -252,6 +787,32 @@ Functions</h2></td></tr>
           <td>(</td>
           <td class="paramtype">const <a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *</td>          <td class="paramname"><span class="paramname"><em>str</em></span></td><td>)</td>
           <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="aa51c1518b9c9522fb2c24ee47cda0a9d" name="aa51c1518b9c9522fb2c24ee47cda0a9d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa51c1518b9c9522fb2c24ee47cda0a9d">&#9670;&#160;</a></span>wcsncat()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> * wcsncat </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *</td>          <td class="paramname"><span class="paramname"><em>dest</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *</td>          <td class="paramname"><span class="paramname"><em>src</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a></td>          <td class="paramname"><span class="paramname"><em>n</em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -310,6 +871,63 @@ Functions</h2></td></tr>
 
 </div>
 </div>
+<a id="a5fea3f3a46c5404dbe8bd3ac463993af" name="a5fea3f3a46c5404dbe8bd3ac463993af"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5fea3f3a46c5404dbe8bd3ac463993af">&#9670;&#160;</a></span>wcsnrtombs()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a> wcsnrtombs </td>
+          <td>(</td>
+          <td class="paramtype">char *__restrict__</td>          <td class="paramname"><span class="paramname"><em>dst</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> **__restrict__</td>          <td class="paramname"><span class="paramname"><em>src</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a></td>          <td class="paramname"><span class="paramname"><em>nwc</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a></td>          <td class="paramname"><span class="paramname"><em>len</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="structmbstate__t.html">mbstate_t</a> *__restrict__</td>          <td class="paramname"><span class="paramname"><em>ps</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a99a018eaebefead08c4b791768f2d944" name="a99a018eaebefead08c4b791768f2d944"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a99a018eaebefead08c4b791768f2d944">&#9670;&#160;</a></span>wcspbrk()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> * wcspbrk </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *</td>          <td class="paramname"><span class="paramname"><em>s1</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *</td>          <td class="paramname"><span class="paramname"><em>s2</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a45d1b0947251f4056a7b2369aa9a8397" name="a45d1b0947251f4056a7b2369aa9a8397"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a45d1b0947251f4056a7b2369aa9a8397">&#9670;&#160;</a></span>wcsrchr()</h2>
 
@@ -325,6 +943,346 @@ Functions</h2></td></tr>
           <td class="paramkey"></td>
           <td></td>
           <td class="paramtype"><a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a></td>          <td class="paramname"><span class="paramname"><em>c</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="af70c99a8c3667f13b592f9002f392911" name="af70c99a8c3667f13b592f9002f392911"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af70c99a8c3667f13b592f9002f392911">&#9670;&#160;</a></span>wcsrtombs()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a> wcsrtombs </td>
+          <td>(</td>
+          <td class="paramtype">char *__restrict__</td>          <td class="paramname"><span class="paramname"><em>dst</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> **__restrict__</td>          <td class="paramname"><span class="paramname"><em>src</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a></td>          <td class="paramname"><span class="paramname"><em>len</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="structmbstate__t.html">mbstate_t</a> *__restrict__</td>          <td class="paramname"><span class="paramname"><em>ps</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a0aae2fc942b0211f49698858990d941f" name="a0aae2fc942b0211f49698858990d941f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0aae2fc942b0211f49698858990d941f">&#9670;&#160;</a></span>wcsspn()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a> wcsspn </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *</td>          <td class="paramname"><span class="paramname"><em>s1</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *</td>          <td class="paramname"><span class="paramname"><em>s2</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a01516c604d8cde66092accb6ef297f6b" name="a01516c604d8cde66092accb6ef297f6b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a01516c604d8cde66092accb6ef297f6b">&#9670;&#160;</a></span>wcsstr()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> * wcsstr </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *</td>          <td class="paramname"><span class="paramname"><em>haystack</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *</td>          <td class="paramname"><span class="paramname"><em>needle</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a56c13c4f96f6671dd87809aa64535ec0" name="a56c13c4f96f6671dd87809aa64535ec0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a56c13c4f96f6671dd87809aa64535ec0">&#9670;&#160;</a></span>wcstod()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">double wcstod </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *__restrict__</td>          <td class="paramname"><span class="paramname"><em>nptr</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> **__restrict__</td>          <td class="paramname"><span class="paramname"><em>endptr</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a4e71d8925e537678a74e513514e906dd" name="a4e71d8925e537678a74e513514e906dd"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4e71d8925e537678a74e513514e906dd">&#9670;&#160;</a></span>wcstof()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">float wcstof </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *__restrict__</td>          <td class="paramname"><span class="paramname"><em>nptr</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> **__restrict__</td>          <td class="paramname"><span class="paramname"><em>endptr</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ad7b685d9738b07eda4b57e39239c73d3" name="ad7b685d9738b07eda4b57e39239c73d3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad7b685d9738b07eda4b57e39239c73d3">&#9670;&#160;</a></span>wcstok()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> * wcstok </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *__restrict__</td>          <td class="paramname"><span class="paramname"><em>s1</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *__restrict__</td>          <td class="paramname"><span class="paramname"><em>s2</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> **__restrict__</td>          <td class="paramname"><span class="paramname"><em>ptr</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a168a07db1de7dc3fdc8e68b08f175fbb" name="a168a07db1de7dc3fdc8e68b08f175fbb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a168a07db1de7dc3fdc8e68b08f175fbb">&#9670;&#160;</a></span>wcstol()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">long wcstol </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *__restrict__</td>          <td class="paramname"><span class="paramname"><em>nptr</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> **__restrict__</td>          <td class="paramname"><span class="paramname"><em>endptr</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>base</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="afb1490276a862f637a47b37d328b6488" name="afb1490276a862f637a47b37d328b6488"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afb1490276a862f637a47b37d328b6488">&#9670;&#160;</a></span>wcstold()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">long double wcstold </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *__restrict__</td>          <td class="paramname"><span class="paramname"><em>nptr</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> **__restrict__</td>          <td class="paramname"><span class="paramname"><em>endptr</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a3405ddc5c40263938ecb933220aa4e3a" name="a3405ddc5c40263938ecb933220aa4e3a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3405ddc5c40263938ecb933220aa4e3a">&#9670;&#160;</a></span>wcstoll()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">long long wcstoll </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *__restrict__</td>          <td class="paramname"><span class="paramname"><em>nptr</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> **__restrict__</td>          <td class="paramname"><span class="paramname"><em>endptr</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>base</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a6fc0a9e89fc05a4eca2ef3560cc22f98" name="a6fc0a9e89fc05a4eca2ef3560cc22f98"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6fc0a9e89fc05a4eca2ef3560cc22f98">&#9670;&#160;</a></span>wcstoul()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">unsigned long wcstoul </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *__restrict__</td>          <td class="paramname"><span class="paramname"><em>nptr</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> **__restrict__</td>          <td class="paramname"><span class="paramname"><em>endptr</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>base</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a5904404be2c7011e3db287ef1e174891" name="a5904404be2c7011e3db287ef1e174891"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5904404be2c7011e3db287ef1e174891">&#9670;&#160;</a></span>wcstoull()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">unsigned long long wcstoull </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *__restrict__</td>          <td class="paramname"><span class="paramname"><em>nptr</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> **__restrict__</td>          <td class="paramname"><span class="paramname"><em>endptr</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>base</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a1cf9c53f989662d4ba85ae563a349afa" name="a1cf9c53f989662d4ba85ae563a349afa"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1cf9c53f989662d4ba85ae563a349afa">&#9670;&#160;</a></span>wcsxfrm()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a> wcsxfrm </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *__restrict__</td>          <td class="paramname"><span class="paramname"><em>dest</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *__restrict__</td>          <td class="paramname"><span class="paramname"><em>src</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a></td>          <td class="paramname"><span class="paramname"><em>n</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a69a2cf41a7b610630e1c12d98898319a" name="a69a2cf41a7b610630e1c12d98898319a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a69a2cf41a7b610630e1c12d98898319a">&#9670;&#160;</a></span>wcsxfrm_l()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a> wcsxfrm_l </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *__restrict__</td>          <td class="paramname"><span class="paramname"><em>dest</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a> *__restrict__</td>          <td class="paramname"><span class="paramname"><em>src</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a></td>          <td class="paramname"><span class="paramname"><em>n</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="alltypes_8h.html#a2f6b92d5be3056babe7009d3b7e49a9f">locale_t</a></td>          <td class="paramname"><span class="paramname"><em>loc</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="afea1d08554775797ac259bf0aea62938" name="afea1d08554775797ac259bf0aea62938"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afea1d08554775797ac259bf0aea62938">&#9670;&#160;</a></span>wctob()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int wctob </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="alltypes_8h.html#abd99e7f4ef6b86204820c995f988403b">wint_t</a></td>          <td class="paramname"><span class="paramname"><em>c</em></span></td><td>)</td>
+          <td></td>
         </tr>
       </table>
 </div><div class="memdoc">

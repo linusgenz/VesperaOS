@@ -12,6 +12,7 @@ var string_8h =
     [ "strchr", "string_8h.html#ad7c16a2447154107d5ecd28434993443", null ],
     [ "strcmp", "string_8h.html#a14e6581584b7433c4440fdc7ecf86aea", null ],
     [ "strcoll", "string_8h.html#aa4718e50ed45c2275c5d85a121d68097", null ],
+    [ "strcoll_l", "string_8h.html#ab9851fd7f7e74e281973e74263d2a889", null ],
     [ "strcpy", "string_8h.html#ac5082c8ce4f0cddd88bf4d0d2e738308", null ],
     [ "strcspn", "string_8h.html#aeb6c449e5d77477c057abf00eaaf88fe", null ],
     [ "strdup", "string_8h.html#a5ffaef3fc3f7ddb9856ccd4bcb79e9bc", null ],
@@ -27,8 +28,11 @@ var string_8h =
     [ "strpbrk", "string_8h.html#a5b03665d9d996518692af71c3dceb971", null ],
     [ "strrchr", "string_8h.html#af87bb1cdc3d71abcd9aa0bd6d36e50a8", null ],
     [ "strsep", "string_8h.html#a098b232e1cfa2b0ce1d94b7ad0440cbb", null ],
+    [ "strsignal", "string_8h.html#a5fbf5e1c1115ee4a45c1bb4651845fe3", null ],
     [ "strspn", "string_8h.html#a900a0edfa51f601d479244f7451cedd1", null ],
     [ "strstr", "string_8h.html#ab57319b670052e4c93c1f6822c28d5ce", null ],
     [ "strtok", "string_8h.html#aae31fe06f71db8f18c36217994842ab9", null ],
-    [ "strtok_r", "string_8h.html#a3a94cced5881b5d080b7e14305a5b38a", null ]
+    [ "strtok_r", "string_8h.html#a3a94cced5881b5d080b7e14305a5b38a", null ],
+    [ "strxfrm", "string_8h.html#a7c5c909c76161771add29b8e152698d3", null ],
+    [ "strxfrm_l", "string_8h.html#a7a96e07bb15af7effe4fdb73fcf06642", null ]
 ];

@@ -5,6 +5,7 @@ var mman_8h =
     [ "MADV_RANDOM", "mman_8h.html#ad20f68fbbd6999164c918398dd1df993", null ],
     [ "MADV_SEQUENTIAL", "mman_8h.html#a5251e8fa4acd2123079bd04ef1c01955", null ],
     [ "MADV_WILLNEED", "mman_8h.html#adeeef1f5349095dcbfdf2df0dea3e41b", null ],
+    [ "MAP_ANON", "mman_8h.html#a298ddbffafbe6cf941b92092edfb86a5", null ],
     [ "MAP_ANONYMOUS", "mman_8h.html#ae4f86bff73414c5fc08c058f957212f0", null ],
     [ "MAP_FAILED", "mman_8h.html#a8523dcf952f6ff059a3bed717e4f1296", null ],
     [ "MAP_FIXED", "mman_8h.html#a387ec707b30c5e78cf20a14517a63b96", null ],

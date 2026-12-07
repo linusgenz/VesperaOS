@@ -26,7 +26,7 @@ var searchData=
   ['rela_5fent_23',['rela_ent',['../structelf__dyn__scan__result__t.html#a597bd6b2c5aa70062a9370df2cf84608',1,'elf_dyn_scan_result_t']]],
   ['rela_5fsize_24',['rela_size',['../structelf__dyn__scan__result__t.html#a39fea36c3ddf9b4d78971eb60376cbf5',1,'elf_dyn_scan_result_t']]],
   ['release_25',['release',['../structutsname.html#a040b309a89b5548eb5616a4618cfc230',1,'utsname::release'],['../structversion__info.html#a9afd19a42bedf6a5a94aa2e4c1d3b1d7',1,'version_info::release']]],
-  ['rem_26',['rem',['../structimaxdiv__t.html#a6c9701ad10bff81edae7ff679cae7850',1,'imaxdiv_t']]],
+  ['rem_26',['rem',['../structimaxdiv__t.html#a6c9701ad10bff81edae7ff679cae7850',1,'imaxdiv_t::rem'],['../structldiv__t.html#a66737a893b8872671393a49aaf568cb1',1,'ldiv_t::rem'],['../structlldiv__t.html#adc99c61028a27673c373ab2815f90a79',1,'lldiv_t::rem']]],
   ['remaining_5fcapacity_27',['remaining_capacity',['../structbattery__status.html#ae8eff1f062ad7f84566f4cd9b8988976',1,'battery_status']]],
   ['remaining_5fmwh_28',['remaining_mwh',['../structvbus__battery.html#a84af754f8e8205a4d639b5801ea34667',1,'vbus_battery']]],
   ['render_5fname_29',['render_name',['../structlucifer__query__pci__info.html#a18d2b6d8da9cdf25bd35de66879c3cf6',1,'lucifer_query_pci_info']]],

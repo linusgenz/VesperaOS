@@ -2,6 +2,7 @@ var stdio_8h =
 [
     [ "cookie_io_functions", "structcookie__io__functions.html", "structcookie__io__functions" ],
     [ "FILE", "structFILE.html", "structFILE" ],
+    [ "__FILE_defined", "stdio_8h.html#ad2d13638c9acdd7ef59640f90b36a556", null ],
     [ "_IOFBF", "stdio_8h.html#af7475971eb93ce0184379e71fe7626e9", null ],
     [ "_IOLBF", "stdio_8h.html#aca9e52813bd224e4519e0b1289abbce9", null ],
     [ "_IONBF", "stdio_8h.html#a8661edb6b53e3104bef089bef02d0508", null ],
@@ -46,6 +47,7 @@ var stdio_8h =
     [ "fseek", "stdio_8h.html#a5e25775bd8597f839a28125b616bd241", null ],
     [ "ftell", "stdio_8h.html#a0e9d737941bb64e471309cd6dc1f6989", null ],
     [ "fwrite", "stdio_8h.html#a152a43e71b495278570e5790af9b5043", null ],
+    [ "getc", "stdio_8h.html#ad5a0ea2c21a23a380b7c30fe35fa9456", null ],
     [ "getchar", "stdio_8h.html#a3e29caa20f7cffe18f410f01278905a8", null ],
     [ "getcwd", "stdio_8h.html#accd163a8f517941cc628473b4812e0a1", null ],
     [ "getdelim", "stdio_8h.html#a0c7884159d2b3317c5396f023bb2623c", null ],

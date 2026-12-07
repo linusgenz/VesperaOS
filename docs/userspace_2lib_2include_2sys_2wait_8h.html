@@ -92,7 +92,9 @@ $(function(){initNavTree('userspace_2lib_2include_2sys_2wait_8h.html','',''); })
   <div class="headertitle"><div class="title">wait.h File Reference</div></div>
 </div><!--header-->
 <div class="contents">
-
+<div class="textblock"><code>#include &lt;<a class="el" href="userspace_2lib_2include_2sys_2types_8h_source.html">sys/types.h</a>&gt;</code><br />
+<code>#include &lt;<a class="el" href="include_2uapi_2vespera_2wait_8h_source.html">vespera/wait.h</a>&gt;</code><br />
+</div>
 <p><a href="userspace_2lib_2include_2sys_2wait_8h_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-define-members" class="groupheader"><a id="define-members" name="define-members"></a>
@@ -101,8 +103,36 @@ Macros</h2></td></tr>
 <tr class="memitem:ac12790c67befecfcd8cc28bd53be2899" id="r_ac12790c67befecfcd8cc28bd53be2899"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac12790c67befecfcd8cc28bd53be2899">WEXITSTATUS</a>(s)</td></tr>
 <tr class="memitem:ae67566e76143e34dbdb295cf00e8b275" id="r_ae67566e76143e34dbdb295cf00e8b275"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae67566e76143e34dbdb295cf00e8b275">WIFSIGNALED</a>(s)</td></tr>
 <tr class="memitem:ae1ee738b884803f9df25133825025528" id="r_ae1ee738b884803f9df25133825025528"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae1ee738b884803f9df25133825025528">WTERMSIG</a>(s)</td></tr>
+<tr class="memitem:a73ebb4027187aeb15c97a00f51591591" id="r_a73ebb4027187aeb15c97a00f51591591"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a73ebb4027187aeb15c97a00f51591591">WCOREDUMP</a>(s)</td></tr>
+<tr class="memitem:a1e2fc8f167ac004a82c6136ce723afed" id="r_a1e2fc8f167ac004a82c6136ce723afed"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1e2fc8f167ac004a82c6136ce723afed">WIFSTOPPED</a>(s)</td></tr>
+<tr class="memitem:a210adbf6be2c8ae5e7cad27b7d7eb846" id="r_a210adbf6be2c8ae5e7cad27b7d7eb846"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a210adbf6be2c8ae5e7cad27b7d7eb846">WSTOPSIG</a>(s)</td></tr>
+<tr class="memitem:ae5533b3213b8e81491aa4212ac8fc602" id="r_ae5533b3213b8e81491aa4212ac8fc602"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae5533b3213b8e81491aa4212ac8fc602">WIFCONTINUED</a>(s)</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
+Functions</h2></td></tr>
+<tr class="memitem:aa9ad1dd22b1dbe1eb0a3c44803da6fc4" id="r_aa9ad1dd22b1dbe1eb0a3c44803da6fc4"><td class="memItemLeft" align="right" valign="top"><a class="el" href="alltypes_8h.html#a288e13e815d43b06e75819f8939524df">pid_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa9ad1dd22b1dbe1eb0a3c44803da6fc4">wait</a> (int *wstatus)</td></tr>
+<tr class="memitem:a3b0bf87bfa87bef2f83452175a34bf2d" id="r_a3b0bf87bfa87bef2f83452175a34bf2d"><td class="memItemLeft" align="right" valign="top"><a class="el" href="alltypes_8h.html#a288e13e815d43b06e75819f8939524df">pid_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3b0bf87bfa87bef2f83452175a34bf2d">waitpid</a> (<a class="el" href="alltypes_8h.html#a288e13e815d43b06e75819f8939524df">pid_t</a> pid, int *wstatus, int options)</td></tr>
+<tr class="memitem:af525b38fda5d9393b560bb364c79ce8b" id="r_af525b38fda5d9393b560bb364c79ce8b"><td class="memItemLeft" align="right" valign="top"><a class="el" href="alltypes_8h.html#a288e13e815d43b06e75819f8939524df">pid_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af525b38fda5d9393b560bb364c79ce8b">wait4</a> (<a class="el" href="alltypes_8h.html#a288e13e815d43b06e75819f8939524df">pid_t</a> pid, int *wstatus, int options, struct <a class="el" href="structrusage.html">rusage</a> *<a class="el" href="structrusage.html">rusage</a>)</td></tr>
 </table>
 <a name="doc-define-members" id="doc-define-members"></a><h2 id="header-doc-define-members" class="groupheader">Macro Definition Documentation</h2>
+<a id="a73ebb4027187aeb15c97a00f51591591" name="a73ebb4027187aeb15c97a00f51591591"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a73ebb4027187aeb15c97a00f51591591">&#9670;&#160;</a></span>WCOREDUMP</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define WCOREDUMP</td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>s</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<b>Value:</b><div class="fragment"><div class="line">(((s) &amp; 0x80) != 0)</div>
+</div><!-- fragment -->
+</div>
+</div>
 <a id="ac12790c67befecfcd8cc28bd53be2899" name="ac12790c67befecfcd8cc28bd53be2899"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ac12790c67befecfcd8cc28bd53be2899">&#9670;&#160;</a></span>WEXITSTATUS</h2>
 
@@ -118,6 +148,24 @@ Macros</h2></td></tr>
       </table>
 </div><div class="memdoc">
 <b>Value:</b><div class="fragment"><div class="line">(((s) &gt;&gt; 8) &amp; 0xff)</div>
+</div><!-- fragment -->
+</div>
+</div>
+<a id="ae5533b3213b8e81491aa4212ac8fc602" name="ae5533b3213b8e81491aa4212ac8fc602"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae5533b3213b8e81491aa4212ac8fc602">&#9670;&#160;</a></span>WIFCONTINUED</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define WIFCONTINUED</td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>s</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<b>Value:</b><div class="fragment"><div class="line">((s) == 0xffff)</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -157,6 +205,43 @@ Macros</h2></td></tr>
 </div><!-- fragment -->
 </div>
 </div>
+<a id="a1e2fc8f167ac004a82c6136ce723afed" name="a1e2fc8f167ac004a82c6136ce723afed"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1e2fc8f167ac004a82c6136ce723afed">&#9670;&#160;</a></span>WIFSTOPPED</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define WIFSTOPPED</td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>s</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<b>Value:</b><div class="fragment"><div class="line">(((s) &amp; 0xff) == 0x7f)</div>
+</div><!-- fragment -->
+</div>
+</div>
+<a id="a210adbf6be2c8ae5e7cad27b7d7eb846" name="a210adbf6be2c8ae5e7cad27b7d7eb846"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a210adbf6be2c8ae5e7cad27b7d7eb846">&#9670;&#160;</a></span>WSTOPSIG</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define WSTOPSIG</td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>s</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<b>Value:</b><div class="fragment"><div class="line"><a class="code hl_define" href="#ac12790c67befecfcd8cc28bd53be2899">WEXITSTATUS</a>(s)</div>
+<div class="ttc" id="auserspace_2lib_2include_2sys_2wait_8h_html_ac12790c67befecfcd8cc28bd53be2899"><div class="ttname"><a href="#ac12790c67befecfcd8cc28bd53be2899">WEXITSTATUS</a></div><div class="ttdeci">#define WEXITSTATUS(s)</div><div class="ttdef"><b>Definition</b> wait.h:35</div></div>
+</div><!-- fragment -->
+</div>
+</div>
 <a id="ae1ee738b884803f9df25133825025528" name="ae1ee738b884803f9df25133825025528"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ae1ee738b884803f9df25133825025528">&#9670;&#160;</a></span>WTERMSIG</h2>
 
@@ -173,6 +258,81 @@ Macros</h2></td></tr>
 </div><div class="memdoc">
 <b>Value:</b><div class="fragment"><div class="line">((s) &amp; 0x7f)</div>
 </div><!-- fragment -->
+</div>
+</div>
+<a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
+<a id="aa9ad1dd22b1dbe1eb0a3c44803da6fc4" name="aa9ad1dd22b1dbe1eb0a3c44803da6fc4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa9ad1dd22b1dbe1eb0a3c44803da6fc4">&#9670;&#160;</a></span>wait()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="alltypes_8h.html#a288e13e815d43b06e75819f8939524df">pid_t</a> wait </td>
+          <td>(</td>
+          <td class="paramtype">int *</td>          <td class="paramname"><span class="paramname"><em>wstatus</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="af525b38fda5d9393b560bb364c79ce8b" name="af525b38fda5d9393b560bb364c79ce8b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af525b38fda5d9393b560bb364c79ce8b">&#9670;&#160;</a></span>wait4()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="alltypes_8h.html#a288e13e815d43b06e75819f8939524df">pid_t</a> wait4 </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="alltypes_8h.html#a288e13e815d43b06e75819f8939524df">pid_t</a></td>          <td class="paramname"><span class="paramname"><em>pid</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int *</td>          <td class="paramname"><span class="paramname"><em>wstatus</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>options</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">struct <a class="el" href="structrusage.html">rusage</a> *</td>          <td class="paramname"><span class="paramname"><em>rusage</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a3b0bf87bfa87bef2f83452175a34bf2d" name="a3b0bf87bfa87bef2f83452175a34bf2d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3b0bf87bfa87bef2f83452175a34bf2d">&#9670;&#160;</a></span>waitpid()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="alltypes_8h.html#a288e13e815d43b06e75819f8939524df">pid_t</a> waitpid </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="alltypes_8h.html#a288e13e815d43b06e75819f8939524df">pid_t</a></td>          <td class="paramname"><span class="paramname"><em>pid</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int *</td>          <td class="paramname"><span class="paramname"><em>wstatus</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>options</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
 </div>
 </div>
 </div><!-- contents -->

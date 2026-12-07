@@ -130,7 +130,7 @@ var searchData=
   ['rela_5fent_127',['rela_ent',['../structelf__dyn__scan__result__t.html#a597bd6b2c5aa70062a9370df2cf84608',1,'elf_dyn_scan_result_t']]],
   ['rela_5fsize_128',['rela_size',['../structelf__dyn__scan__result__t.html#a39fea36c3ddf9b4d78971eb60376cbf5',1,'elf_dyn_scan_result_t']]],
   ['release_129',['release',['../structutsname.html#a040b309a89b5548eb5616a4618cfc230',1,'utsname::release'],['../structversion__info.html#a9afd19a42bedf6a5a94aa2e4c1d3b1d7',1,'version_info::release']]],
-  ['rem_130',['rem',['../structimaxdiv__t.html#a6c9701ad10bff81edae7ff679cae7850',1,'imaxdiv_t']]],
+  ['rem_130',['rem',['../structimaxdiv__t.html#a6c9701ad10bff81edae7ff679cae7850',1,'imaxdiv_t::rem'],['../structldiv__t.html#a66737a893b8872671393a49aaf568cb1',1,'ldiv_t::rem'],['../structlldiv__t.html#adc99c61028a27673c373ab2815f90a79',1,'lldiv_t::rem']]],
   ['remainder_131',['remainder',['../math_8h.html#a26f64146ba639b4a470e879fd85014ef',1,'math.h']]],
   ['remainderf_132',['remainderf',['../math_8h.html#aae76e6106300326523a83eae1e14b118',1,'math.h']]],
   ['remainderl_133',['remainderl',['../math_8h.html#a5e6f0106ff5f8b6d02b4e2e2d352b968',1,'math.h']]],

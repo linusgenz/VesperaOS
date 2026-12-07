@@ -201,9 +201,10 @@ var searchData=
   ['dt_5funknown_198',['DT_UNKNOWN',['../include_2uapi_2vespera_2dirent_8h.html#aeb4ad920580973712039ad8e76f2d5d6aeed6ea354e53d7846af370fa5ac314f9',1,'dirent.h']]],
   ['dup_199',['dup',['../unistd_8h.html#a4c16b3e0f35d0e104aa87db705451f2f',1,'unistd.h']]],
   ['dup2_200',['dup2',['../unistd_8h.html#a324659434edc336235d789274e95fb5c',1,'unistd.h']]],
-  ['dx_201',['dx',['../structmice__event.html#a15321f70066a1d5fbb813c0bf24ad5c1',1,'mice_event']]],
-  ['dy_202',['dy',['../structmice__event.html#ad9e285b4f04f39de4a172f4681a490ac',1,'mice_event']]],
-  ['dynstr_203',['dynstr',['../structelf__loaded__object.html#a7f7c95b0955394d5ff34faf6c2067748',1,'elf_loaded_object']]],
-  ['dynsym_204',['dynsym',['../structelf__loaded__object.html#a0cc3e6b20b6118c9aeabffa8f05220b0',1,'elf_loaded_object']]],
-  ['dynsym_5fcount_205',['dynsym_count',['../structelf__loaded__object.html#a89803aa005dab6dd89c4d9cada1c5f79',1,'elf_loaded_object']]]
+  ['duplocale_201',['duplocale',['../locale_8h.html#a64319b933187f4a2baf5f87e3f17e9af',1,'locale.h']]],
+  ['dx_202',['dx',['../structmice__event.html#a15321f70066a1d5fbb813c0bf24ad5c1',1,'mice_event']]],
+  ['dy_203',['dy',['../structmice__event.html#ad9e285b4f04f39de4a172f4681a490ac',1,'mice_event']]],
+  ['dynstr_204',['dynstr',['../structelf__loaded__object.html#a7f7c95b0955394d5ff34faf6c2067748',1,'elf_loaded_object']]],
+  ['dynsym_205',['dynsym',['../structelf__loaded__object.html#a0cc3e6b20b6118c9aeabffa8f05220b0',1,'elf_loaded_object']]],
+  ['dynsym_5fcount_206',['dynsym_count',['../structelf__loaded__object.html#a89803aa005dab6dd89c4d9cada1c5f79',1,'elf_loaded_object']]]
 ];

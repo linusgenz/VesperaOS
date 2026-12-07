@@ -143,14 +143,24 @@ $(function(){initNavTree('stddef_8h_source.html','',''); });
 <div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span><span class="preprocessor">#endif</span></div>
 <div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span><span class="preprocessor">#endif</span></div>
 <div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span> </div>
-<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span><span class="comment">/* offsetof */</span></div>
-<div class="line"><a id="l00053" name="l00053"></a><span class="lineno"><a class="line" href="stddef_8h.html#a276e8a32e0bbf024aadd9420b8f2d3b3">   53</a></span><span class="preprocessor">#define offsetof(TYPE, MEMBER) __builtin_offsetof(TYPE, MEMBER)</span></div>
-<div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span> </div>
-<div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span><span class="preprocessor">#endif</span></div>
+<div class="foldopen" id="foldopen00052" data-start="{" data-end="};">
+<div class="line"><a id="l00052" name="l00052"></a><span class="lineno"><a class="line" href="structmax__align__t.html">   52</a></span><span class="keyword">typedef</span> <span class="keyword">struct </span>{</div>
+<div class="line"><a id="l00053" name="l00053"></a><span class="lineno"><a class="line" href="structmax__align__t.html#a9c2a8a1e8efae947243c5e8efd95123e">   53</a></span>    <span class="keywordtype">long</span> <span class="keywordtype">long</span> __max_align_ll <a class="code hl_function" href="structmax__align__t.html#a9c2a8a1e8efae947243c5e8efd95123e">__attribute__</a>((__aligned__(__alignof__(<span class="keywordtype">long</span> <span class="keywordtype">long</span>))));</div>
+<div class="line"><a id="l00054" name="l00054"></a><span class="lineno"><a class="line" href="structmax__align__t.html#a10d1b6c9f88535237d223c3be5232720">   54</a></span>    <span class="keywordtype">long</span> <span class="keywordtype">double</span> __max_align_ld <a class="code hl_function" href="structmax__align__t.html#a10d1b6c9f88535237d223c3be5232720">__attribute__</a>((__aligned__(__alignof__(<span class="keywordtype">long</span> <span class="keywordtype">double</span>))));</div>
+<div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span>} <a class="code hl_struct" href="structmax__align__t.html">max_align_t</a>;</div>
+</div>
+<div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span> </div>
+<div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span><span class="comment">/* offsetof */</span></div>
+<div class="line"><a id="l00058" name="l00058"></a><span class="lineno"><a class="line" href="stddef_8h.html#a276e8a32e0bbf024aadd9420b8f2d3b3">   58</a></span><span class="preprocessor">#define offsetof(TYPE, MEMBER) __builtin_offsetof(TYPE, MEMBER)</span></div>
+<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span> </div>
+<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span><span class="preprocessor">#endif</span></div>
 <div class="ttc" id="aalltypes_8h_html_a1391029fd5d5d35fab28d7423c8cca9b"><div class="ttname"><a href="alltypes_8h.html#a1391029fd5d5d35fab28d7423c8cca9b">ptrdiff_t</a></div><div class="ttdeci">long ptrdiff_t</div><div class="ttdef"><b>Definition</b> alltypes.h:37</div></div>
 <div class="ttc" id="aalltypes_8h_html_a9c277a3fd853029cc853c877bcd32e8e"><div class="ttname"><a href="alltypes_8h.html#a9c277a3fd853029cc853c877bcd32e8e">wchar_t</a></div><div class="ttdeci">int wchar_t</div><div class="ttdef"><b>Definition</b> alltypes.h:56</div></div>
 <div class="ttc" id="aalltypes_8h_html_abd99e7f4ef6b86204820c995f988403b"><div class="ttname"><a href="alltypes_8h.html#abd99e7f4ef6b86204820c995f988403b">wint_t</a></div><div class="ttdeci">__WINT_TYPE__ wint_t</div><div class="ttdef"><b>Definition</b> alltypes.h:52</div></div>
 <div class="ttc" id="aalltypes_8h_html_acf18a0d6c4b39d531e021702e9a77984"><div class="ttname"><a href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a></div><div class="ttdeci">unsigned long size_t</div><div class="ttdef"><b>Definition</b> alltypes.h:35</div></div>
+<div class="ttc" id="astructmax__align__t_html"><div class="ttname"><a href="structmax__align__t.html">max_align_t</a></div><div class="ttdef"><b>Definition</b> stddef.h:52</div></div>
+<div class="ttc" id="astructmax__align__t_html_a10d1b6c9f88535237d223c3be5232720"><div class="ttname"><a href="structmax__align__t.html#a10d1b6c9f88535237d223c3be5232720">max_align_t::__attribute__</a></div><div class="ttdeci">long double __max_align_ld __attribute__((__aligned__(__alignof__(long double))))</div></div>
+<div class="ttc" id="astructmax__align__t_html_a9c2a8a1e8efae947243c5e8efd95123e"><div class="ttname"><a href="structmax__align__t.html#a9c2a8a1e8efae947243c5e8efd95123e">max_align_t::__attribute__</a></div><div class="ttdeci">long long __max_align_ll __attribute__((__aligned__(__alignof__(long long))))</div></div>
 </div><!-- fragment --></div><!-- contents -->
 </div><!-- doc-content -->
 </div><!-- container -->

@@ -123,6 +123,7 @@ var searchData=
   ['vstat_5ftype_5ffile_120',['VSTAT_TYPE_FILE',['../include_2uapi_2vespera_2stat_8h.html#a7bb81fe5da918b70a96a86b19daa5ab1',1,'stat.h']]],
   ['vstat_5ftype_5fsymlink_121',['VSTAT_TYPE_SYMLINK',['../include_2uapi_2vespera_2stat_8h.html#a8e59402442efbb0abf9da8eabdd3bbd9',1,'stat.h']]],
   ['vstat_5ftype_5funknown_122',['VSTAT_TYPE_UNKNOWN',['../include_2uapi_2vespera_2stat_8h.html#a1133193f6979ae136184d7048c4d4e36',1,'stat.h']]],
-  ['vsyslog_123',['vsyslog',['../sys_2syslog_8h.html#a65daf5cc086584fab7e8babac474f325',1,'syslog.h']]],
-  ['vwrite_124',['vwrite',['../stdio_8h.html#a2e0b167583a4d18e5849c27369daa4aa',1,'stdio.h']]]
+  ['vswprintf_123',['vswprintf',['../wchar_8h.html#a3eb784d37d5f0d1b4977fe1011354b60',1,'wchar.h']]],
+  ['vsyslog_124',['vsyslog',['../sys_2syslog_8h.html#a65daf5cc086584fab7e8babac474f325',1,'syslog.h']]],
+  ['vwrite_125',['vwrite',['../stdio_8h.html#a2e0b167583a4d18e5849c27369daa4aa',1,'stdio.h']]]
 ];

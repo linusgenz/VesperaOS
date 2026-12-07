@@ -96,6 +96,7 @@ $(function(){initNavTree('mman_8h.html','',''); });
 <code>#include &lt;<a class="el" href="stdint_8h_source.html">stdint.h</a>&gt;</code><br />
 <code>#include &lt;<a class="el" href="memfd_8h_source.html">vespera/memfd.h</a>&gt;</code><br />
 <code>#include &quot;<a class="el" href="include_2uapi_2vespera_2types_8h_source.html">vespera/types.h</a>&quot;</code><br />
+<code>#include &lt;<a class="el" href="shm_8h_source.html">sys/shm.h</a>&gt;</code><br />
 </div>
 <p><a href="mman_8h_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">
@@ -117,6 +118,7 @@ Macros</h2></td></tr>
 <tr class="memdesc:a387ec707b30c5e78cf20a14517a63b96"><td class="mdescLeft">&#160;</td><td class="mdescRight">Use exactly the address requested (dangerous).  <br /></td></tr>
 <tr class="memitem:ae4f86bff73414c5fc08c058f957212f0" id="r_ae4f86bff73414c5fc08c058f957212f0"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae4f86bff73414c5fc08c058f957212f0">MAP_ANONYMOUS</a>&#160;&#160;&#160;0x20</td></tr>
 <tr class="memdesc:ae4f86bff73414c5fc08c058f957212f0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Mapping is not backed by a file.  <br /></td></tr>
+<tr class="memitem:a298ddbffafbe6cf941b92092edfb86a5" id="r_a298ddbffafbe6cf941b92092edfb86a5"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a298ddbffafbe6cf941b92092edfb86a5">MAP_ANON</a>&#160;&#160;&#160;<a class="el" href="#ae4f86bff73414c5fc08c058f957212f0">MAP_ANONYMOUS</a></td></tr>
 <tr class="memitem:ad1c6c22db4e0baa46eea82f3170c1e79" id="r_ad1c6c22db4e0baa46eea82f3170c1e79"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad1c6c22db4e0baa46eea82f3170c1e79">MAP_NORESERVE</a>&#160;&#160;&#160;0x4000</td></tr>
 <tr class="memdesc:ad1c6c22db4e0baa46eea82f3170c1e79"><td class="mdescLeft">&#160;</td><td class="mdescRight">Do not reserve swap space for this mapping.  <br /></td></tr>
 <tr class="memitem:a8523dcf952f6ff059a3bed717e4f1296" id="r_a8523dcf952f6ff059a3bed717e4f1296"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8523dcf952f6ff059a3bed717e4f1296">MAP_FAILED</a>&#160;&#160;&#160;((void*)-1)</td></tr>
@@ -229,6 +231,20 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Will need these pages. </p>
+
+</div>
+</div>
+<a id="a298ddbffafbe6cf941b92092edfb86a5" name="a298ddbffafbe6cf941b92092edfb86a5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a298ddbffafbe6cf941b92092edfb86a5">&#9670;&#160;</a></span>MAP_ANON</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define MAP_ANON&#160;&#160;&#160;<a class="el" href="#ae4f86bff73414c5fc08c058f957212f0">MAP_ANONYMOUS</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
 
 </div>
 </div>

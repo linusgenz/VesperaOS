@@ -18,7 +18,7 @@ var dir_e2b52b92f5077a849e2a3072fb331546 =
     [ "signal.h", "include_2uapi_2vespera_2signal_8h.html", "include_2uapi_2vespera_2signal_8h" ],
     [ "signalfd.h", "include_2uapi_2vespera_2signalfd_8h.html", "include_2uapi_2vespera_2signalfd_8h" ],
     [ "socket.h", "include_2uapi_2vespera_2socket_8h.html", "include_2uapi_2vespera_2socket_8h" ],
-    [ "spawn.h", "spawn_8h.html", "spawn_8h" ],
+    [ "spawn.h", "include_2uapi_2vespera_2spawn_8h.html", "include_2uapi_2vespera_2spawn_8h" ],
     [ "stat.h", "include_2uapi_2vespera_2stat_8h.html", "include_2uapi_2vespera_2stat_8h" ],
     [ "sysinfo.h", "include_2uapi_2vespera_2sysinfo_8h.html", "include_2uapi_2vespera_2sysinfo_8h" ],
     [ "time.h", "include_2uapi_2vespera_2time_8h.html", "include_2uapi_2vespera_2time_8h" ],

@@ -1,6 +1,5 @@
 var alltypes_8h =
 [
-    [ "mbstate_t", "structmbstate__t.html", "structmbstate__t" ],
     [ "iovec", "structiovec.html", "structiovec" ],
     [ "winsize", "structwinsize.html", "structwinsize" ],
     [ "__BIG_ENDIAN", "alltypes_8h.html#aa2c4bb6d7658760c2b3c668362e126ea", null ],
