@@ -11,7 +11,7 @@ var searchData=
   ['batch_5flen_8',['batch_len',['../structlucifer__exec.html#ad767cbe6a6a37e2c997416ba9541af2f',1,'lucifer_exec']]],
   ['bcd_5fdevice_9',['bcd_device',['../structusb__device__info.html#a4aaff6e8db3ae1f5453f5dedd05a0fec',1,'usb_device_info']]],
   ['bcd_5fusb_10',['bcd_usb',['../structusb__device__info.html#adef50d0b831c758b1920208fe66f4697',1,'usb_device_info']]],
-  ['bg_5frealm_11',['bg_realm',['../structspawn__config.html#aea54dcebbf797298e07b5140f070124c',1,'spawn_config::bg_realm'],['../structspawn__config.html#ad5659e6dcb23acfb894f7a23ba988923',1,'spawn_config::bg_realm']]],
+  ['bg_5frealm_11',['bg_realm',['../structspawn__config.html#ad5659e6dcb23acfb894f7a23ba988923',1,'spawn_config']]],
   ['bm_5fattributes_12',['bm_attributes',['../structusb__device__info.html#a47a1ebdd57a77681450451d38343dcd9',1,'usb_device_info']]],
   ['bpp_13',['bpp',['../structcrep__sync.html#ad53d3d30b5b0da355282bdf45d9eb680',1,'crep_sync::bpp'],['../structfb__info.html#a4f3251b89a2b095ebd50d7c937dc44a2',1,'fb_info::bpp']]],
   ['brand_14',['brand',['../structcpu__info.html#a261213bcaadbe50b5ac85a91021a0cff',1,'cpu_info']]],

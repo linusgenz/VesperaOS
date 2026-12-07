@@ -215,7 +215,7 @@ var searchData=
   ['isupper_212',['isupper',['../ctype_8h.html#abbadb54760a50f72da7a7a96d3cc3cb2',1,'ctype.h']]],
   ['iswdigit_213',['iswdigit',['../wctype_8h.html#ae2aab0da091b5604e768cee778daa189',1,'wctype.h']]],
   ['isxdigit_214',['isxdigit',['../ctype_8h.html#a992d0bf21267653eb2ea35a78816c09b',1,'ctype.h']]],
-  ['itimer_5fprof_215',['ITIMER_PROF',['../userspace_2lib_2include_2sys_2time_8h.html#a7d71f3bf9d4bc0941c00d3135f808f06',1,'time.h']]],
-  ['itimer_5freal_216',['ITIMER_REAL',['../userspace_2lib_2include_2sys_2time_8h.html#ace5b149f36c4133045c32d756e2b9a82',1,'time.h']]],
-  ['itimer_5fvirtual_217',['ITIMER_VIRTUAL',['../userspace_2lib_2include_2sys_2time_8h.html#a330e4df6b49a32d370804104ee3eecce',1,'time.h']]]
+  ['itimer_5fprof_215',['ITIMER_PROF',['../userspace_2lib_2include_2sys_2time_8h.html#a7d71f3bf9d4bc0941c00d3135f808f06',1,'ITIMER_PROF:&#160;time.h'],['../include_2uapi_2vespera_2time_8h.html#a7d71f3bf9d4bc0941c00d3135f808f06',1,'ITIMER_PROF:&#160;time.h']]],
+  ['itimer_5freal_216',['ITIMER_REAL',['../userspace_2lib_2include_2sys_2time_8h.html#ace5b149f36c4133045c32d756e2b9a82',1,'ITIMER_REAL:&#160;time.h'],['../include_2uapi_2vespera_2time_8h.html#ace5b149f36c4133045c32d756e2b9a82',1,'ITIMER_REAL:&#160;time.h']]],
+  ['itimer_5fvirtual_217',['ITIMER_VIRTUAL',['../userspace_2lib_2include_2sys_2time_8h.html#a330e4df6b49a32d370804104ee3eecce',1,'ITIMER_VIRTUAL:&#160;time.h'],['../include_2uapi_2vespera_2time_8h.html#a330e4df6b49a32d370804104ee3eecce',1,'ITIMER_VIRTUAL:&#160;time.h']]]
 ];

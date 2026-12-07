@@ -31,7 +31,7 @@ var searchData=
   ['eventfd_5fread_28',['eventfd_read',['../userspace_2lib_2include_2sys_2eventfd_8h.html#a0199a77a2f2d99c877cd5dc04647dfff',1,'eventfd.h']]],
   ['eventfd_5fwrite_29',['eventfd_write',['../userspace_2lib_2include_2sys_2eventfd_8h.html#ac8a083ced3160333b3a4aec54a4016e0',1,'eventfd.h']]],
   ['exit_30',['exit',['../stdlib_8h.html#a9df46a21c34d7b6ce91542a4dabadb1e',1,'stdlib.h']]],
-  ['exit_5frealm_31',['exit_realm',['../realm_8h.html#a9b8dc6ae1b2916b40057461c81ccf686',1,'exit_realm(RealmID realm_id, uint64_t code):&#160;realm.h'],['../tmp_8h.html#a9b8dc6ae1b2916b40057461c81ccf686',1,'exit_realm(RealmID realm_id, uint64_t code):&#160;tmp.h']]],
+  ['exit_5frealm_31',['exit_realm',['../realm_8h.html#a9b8dc6ae1b2916b40057461c81ccf686',1,'realm.h']]],
   ['exp_32',['exp',['../math_8h.html#ae87cffe9d4bba63937ab959bda26aa0c',1,'math.h']]],
   ['exp2_33',['exp2',['../math_8h.html#aa660756da5670f25da0c4bfdd7f7902d',1,'math.h']]],
   ['exp2f_34',['exp2f',['../math_8h.html#ab5be1a753ebeb308f71f00f78500184d',1,'math.h']]],

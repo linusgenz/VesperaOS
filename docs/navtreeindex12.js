@@ -1,5 +1,16 @@
 var NAVTREEINDEX12 =
 {
+"stella_8h.html#a1b8ef3d6343f6e07b04863c3292aaa58":[5,0,1,0,0,61,11],
+"stella_8h.html#a21a92c26cea5e5ba2ef6d7b93c0a143f":[5,0,1,0,0,61,50],
+"stella_8h.html#a23552e492471b30b46f07f8d87369208":[5,0,1,0,0,61,18],
+"stella_8h.html#a268dd3643db2db6f671e983d99c69449":[5,0,1,0,0,61,90],
+"stella_8h.html#a29e31323c39c6f0bdd232d455ff1b046":[5,0,1,0,0,61,85],
+"stella_8h.html#a3183e00d26e4371e3e5693243667c408":[5,0,1,0,0,61,78],
+"stella_8h.html#a3332545e1cb977f1e5e6506b10fffd1e":[5,0,1,0,0,61,48],
+"stella_8h.html#a339df57e4003f7b4b1b7f05029a69fd6":[5,0,1,0,0,61,49],
+"stella_8h.html#a370cf98d355a16b8c059a5e7fe5103ac":[5,0,1,0,0,61,20],
+"stella_8h.html#a39773267a73dc90decd02ac0247a29a0":[5,0,1,0,0,61,68],
+"stella_8h.html#a39fff6d1d6ea7dd50eec43aaa9a05550":[5,0,1,0,0,61,33],
 "stella_8h.html#a3a4e8ad96a6a4ba6ab131d66d843543f":[5,0,1,0,0,61,27],
 "stella_8h.html#a3a62a52157982df7016ebe6768dfb21c":[5,0,1,0,0,61,28],
 "stella_8h.html#a3e36c40b534307ee38a1156bd9e2a09d":[5,0,1,0,0,61,84],
@@ -238,16 +249,5 @@ var NAVTREEINDEX12 =
 "structElf64__Phdr.html":[4,0,41],
 "structElf64__Phdr.html#a55fae01175fc4e3f1c23e52b14459235":[4,0,41,3],
 "structElf64__Phdr.html#a5c69879e1229b175020ff011af46fcb9":[4,0,41,7],
-"structElf64__Phdr.html#a83f4adb032fc307f5af79bdee5ef692d":[4,0,41,5],
-"structElf64__Phdr.html#aa2d51fb4517ded0c74903f8d0c9abea7":[4,0,41,4],
-"structElf64__Phdr.html#aa89a4b1835998c8866e821d777a2f879":[4,0,41,0],
-"structElf64__Phdr.html#ab96e7784733c2192a76d5a42897cb38b":[4,0,41,2],
-"structElf64__Phdr.html#aee6ec430eaaf8b8faf82ae6397282cb3":[4,0,41,6],
-"structElf64__Phdr.html#af50e5756da2acda5ccb02ebaa3367092":[4,0,41,1],
-"structElf64__Rela.html":[4,0,42],
-"structElf64__Rela.html#a04358b55027a7dcc414e221d916aac64":[4,0,42,0],
-"structElf64__Rela.html#a9ea7e07ec6e0d57bf4bcd53b89de7948":[4,0,42,2],
-"structElf64__Rela.html#aeab8bc0f9035184127ec02d947bf2c76":[4,0,42,1],
-"structElf64__Shdr.html":[4,0,43],
-"structElf64__Shdr.html#a18f4475eeec871316099323b512d999d":[4,0,43,6]
+"structElf64__Phdr.html#a83f4adb032fc307f5af79bdee5ef692d":[4,0,41,5]
 };

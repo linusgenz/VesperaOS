@@ -45,7 +45,7 @@ var searchData=
   ['getsockopt_42',['getsockopt',['../userspace_2lib_2include_2sys_2socket_8h.html#ab81d992040a0b29b4f9fd20a263ab1d0',1,'socket.h']]],
   ['gettimeofday_43',['gettimeofday',['../userspace_2lib_2include_2sys_2time_8h.html#a84c652dfb868d97bb0aeeff3aeb95bdf',1,'time.h']]],
   ['getuid_44',['getuid',['../unistd_8h.html#a2f517436c22ef73337d3de4920908c6c',1,'unistd.h']]],
-  ['gid_45',['gid',['../structspawn__config.html#af54a60971d2d85fa034ed059d086b20f',1,'spawn_config::gid'],['../structspawn__config.html#aa7041fbe4b7d23fd0725d539bd835e2c',1,'spawn_config::gid']]],
+  ['gid_45',['gid',['../structspawn__config.html#aa7041fbe4b7d23fd0725d539bd835e2c',1,'spawn_config']]],
   ['gid_5ft_46',['gid_t',['../alltypes_8h.html#aede84ed751975947052f282ae1d2e235',1,'gid_t:&#160;alltypes.h'],['../unistd_8h.html#aa7352f1065fe606194d792e2b292cf83',1,'gid_t:&#160;unistd.h']]],
   ['gl_5foffs_47',['gl_offs',['../structglob__t.html#ada6945e8f6ca53ecf82c9d736fb5307e',1,'glob_t']]],
   ['gl_5fpathc_48',['gl_pathc',['../structglob__t.html#a69dc492f370a9793f06c11e3eb12f199',1,'glob_t']]],

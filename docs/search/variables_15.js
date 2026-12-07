@@ -7,7 +7,7 @@ var searchData=
   ['uc_5fmcontext_4',['uc_mcontext',['../structucontext__t.html#a7f8c7406758045ea8be9dd61831f16f2',1,'ucontext_t']]],
   ['uc_5fsigmask_5',['uc_sigmask',['../structucontext__t.html#aabde4c64c7bcf764e937361d8c341504',1,'ucontext_t']]],
   ['uc_5fstack_6',['uc_stack',['../structucontext__t.html#a2dc143fa6b3f0fa8d0f27acbfaed0d9e',1,'ucontext_t']]],
-  ['uid_7',['uid',['../structspawn__config.html#a2e6c0763c8a87bd13cbb5617de66e97d',1,'spawn_config::uid'],['../structspawn__config.html#a908c484116d68247e23b4b4f647efc91',1,'spawn_config::uid']]],
+  ['uid_7',['uid',['../structspawn__config.html#a908c484116d68247e23b4b4f647efc91',1,'spawn_config']]],
   ['un_8',['un',['../structicmphdr.html#a7d7a8953ffb68636f600a6d557687ec8',1,'icmphdr']]],
   ['uncorrectable_5fsectors_9',['uncorrectable_sectors',['../structsmart__ata.html#af7e40ef5813a649d7fcfd575d1ad0385',1,'smart_ata']]],
   ['unget_5fchar_10',['unget_char',['../structFILE.html#a2e89f8ab8f1bb17b57f9b3158963eeb4',1,'FILE']]],

@@ -289,7 +289,7 @@ var searchData=
   ['exit_286',['exit',['../stdlib_8h.html#a9df46a21c34d7b6ce91542a4dabadb1e',1,'stdlib.h']]],
   ['exit_5fcode_287',['exit_code',['../structunit__info.html#a9a78b050dc10e59a2af0a45b7e42f7d9',1,'unit_info']]],
   ['exit_5ffailure_288',['EXIT_FAILURE',['../stdlib_8h.html#a73efe787c131b385070f25d18b7c9aa4',1,'stdlib.h']]],
-  ['exit_5frealm_289',['exit_realm',['../realm_8h.html#a9b8dc6ae1b2916b40057461c81ccf686',1,'exit_realm(RealmID realm_id, uint64_t code):&#160;realm.h'],['../tmp_8h.html#a9b8dc6ae1b2916b40057461c81ccf686',1,'exit_realm(RealmID realm_id, uint64_t code):&#160;tmp.h']]],
+  ['exit_5frealm_289',['exit_realm',['../realm_8h.html#a9b8dc6ae1b2916b40057461c81ccf686',1,'realm.h']]],
   ['exit_5fsuccess_290',['EXIT_SUCCESS',['../stdlib_8h.html#a687984f47d8cce148d1b914d2b79612a',1,'stdlib.h']]],
   ['exp_291',['exp',['../math_8h.html#ae87cffe9d4bba63937ab959bda26aa0c',1,'math.h']]],
   ['exp2_292',['exp2',['../math_8h.html#aa660756da5670f25da0c4bfdd7f7902d',1,'math.h']]],

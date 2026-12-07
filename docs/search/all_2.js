@@ -29,7 +29,7 @@ var searchData=
   ['betoh32_26',['betoh32',['../endian_8h.html#ac81a7b557b43d092f9a9fb1070be0bdb',1,'endian.h']]],
   ['betoh64_27',['betoh64',['../endian_8h.html#a2e2206e716f6773c98c1ab196aa219d7',1,'endian.h']]],
   ['bg_28',['bg',['../classstella_1_1Widget.html#ae5977880691063227edadd7dc9fb5f66',1,'stella::Widget::bg()'],['../classstella_1_1Window.html#a8f4cefe25020463e58310833418f2617',1,'stella::Window::bg()']]],
-  ['bg_5frealm_29',['bg_realm',['../structspawn__config.html#aea54dcebbf797298e07b5140f070124c',1,'spawn_config::bg_realm'],['../structspawn__config.html#ad5659e6dcb23acfb894f7a23ba988923',1,'spawn_config::bg_realm']]],
+  ['bg_5frealm_29',['bg_realm',['../structspawn__config.html#ad5659e6dcb23acfb894f7a23ba988923',1,'spawn_config']]],
   ['bgtransp_30',['bgTransp',['../classstella_1_1Widget.html#a877a42aac24e8bf5ef588d61677de85a',1,'stella::Widget']]],
   ['big_5fendian_31',['BIG_ENDIAN',['../endian_8h.html#a23eb5e058a210efdde3d64e69679fafa',1,'endian.h']]],
   ['bind_32',['bind',['../userspace_2lib_2include_2sys_2socket_8h.html#a82199bcd81894331533a25f08e172480',1,'socket.h']]],

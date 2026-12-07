@@ -1,8 +1,8 @@
 var searchData=
 [
   ['w_5fok_0',['W_OK',['../unistd_8h.html#ae5acf4043c0903cda7436b108e29e8e6',1,'unistd.h']]],
-  ['wait_5fflag_5fnohang_1',['WAIT_FLAG_NOHANG',['../tmp_8h.html#affb9a1f905d55383ff99cee61e055c1b',1,'WAIT_FLAG_NOHANG:&#160;tmp.h'],['../include_2uapi_2vespera_2wait_8h.html#affb9a1f905d55383ff99cee61e055c1b',1,'WAIT_FLAG_NOHANG:&#160;wait.h']]],
-  ['wait_5fflag_5fnone_2',['WAIT_FLAG_NONE',['../tmp_8h.html#af6889760dcf9c53b3033dbf743f14467',1,'WAIT_FLAG_NONE:&#160;tmp.h'],['../include_2uapi_2vespera_2wait_8h.html#af6889760dcf9c53b3033dbf743f14467',1,'WAIT_FLAG_NONE:&#160;wait.h']]],
+  ['wait_5fflag_5fnohang_1',['WAIT_FLAG_NOHANG',['../include_2uapi_2vespera_2wait_8h.html#affb9a1f905d55383ff99cee61e055c1b',1,'wait.h']]],
+  ['wait_5fflag_5fnone_2',['WAIT_FLAG_NONE',['../include_2uapi_2vespera_2wait_8h.html#af6889760dcf9c53b3033dbf743f14467',1,'wait.h']]],
   ['weof_3',['WEOF',['../wchar_8h.html#a00d21696ad5bdb60d9aec03e3e5d9086',1,'WEOF:&#160;wchar.h'],['../wctype_8h.html#a00d21696ad5bdb60d9aec03e3e5d9086',1,'WEOF:&#160;wctype.h']]],
   ['wexitstatus_4',['WEXITSTATUS',['../userspace_2lib_2include_2sys_2wait_8h.html#ac12790c67befecfcd8cc28bd53be2899',1,'wait.h']]],
   ['wifexited_5',['WIFEXITED',['../userspace_2lib_2include_2sys_2wait_8h.html#af840540f1b7be5831f9dcca7ca2f656d',1,'wait.h']]],

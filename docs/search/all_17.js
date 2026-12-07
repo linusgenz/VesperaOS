@@ -2,9 +2,9 @@ var searchData=
 [
   ['w_5fok_0',['W_OK',['../unistd_8h.html#ae5acf4043c0903cda7436b108e29e8e6',1,'unistd.h']]],
   ['wait_2eh_1',['wait.h',['../include_2uapi_2vespera_2wait_8h.html',1,'(Global Namespace)'],['../userspace_2lib_2include_2sys_2wait_8h.html',1,'(Global Namespace)']]],
-  ['wait_5fflag_5fnohang_2',['WAIT_FLAG_NOHANG',['../tmp_8h.html#affb9a1f905d55383ff99cee61e055c1b',1,'WAIT_FLAG_NOHANG:&#160;tmp.h'],['../include_2uapi_2vespera_2wait_8h.html#affb9a1f905d55383ff99cee61e055c1b',1,'WAIT_FLAG_NOHANG:&#160;wait.h']]],
-  ['wait_5fflag_5fnone_3',['WAIT_FLAG_NONE',['../tmp_8h.html#af6889760dcf9c53b3033dbf743f14467',1,'WAIT_FLAG_NONE:&#160;tmp.h'],['../include_2uapi_2vespera_2wait_8h.html#af6889760dcf9c53b3033dbf743f14467',1,'WAIT_FLAG_NONE:&#160;wait.h']]],
-  ['wait_5frealm_4',['wait_realm',['../realm_8h.html#afe2883fc8ff49fa8badc18c9bdf1b5eb',1,'wait_realm(RealmID realm_id, int *status, uint32_t flags):&#160;realm.h'],['../tmp_8h.html#afe2883fc8ff49fa8badc18c9bdf1b5eb',1,'wait_realm(RealmID realm_id, int *status, uint32_t flags):&#160;tmp.h']]],
+  ['wait_5fflag_5fnohang_2',['WAIT_FLAG_NOHANG',['../include_2uapi_2vespera_2wait_8h.html#affb9a1f905d55383ff99cee61e055c1b',1,'wait.h']]],
+  ['wait_5fflag_5fnone_3',['WAIT_FLAG_NONE',['../include_2uapi_2vespera_2wait_8h.html#af6889760dcf9c53b3033dbf743f14467',1,'wait.h']]],
+  ['wait_5frealm_4',['wait_realm',['../realm_8h.html#afe2883fc8ff49fa8badc18c9bdf1b5eb',1,'realm.h']]],
   ['waiters_5',['waiters',['../structsem__t.html#a27791ab6c72005589738c0573c00167f',1,'sem_t']]],
   ['waiting_6',['waiting',['../structpthread__barrier__t.html#a6858b2e763e39586e3562e124364de1a',1,'pthread_barrier_t']]],
   ['waiting_5fwriters_7',['waiting_writers',['../structpthread__rwlock__t.html#af0c7828222e7584c81f86e6de6bf6942',1,'pthread_rwlock_t']]],

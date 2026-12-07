@@ -1,6 +1,6 @@
 var searchData=
 [
-  ['wait_5frealm_0',['wait_realm',['../realm_8h.html#afe2883fc8ff49fa8badc18c9bdf1b5eb',1,'wait_realm(RealmID realm_id, int *status, uint32_t flags):&#160;realm.h'],['../tmp_8h.html#afe2883fc8ff49fa8badc18c9bdf1b5eb',1,'wait_realm(RealmID realm_id, int *status, uint32_t flags):&#160;tmp.h']]],
+  ['wait_5frealm_0',['wait_realm',['../realm_8h.html#afe2883fc8ff49fa8badc18c9bdf1b5eb',1,'realm.h']]],
   ['wcschr_1',['wcschr',['../wchar_8h.html#ac6ead98687966ae909a6fb01af553183',1,'wchar.h']]],
   ['wcscmp_2',['wcscmp',['../wchar_8h.html#ab361438866831d03563fbb430c1514c5',1,'wchar.h']]],
   ['wcscpy_3',['wcscpy',['../wchar_8h.html#a79dfa042809689b5192467b09d6be486',1,'wchar.h']]],

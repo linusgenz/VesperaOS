@@ -79,7 +79,7 @@ var searchData=
   ['realm_5finfo_76',['realm_info',['../structrealm__info.html',1,'']]],
   ['realm_5finfo_2eh_77',['realm_info.h',['../realm__info_8h.html',1,'']]],
   ['realm_5finfo_5ft_78',['realm_info_t',['../realm__info_8h.html#ab8e402909e2061faa02774427fd13b17',1,'realm_info.h']]],
-  ['realm_5fname_79',['realm_name',['../structspawn__config.html#a649e7d0507347397f1e15441a61291b5',1,'spawn_config']]],
+  ['realm_5fname_79',['realm_name',['../structspawn__config.html#a6bde2da8147fd7605b9423f7eba58253',1,'spawn_config']]],
   ['realmid_80',['RealmID',['../realm_8h.html#ab0585566306fc83efde7a4789d0869eb',1,'realm.h']]],
   ['realpath_81',['realpath',['../stdlib_8h.html#ad82b2a152ab6ae39632e760c186a827a',1,'stdlib.h']]],
   ['reboot_82',['reboot',['../userspace_2lib_2include_2power_8h.html#a525043be9f01d8ddd2cd7988c271e8d5',1,'power.h']]],

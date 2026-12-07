@@ -2,7 +2,7 @@ var searchData=
 [
   ['gateway_0',['gateway',['../structicmphdr.html#a245a720de6ca783452ad10c138c20910',1,'icmphdr']]],
   ['generation_1',['generation',['../structpthread__barrier__t.html#abb8495ca52d8318879637a88f42b4235',1,'pthread_barrier_t']]],
-  ['gid_2',['gid',['../structspawn__config.html#af54a60971d2d85fa034ed059d086b20f',1,'spawn_config::gid'],['../structspawn__config.html#aa7041fbe4b7d23fd0725d539bd835e2c',1,'spawn_config::gid']]],
+  ['gid_2',['gid',['../structspawn__config.html#aa7041fbe4b7d23fd0725d539bd835e2c',1,'spawn_config']]],
   ['gl_5foffs_3',['gl_offs',['../structglob__t.html#ada6945e8f6ca53ecf82c9d736fb5307e',1,'glob_t']]],
   ['gl_5fpathc_4',['gl_pathc',['../structglob__t.html#a69dc492f370a9793f06c11e3eb12f199',1,'glob_t']]],
   ['gl_5fpathv_5',['gl_pathv',['../structglob__t.html#abd9ba3e5bd7a4767af2cd3dd98a2a64f',1,'glob_t']]],

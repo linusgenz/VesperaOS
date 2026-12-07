@@ -1,5 +1,9 @@
 var NAVTREEINDEX9 =
 {
+"math_8h.html#a5f3d17bf39f78da3422ca52e475d7724":[5,0,1,0,0,39,12],
+"math_8h.html#a61079b32084130da4345c2eea93e0d61":[5,0,1,0,0,39,21],
+"math_8h.html#a631ff334c4a1a6db2e8a7ff4acbe48a5":[5,0,1,0,0,39,29],
+"math_8h.html#a6476e7433075a6b5a7e9168895c9dfb5":[5,0,1,0,0,39,137],
 "math_8h.html#a660dd661ca1336737739215f835447f8":[5,0,1,0,0,39,180],
 "math_8h.html#a66b3ab30f1332874326ed93969e496e0":[5,0,1,0,0,39,39],
 "math_8h.html#a6951f8968163ec7fe3d2b866a2381783":[5,0,1,0,0,39,153],
@@ -149,6 +153,13 @@ var NAVTREEINDEX9 =
 "math_8h.html#afd69c67aac4138a2945f72b5d1439123":[5,0,1,0,0,39,50],
 "math_8h.html#afe5f60a22e2ce7f766ddb7e691fbff4b":[5,0,1,0,0,39,237],
 "math_8h_source.html":[5,0,1,0,0,39],
+"memfd_8h.html":[5,0,0,0,0,11],
+"memfd_8h.html#a1d9ebf7ab094a827cd93d1e49e81e8a0":[5,0,0,0,0,11,0],
+"memfd_8h.html#a3268e6d65db2950f67f6082946d16952":[5,0,0,0,0,11,1],
+"memfd_8h.html#a775f8360d1f9f2621a8e90f22abd1573":[5,0,0,0,0,11,4],
+"memfd_8h.html#a9a8f6178c9c361be4775db80e179d1dd":[5,0,0,0,0,11,2],
+"memfd_8h.html#ad44784a5cbcd112c870a065879fed51b":[5,0,0,0,0,11,3],
+"memfd_8h_source.html":[5,0,0,0,0,11],
 "meminfo_8h.html":[5,0,0,0,0,0,11],
 "meminfo_8h.html#a4edfacecd0025bf026c1714770b337d4":[5,0,0,0,0,0,11,1],
 "meminfo_8h_source.html":[5,0,0,0,0,0,11],
@@ -238,16 +249,5 @@ var NAVTREEINDEX9 =
 "namespacestella.html#ac98bce39648f27dd6443ad0814cc6968ac795dfff10a7c952f4c5438951e9ece9":[3,0,0,11,10],
 "namespacestella.html#ac98bce39648f27dd6443ad0814cc6968af908f971301411a4259ee45a8d1bc08d":[3,0,0,11,2],
 "namespacestella.html#ac98bce39648f27dd6443ad0814cc6968aff41163c57ea8378b801dea44ff5429c":[3,0,0,11,3],
-"namespacestella.html#acd28050701dae78ee0c4a818fc0fb2fe":[3,0,0,13],
-"namespacestella.html#afccac33b6508265b2f0406931e73c463":[3,0,0,9],
-"namespacestella.html#afccac33b6508265b2f0406931e73c463a1d85a557894c340c318493f33bfa8efb":[3,0,0,9,3],
-"namespacestella.html#afccac33b6508265b2f0406931e73c463a4f1f6016fc9f3f2353c0cc7c67b292bd":[3,0,0,9,9],
-"namespacestella.html#afccac33b6508265b2f0406931e73c463a6cf5b02681feaea5e44dc28bcdbf15d8":[3,0,0,9,7],
-"namespacestella.html#afccac33b6508265b2f0406931e73c463a7a1920d61156abc05a60135aefe8bc67":[3,0,0,9,0],
-"namespacestella.html#afccac33b6508265b2f0406931e73c463a8a308bbc8a8e6efaa4cd46e8a8108714":[3,0,0,9,5],
-"namespacestella.html#afccac33b6508265b2f0406931e73c463a9146bfc669fddc88db2c4d89297d0e9a":[3,0,0,9,6],
-"namespacestella.html#afccac33b6508265b2f0406931e73c463a98e5a1c44509157ebcaf46c515c78875":[3,0,0,9,4],
-"namespacestella.html#afccac33b6508265b2f0406931e73c463ab32beb056fbfe36afbabc6c88c81ab36":[3,0,0,9,1],
-"namespacestella.html#afccac33b6508265b2f0406931e73c463ac428536106a23678696ef5ccdb5d6f53":[3,0,0,9,8],
-"namespacestella.html#afccac33b6508265b2f0406931e73c463acfaec9e5157616d5dbaf9dd8447ba4df":[3,0,0,9,2]
+"namespacestella.html#acd28050701dae78ee0c4a818fc0fb2fe":[3,0,0,13]
 };
