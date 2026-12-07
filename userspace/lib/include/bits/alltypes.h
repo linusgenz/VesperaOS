@@ -78,9 +78,7 @@ typedef unsigned useconds_t;
 typedef __builtin_va_list va_list;
 typedef __builtin_va_list __isoc_va_list;
 
-typedef struct {
-    unsigned __opaque1, __opaque2;
-} mbstate_t;
+#include <bits/types/mbstate_t.h>
 typedef struct __locale_struct *locale_t;
 
 #ifndef __iovec_defined

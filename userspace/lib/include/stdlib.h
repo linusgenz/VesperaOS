@@ -26,6 +26,7 @@
 #include <stddef.h>
 #include <sysstd.h>
 #include <alloca.h>
+#include <bits/locale_t.h>
 
 typedef uint64_t FILE_HANDLE;
 typedef uint64_t CHANNEL_HANDLE;
@@ -35,14 +36,17 @@ typedef uint64_t DIR_HANDLE;
 #define EXIT_FAILURE 1
 
 #ifdef __cplusplus
-#define NORETURN [[noreturn]]
+#define __NORETURN [[noreturn]]
 #else
-#define NORETURN _Noreturn
+#define __NORETURN _Noreturn
 #endif
 
 #ifdef __cplusplus
 extern "C" {
 #endif
+
+size_t __ctype_get_mb_cur_max(void);
+#define MB_CUR_MAX (__ctype_get_mb_cur_max())
 
 /**
  * @brief Array of environment variables in "NAME=VALUE" format.
@@ -152,11 +156,11 @@ void* calloc(size_t nmemb, size_t size);
 /* Call all functions registered with `atexit' and `on_exit',
    in the reverse of the order in which they were registered,
    perform stdio cleanup, and terminate program execution with STATUS.  */
-NORETURN void exit(int code);
+__NORETURN void exit(int code);
 
 /* Terminate the program with STATUS without calling any of the
    functions registered with `atexit' or `on_exit'.  */
-NORETURN void _Exit (int status);
+__NORETURN void _Exit (int status);
 
 /* Register a function to be called with the status
    given to `exit' and the given argument.  */
@@ -196,6 +200,14 @@ unsigned long long strtoull(const char* __restrict__ nptr, char** __restrict__ e
 long long int strtoll (const char *__restrict__ nptr, char **__restrict__ endptr, int base);
 double atof(const char* nptr);
 
+long               strtol_l(const char *nptr, char **endptr, int base, locale_t loc);
+long long          strtoll_l(const char *nptr, char **endptr, int base, locale_t loc);
+unsigned long      strtoul_l(const char *nptr, char **endptr, int base, locale_t loc);
+unsigned long long strtoull_l(const char *nptr, char **endptr, int base, locale_t loc);
+float              strtof_l(const char *nptr, char **endptr, locale_t loc);
+double             strtod_l(const char *nptr, char **endptr, locale_t loc);
+long double        strtold_l(const char *nptr, char **endptr, locale_t loc);
+
 static inline int abs(int x) {
     return x < 0 ? -x : x;
 }
@@ -214,7 +226,7 @@ void srand(unsigned int seed);
 
 #define RAND_MAX 2147483647
 
-NORETURN void abort(void);
+__NORETURN void abort(void);
 
 int system(const char* cmd);
 char* tmpnam(char* buf);
@@ -244,12 +256,6 @@ typedef int (*__compar_fn_t) (const void *, const void *);
 void qsort(void *base, size_t nmemb, size_t size,
            __compar_fn_t __compar);
 
-typedef struct {
-   long long __max_align_ll __attribute__((__aligned__(__alignof__(long long))));
-   long double __max_align_ld __attribute__((__aligned__(__alignof__(long double))));
-} max_align_t;
-
-
 void* bsearch(const void* key,
               const void* base,
               size_t num,
@@ -269,6 +275,20 @@ int posix_memalign(void **memptr, size_t alignment, size_t size);
 char* realpath(const char* __restrict__ file_name, char* __restrict__ resolved_name);
 
 int getloadavg(double loadavg[], int nelem);
+
+typedef struct {
+   long int quot; /* Quotient */
+   long int rem;  /* Rest (Remainder) */
+} ldiv_t;
+
+typedef struct {
+   long long int quot; /* Quotient */
+   long long int rem;  /* Rest (Remainder) */
+} lldiv_t;
+
+ldiv_t ldiv(long numer, long denom);
+
+lldiv_t lldiv(long long numer, long long denom);
 
 #ifdef __cplusplus
 }

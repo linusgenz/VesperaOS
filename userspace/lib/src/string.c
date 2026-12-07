@@ -25,6 +25,8 @@
 #include <stdlib.h>
 #include <stdint.h>
 
+#include "signal.h"
+
 size_t strlen(const char* s) {
     const char* start = s;
     while (*s) {
@@ -423,4 +425,65 @@ char* strsep(char** stringp, const char* delim) {
         *stringp = NULL;
     }
     return s;
+}
+
+int strcoll_l(const char* s1, const char* s2, locale_t loc) {
+    (void)loc;
+    return strcoll(s1, s2);
+}
+
+size_t strxfrm(char* __restrict__ dest, const char* __restrict__ src, size_t n) {
+    size_t len = strlen(src);
+    if (n > 0 && dest) {
+        size_t copy_len = (len < n) ? len : (n - 1);
+        memcpy(dest, src, copy_len);
+        dest[copy_len] = '\0';
+    }
+    return len;
+}
+
+size_t strxfrm_l(char* __restrict__ dest, const char* __restrict__ src, size_t n, locale_t loc) {
+    (void)loc;
+    return strxfrm(dest, src, n);
+}
+
+char *strsignal(int sig) {
+    const char *msg;
+
+    switch (sig) {
+        case SIGHUP:    msg = "Hangup"; break;
+        case SIGINT:    msg = "Interrupt"; break;
+        case SIGQUIT:   msg = "Quit"; break;
+        case SIGILL:    msg = "Illegal instruction"; break;
+        case SIGTRAP:   msg = "Trace/breakpoint trap"; break;
+        case SIGABRT:   msg = "Aborted"; break;
+        case SIGBUS:    msg = "Bus error"; break;
+        case SIGFPE:    msg = "Floating point exception"; break;
+        case SIGKILL:   msg = "Killed"; break;
+        case SIGUSR1:   msg = "User defined signal 1"; break;
+        case SIGSEGV:   msg = "Segmentation fault"; break;
+        case SIGUSR2:   msg = "User defined signal 2"; break;
+        case SIGPIPE:   msg = "Broken pipe"; break;
+        case SIGALRM:   msg = "Alarm clock"; break;
+        case SIGTERM:   msg = "Terminated"; break;
+        case SIGSTKFLT: msg = "Stack fault"; break;
+        case SIGCHLD:   msg = "Child exited"; break;
+        case SIGCONT:   msg = "Continued"; break;
+        case SIGSTOP:   msg = "Stopped (signal)"; break;
+        case SIGTSTP:   msg = "Stopped"; break;
+        case SIGTTIN:   msg = "Stopped (tty input)"; break;
+        case SIGTTOU:   msg = "Stopped (tty output)"; break;
+        case SIGURG:    msg = "Urgent I/O condition"; break;
+        case SIGXCPU:   msg = "CPU time limit exceeded"; break;
+        case SIGXFSZ:   msg = "File size limit exceeded"; break;
+        case SIGVTALRM: msg = "Virtual timer expired"; break;
+        case SIGPROF:   msg = "Profiling timer expired"; break;
+        case SIGWINCH:  msg = "Window changed"; break;
+        case SIGIO:     msg = "I/O possible"; break;
+        case SIGPWR:    msg = "Power failure"; break;
+        case SIGSYS:    msg = "Bad system call"; break;
+        default:        msg = "Unknown signal"; break;
+    }
+
+    return (char *)msg;
 }

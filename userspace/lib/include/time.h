@@ -203,6 +203,7 @@ char* ctime_r(const time_t* timep, char* buf);
  *               was too small.
  */
 size_t strftime(char* s, size_t max, const char* fmt, const struct tm* tm);
+size_t strftime_l(char *s, size_t max, const char *fmt, const struct tm *tm, locale_t loc);
 
 /**
  * @brief Format a Unix timestamp directly into a string.

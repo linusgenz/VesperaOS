@@ -26,6 +26,7 @@
 
 #include <vespera/limits.h>
 
+#define _POSIX_ARG_MAX 4096
 #define PAGE_SIZE 4096
 #define IOV_MAX 1024
 

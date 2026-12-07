@@ -24,6 +24,7 @@
 #ifndef _STRING_H
 #define _STRING_H
 
+#include <bits/locale_t.h>
 #include <stddef.h>
 #include <stdint.h>
 
@@ -75,6 +76,10 @@ int strncmp(const char* a, const char* b, size_t n);
  * @brief Stub, same as strcmp
  */
 int strcoll(const char* s1, const char* s2);
+int strcoll_l(const char* s1, const char* s2, locale_t loc);
+
+size_t strxfrm(char* __restrict__ dest, const char* __restrict__ src, size_t n);
+size_t strxfrm_l(char* __restrict__ dest, const char* __restrict__ src, size_t n, locale_t loc);
 
 /**
  * @brief Find the first occurrence of C in S.
@@ -154,6 +159,8 @@ char* stpcpy(char* __restrict__ dest, const char* __restrict__ src);
 
 char* strerror(int err);
 int   strerror_r(int errnum, char* buf, size_t buflen);
+
+char *strsignal(int sig);
 
 #ifdef __cplusplus
 }

@@ -24,6 +24,7 @@
 #include <unistd.h>
 
 #include <errno.h>
+#include <limits.h>
 #include <sysstd.h>
 #include <sys/sysinfo.h>
 
@@ -380,6 +381,58 @@ pid_t getpid(void) {
     return (pid_t)ret;
 }
 
+pid_t setsid(void) {
+    int64_t ret = sys_setsid(0, 0, 0, 0, 0, 0);
+    if (ret < 0) {
+        errno = (int)(-ret);
+        return (pid_t)-1;
+    }
+    return (pid_t)ret;
+}
+
+pid_t getsid(pid_t pid) {
+    if (pid < 0) {
+        errno = ESRCH;
+        return (pid_t)-1;
+    }
+    int64_t ret = sys_getsid((uint64_t)pid, 0, 0, 0, 0, 0);
+    if (ret < 0) {
+        errno = (int)(-ret);
+        return (pid_t)-1;
+    }
+    return (pid_t)ret;
+}
+
+int setpgid(pid_t pid, pid_t pgid) {
+    if (pid < 0 || pgid < 0) {
+        errno = EINVAL;
+        return -1;
+    }
+    int64_t ret = sys_setpgid((uint64_t)pid, (uint64_t)pgid, 0, 0, 0, 0);
+    if (ret < 0) {
+        errno = (int)(-ret);
+        return -1;
+    }
+    return 0;
+}
+
+pid_t getpgid(pid_t pid) {
+    if (pid < 0) {
+        errno = ESRCH;
+        return (pid_t)-1;
+    }
+    int64_t ret = sys_getpgid((uint64_t)pid, 0, 0, 0, 0, 0);
+    if (ret < 0) {
+        errno = (int)(-ret);
+        return (pid_t)-1;
+    }
+    return (pid_t)ret;
+}
+
+pid_t getpgrp(void) {
+    return getpgid(0);
+}
+
 uid_t getuid(void) {
     return (uid_t)sys_getuid(0, 0, 0, 0, 0, 0);
 }
@@ -451,6 +504,36 @@ int usleep(uint64_t usec) {
     return 0;
 }
 
+unsigned int alarm(unsigned int seconds) {
+    struct itimerval new_val;
+    struct itimerval old_val;
+
+    new_val.it_interval.tv_sec  = 0;
+    new_val.it_interval.tv_usec = 0;
+    new_val.it_value.tv_sec     = (int64_t)seconds;
+    new_val.it_value.tv_usec    = 0;
+
+    if (setitimer(ITIMER_REAL, &new_val, &old_val) < 0) {
+        return 0;
+    }
+
+    if (old_val.it_value.tv_sec < 0) {
+        return 0;
+    }
+
+    uint64_t sec = (uint64_t)old_val.it_value.tv_sec;
+    if (old_val.it_value.tv_usec >= 500000 ||
+        (sec == 0 && old_val.it_value.tv_usec > 0)) {
+        sec++;
+    }
+
+    if (sec > UINT_MAX) {
+        return UINT_MAX;
+    }
+
+    return (unsigned int)sec;
+}
+
 int chown(const char *path, uid_t owner, gid_t group) {
     int64_t ret = sys_chown((uint64_t)path, (uint64_t)owner, (uint64_t)group, 0, 0, 0);
 
@@ -469,6 +552,8 @@ int64_t sysconf(int name) {
     struct sysinfo info;
 
     switch (name) {
+        case _SC_ARG_MAX:
+            return ARG_MAX;
         case _SC_PAGESIZE:
             return 4096;
         case _SC_NPROCESSORS_ONLN: {

@@ -45,6 +45,8 @@
 #define SYSCALL_DUP       32
 #define SYSCALL_DUP2       33
 #define SYSCALL_NANOSLEEP 35
+#define SYSCALL_GETITIMER 36
+#define SYSCALL_SETITIMER 38
 #define SYSCALL_GETRID 39
 #define SYSCALL_UNIT_SPAWN 59
 #define SYSCALL_EXIT 60
@@ -117,6 +119,7 @@
 #define SYSCALL_GETPGID 142
 #define SYSCALL_TCSETPGRP 143
 #define SYSCALL_TCGETPGRP 144
+#define SYSCALL_GETSID 145
 
 #define SYSCALL_EXIT_GROUP 231
 
@@ -180,6 +183,14 @@ int64_t sys_ioctl(uint64_t hid, uint64_t request, uint64_t arg, uint64_t, uint64
 
 int64_t sys_nanosleep(uint64_t arg0, uint64_t arg1, uint64_t, uint64_t, uint64_t, uint64_t) {
     return syscall(SYSCALL_NANOSLEEP, arg0, arg1, 0, 0, 0, 0);
+}
+
+int64_t sys_getitimer(uint64_t which, uint64_t curr_value, uint64_t, uint64_t, uint64_t, uint64_t) {
+    return syscall(SYSCALL_GETITIMER, which, curr_value, 0, 0, 0, 0);
+}
+
+int64_t sys_setitimer(uint64_t which, uint64_t new_value, uint64_t old_value, uint64_t, uint64_t, uint64_t) {
+    return syscall(SYSCALL_SETITIMER, which, new_value, old_value, 0, 0, 0);
 }
 
 int64_t sys_exit(uint64_t code, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t) {
@@ -348,6 +359,10 @@ int64_t sys_tcsetpgrp(uint64_t arg0, uint64_t arg1, uint64_t, uint64_t, uint64_t
 
 int64_t sys_tcgetpgrp(uint64_t arg0, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t) {
     return syscall(SYSCALL_TCGETPGRP, arg0, 0, 0, 0, 0, 0);
+}
+
+int64_t sys_getsid(uint64_t arg0, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t) {
+    return syscall(SYSCALL_GETSID, arg0, 0, 0, 0, 0, 0);
 }
 
 int64_t sys_getuid(uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t) {

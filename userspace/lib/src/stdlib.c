@@ -48,6 +48,11 @@ int* __errno_location(void) {
     return &errno;
 }
 
+size_t __ctype_get_mb_cur_max(void) {
+    return 1; // 4 for UTF-8
+}
+
+
 static unsigned int gather_seed(void) {
     unsigned int seed = 0;
 
@@ -690,6 +695,42 @@ long long int strtoll(const char* __restrict__ nptr, char** __restrict__ endptr,
     return neg ? -(long long)result : (long long)result;
 }
 
+
+long strtol_l(const char *nptr, char **endptr, int base, locale_t loc) {
+    (void)loc;
+    return strtol(nptr, endptr, base);
+}
+
+long long strtoll_l(const char *nptr, char **endptr, int base, locale_t loc) {
+    (void)loc;
+    return strtoll(nptr, endptr, base);
+}
+
+unsigned long strtoul_l(const char *nptr, char **endptr, int base, locale_t loc) {
+    (void)loc;
+    return strtoul(nptr, endptr, base);
+}
+
+unsigned long long strtoull_l(const char *nptr, char **endptr, int base, locale_t loc) {
+    (void)loc;
+    return strtoull(nptr, endptr, base);
+}
+
+float strtof_l(const char *nptr, char **endptr, locale_t loc) {
+    (void)loc;
+    return strtof(nptr, endptr);
+}
+
+double strtod_l(const char *nptr, char **endptr, locale_t loc) {
+    (void)loc;
+    return strtod(nptr, endptr);
+}
+
+long double strtold_l(const char *nptr, char **endptr, locale_t loc) {
+    (void)loc;
+    return strtold(nptr, endptr);
+}
+
 _Thread_local static unsigned long next = 0;
 
 void srand(const unsigned int seed) {
@@ -822,7 +863,7 @@ int atexit(void (*func)(void)) {
     return 0;
 }
 
-NORETURN void _Exit(int status) {
+__NORETURN void _Exit(int status) {
     sys_exit_group((uint64_t)status, 0, 0, 0, 0, 0);
 
     for (;;) {
@@ -830,7 +871,7 @@ NORETURN void _Exit(int status) {
     }
 }
 
-NORETURN void exit(int status) {
+__NORETURN void exit(int status) {
     while (1) {
         void (*func)(void) = NULL;
 
@@ -1274,3 +1315,17 @@ int posix_memalign(void** memptr, size_t alignment, size_t size) {
     *memptr = (void*)aligned_addr;
     return 0;
 }*/
+
+ldiv_t ldiv(long numer, long denom) {
+    ldiv_t res;
+    res.quot = numer / denom;
+    res.rem = numer % denom;
+    return res;
+}
+
+lldiv_t lldiv(long long numer, long long denom) {
+    lldiv_t res;
+    res.quot = numer / denom;
+    res.rem = numer % denom;
+    return res;
+}

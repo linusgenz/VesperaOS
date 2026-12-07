@@ -581,6 +581,10 @@ int fgetc(FILE* f) {
     return (int)c;
 }
 
+int (getc)(FILE* f) {
+    return fgetc(f);
+}
+
 int ungetc(int c, FILE* f) {
     if (!f || c == -1) return -1;
     f->unget_char = (unsigned char)c;

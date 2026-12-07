@@ -44,8 +44,6 @@
    end of the file.  */
 #define EOF (-1)
 
-#define getc(f) fgetc(f)
-
 typedef ssize_t (*cookie_read_fn)(void* cookie, char* buf, size_t size);
 typedef ssize_t (*cookie_write_fn)(void* cookie, const char* buf, size_t size);
 typedef int (*cookie_seek_fn)(void* cookie, int64_t* offset, int whence);
@@ -58,7 +56,12 @@ typedef struct cookie_io_functions {
     cookie_close_fn close;
 } cookie_io_functions_t;
 
-typedef struct FILE {
+#ifndef __FILE_defined
+#define __FILE_defined 1
+typedef struct FILE FILE;
+#endif
+
+struct FILE {
     FILE_HANDLE handle;
     int error;
     int eof;
@@ -69,7 +72,7 @@ typedef struct FILE {
 
     void* cookie;                    /* opaque backend state, passed to io_funcs.* */
     cookie_io_functions_t io_funcs;  /* backend vtable, see fopencookie() */
-} FILE;
+};
 
 extern FILE* stdin;  /* Standard input stream.  */
 extern FILE* stdout; /* Standard output stream.  */
@@ -90,6 +93,11 @@ extern FILE* stderr; /* Standard error output stream.  */
 
 #ifdef __cplusplus
 extern "C" {
+#endif
+
+int getc(FILE* stream);
+#ifndef __cplusplus
+#define getc(f) fgetc(f)
 #endif
 
 /**

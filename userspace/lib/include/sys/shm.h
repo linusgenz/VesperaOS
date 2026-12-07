@@ -22,7 +22,11 @@
 #ifndef _SHM_H
 #define _SHM_H
 
-#include <sys/mman.h>
+#include <stdint.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 /**
  * @brief Open or create a POSIX shared memory object.
@@ -44,5 +48,9 @@ int shm_open(const char* name, int oflag, uint32_t mode);
  * @return 0 on success, -1 on error (errno set).
  */
 int shm_unlink(const char* name);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif  // VESPERAOS_SHM_H

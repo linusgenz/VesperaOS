@@ -38,21 +38,12 @@ struct timezone {
     int tz_dsttime;
 };
 
-#define ITIMER_REAL    0
-#define ITIMER_VIRTUAL 1
-#define ITIMER_PROF    2
-
-struct itimerval {
-    struct timeval it_interval;
-    struct timeval it_value;
-};
-
 int gettimeofday(struct timeval *__restrict tv, void *__restrict tz);
 int settimeofday(const struct timeval *tv, const struct timezone *tz);
 int utimes(const char *filename, const struct timeval times[2]);
-//int getitimer(int which, struct itimerval *curr_value);
-//int setitimer(int which, const struct itimerval *__restrict new_value,
-//              struct itimerval *__restrict old_value);
+int getitimer(int which, struct itimerval *curr_value);
+int setitimer(int which, const struct itimerval *__restrict new_value,
+              struct itimerval *__restrict old_value);
 
 #ifdef __cplusplus
 }

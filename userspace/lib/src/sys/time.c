@@ -61,14 +61,17 @@ int settimeofday(const struct timeval *tv, const struct timezone *tz) {
  * @brief Get value of an interval timer.
  */
 int getitimer(int which, struct itimerval *curr_value) {
-    (void)which;
     if (!curr_value) {
-        errno = EINVAL;
+        errno = EFAULT;
         return -1;
     }
 
-    errno = ENOSYS;
-    return -1;
+    int64_t res = sys_getitimer((uint64_t)which, (uint64_t)(uintptr_t)curr_value, 0, 0, 0, 0);
+    if (res < 0) {
+        errno = (int)(-res);
+        return -1;
+    }
+    return 0;
 }
 
 /**
@@ -76,12 +79,20 @@ int getitimer(int which, struct itimerval *curr_value) {
  */
 int setitimer(int which, const struct itimerval *restrict new_value,
               struct itimerval *restrict old_value) {
-    (void)which;
-    (void)new_value;
-    (void)old_value;
+    if (!new_value) {
+        errno = EFAULT;
+        return -1;
+    }
 
-    errno = ENOSYS;
-    return -1;
+    int64_t res = sys_setitimer((uint64_t)which,
+                                (uint64_t)(uintptr_t)new_value,
+                                (uint64_t)(uintptr_t)old_value,
+                                0, 0, 0);
+    if (res < 0) {
+        errno = (int)(-res);
+        return -1;
+    }
+    return 0;
 }
 
 clock_t times(struct tms *buf) {

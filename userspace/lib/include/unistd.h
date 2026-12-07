@@ -35,6 +35,11 @@ extern "C" {
 // POSIX standard constants
 // ---------------------------------------------------------------------
 
+#define _POSIX_VERSION         200809L
+#define _POSIX_TIMERS          200809L
+#define _POSIX_MONOTONIC_CLOCK 200809L
+#define _POSIX_THREADS         200809L
+
 #ifndef SEEK_SET
 #define SEEK_SET 0
 #endif
@@ -52,6 +57,7 @@ extern "C" {
 #define STDERR_FILENO 2
 
 // sysconf() names
+#define _SC_ARG_MAX      0
 #define _SC_PAGESIZE     1
 #define _SC_PAGE_SIZE _SC_PAGESIZE
 #define _SC_NPROCESSORS_ONLN 2
@@ -249,6 +255,11 @@ int fchdir(int fd);
  *       closest equivalent to POSIX getpid().
  */
 pid_t getpid(void);
+pid_t setsid(void);
+pid_t getsid(pid_t pid);
+int   setpgid(pid_t pid, pid_t pgid);
+pid_t getpgid(pid_t pid);
+pid_t getpgrp(void);
 
 uid_t getuid(void);
 uid_t geteuid(void);
@@ -281,6 +292,17 @@ unsigned int sleep(unsigned int seconds);
  * @return 0 on success, -1 on error (errno set).
  */
 int usleep(uint64_t usec);
+
+/**
+ * @brief Schedule delivery of a SIGALRM signal after `seconds` real-time seconds.
+ *
+ * Passing 0 cancels any pending alarm. Implemented as a wrapper around
+ * setitimer(ITIMER_REAL, ...).
+ *
+ * @return Number of seconds remaining until any previously scheduled alarm
+ *         was due to be delivered, or 0 if no alarm was pending.
+ */
+unsigned int alarm(unsigned int seconds);
 
 int chown(const char *path, uid_t owner, gid_t group);
 int lchown(const char *path, uid_t owner, gid_t group);

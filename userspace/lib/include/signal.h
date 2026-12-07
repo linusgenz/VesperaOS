@@ -60,8 +60,8 @@ typedef uint64_t        sigset_t;
 #define SIGURG    23  /* Urgent condition on socket (reserved)             */
 #define SIGXCPU   24  /* CPU limit exceeded (reserved)                     */
 #define SIGXFSZ   25  /* File size limit exceeded (reserved)               */
-#define SIGVTALRM 26  /* Virtual alarm clock (reserved)                    */
-#define SIGPROF   27  /* Profiling alarm clock (reserved)                  */
+#define SIGVTALRM 26  /* Virtual alarm clock                               */
+#define SIGPROF   27  /* Profiling alarm clock                             */
 #define SIGWINCH  28  /* Window size change (reserved)                     */
 #define SIGIO     29  /* I/O now possible (reserved)                       */
 #define SIGPOLL   SIGIO /* Pollable event occurred (System V)              */

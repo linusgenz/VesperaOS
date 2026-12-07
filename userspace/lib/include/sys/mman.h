@@ -29,6 +29,7 @@
 
 #include <vespera/memfd.h>
 #include "vespera/types.h"
+#include <sys/shm.h>
 
 
 /**
@@ -46,6 +47,7 @@
 #define MAP_PRIVATE     0x02  ///< Changes are private to this process
 #define MAP_FIXED       0x10  ///< Use exactly the address requested (dangerous)
 #define MAP_ANONYMOUS   0x20  ///< Mapping is not backed by a file
+#define MAP_ANON        MAP_ANONYMOUS
 #define MAP_NORESERVE   0x4000 ///< Do not reserve swap space for this mapping
 #define MAP_FAILED      ((void*)-1) ///< Return value on failure
 

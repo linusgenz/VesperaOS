@@ -121,6 +121,10 @@ int64_t sys_rmdir(uint64_t path_ptr, uint64_t, uint64_t, uint64_t, uint64_t, uin
  */
 int64_t sys_nanosleep(uint64_t ms, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t);
 
+int64_t sys_getitimer(uint64_t which, uint64_t curr_value, uint64_t, uint64_t, uint64_t, uint64_t);
+
+int64_t sys_setitimer(uint64_t which, uint64_t new_value, uint64_t old_value, uint64_t, uint64_t, uint64_t);
+
 /**
  * @brief Spawn a new realm/unit.
  *
@@ -480,6 +484,8 @@ int64_t sys_getpgid(uint64_t arg0, uint64_t arg1, uint64_t, uint64_t, uint64_t, 
 int64_t sys_tcsetpgrp(uint64_t arg0, uint64_t arg1, uint64_t, uint64_t, uint64_t, uint64_t);
 
 int64_t sys_tcgetpgrp(uint64_t arg0, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t);
+
+int64_t sys_getsid(uint64_t arg0, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t);
 
 /**
  * @brief Get the real user ID of the calling realm.

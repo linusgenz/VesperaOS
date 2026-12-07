@@ -75,6 +75,7 @@ extern __thread int errno;
 #define ENOSYS         38   // Function not implemented
 #define ENOTEMPTY      39   // Directory not empty
 #define ELOOP          40   // Too many symbolic links
+#define ENODATA        61   // No data available
 #define ETIME          62
 #define EPROTO         71   /* Protocol error */
 #define ENOTSOCK       88   /* Socket operation on non-socket */

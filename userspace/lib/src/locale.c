@@ -20,39 +20,103 @@
 // You should have received a copy of the GNU General Public License
 // along with VesperaOS. If not, see <https://www.gnu.org/licenses/>.
 
-#include <locale.h>
+#include <errno.h>
 #include <langinfo.h>
 #include <limits.h>
+#include <locale.h>
+#include <stddef.h>
+#include <string.h>
+
+struct __locale_struct {
+    int dummy;
+};
+
+static struct __locale_struct c_locale_obj = { 0 };
+static _Thread_local locale_t current_thread_locale = NULL;
 
 static struct lconv c_locale = {
-    .decimal_point     = ".",
-    .thousands_sep     = "",
-    .grouping          = "",
-    .int_curr_symbol   = "",
-    .currency_symbol   = "",
-    .mon_decimal_point = "",
-    .mon_thousands_sep = "",
-    .mon_grouping      = "",
-    .positive_sign     = "",
-    .negative_sign     = "",
-    .int_frac_digits   = CHAR_MAX,
-    .frac_digits       = CHAR_MAX,
-    .p_cs_precedes     = CHAR_MAX,
-    .p_sep_by_space    = CHAR_MAX,
-    .n_cs_precedes     = CHAR_MAX,
-    .n_sep_by_space    = CHAR_MAX,
-    .p_sign_posn       = CHAR_MAX,
-    .n_sign_posn       = CHAR_MAX,
+    .decimal_point      = ".",
+    .thousands_sep      = "",
+    .grouping           = "",
+    .int_curr_symbol    = "",
+    .currency_symbol    = "",
+    .mon_decimal_point  = "",
+    .mon_thousands_sep  = "",
+    .mon_grouping       = "",
+    .positive_sign      = "",
+    .negative_sign      = "",
+    .int_frac_digits    = CHAR_MAX,
+    .frac_digits        = CHAR_MAX,
+    .p_cs_precedes      = CHAR_MAX,
+    .p_sep_by_space     = CHAR_MAX,
+    .n_cs_precedes      = CHAR_MAX,
+    .n_sep_by_space     = CHAR_MAX,
+    .p_sign_posn        = CHAR_MAX,
+    .n_sign_posn        = CHAR_MAX,
+    .int_p_cs_precedes  = CHAR_MAX,
+    .int_p_sep_by_space = CHAR_MAX,
+    .int_n_cs_precedes  = CHAR_MAX,
+    .int_n_sep_by_space = CHAR_MAX,
+    .int_p_sign_posn    = CHAR_MAX,
+    .int_n_sign_posn    = CHAR_MAX,
 };
+
+static int is_supported_locale(const char* loc) {
+    return strcmp(loc, "") == 0 ||
+           strcmp(loc, "C") == 0 ||
+           strcmp(loc, "POSIX") == 0 ||
+           strcmp(loc, "C.UTF-8") == 0 ||
+           strcmp(loc, "C.utf8") == 0;
+}
 
 char* setlocale(int category, const char* locale) {
     (void)category;
-    (void)locale;
+    if (locale && !is_supported_locale(locale)) {
+        return NULL;
+    }
     return "C";
 }
 
 struct lconv* localeconv(void) {
     return &c_locale;
+}
+
+locale_t newlocale(int category_mask, const char* locale, locale_t base) {
+    if ((category_mask & ~LC_ALL_MASK) != 0 || !locale) {
+        errno = EINVAL;
+        return (locale_t)0;
+    }
+    if (!is_supported_locale(locale)) {
+        errno = ENOENT;
+        return (locale_t)0;
+    }
+    (void)base;
+    return &c_locale_obj;
+}
+
+locale_t duplocale(locale_t locobj) {
+    if (locobj == (locale_t)0) {
+        errno = EINVAL;
+        return (locale_t)0;
+    }
+    return &c_locale_obj;
+}
+
+void freelocale(locale_t locobj) {
+    (void)locobj;
+}
+
+locale_t uselocale(locale_t newloc) {
+    locale_t prev = current_thread_locale ? current_thread_locale : LC_GLOBAL_LOCALE;
+    if (newloc == (locale_t)0) {
+        return prev;
+    }
+    if (newloc == LC_GLOBAL_LOCALE) {
+        current_thread_locale = NULL;
+    } else {
+        current_thread_locale = newloc;
+    }
+    return prev;
 }
 
 char* nl_langinfo(nl_item item) {
@@ -76,4 +140,9 @@ char* nl_langinfo(nl_item item) {
         default:
             return "";
     }
+}
+
+char* nl_langinfo_l(nl_item item, locale_t loc) {
+    (void)loc;
+    return nl_langinfo(item);
 }

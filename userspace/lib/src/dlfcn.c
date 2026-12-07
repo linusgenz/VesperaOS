@@ -20,9 +20,11 @@
 // You should have received a copy of the GNU General Public License
 // along with VesperaOS. If not, see <https://www.gnu.org/licenses/>.
 
+#define _GNU_SOURCE
 #include "dlfcn.h"
 
 #include <fcntl.h>
+#include <math.h>
 #include <sys/mman.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -56,8 +58,53 @@ typedef struct dl_object {
 } dl_object_t;
 
 static dl_object_t g_objects[DL_MAX_LOADED];
+static int g_main_program_handle;
 static _Thread_local char g_dlerror_buf[DL_ERR_BUF_SIZE];
 static _Thread_local int  g_dlerror_pending = 0;
+
+typedef struct {
+    const char* name;
+    void*       addr;
+} dl_builtin_sym_t;
+
+#define DL_SYM(fn) { #fn, (void*)(uintptr_t)(fn) }
+
+static const dl_builtin_sym_t g_builtin_syms[] = {
+    DL_SYM(memcpy),  DL_SYM(memset),  DL_SYM(memmove), DL_SYM(memcmp),
+    DL_SYM(strlen),  DL_SYM(strcmp),  DL_SYM(strncmp),
+    DL_SYM(malloc),  DL_SYM(calloc),  DL_SYM(realloc), DL_SYM(free),
+    DL_SYM(abort),   DL_SYM(printf),  DL_SYM(fprintf), DL_SYM(snprintf), DL_SYM(vsnprintf),
+    DL_SYM(sin),     DL_SYM(sinf),    DL_SYM(cos),     DL_SYM(cosf),
+    DL_SYM(tan),     DL_SYM(tanf),    DL_SYM(asin),    DL_SYM(asinf),
+    DL_SYM(acos),    DL_SYM(acosf),   DL_SYM(atan),    DL_SYM(atanf),
+    DL_SYM(atan2),   DL_SYM(atan2f),  DL_SYM(exp),     DL_SYM(expf),
+    DL_SYM(exp2),    DL_SYM(exp2f),   DL_SYM(log),     DL_SYM(logf),
+    DL_SYM(log2),    DL_SYM(log2f),   DL_SYM(log10),   DL_SYM(log10f),
+    DL_SYM(pow),     DL_SYM(powf),    DL_SYM(sqrt),    DL_SYM(sqrtf),
+    DL_SYM(cbrt),    DL_SYM(cbrtf),   DL_SYM(fabs),    DL_SYM(fabsf),
+    DL_SYM(floor),   DL_SYM(floorf),  DL_SYM(ceil),    DL_SYM(ceilf),
+    DL_SYM(trunc),   DL_SYM(truncf),  DL_SYM(round),   DL_SYM(roundf),
+    DL_SYM(nearbyint), DL_SYM(nearbyintf), DL_SYM(rint), DL_SYM(rintf),
+    DL_SYM(fmod),    DL_SYM(fmodf),   DL_SYM(remainder), DL_SYM(remainderf),
+    DL_SYM(fmin),    DL_SYM(fminf),   DL_SYM(fmax),    DL_SYM(fmaxf),
+    DL_SYM(fma),     DL_SYM(fmaf),    DL_SYM(copysign), DL_SYM(copysignf),
+    DL_SYM(ldexp),   DL_SYM(ldexpf),  DL_SYM(frexp),   DL_SYM(frexpf),
+    DL_SYM(sinh),    DL_SYM(sinhf),   DL_SYM(cosh),    DL_SYM(coshf),
+    DL_SYM(tanh),    DL_SYM(tanhf),   DL_SYM(hypot),   DL_SYM(hypotf),
+    DL_SYM(sincos),  DL_SYM(sincosf),
+    { NULL, NULL }
+};
+
+#undef DL_SYM
+
+static void* lookup_builtin_symbol(const char* name) {
+    for (size_t i = 0; g_builtin_syms[i].name != NULL; i++) {
+        if (strcmp(g_builtin_syms[i].name, name) == 0) {
+            return g_builtin_syms[i].addr;
+        }
+    }
+    return NULL;
+}
 
 static void dl_set_error(const char* fmt, const char* arg) {
     if (arg) {
@@ -279,8 +326,9 @@ static dl_object_t* load_object(const char* name, int depth) {
 
 void* dlopen(const char* path, int mode) {
     if (!path) {
-        dl_set_error("dlopen: path is NULL", NULL);
-        return NULL;
+        /* POSIX: NULL returns a handle for the main program. */
+        (void)mode;
+        return (void*)&g_main_program_handle;
     }
 
     if ((mode & (RTLD_LAZY | RTLD_NOW)) == 0) {
@@ -305,8 +353,25 @@ void* dlopen(const char* path, int mode) {
 }
 
 void* dlsym(void* handle, const char* name) {
-    if (!handle || handle == RTLD_NEXT || !name) {
+    if (!name || handle == RTLD_NEXT) {
         dl_set_error("dlsym: invalid arguments", NULL);
+        return NULL;
+    }
+
+    if (handle == RTLD_DEFAULT || handle == (void*)&g_main_program_handle) {
+        for (int i = 0; i < DL_MAX_LOADED; i++) {
+            if (!g_objects[i].in_use) continue;
+            elf_loaded_object_t* owner = NULL;
+            Elf64_Sym* sym = elf_loader_find_symbol_recursive(&g_objects[i].base, name, &owner, 0);
+            if (sym) {
+                return (void*)(sym->st_value + owner->load_bias);
+            }
+        }
+        void* builtin = lookup_builtin_symbol(name);
+        if (builtin) {
+            return builtin;
+        }
+        dl_set_error("dlsym: symbol '%s' not found", name);
         return NULL;
     }
 
@@ -335,6 +400,9 @@ int dlclose(void* handle) {
     if (!handle) {
         dl_set_error("dlclose: invalid handle", NULL);
         return -1;
+    }
+    if (handle == (void*)&g_main_program_handle) {
+        return 0;
     }
 
     dl_object_t* obj = (dl_object_t*)handle;

@@ -427,6 +427,11 @@ size_t strftime(char* s, size_t max, const char* fmt, const struct tm* tm) {
     return strftime_impl(s, max, fmt, tm);
 }
 
+size_t strftime_l(char *s, size_t max, const char *fmt, const struct tm *tm, locale_t loc) {
+    (void)loc;
+    return strftime(s, max, fmt, tm);
+}
+
 size_t strftime_unix(char* s, size_t max, const char* fmt, time_t t) {
     struct tm* tm = gmtime(&t);
     if (!tm) return 0;

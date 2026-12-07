@@ -600,3 +600,60 @@ int iswblank_l(wint_t c, locale_t l)
 {
     return iswblank(c);
 }
+
+static int _ctype_check(int c, uint16_t mask) {
+    if (c < -128 || c >= 256) {
+        return 0;
+    }
+    return (_ctype_b[c + 128] & mask) != 0;
+}
+
+int (isalnum)(int c)  { return _ctype_check(c, _ISalnum);  }
+int (isalpha)(int c)  { return _ctype_check(c, _ISalpha);  }
+int (isblank)(int c)  { return _ctype_check(c, _ISblank);  }
+int (iscntrl)(int c)  { return _ctype_check(c, _IScntrl);  }
+int (isdigit)(int c)  { return _ctype_check(c, _ISdigit);  }
+int (isgraph)(int c)  { return _ctype_check(c, _ISgraph);  }
+int (islower)(int c)  { return _ctype_check(c, _ISlower);  }
+int (isprint)(int c)  { return _ctype_check(c, _ISprint);  }
+int (ispunct)(int c)  { return _ctype_check(c, _ISpunct);  }
+int (isspace)(int c)  { return _ctype_check(c, _ISspace);  }
+int (isupper)(int c)  { return _ctype_check(c, _ISupper);  }
+int (isxdigit)(int c) { return _ctype_check(c, _ISxdigit); }
+
+int (tolower)(int c) {
+    if (c < -128 || c >= 256) {
+        return c;
+    }
+    return _ctype_tolower[c + 128];
+}
+
+int (toupper)(int c) {
+    if (c < -128 || c >= 256) {
+        return c;
+    }
+    return _ctype_toupper[c + 128];
+}
+
+int (isascii)(int c) {
+    return (c >= 0 && c <= 127);
+}
+
+int (isalnum_l)(int c, locale_t locale)  { (void)locale; return (isalnum)(c);  }
+int (isalpha_l)(int c, locale_t locale)  { (void)locale; return (isalpha)(c);  }
+int (isblank_l)(int c, locale_t locale)  { (void)locale; return (isblank)(c);  }
+int (iscntrl_l)(int c, locale_t locale)  { (void)locale; return (iscntrl)(c);  }
+int (isdigit_l)(int c, locale_t locale)  { (void)locale; return (isdigit)(c);  }
+int (isgraph_l)(int c, locale_t locale)  { (void)locale; return (isgraph)(c);  }
+int (islower_l)(int c, locale_t locale)  { (void)locale; return (islower)(c);  }
+int (isprint_l)(int c, locale_t locale)  { (void)locale; return (isprint)(c);  }
+int (ispunct_l)(int c, locale_t locale)  { (void)locale; return (ispunct)(c);  }
+int (isspace_l)(int c, locale_t locale)  { (void)locale; return (isspace)(c);  }
+int (isupper_l)(int c, locale_t locale)  { (void)locale; return (isupper)(c);  }
+int (isxdigit_l)(int c, locale_t locale) { (void)locale; return (isxdigit)(c); }
+int (tolower_l)(int c, locale_t locale)  { (void)locale; return (tolower)(c);  }
+int (toupper_l)(int c, locale_t locale)  { (void)locale; return (toupper)(c);  }
+int (isascii_l)(int c, locale_t locale) {
+    (void)locale;
+    return (isascii)(c);
+}

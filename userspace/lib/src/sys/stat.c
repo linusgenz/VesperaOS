@@ -185,6 +185,12 @@ int fchmod(int fd, mode_t mode) {
     return 0;
 }
 
+static mode_t g_umask = 0022;
+
+mode_t umask(mode_t mask) {
+    return __atomic_exchange_n(&g_umask, mask & 0777, __ATOMIC_SEQ_CST);
+}
+
 int is_directory(const char* path) {
     struct stat st;
     if (stat(path, &st) != 0) return 0;

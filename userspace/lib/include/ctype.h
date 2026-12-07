@@ -24,7 +24,12 @@
 #ifndef _CTYPE_H
 #define _CTYPE_H
 
+#include <bits/locale_t.h>
 #include <stdint.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 #if __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__
 # define _ISbit(bit) (1 << (bit))
@@ -71,6 +76,37 @@ extern const uint32_t _ctype_class_cntrl[4];
 extern const uint32_t _ctype_class_punct[4];
 extern const uint32_t _ctype_class_alnum[4];
 
+int isalnum(int c);
+int isalpha(int c);
+int isblank(int c);
+int iscntrl(int c);
+int isdigit(int c);
+int isgraph(int c);
+int islower(int c);
+int isprint(int c);
+int ispunct(int c);
+int isspace(int c);
+int isupper(int c);
+int isxdigit(int c);
+int tolower(int c);
+int toupper(int c);
+int isascii(int c);
+
+int isalnum_l(int c, locale_t locale);
+int isalpha_l(int c, locale_t locale);
+int isblank_l(int c, locale_t locale);
+int iscntrl_l(int c, locale_t locale);
+int isdigit_l(int c, locale_t locale);
+int isgraph_l(int c, locale_t locale);
+int islower_l(int c, locale_t locale);
+int isprint_l(int c, locale_t locale);
+int ispunct_l(int c, locale_t locale);
+int isspace_l(int c, locale_t locale);
+int isupper_l(int c, locale_t locale);
+int isxdigit_l(int c, locale_t locale);
+int tolower_l(int c, locale_t locale);
+int toupper_l(int c, locale_t locale);
+int isascii_l(int c, locale_t locale);
 
 /* Macro implementations for performance */
 #ifndef _NO_CTYPE_MACROS
@@ -100,5 +136,8 @@ extern const uint32_t _ctype_class_alnum[4];
 
 #endif /* _NO_CTYPE_MACROS */
 
+#ifdef __cplusplus
+}
+#endif
 
 #endif //VESPERAOS_CTYPE_H

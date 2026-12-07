@@ -1,6 +1,8 @@
 #ifndef _VESPLIB_LANGINFO_H
 #define _VESPLIB_LANGINFO_H
 
+#include <bits/locale_t.h>
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -21,6 +23,7 @@ typedef int nl_item;
 #define CRNCYSTR    11
 
 char *nl_langinfo(nl_item item);
+char *nl_langinfo_l(nl_item item, locale_t loc);
 
 #ifdef __cplusplus
 }
