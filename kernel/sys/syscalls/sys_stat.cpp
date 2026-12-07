@@ -20,13 +20,12 @@
 // You should have received a copy of the GNU General Public License
 // along with VesperaOS. If not, see <https://www.gnu.org/licenses/>.
 
-#include <uapi/vespera/stat.h>
 #include <filesystem/vfs.h>
+#include <filesystem/vfs_node.h>
+#include <klib/string.h>
+#include <uapi/vespera/stat.h>
 #include <vespera/scheduling.h>
 #include <vespera_errno.h>
-
-#include <tty/tty_device.h>
-#include <filesystem/vfs_node.h>
 
 namespace syscalls::internal {
 

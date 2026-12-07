@@ -40,10 +40,10 @@
 #include "cpu/cpu_manager.h"
 #include "devices/init.h"
 #include "graphics/framebuffer_device.h"
-#include "input/worker.h"
 #include "sys/syscall_interface.h"
 #include "system/log_writer.h"
 #include "tty/init.h"
+#include "tty/pty.h"
 #include "vespera/interrupts.h"
 
 Framebuffer* target_framebuffer = nullptr;
@@ -163,7 +163,6 @@ static void initialize_scheduling_and_smp() {
 
 static void initialize_hardware_buses() {
     ps2_init();
-    initialize_input_bus();
     pci::driver_registry::init_drivers();
     pci::enumerate_pci(kernel::acpi::get_mcfg());
 
@@ -181,6 +180,7 @@ static void initialize_hardware_buses() {
 
 static void initialize_user_space_interfaces() {
     kernel::tty::initialize_ttys();
+    kernel::tty::initialize_pty();
     initialize_pseudo_devices();
     VFS::remount_all();
 

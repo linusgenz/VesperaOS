@@ -22,13 +22,16 @@
 
 #include <vespera/jobctl/jobctl.h>
 #include <vespera/realm/realm_manager.h>
+#include <vespera/tty/tty_device.h>
 
 #include <realm/realm.h>
-#include <tty/tty_device.h>
 
 namespace kernel::jobctl {
 
     VoidResult assign_controlling_tty(const RealmId realm_id, TtyDevice* tty) {
+        if (!tty) {
+            return Error::NotTty;
+        }
         Realm* r = RealmManager::get(realm_id);
         if (!r)                          return Error::Srch;
         if (r->sid != r->id)             return Error::Perm;
@@ -45,15 +48,15 @@ namespace kernel::jobctl {
     VoidResult set_foreground_pgid(const RealmId realm_id,
                                     TtyDevice* tty,
                                     const RealmId new_pgid) {
-        if (!is_controlling_tty(realm_id, tty)) return Error::Perm;
-        if (!tty->tty)                          return Error::NotTty;
-        tty->tty->fg_pgid = new_pgid;
+        if (!tty)                                return Error::NotTty;
+        if (!is_controlling_tty(realm_id, tty))  return Error::Perm;
+        tty->set_fg_pgid(new_pgid);
         return VoidResult::ok();
     }
 
     Result<RealmId> get_foreground_pgid(const TtyDevice* tty) {
-        if (!tty || !tty->tty) return Error::NotTty;
-        return Result<RealmId>::ok(tty->tty->fg_pgid);
+        if (!tty) return Error::NotTty;
+        return Result<RealmId>::ok(tty->get_fg_pgid());
     }
 
     Result<RealmId> create_session(RealmId realm_id) {

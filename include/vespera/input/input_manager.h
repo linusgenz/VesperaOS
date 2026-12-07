@@ -53,7 +53,12 @@ namespace kernel::input {
         static void push_mouse_event(const MouseEvent& ev);
 
         static bool pop_tty_event(KeyboardEvent& ev);
-        static void wait_pop_tty_event(KeyboardEvent& ev);
+        static bool wait_pop_tty_event(KeyboardEvent& ev);
+        static void clear_tty_events();
+
+        [[nodiscard]] static WaitQueue* tty_wait_queue() {
+            return s_tty_wait_queue_;
+        }
 
         [[nodiscard]] static KbdDevice* kbd_device() {
             return s_kbd_dev_;

@@ -22,11 +22,14 @@
 // along with VesperaOS. If not, see <https://www.gnu.org/licenses/>.
 
 #include <klib/string.h>
+#include <units/unit.h>
 #include <vespera/input/input_event.h>
 #include <vespera/input/input_manager.h>
 #include <vespera/input/kbd_device.h>
 #include <vespera/input/mice_device.h>
 #include <vespera/scheduling.h>
+#include <vespera/system/system_manager.h>
+#include <vespera/terminal.h>
 
 namespace kernel::input {
 
@@ -57,6 +60,12 @@ namespace kernel::input {
     void InputManager::push_key_event(const KeyboardEvent& ev) {
         if (s_kbd_dev_ && s_kbd_dev_->is_grabbed()) {
             s_kbd_dev_->push_event(ev);
+            return;
+        }
+
+        // Only queue events for the kernel TTY when the console owns the display.
+        const Terminal* term = kernel::SystemManager::get_system_terminal();
+        if (term == nullptr || !term->is_display_active()) {
             return;
         }
 
@@ -92,27 +101,32 @@ namespace kernel::input {
         return true;
     }
 
-    void InputManager::wait_pop_tty_event(KeyboardEvent& ev) {
+    void InputManager::clear_tty_events() {
+        SpinlockGuardIrq g(s_tty_lock_);
+        s_tty_head_ = 0;
+        s_tty_tail_ = 0;
+    }
+
+    bool InputManager::wait_pop_tty_event(KeyboardEvent& ev) {
         while (true) {
-            bool should_block = false;
+            const Unit* u = kernel::scheduling::get_current_unit();
+            if (u != nullptr && (u->signals_pending & ~u->signals_masked) != 0) {
+                return false;
+            }
+
             {
                 SpinlockGuardIrq g(s_tty_lock_);
                 if (s_tty_head_ != s_tty_tail_) {
                     ev = s_tty_buffer_[s_tty_tail_];
                     s_tty_tail_ = (s_tty_tail_ + 1) % TTY_BUFFER_SIZE;
-                    return;
+                    return true;
                 }
-                if (s_tty_wait_queue_) {
+                if (s_tty_wait_queue_ != nullptr) {
                     s_tty_wait_queue_->add_wait(kernel::scheduling::get_current_unit());
-                    should_block = true;
                 }
             }
 
-            if (should_block) {
-                kernel::scheduling::yield();
-            } else {
-                kernel::scheduling::yield();
-            }
+            kernel::scheduling::yield();
         }
     }
 

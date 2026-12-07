@@ -20,16 +20,15 @@
 // You should have received a copy of the GNU General Public License
 // along with VesperaOS. If not, see <https://www.gnu.org/licenses/>.
 
-#include <tty/tty_device.h>
+#include <filesystem/devfs.h>
 #include <uapi/vespera/handles.h>
 #include <vespera/jobctl/jobctl.h>
 #include <vespera/scheduling.h>
-#include <vespera/tty/tty.h>
+#include <vespera/tty/tty_device.h>
 #include <vespera_errno.h>
 
 #include "../handle_resolution.h"
 #include "filesystem/vfs_handle.h"
-#include "vespera/log.h"
 
 namespace syscalls::internal {
     i64 sys_tcsetpgrp(u64 arg0, u64 arg1, u64, u64, u64, u64) {
@@ -54,8 +53,7 @@ namespace syscalls::internal {
             !entry->device->chardev)
             return -ENOTTY;
 
-        auto* tty =
-            entry->device->chardev->as_tty();
+        TtyDevice* tty = entry->device->chardev->as_tty();
 
         if (!tty)
             return -ENOTTY;

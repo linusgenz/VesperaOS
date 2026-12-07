@@ -21,31 +21,41 @@
 // You should have received a copy of the GNU General Public License
 // along with VesperaOS. If not, see <https://www.gnu.org/licenses/>.
 
-#include <vespera/realm/exit_code_table.h>
+#include <uapi/vespera/wait.h>
 #include <vespera/realm/realm_ops.h>
+#include <vespera_errno.h>
 
-#include "vespera/log.h"
+#include "sys/user_copy.h"
 
 namespace syscalls::internal {
     i64 sys_wait(u64 arg0, u64 arg1, u64 arg2, u64, u64, u64) {
-        const RealmId child_rid = arg0;
-        auto* status = reinterpret_cast<int*>(arg1);
-        const u32 flags = static_cast<u32>(arg2);
+        const i64 pid = static_cast<i64>(arg0);
+        auto* user_status = reinterpret_cast<int*>(arg1);
+        const u32 options = static_cast<u32>(arg2);
 
-        if (!status)
+        constexpr u32 VALID_OPTIONS = WNOHANG | WUNTRACED | WCONTINUED;
+        if (options & ~VALID_OPTIONS) {
             return -EINVAL;
+        }
 
-        const auto result = kernel::realm::wait(child_rid, flags);
-        if (result.is_err())
+        if (user_status && !syscalls::is_user_range(arg1, sizeof(int))) {
+            return -EFAULT;
+        }
+
+        const auto result = kernel::realm::wait(pid, options);
+        if (result.is_err()) {
             return result.to_errno();
+        }
 
-        const auto [ready, exit_code] = result.unwrap();
-
+        const auto [ready, reaped_id, exit_code] = result.unwrap();
         if (!ready) {
             return 0;
         }
 
-        *status = exit_code;
-        return static_cast<i64>(child_rid);
+        if (user_status && !syscalls::copy_to_user(user_status, &exit_code, sizeof(int))) {
+            return -EFAULT;
+        }
+
+        return static_cast<i64>(reaped_id);
     }
 } // namespace syscalls::internal

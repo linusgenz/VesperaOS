@@ -41,6 +41,12 @@ typedef struct {
 #define IOCTL_TTY_SET_MODE IOW('T', 0x02, tty_mode_t)
 #define IOCTL_TTY_GET_SIZE IOR('T', 0x03, tty_size_t)
 
-#define TIOCSCTTY   IO('T', 0x04)
+#define TIOCSCTTY          IO('T', 0x04)
+#define IOCTL_TTY_SET_SIZE IOW('T', 0x05, tty_size_t)
+
+// PTY ioctls (issued on /dev/ptmx master fd)
+#define TIOCGPTN           IOR('T', 0x30, unsigned int)
+#define TIOCSPTLCK         IOW('T', 0x31, int)
+#define TIOCGPTLCK         IOR('T', 0x32, int)
 
 #endif  // VESPERAOS_IOCTL_TTY_H

@@ -25,8 +25,10 @@
 #define VESPERAOS_TTY_H
 
 #include <klib/decoding.h>
-
 #include <vespera/input/input_event.h>
+#include <vespera/sync/spinlock.h>
+
+#include "tty/tty_core.h"
 
 class TtyDevice;
 class Terminal;
@@ -34,28 +36,19 @@ class Terminal;
 constexpr usize TTY_TAB_WIDTH = 8;
 
 namespace kernel::tty {
+
     enum class EscapeState { NONE, ESC_RECEIVED, CSI_RECEIVED };
 
     struct TTY {
-        static constexpr usize BUFFER_SIZE = 1024;
         static constexpr usize MAX_PARAMS = 16;
 
-        // Canonical
-        char canon_buffer[BUFFER_SIZE];
-        usize canon_len = 0;
-        bool line_ready = false;
-
-        // Non-canonical
-        char raw_buffer[BUFFER_SIZE];
-        usize raw_len = 0;
-
-        bool canonical = false;
+        core::LineDiscipline ld{};
+        Spinlock output_lock{};
 
         EscapeState esc_state = EscapeState::NONE;
         int esc_param = 0;
-        int esc_params[MAX_PARAMS] = {};
+        int esc_params[MAX_PARAMS]{};
         usize esc_param_count = 0;
-        bool echo = true;
         bool esc_private_mode = false;
 
         usize cursor_x = 0;
@@ -65,28 +58,26 @@ namespace kernel::tty {
 
         u64 fg = 0x00FFFFFF;
         u64 bg = 0x00000000;
-        bool reverse;
+        bool reverse = false;
 
-        utf8_state_t utf8;
-
-        RealmId fg_pgid{0};
-
-        Terminal *term;
+        utf8_state_t utf8{};
+        Terminal* term = nullptr;
     };
 
     extern TTY tty_instances[6];
-    extern TtyDevice *tty_devices[6];
-    extern TTY *keyboard_focus_tty;
+    extern TtyDevice* tty_devices[6];
+    extern TTY* keyboard_focus_tty;
 
-    void tty_init(TTY *tty, Terminal *term);
+    void tty_init(TTY* tty, Terminal* term, const char* name = "tty");
 
-    void tty_handle_input(const input::KeyboardEvent &ev);
+    void tty_handle_input(const input::KeyboardEvent& ev);
 
-    void tty_process_output(TTY *tty, char c);
+    void tty_write_output(TTY* tty, const char* data, usize len);
+    void tty_process_output_locked(TTY* tty, char c);
 
-    void tty_clear(TTY *tty);
+    void tty_clear(TTY* tty);
+    isize tty_read(TTY* tty, char* buf, usize count);
 
-    isize tty_read(TTY *tty, char *buf, usize count);
 }  // namespace kernel::tty
 
 #endif  // VESPERAOS_TTY_H

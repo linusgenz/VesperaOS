@@ -20,11 +20,10 @@
 // You should have received a copy of the GNU General Public License
 // along with VesperaOS. If not, see <https://www.gnu.org/licenses/>.
 
+#include <filesystem/devfs.h>
 #include <uapi/vespera/handles.h>
-#include <vespera/tty/tty.h>
+#include <vespera/tty/tty_device.h>
 #include <vespera_errno.h>
-
-#include <tty/tty_device.h>
 #include "../handle_resolution.h"
 #include "filesystem/vfs_handle.h"
 
@@ -40,11 +39,9 @@ namespace syscalls::internal {
 
         CharDevice* dev = entry->device->chardev;
 
-        if (!dev->is_tty()) return -ENOTTY;
+        const TtyDevice* tty = dev->as_tty();
+        if (!tty) return -ENOTTY;
 
-        const TtyDevice* tty_dev = dev->as_tty();
-        if (!tty_dev || !tty_dev->tty) return -ENOTTY;
-
-        return static_cast<i64>(tty_dev->tty->fg_pgid);
+        return static_cast<i64>(tty->get_fg_pgid());
     }
 }  // namespace syscalls::internal

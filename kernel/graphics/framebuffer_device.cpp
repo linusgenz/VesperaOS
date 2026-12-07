@@ -26,6 +26,7 @@
 
 #include <uapi/vespera/dev/ioctl_framebuffer.h>
 #include <vespera/graphics/display_manager.h>
+#include <vespera/input/input_manager.h>
 #include <vespera/system/system_manager.h>
 #include <vespera/terminal.h>
 #include <vespera_errno.h>
@@ -58,6 +59,7 @@ int FramebufferDevice::acquire_master(CharFile* cf) {
         if (Terminal* term = kernel::SystemManager::get_system_terminal()) {
             term->set_display_active(false);
         }
+        kernel::input::InputManager::clear_tty_events();
     }
     return 0;
 }
@@ -79,6 +81,7 @@ int FramebufferDevice::release_master(CharFile* cf, const bool strict) {
             drv->set_cursor_visible(false);
         }
         if (Terminal* term = kernel::SystemManager::get_system_terminal()) {
+            kernel::input::InputManager::clear_tty_events();
             term->set_display_active(true);
         }
     }

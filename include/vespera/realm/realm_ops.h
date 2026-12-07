@@ -26,7 +26,7 @@
 #include <klib/result.h>
 #include <vespera/types.h>
 
-#include "uapi/vespera/wait.h"
+#include <uapi/vespera/wait.h>
 
 enum class Signal : u32;
 
@@ -42,16 +42,26 @@ namespace kernel::realm {
 
     struct WaitResult {
         bool ready;
+        RealmId reaped_id;
         int exit_code;
     };
 
     /**
-     * @brief Waits until the given realm exits and returns its exit code.
+     * @brief Waits for a child realm matching @p pid to exit and returns its status.
      *
-     * @return Error::Child if the realm does not exist.
+     * Supports POSIX waitpid/wait4 semantics for @p pid:
+     *   - pid > 0  : wait for the specific realm with ID == pid
+     *   - pid == -1: wait for any child realm of the calling realm
+     *   - pid == 0 : wait for any child realm in the caller's process group
+     *   - pid < -1 : wait for any child realm in process group -pid
+     *
+     * If WNOHANG is set in @p flags and matching child realms exist but none
+     * have exited yet, returns {ready = false, reaped_id = 0, exit_code = 0}.
+     *
+     * @return Error::Child if no matching realm exists.
      */
     [[nodiscard]]
-    Result<WaitResult> wait(RealmId id, u32 flags = WAIT_FLAG_NONE);
+    Result<WaitResult> wait(i64 pid, u32 flags = 0);
 
     /**
      * @brief Get total active realm count

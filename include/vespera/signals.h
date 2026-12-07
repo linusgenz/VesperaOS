@@ -32,6 +32,7 @@ class Unit;
 class Realm;
 
 enum class Signal : u32 {
+    SIGHUP = 1,
     SIGINT = 2,
     SIGILL = 4,
     SIGBUS = 7,
@@ -50,6 +51,7 @@ enum class Signal : u32 {
     SIGTTIN = 21,
     SIGVTALRM = 26,
     SIGPROF = 27,
+    SIGWINCH = 28,
     SIGSYS  = 31,
 };
 

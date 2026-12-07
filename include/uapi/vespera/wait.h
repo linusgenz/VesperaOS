@@ -22,7 +22,11 @@
 #ifndef VESPERAOS_UAPI_WAIT_H
 #define VESPERAOS_UAPI_WAIT_H
 
-#define WAIT_FLAG_NONE    0x0   // Standard: waiting, blocking
-#define WAIT_FLAG_NOHANG  0x1   // return immediately if you're not finished yet
+#define WNOHANG    0x00000001  /* Return immediately if no child has exited */
+#define WUNTRACED  0x00000002  /* Also return if a child has stopped        */
+#define WSTOPPED   WUNTRACED
+#define WEXITED    0x00000004  /* Wait for exited children                  */
+#define WCONTINUED 0x00000008  /* Also return if a stopped child continued  */
+#define WNOWAIT    0x01000000  /* Don't reap; keep child in waitable state  */
 
 #endif //VESPERAOS_UAPI_WAIT_H

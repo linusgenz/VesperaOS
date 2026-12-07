@@ -1,10 +1,8 @@
-// worker.h
+// pty.h
 //
 // VesperaOS - operating system for the x86_64 architecture
 //
-// Copyright (c) 2025 Linus Genz <mail@linusgenz.dev>
-//
-// Created by Linus Genz on 15.11.25.
+// Copyright (c) 2026 Linus Genz <mail@linusgenz.dev>
 //
 // This file is part of VesperaOS.
 //
@@ -21,9 +19,19 @@
 // You should have received a copy of the GNU General Public License
 // along with VesperaOS. If not, see <https://www.gnu.org/licenses/>.
 
-#ifndef VESPERAOS_WORKER_H
-#define VESPERAOS_WORKER_H
+#ifndef VESPERAOS_KERNEL_TTY_PTY_H
+#define VESPERAOS_KERNEL_TTY_PTY_H
 
-void initialize_input_bus();
+namespace kernel::tty {
 
-#endif  // VESPERAOS_WORKER_H
+    /**
+     * @brief Initializes the PTY subsystem and registers /dev/ptmx.
+     *
+     * Opening /dev/ptmx allocates a fresh PTY pair and dynamically registers
+     * the corresponding slave node at /dev/pts/<N>.
+     */
+    void initialize_pty();
+
+}  // namespace kernel::tty
+
+#endif  // VESPERAOS_KERNEL_TTY_PTY_H

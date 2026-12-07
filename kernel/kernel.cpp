@@ -23,7 +23,6 @@
 
 #include <realm/handle_table.h>
 #include <realm/realm.h>
-#include <tty/tty_device.h>
 #include <vespera/boot/boot.h>
 #include <vespera/devices/block.h>
 #include <vespera/devices/device_manager.h>
@@ -31,7 +30,6 @@
 #include <vespera/log.h>
 #include <vespera/realm/realm_manager.h>
 #include <vespera/system/system_manager.h>
-#include <vespera/tty/tty.h>
 #include <vespera/types.h>
 #include <vespera/unit_config.h>
 

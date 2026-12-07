@@ -24,17 +24,20 @@
 #include "init.h"
 
 #include <filesystem/devfs.h>
-#include "tty_device.h"
+#include <vespera/cpu/intrinsics.h>
+
+#include "console_tty_device.h"
 
 namespace kernel::tty {
     void initialize_ttys() {
-        keyboard_focus_tty = &tty_instances[0];
         const auto term = kernel::SystemManager::get_system_terminal();
         for (int i = 0; i < 6; i++) {
-            tty_init(&tty_instances[i], term);
             char name[16];
             DeviceManager::alloc_unique_device_name("tty", name, sizeof(name));
-            tty_devices[i] = new TtyDevice(name, &tty_instances[i]);
+            tty_init(&tty_instances[i], term, name);
+            tty_devices[i] = new ConsoleTtyDevice(name, &tty_instances[i]);
         }
+        kernel::cpu::store_fence();
+        keyboard_focus_tty = &tty_instances[0];
     }
 }  // namespace kernel::tty

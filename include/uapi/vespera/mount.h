@@ -22,6 +22,8 @@
 #ifndef VESPERAOS_MOUNT_H
 #define VESPERAOS_MOUNT_H
 
+#define MNT_LOCAL 0x00001000
+
 #define MS_RDONLY   (1 << 0)
 #define MS_NOATIME (1 << 1)
 #define MS_NOEXEC (1 << 2)
