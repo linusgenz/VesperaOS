@@ -26,6 +26,7 @@
 
 #include <vespera/types.h>
 #include "klib/string.h"
+#include <filesystem/devfs.h>
 #include <filesystem/vfs.h>
 #include <filesystem/vfs_node.h>
 #include <uapi/vespera/poll.h>
@@ -75,25 +76,36 @@ struct VfsHandle final : HandleResource, Pollable, Readable, Writable, Ioctlable
     }
 
     Pollable* as_pollable() override { return this; }
+
     Readable* as_readable() override {
         if (!node || node->type == VfsNodeType::Directory) {
             return nullptr;
         }
         return this;
     }
+
     Writable* as_writable() override {
         if (!node || node->type == VfsNodeType::Directory) {
             return nullptr;
         }
         return this;
     }
+
     Ioctlable* as_ioctlable() override {
         if (!node || node->type == VfsNodeType::Directory || node->type == VfsNodeType::Fifo) {
             return nullptr;
         }
         return this;
     }
+
     Statable* as_statable() override { return this; }
+
+    TtyDevice* as_tty() override {
+        if (!node || node->type != VfsNodeType::CharDevice) {
+            return nullptr;
+        }
+        return DevFs::get_tty_device(node);
+    }
 
     isize read(void* buf, const usize count) override {
         if (!node || !context || node->type == VfsNodeType::Directory) {

@@ -79,10 +79,11 @@ class Realm {
     Unit* unit_list;
 
     WaitQueue wait_queue;
+    WaitQueue child_wait_queue;
 
     HandleTable* handle_table;
 
-    Spinlock lock;
+    mutable Spinlock lock;
     bool active;
     u8 sched_priority;
     u64 cpu_time_accumulated;
@@ -104,7 +105,39 @@ class Realm {
     kernel::time::itimer::CpuIntervalTimer itimer_prof{};
 
     Realm();
-    TtyDevice* get_tty_device();
+
+    /**
+     * @brief Returns the realm's controlling TTY, falling back to the TTY
+     *        attached to HANDLE_STDIN if none is explicitly assigned.
+     */
+    [[nodiscard]] TtyDevice* get_tty_device() const;
+
+    /**
+     * @brief Assigns @p tty as this realm's controlling TTY.
+     *        Requires the realm to be a session leader without an existing controlling TTY.
+     */
+    VoidResult assign_controlling_tty(TtyDevice* tty);
+
+    /**
+     * @brief Returns true if @p tty is currently this realm's controlling TTY.
+     */
+    [[nodiscard]] bool is_controlling_tty(const TtyDevice* tty) const;
+
+    /**
+     * @brief Detaches the current controlling TTY and returns the previous device, or nullptr.
+     */
+    TtyDevice* detach_controlling_tty();
+
+    /**
+     * @brief Detaches the controlling TTY only if it matches @p tty.
+     */
+    void detach_controlling_tty_if(const TtyDevice* tty);
+
+    /**
+     * @brief Starts a new session with this realm as session and process group leader,
+     *        detaching any controlling TTY. Fails with Error::Perm if already a session leader.
+     */
+    [[nodiscard]] Result<RealmId> become_session_leader();
 };
 
 #endif  // VESPERAOS_KERNEL_REALM_H

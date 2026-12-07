@@ -32,6 +32,7 @@
 #include "vespera/signals.h"
 
 class Realm;
+class TtyDevice;
 
 class RealmManager {
    public:
@@ -46,6 +47,7 @@ class RealmManager {
     static void finalize_locked(Realm& realm);
     static void reap(RealmId id);
     static void signal_pgid(RealmId pgid, Signal sig);
+    static void detach_controlling_tty(const TtyDevice* tty); // todo, put this in kernel::realm, when at it, refactor the hole static class into a namespace
     static Result<usize> get_status(void* manager_ref, void* buffer, usize size, usize offset);
     static void list();
     static usize get_active_count();

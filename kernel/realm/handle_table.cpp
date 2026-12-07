@@ -27,8 +27,6 @@
 #include <vespera/ipc/channel.h>
 #include <vespera/scheduling.h>
 #include <vespera/sync/spinlock.h>
-
-#include "../tty/tty_device.h"
 #include "uapi/vespera/handles.h"
 
 void HandleTable::init(const RealmId owner) {

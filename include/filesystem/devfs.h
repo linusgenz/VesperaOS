@@ -32,6 +32,7 @@
 
 struct CharFile;
 class CharDevice;
+class TtyDevice;
 struct VfsNode;
 struct VfsHandleContext;
 
@@ -59,6 +60,8 @@ class DevFs : public VirtualFilesystem<KernelDevice, DevfsEntry> {
     static int poll(const VfsNode* node, VfsHandleContext* ctx, PollTable* pt);
 
     static CharFile* get_char_file(VfsHandleContext* ctx);
+    static CharDevice* get_char_device(const VfsNode* node);
+    static TtyDevice* get_tty_device(const VfsNode* node);
 
     static VoidResult stat(const VfsNode* node, struct stat* out);
 

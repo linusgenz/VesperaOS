@@ -20,26 +20,17 @@
 // You should have received a copy of the GNU General Public License
 // along with VesperaOS. If not, see <https://www.gnu.org/licenses/>.
 
-#include <filesystem/devfs.h>
 #include <uapi/vespera/handles.h>
 #include <vespera/tty/tty_device.h>
 #include <vespera_errno.h>
+
 #include "../handle_resolution.h"
-#include "filesystem/vfs_handle.h"
 
 namespace syscalls::internal {
     i64 sys_tcgetpgrp(u64 arg0, u64, u64, u64, u64, u64) {
         const auto rh = SYSCALL_TRY(resolve_handle(arg0, HANDLE_TYPE_DEVICE));
 
-        auto* vfs_handle = rh.resource_as<VfsHandle>();
-        if (!vfs_handle || !vfs_handle->node) return -EBADH;
-
-        const auto* entry = static_cast<DevfsEntry*>(vfs_handle->node->internal_data);
-        if (!entry || !entry->device || !entry->device->chardev) return -EBADH;
-
-        CharDevice* dev = entry->device->chardev;
-
-        const TtyDevice* tty = dev->as_tty();
+        const TtyDevice* tty = rh.tty();
         if (!tty) return -ENOTTY;
 
         return static_cast<i64>(tty->get_fg_pgid());

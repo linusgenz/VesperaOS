@@ -32,11 +32,10 @@
 #include <vespera/sync/atomic.h>
 #include <vespera/system/system_manager.h>
 #include <vespera/time/itimer.h>
-#include <vespera/tty/tty.h>
 #include <vespera/unit_config.h>
 
 #include "../paging/page_table_manager.h"
-#include "../tty/tty_device.h"
+#include <vespera/tty/tty_device.h>
 #include "address_space.h"
 #include "realm.h"
 #include "vespera/ipc/vbus_manager.h"
@@ -147,6 +146,10 @@ Realm* RealmManager::create(const RealmConfig* cfg) {
             r->waiter_present = false;
             r->wait_consumed = false;
             r->teardown_complete = false;
+            r->pgid = 0;
+            r->sid = 0;
+            r->parent_id = 0;
+            r->controlling_tty = nullptr;
             r->signals_pending = 0;
             memset(r->signal_actions, 0, sizeof(r->signal_actions));
             kernel::time::itimer::cancel_all(r);
@@ -214,6 +217,7 @@ void RealmManager::abort(const RealmId id) {
     for (auto& realm : realms_) {
         if (!realm.active || realm.id != id) continue;
         kernel::time::itimer::cancel_all(&realm);
+        realm.detach_controlling_tty();
         if (realm.address_space) {
             realm.address_space->destroy();
             delete realm.address_space;
@@ -235,11 +239,9 @@ bool RealmManager::destroy(const RealmId id, int exit_code) {
 
         kernel::time::itimer::cancel_all(&realm);
 
-        if (realm.controlling_tty) {
-            kernel::tty::TTY* tty = realm.controlling_tty->tty;
-            if (tty && tty->fg_pgid == realm.pgid) {
-                tty->fg_pgid = 0;
-            }
+        if (TtyDevice* ctty = realm.detach_controlling_tty();
+            ctty && ctty->get_fg_pgid() == realm.pgid) {
+            ctty->set_fg_pgid(0);
         }
 
         VBusManager::unsubscribe_realm(realm.id);
@@ -347,6 +349,21 @@ void RealmManager::signal_pgid(const RealmId pgid, const Signal sig) {
         for (auto& realm : realms_) {
             if (!realm.active || realm.pgid != pgid) continue;
             signal_send_realm(&realm, sig);
+        }
+
+        if (const u8 end = seq_.load(); begin == end) return;
+    }
+}
+
+void RealmManager::detach_controlling_tty(const TtyDevice* tty) {
+    if (!tty) return;
+    while (true) {
+        const u8 begin = seq_.load();
+        if (begin & 1) continue;
+
+        for (auto& realm : realms_) {
+            if (!realm.active) continue;
+            realm.detach_controlling_tty_if(tty);
         }
 
         if (const u8 end = seq_.load(); begin == end) return;

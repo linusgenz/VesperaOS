@@ -28,12 +28,13 @@
 #include <uapi/vespera/dev/ioctl_tty.h>
 #include <uapi/vespera/poll.h>
 #include <vespera/devices/device_manager.h>
-#include <vespera/jobctl/jobctl.h>
+#include <vespera/realm/realm_ops.h>
 #include <vespera/scheduling.h>
 #include <vespera/sync/poll_table.h>
 #include <vespera/terminal.h>
-#include <vespera/tty/tty.h>
 #include <vespera/tty/tty_device.h>
+
+#include "tty.h"
 
 class ConsoleTtyDevice final : public TtyDevice {
    public:
@@ -72,7 +73,7 @@ class ConsoleTtyDevice final : public TtyDevice {
             return -ENOTTY;
         }
         if (cmd == TIOCSCTTY) {
-            return kernel::jobctl::assign_controlling_tty(
+            return kernel::realm::assign_controlling_tty(
                        kernel::scheduling::get_current_realm_id(),
                        this
             )

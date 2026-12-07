@@ -20,7 +20,7 @@
 // You should have received a copy of the GNU General Public License
 // along with VesperaOS. If not, see <https://www.gnu.org/licenses/>.
 
-#include <vespera/jobctl/jobctl.h>
+#include <vespera/realm/realm_ops.h>
 #include <vespera/scheduling.h>
 #include <vespera_errno.h>
 
@@ -29,7 +29,7 @@ namespace syscalls::internal {
         Realm* realm = kernel::scheduling::get_current_realm();
         if (!realm) return -ESRCH;
 
-        const auto result = kernel::jobctl::create_session(kernel::scheduling::get_current_realm_id());
+        const auto result = kernel::realm::create_session(kernel::scheduling::get_current_realm_id());
 
         if (result.is_err()) return result.to_errno();
 

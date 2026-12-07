@@ -50,4 +50,14 @@ class TtyDevice : public CharDevice {
     [[nodiscard]] virtual const char* tty_dev_path() const = 0;
 };
 
+namespace kernel::tty {
+
+    /**
+     * @brief Returns the default console TTY device (/dev/tty0), or nullptr
+     *        if console TTYs have not been initialized yet.
+     */
+    [[nodiscard]] TtyDevice* get_default_tty();
+
+}  // namespace kernel::tty
+
 #endif  // VESPERAOS_VESPERA_TTY_DEVICE_H

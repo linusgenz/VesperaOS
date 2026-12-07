@@ -39,5 +39,7 @@ namespace kernel::tty {
         }
         kernel::cpu::store_fence();
         keyboard_focus_tty = &tty_instances[0];
+
+        initialize_tty_input_worker();
     }
 }  // namespace kernel::tty

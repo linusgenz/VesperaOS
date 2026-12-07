@@ -23,11 +23,10 @@
 
 #include "realm.h"
 
+#include <klib/string.h>
 #include <realm/handle_table.h>
 #include <uapi/vespera/handles.h>
 #include <vespera/scheduling.h>
-
-#include "klib/string.h"
 
 Realm::Realm()
     : id(0)
@@ -39,25 +38,81 @@ Realm::Realm()
     , exit_code(0)
     , exited(false)
     , unit_list(nullptr)
+    , handle_table(new HandleTable())
     , active(false)
     , sched_priority(0)
     , cpu_time_accumulated(0)
     , pgid(0)
     , sid(0)
     , parent_id(0)
-    , controlling_tty(nullptr)
-    , handle_table(new HandleTable()) {
+    , controlling_tty(nullptr) {
     char buf[50];
     snprintf(buf, sizeof(buf), "realm_%s:%u_lock", name, id);
     lock.init(buf);
     itimer_lock.init("realm_itimer_lock");
 }
 
-TtyDevice* Realm::get_tty_device() {
-    return nullptr; // FIX THIS, HANDLE TYPE TTY GOT REMOVED, WE CAN FIX THIS HERE BUT THIS ISSUE IS BASED ON THE SPAWN TTY ISSUE
-    //const HandleEntry* he = handle_table->lookup(HANDLE_STDIN);
-   // if (!he || he->type != HANDLE_TYPE_DEVICE) return nullptr;
-    //return static_cast<TtyDevice*>(he->resource);
+TtyDevice* Realm::get_tty_device() const {
+    {
+        SpinlockGuard guard(lock);
+        if (controlling_tty != nullptr) {
+            return controlling_tty;
+        }
+    }
+
+    if (handle_table == nullptr) {
+        return nullptr;
+    }
+
+    const HandleEntry* he = handle_table->lookup_and_acquire(HANDLE_STDIN);
+    if (he == nullptr) {
+        return nullptr;
+    }
+
+    TtyDevice* tty = (he->type == HANDLE_TYPE_DEVICE && he->resource != nullptr)
+        ? he->resource->as_tty()
+        : nullptr;
+    handle_table->release(HANDLE_STDIN);
+    return tty;
+}
+
+VoidResult Realm::assign_controlling_tty(TtyDevice* tty) {
+    if (!tty) return Error::NotTty;
+
+    SpinlockGuard guard(lock);
+    if (sid != id) return Error::Perm;
+    if (controlling_tty != nullptr) return Error::Perm;
+    controlling_tty = tty;
+    return VoidResult::ok();
+}
+
+bool Realm::is_controlling_tty(const TtyDevice* tty) const {
+    SpinlockGuard guard(lock);
+    return controlling_tty == tty;
+}
+
+TtyDevice* Realm::detach_controlling_tty() {
+    SpinlockGuard guard(lock);
+    TtyDevice* prev = controlling_tty;
+    controlling_tty = nullptr;
+    return prev;
+}
+
+void Realm::detach_controlling_tty_if(const TtyDevice* tty) {
+    SpinlockGuard guard(lock);
+    if (active && controlling_tty == tty) {
+        controlling_tty = nullptr;
+    }
+}
+
+Result<RealmId> Realm::become_session_leader() {
+    SpinlockGuard guard(lock);
+    if (sid == id) return Error::Perm;
+
+    controlling_tty = nullptr;
+    sid = id;
+    pgid = id;
+    return Result<RealmId>::ok(id);
 }
 
 namespace kernel::realm {

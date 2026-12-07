@@ -21,14 +21,14 @@
 // You should have received a copy of the GNU General Public License
 // along with VesperaOS. If not, see <https://www.gnu.org/licenses/>.
 
-#ifndef VESPERAOS_TTY_H
-#define VESPERAOS_TTY_H
+#ifndef VESPERAOS_KERNEL_TTY_TTY_H
+#define VESPERAOS_KERNEL_TTY_TTY_H
 
 #include <klib/decoding.h>
 #include <vespera/input/input_event.h>
 #include <vespera/sync/spinlock.h>
 
-#include "tty/tty_core.h"
+#include "tty_core.h"
 
 class TtyDevice;
 class Terminal;
@@ -70,6 +70,8 @@ namespace kernel::tty {
 
     void tty_init(TTY* tty, Terminal* term, const char* name = "tty");
 
+    void initialize_tty_input_worker();
+
     void tty_handle_input(const input::KeyboardEvent& ev);
 
     void tty_write_output(TTY* tty, const char* data, usize len);
@@ -80,4 +82,4 @@ namespace kernel::tty {
 
 }  // namespace kernel::tty
 
-#endif  // VESPERAOS_TTY_H
+#endif  // VESPERAOS_KERNEL_TTY_TTY_H

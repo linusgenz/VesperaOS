@@ -25,7 +25,7 @@
 #include <filesystem/vfs_handle.h>
 #include <realm/handle_table.h>
 #include <realm/realm.h>
-#include <tty/tty_device.h>
+#include <vespera/tty/tty_device.h>
 #include <uapi/vespera/mount.h>
 #include <units/unit.h>
 #include <vespera/cpu/intrinsics.h>
@@ -66,8 +66,6 @@ namespace kernel::exec {
         if (!path) return Error::Inval;
 
         Realm* parent = kernel::scheduling::get_current_realm();
-        TtyDevice* tty = parent ? parent->get_tty_device() : tty::tty_devices[0];
-        if (!tty) tty = tty::tty_devices[0]; // TODO TEMP, USE THIS UNTIL get_tty_device is fixed
 
         const char* base = strrchr(path, '/');
         base = base ? base + 1 : path;
@@ -95,14 +93,14 @@ namespace kernel::exec {
                 return Error::NoMem;
             }
         } else {
-            // Foreground realm: inherit session, stdio → /dev/tty
+            // Foreground realm: inherit session and parent's TTY (or default TTY from kernel context)
             r->sid = parent ? parent->sid : r->id;
-            r->controlling_tty = tty;
-            if (tty) {
-                if (r->handle_table->setup_stdio("/dev/tty0").is_err()) {
-                    RealmManager::abort(r->id);
-                    return Error::NoMem;
-                }
+            TtyDevice* tty_dev = parent ? parent->get_tty_device() : kernel::tty::get_default_tty();
+            r->controlling_tty = tty_dev;
+            const char* stdio_path = (tty_dev && tty_dev->tty_dev_path()) ? tty_dev->tty_dev_path() : "/dev/null";
+            if (r->handle_table->setup_stdio(stdio_path).is_err()) {
+                RealmManager::abort(r->id);
+                return Error::NoMem;
             }
         }
 
@@ -113,6 +111,10 @@ namespace kernel::exec {
         }
 
         // Credentials
+        if (parent) {
+            memcpy(&r->cred, &parent->cred, sizeof(r->cred));
+        }
+
         if (cfg) {
             if (cfg->uid != 0) r->cred.uid = r->cred.euid = r->cred.suid = cfg->uid;
             if (cfg->gid != 0) r->cred.gid = r->cred.egid = r->cred.sgid = cfg->gid;
@@ -125,8 +127,6 @@ namespace kernel::exec {
                     return Error::BadH;
                 }
             }
-        } else if (parent) {
-            memcpy(&r->cred, &parent->cred, sizeof(r->cred));
         }
 
         // CWD

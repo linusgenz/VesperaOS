@@ -30,6 +30,7 @@
 #include <vespera/log.h>
 #include <vespera/realm/realm_manager.h>
 #include <vespera/system/system_manager.h>
+#include <vespera/tty/tty_device.h>
 #include <vespera/types.h>
 #include <vespera/unit_config.h>
 
@@ -164,7 +165,10 @@ extern "C" [[noreturn]] void kernel_main(BootInfo* boot_info) {
         .is_user      = true,
     };
     Realm* shell_realm = RealmManager::create(&realm_config_shell);
-    shell_realm->handle_table->setup_stdio("/dev/tty0");
+    TtyDevice* default_tty = kernel::tty::get_default_tty();
+    shell_realm->controlling_tty = default_tty;
+    const char* init_stdio_path = (default_tty && default_tty->tty_dev_path()) ? default_tty->tty_dev_path() : "/dev/tty0";
+    shell_realm->handle_table->setup_stdio(init_stdio_path);
     shell_realm->handle_table->setup_vbus();
 
     const ElfLoader::LoadResult result = ElfLoader::load("/bin/lua", 0x400000, shell_realm);

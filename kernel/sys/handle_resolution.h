@@ -30,6 +30,7 @@
 #include <vespera/types.h>
 
 class Realm;
+class TtyDevice;
 
 namespace syscalls {
 
@@ -91,6 +92,10 @@ namespace syscalls {
 
         [[nodiscard]] Statable* statable() const {
             return entry_->resource ? entry_->resource->as_statable() : nullptr;
+        }
+
+        [[nodiscard]] TtyDevice* tty() const {
+            return entry_->resource ? entry_->resource->as_tty() : nullptr;
         }
 
         void release() const;

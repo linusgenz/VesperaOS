@@ -20,8 +20,8 @@
 // You should have received a copy of the GNU General Public License
 // along with VesperaOS. If not, see <https://www.gnu.org/licenses/>.
 
-#include <vespera/jobctl/jobctl.h>
 #include <vespera/realm/realm_manager.h>
+#include <vespera/realm/realm_ops.h>
 #include <vespera/scheduling.h>
 #include <vespera_errno.h>
 
@@ -33,7 +33,7 @@ namespace syscalls::internal {
         const RealmId target_rid = arg0 ? arg0 : self_id;
         const RealmId desired_pgid = arg1 ? arg1 : target_rid;
 
-        const auto result = kernel::jobctl::set_pgid(self_id, target_rid, desired_pgid);
+        const auto result = kernel::realm::set_pgid(self_id, target_rid, desired_pgid);
 
         if (result.is_err()) return result.to_errno();
 

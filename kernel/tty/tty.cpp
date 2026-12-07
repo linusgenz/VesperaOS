@@ -21,20 +21,14 @@
 // You should have received a copy of the GNU General Public License
 // along with VesperaOS. If not, see <https://www.gnu.org/licenses/>.
 
-// tty.cpp
-//
-// VesperaOS - operating system for the x86_64 architecture
-//
-// Copyright (c) 2025 Linus Genz <mail@linusgenz.dev>
-//
-// This file is part of VesperaOS (GPL-3.0-or-later).
-
 #include <klib/string.h>
 #include <vespera/graphics/colors.h>
 #include <vespera/input/input_manager.h>
 #include <vespera/input/keycode.h>
 #include <vespera/terminal.h>
-#include <vespera/tty/tty.h>
+#include <vespera/tty/tty_device.h>
+
+#include "tty.h"
 
 #include "vespera/unit_config.h"
 #include "vespera/realm/realm_types.h"
@@ -45,6 +39,10 @@ namespace kernel::tty {
     TTY* keyboard_focus_tty = nullptr;
     TTY tty_instances[6];
     TtyDevice* tty_devices[6];
+
+    TtyDevice* get_default_tty() {
+        return tty_devices[0];
+    }
 
     namespace {
 
@@ -64,21 +62,6 @@ namespace kernel::tty {
                 }
                 tty_handle_input(ev);
             }
-        }
-
-        void initialize_tty_input_worker() {
-            constexpr UnitConfig uc = {
-                .name = "tty_input_worker",
-                .cpu_id = 3,
-                .priority = 5,
-                .stack_size = DEFAULT_UNIT_KERNEL_STACK_SIZE,
-                .initial_handles = nullptr,
-                .initial_handle_count = 0,
-                .is_idle = false,
-                .is_user = false,
-                .user_stack_size = 0
-            };
-            UnitManager::create(kernel::realm::REALM_SYSTEM, tty_input_worker, nullptr, &uc);
         }
 
     }  // namespace
@@ -114,8 +97,21 @@ namespace kernel::tty {
             );
             term->set_colour(tty->fg, tty->bg);
         }
+    }
 
-        initialize_tty_input_worker();
+    void initialize_tty_input_worker() {
+        constexpr UnitConfig uc = {
+            .name = "tty_input_worker",
+            .cpu_id = 3,
+            .priority = 5,
+            .stack_size = DEFAULT_UNIT_KERNEL_STACK_SIZE,
+            .initial_handles = nullptr,
+            .initial_handle_count = 0,
+            .is_idle = false,
+            .is_user = false,
+            .user_stack_size = 0
+        };
+        UnitManager::create(kernel::realm::REALM_SYSTEM, tty_input_worker, nullptr, &uc);
     }
 
     void tty_handle_input(const input::KeyboardEvent& ev) {

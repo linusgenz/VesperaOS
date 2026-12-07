@@ -27,8 +27,8 @@
 #include <uapi/vespera/poll.h>
 #include <vespera/devices/char_device.h>
 #include <vespera/devices/device_manager.h>
-#include <vespera/jobctl/jobctl.h>
 #include <vespera/realm/realm_manager.h>
+#include <vespera/realm/realm_ops.h>
 #include <vespera/scheduling.h>
 #include <vespera/signals.h>
 #include <vespera/sync/poll_table.h>
@@ -42,8 +42,6 @@ namespace kernel::tty {
     namespace {
         constexpr usize MAX_PTYS = 32;
         constexpr usize PTY_BUF_SIZE = 4096;
-
-        class PtySlaveDevice;
 
         struct PtyPair {
             Spinlock state_lock;
@@ -61,7 +59,7 @@ namespace kernel::tty {
             WaitQueue master_read_wq;
             WaitQueue slave_write_wq;
 
-            PtySlaveDevice* slave_dev{nullptr};
+            TtyDevice* slave_dev{nullptr};
             KernelDevice* slave_kd{nullptr};
             char dev_name[24]{}; // "pts/N"
             char dev_path[32]{}; // "/dev/pts/N"
@@ -115,6 +113,7 @@ namespace kernel::tty {
             }
 
             if (kd_to_remove != nullptr) {
+                RealmManager::detach_controlling_tty(pair.slave_dev);
                 core::set_fg_pgid(pair.ld, 0);
                 DevFs::unregister_device(kd_to_remove);
                 DeviceManager::unregister_device(kd_to_remove);
@@ -248,7 +247,7 @@ namespace kernel::tty {
                 auto* pair = static_cast<PtyPair*>(cf->driver_private);
 
                 if (cmd == TIOCSCTTY) {
-                    return kernel::jobctl::assign_controlling_tty(
+                    return kernel::realm::assign_controlling_tty(
                             kernel::scheduling::get_current_realm_id(),
                             this
                         )
@@ -389,6 +388,7 @@ namespace kernel::tty {
                     RealmManager::signal_pgid(pgid_to_hup, Signal::SIGHUP);
                 }
 
+                RealmManager::detach_controlling_tty(pair->slave_dev);
                 core::set_hangup(pair->ld);
                 pair->slave_write_wq.wake_all();
                 pair->master_read_wq.wake_all();

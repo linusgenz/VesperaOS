@@ -26,6 +26,7 @@ class Readable;
 class Writable;
 class Ioctlable;
 class Statable;
+class TtyDevice;
 
 /**
  * @brief Common base class for all resources in a HandleTable.
@@ -53,6 +54,10 @@ public:
     }
 
     virtual Statable* as_statable() {
+        return nullptr;
+    }
+
+    virtual TtyDevice* as_tty() {
         return nullptr;
     }
 

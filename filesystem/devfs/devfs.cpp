@@ -276,7 +276,7 @@ Result<usize> DevFs::read(const VfsNode* node, const usize offset, const usize s
         if (!ctx || !ctx->type_specific_data) return Error::Inval;
         auto* cf = static_cast<CharFile*>(ctx->type_specific_data);
         const isize r = kd->chardev->read(cf, buffer, size, offset);
-        if (r < 0) return Error::Io;
+        if (r < 0) return static_cast<Error>(-r);
         return Result<usize>::ok(static_cast<usize>(r));
     }
     if (kd->block) {
@@ -298,16 +298,18 @@ Result<usize> DevFs::write(VfsNode* node, const usize offset, const usize size, 
     const auto* entry = static_cast<DevfsEntry*>(node->internal_data);
     if (!entry || !entry->device) return Error::Inval;
 
-    SpinlockGuard guard(lock_);
-
-    const KernelDevice* kd = entry->device;
+    const KernelDevice* kd = nullptr;
+    {
+        SpinlockGuard guard(lock_);
+        kd = entry->device;
+    }
 
     // CharDevice
     if (kd->chardev) {
         if (!ctx || !ctx->type_specific_data) return Error::Inval;
         auto* cf = static_cast<CharFile*>(ctx->type_specific_data);
         const isize r = kd->chardev->write(cf, buffer, size);
-        if (r < 0) return Error::Io;
+        if (r < 0) return static_cast<Error>(-r);
         return Result<usize>::ok(static_cast<usize>(r));
     }
 
@@ -468,10 +470,16 @@ void DevFs::close_session(VfsNode* node, VfsHandleContext* ctx) {
     auto* entry = static_cast<DevfsEntry*>(node->internal_data);
     if (!entry || !entry->device || !ctx->type_specific_data) return;
 
-    SpinlockGuard guard(lock_);
+    const KernelDevice* kd = nullptr;
+    {
+        SpinlockGuard guard(lock_);
+        kd = entry->device;
+    }
 
     auto* cf = static_cast<CharFile*>(ctx->type_specific_data);
-    if (const KernelDevice* kd = entry->device; kd->chardev) kd->chardev->release(cf);
+    if (kd != nullptr && kd->chardev != nullptr) {
+        kd->chardev->release(cf);
+    }
 
     // Releases *this* session's CharFile* -- other sessions on the same
     // device path have their own in their own ctx
@@ -545,4 +553,19 @@ int DevFs::poll(const VfsNode* node, VfsHandleContext* ctx, PollTable* pt) {
 CharFile* DevFs::get_char_file(VfsHandleContext* ctx) {
     if (!ctx) return nullptr;
     return static_cast<CharFile*>(ctx->type_specific_data);
+}
+
+CharDevice* DevFs::get_char_device(const VfsNode* node) {
+    if (!node || node->type != VfsNodeType::CharDevice || node->ops != &ops_ || !node->internal_data) {
+        return nullptr;
+    }
+
+    const auto* entry = static_cast<const DevfsEntry*>(node->internal_data);
+    SpinlockGuard guard(lock_);
+    return (entry->device != nullptr) ? entry->device->chardev : nullptr;
+}
+
+TtyDevice* DevFs::get_tty_device(const VfsNode* node) {
+    CharDevice* chardev = get_char_device(node);
+    return chardev ? chardev->as_tty() : nullptr;
 }
