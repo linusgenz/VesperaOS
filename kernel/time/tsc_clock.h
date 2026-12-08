@@ -29,7 +29,7 @@
 
 namespace kernel::time {
 
-    constexpr u32 TSC_CALIBRATE_US = 50'000;  // 50 ms
+    constexpr u32 TSC_CALIBRATE_US = 20'000;  // 20 ms per sample
 
     class TscClock final : public IClockSource {
        public:
@@ -38,6 +38,11 @@ namespace kernel::time {
 
         TscClock(const TscClock&) = delete;
         TscClock& operator=(const TscClock&) = delete;
+
+        // Optional high-precision reference clock (e.g. HPET) used for calibration.
+        void set_reference_clock(IClockSource* ref) {
+            ref_clock_ = ref;
+        }
 
         [[nodiscard]] const char* name() const override {
             return "TSC";
@@ -68,8 +73,9 @@ namespace kernel::time {
         [[nodiscard]] static bool has_invariant_tsc();
 
         [[nodiscard]] static u64 rdtsc();
-        static u64 measure_freq_once();
+        [[nodiscard]] u64 measure_freq_once() const;
 
+        IClockSource* ref_clock_ = nullptr;
         u64 freq_hz_ = 0;
         u64 mult_ = 0;
         u32 shift_ = 0;

@@ -22,6 +22,7 @@
 
 #include "tsc_clock.h"
 
+#include <vespera/cpu/intrinsics.h>
 #include <vespera/kerrno.h>
 #include <vespera/log.h>
 
@@ -60,18 +61,41 @@ namespace kernel::time {
         return (static_cast<u64>(hi) << 32) | static_cast<u64>(lo);
     }
 
-    u64 TscClock::measure_freq_once() {
+    u64 TscClock::measure_freq_once() const {
+        if (ref_clock_ && ref_clock_->available()) {
+            const u64 target_ns = static_cast<u64>(TSC_CALIBRATE_US) * 1'000ULL;
+            const u64 ref_before = ref_clock_->read_ns();
+            const u64 tsc_before = rdtsc();
+
+            u64 ref_after = ref_before;
+            while (ref_after - ref_before < target_ns) {
+                kernel::cpu::pause();
+                ref_after = ref_clock_->read_ns();
+            }
+            const u64 tsc_after = rdtsc();
+
+            const u64 ref_delta = ref_after - ref_before;
+            if (ref_delta == 0 || tsc_after <= tsc_before) {
+                return 0;
+            }
+            const u64 tsc_delta = tsc_after - tsc_before;
+            if (tsc_delta < (0xFFFF'FFFF'FFFF'FFFFULL / 1'000'000'000ULL)) {
+                return (tsc_delta * 1'000'000'000ULL) / ref_delta;
+            }
+            const u64 ref_us = ref_delta / 1'000ULL;
+            return (ref_us > 0) ? ((tsc_delta * 1'000'000ULL) / ref_us) : 0;
+        }
+
         const u64 tsc_before = rdtsc();
         PitClock::busy_wait_us(TSC_CALIBRATE_US);
         const u64 tsc_after = rdtsc();
 
-        const u64 delta = tsc_after - tsc_before;
-
-        if (delta == 0) {
+        if (tsc_after <= tsc_before) {
             return 0;
         }
 
-        return (delta * 1'000'000ULL) / TSC_CALIBRATE_US;
+        const u64 delta = tsc_after - tsc_before;
+        return (delta * 1'000'000ULL) / static_cast<u64>(TSC_CALIBRATE_US);
     }
 
     int TscClock::init() {
@@ -80,24 +104,15 @@ namespace kernel::time {
             return -KENODEV;
         }
 
-        constexpr int SAMPLES = 7;
+        constexpr int SAMPLES = 5;
         u64 samples[SAMPLES];
-
         int valid = 0;
 
         for (int i = 0; i < SAMPLES; i++) {
-            const u64 tsc_before = rdtsc();
-            PitClock::busy_wait_us(TSC_CALIBRATE_US);
-            const u64 tsc_after = rdtsc();
-
-            const u64 delta = tsc_after - tsc_before;
-
-            if (delta == 0) {
-                continue;
+            const u64 hz = measure_freq_once();
+            if (hz > 0) {
+                samples[valid++] = hz;
             }
-
-            samples[valid++] =
-                (delta * 1'000'000ULL) / static_cast<u64>(TSC_CALIBRATE_US);
         }
 
         if (valid < 3) {
@@ -116,6 +131,10 @@ namespace kernel::time {
         }
 
         freq_hz_ = samples[valid / 2];
+        if (freq_hz_ < 100'000'000ULL) {
+            Log::error("[TSC ] Implausible frequency: %llu Hz - skipping", freq_hz_);
+            return -KEINVAL;
+        }
 
         shift_ = 32;
         mult_ = (1'000'000'000ULL << shift_) / freq_hz_;
@@ -123,7 +142,13 @@ namespace kernel::time {
         tsc_start_ = rdtsc();
         available_ = true;
 
-        Log::ok("[TSC ] Invariant TSC available: %llu Hz (~%llu MHz)", freq_hz_, freq_hz_ / 1'000'000ULL);
+        const char* ref_name = (ref_clock_ && ref_clock_->available()) ? ref_clock_->name() : "PIT";
+        Log::ok(
+            "[TSC ] Invariant TSC available: %llu Hz (~%llu MHz, cal=%s)",
+            freq_hz_,
+            freq_hz_ / 1'000'000ULL,
+            ref_name
+        );
         return 0;
     }
 
@@ -132,14 +157,12 @@ namespace kernel::time {
     }
 
     u64 TscClock::read_ns() {
-        u64 elapsed = rdtsc() - tsc_start_;
-
-        u64 hi;
-        u64 lo;
-
-        asm("mulq %3" : "=a"(lo), "=d"(hi) : "a"(elapsed), "r"(mult_));
-
-        return (hi << (64 - shift_)) | (lo >> shift_);
+        const u64 now = rdtsc();
+        if (now <= tsc_start_) {
+            return 0;
+        }
+        const u64 elapsed = now - tsc_start_;
+        return static_cast<u64>((static_cast<unsigned __int128>(elapsed) * mult_) >> shift_);
     }
 
 }  // namespace kernel::time

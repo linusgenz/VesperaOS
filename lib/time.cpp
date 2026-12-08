@@ -24,10 +24,12 @@
 
 namespace klib::time {
 
-    static const u8 MONTH_DAYS[12] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+    static constexpr  u8 MONTH_DAYS[12] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
 
     u64 to_unix(const u32 year, const u8 month, const u8 day, const u8 hour, const u8 minute, const u8 sec) {
-        u64 days = 0;
+        if (year < 1970 || month < 1 || month > 12 || day < 1 || day > 31) return 0;
+
+        u64 days{0ul};
 
         for (u32 y = 1970; y < year; ++y) days += is_leap_year(y) ? 366 : 365;
 

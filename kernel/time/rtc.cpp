@@ -7,13 +7,14 @@
 #include <vespera/sync/spinlock.h>
 #include <vespera/time.h>
 
+#include "vespera/cpu/io.h"
+
 namespace kernel::time {
     static Spinlock g_rtc_lock{};
 
     u8 cmos_read(u8 reg) {
-        asm volatile("outb %0, %1" : : "a"(reg), "Nd"(CMOS_ADDRESS));
-        u8 value;
-        asm volatile("inb %1, %0" : "=a"(value) : "Nd"(CMOS_DATA));
+        outb(CMOS_ADDRESS, reg);
+        u8 value = inb(CMOS_DATA);
         return value;
     }
 

@@ -93,12 +93,13 @@ namespace kernel::time {
         constexpr u32 MAX_US = 54'000;  // ~54 ms max for a 16-bit 1.193 MHz counter
         const u32 clamped_us = (us > MAX_US) ? MAX_US : us;
 
-        const u32 counts = (static_cast<u32>(PIT_BASE_FREQ_HZ) * clamped_us + 999'999U) / 1'000'000U;
-        const u16 reload = (counts > 0xFFFF) ? 0xFFFF : static_cast<u16>(counts);
+        const u64 counts =
+            (static_cast<u64>(PIT_BASE_FREQ_HZ) * static_cast<u64>(clamped_us) + 999'999ULL) / 1'000'000ULL;
+        const u16 reload = (counts > 0xFFFFULL) ? 0xFFFF : static_cast<u16>(counts);
 
-        // Gate off channel 2 (bit 0 of port 0x61) before loading the count.
+        // Gate off channel 2 (bit 0) and speaker (bit 1) of port 0x61 before loading the count.
         u8 gate = inb(PIT_PORT_GATE);
-        gate &= ~0x01u;  // clear GATE2
+        gate &= ~0x03u;  // clear GATE2 and speaker enable
         outb(PIT_PORT_GATE, gate);
 
         // Programme channel 2: mode 0 (interrupt on terminal count), access lo+hi.
