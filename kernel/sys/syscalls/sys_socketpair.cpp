@@ -47,7 +47,7 @@ namespace syscalls::internal {
         if (protocol != 0) return -EPROTONOSUPPORT;
         if (!user_sv) return -EFAULT;
 
-        constexpr usize default_capacity = 64 * 1024;
+        constexpr usize default_capacity = 256 * 1024;
 
         auto pair_res = SocketEndpoint::create_connected_pair(default_capacity);
         if (pair_res.is_err()) return pair_res.to_errno();

@@ -59,7 +59,7 @@ namespace syscalls::internal {
         SocketListener* listener = node->socket_listener;
         VFS::close(node);
 
-        constexpr usize default_capacity = 64 * 1024; // TODO: SO_SNDBUF/RCVBUF later
+        constexpr usize default_capacity = 256 * 1024; // TODO: SO_SNDBUF/RCVBUF later
         auto connect_res = listener->connect(default_capacity, /*blocking=*/!handle->nonblock);
         if (connect_res.is_err()) return connect_res.to_errno();
 
