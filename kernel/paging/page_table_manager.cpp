@@ -2,6 +2,7 @@
 
 #include <arch/x86_64/tlb.h>
 #include <klib/string.h>
+#include <vespera/cpu/intrinsics.h>
 #include <vespera/mm/addr.h>
 #include <vespera/mm/memory.h>
 
@@ -43,10 +44,31 @@ void TlbShootdownBatch::defer_free(const phys_addr_t phys) {
     if (phys_null(phys)) {
         return;
     }
-    if (deferred_count_ >= MAX_DEFERRED_FRAMES) {
-        flush();
+    if (deferred_count_ < MAX_DEFERRED_FRAMES) {
+        deferred_[deferred_count_++] = phys;
+        return;
     }
-    deferred_[deferred_count_++] = phys;
+    if (overflow_head_ && overflow_head_->count < DeferredFrameBlock::CAPACITY) {
+        overflow_head_->frames[overflow_head_->count++] = phys;
+        return;
+    }
+    const phys_addr_t blk_phys = kernel::memory::request_page_phys();
+    if (!phys_null(blk_phys)) {
+        auto* blk = static_cast<DeferredFrameBlock*>(virt_ptr(phys_to_virt(blk_phys)));
+        blk->next = overflow_head_;
+        blk->self_phys = blk_phys;
+        blk->count = 1;
+        blk->frames[0] = phys;
+        overflow_head_ = blk;
+        return;
+    }
+    // Extreme OOM fallback: only flush if interrupts are enabled to avoid
+    // calling an SMP TLB shootdown under an IRQ-disabled spinlock.
+    constexpr u64 RFLAGS_IF = 1ULL << 9;
+    if ((kernel::cpu::read_rflags() & RFLAGS_IF) != 0) {
+        flush();
+        deferred_[deferred_count_++] = phys;
+    }
 }
 
 void TlbShootdownBatch::flush() {
@@ -67,6 +89,19 @@ void TlbShootdownBatch::flush() {
         kernel::memory::free_page_phys(deferred_[i]);
     }
     deferred_count_ = 0;
+
+    DeferredFrameBlock* blk = overflow_head_;
+    overflow_head_ = nullptr;
+    while (blk) {
+        DeferredFrameBlock* const next = blk->next;
+        const phys_addr_t self_phys = blk->self_phys;
+        const usize count = blk->count;
+        for (usize i = 0; i < count; ++i) {
+            kernel::memory::free_page_phys(blk->frames[i]);
+        }
+        kernel::memory::free_page_phys(self_phys);
+        blk = next;
+    }
 }
 
 PageTableManager::PageTableManager(PageTable* pml4_address)
@@ -255,12 +290,117 @@ phys_addr_t PageTableManager::unmap_memory_batched(const virt_addr_t virt_addr, 
     return leaf_phys;
 }
 
+void PageTableManager::unmap_range_batched(
+    const uptr start, const uptr end, const bool free_leaf_phys, TlbShootdownBatch& batch
+) const {
+    if (start >= end) return;
+
+    constexpr uptr PAGE_SZ = kernel::memory::PAGE_SIZE;
+    constexpr uptr PT_SPAN = 512ULL * PAGE_SZ;   // 2 MiB
+    constexpr uptr PD_SPAN = 512ULL * PT_SPAN;   // 1 GiB
+    constexpr uptr PDP_SPAN = 512ULL * PD_SPAN;  // 512 GiB
+
+    const uptr aligned_start = start & ~(PAGE_SZ - 1);
+    const uptr aligned_end = (end + PAGE_SZ - 1) & ~(PAGE_SZ - 1);
+    if (aligned_start >= aligned_end) return;
+
+    SpinlockGuard guard(spinlock_);
+
+    const phys_addr_t pml4_phys = make_phys(reinterpret_cast<u64>(pml4));
+    auto* pml4_virt = static_cast<PageTable*>(virt_ptr(phys_to_virt(pml4_phys)));
+
+    uptr va = aligned_start;
+    while (va < aligned_end) {
+        const u64 pml4_i = (va >> 39) & 0x1FFULL;
+        const uptr pml4_next = (va & ~(PDP_SPAN - 1)) + PDP_SPAN;
+        const uptr pml4_limit = (pml4_next > va && pml4_next < aligned_end) ? pml4_next : aligned_end;
+
+        PageDirectoryEntry& pml4_entry = pml4_virt->entries[pml4_i];
+        if (!pml4_entry.get_flag(PtFlag::Present)) {
+            va = pml4_limit;
+            continue;
+        }
+
+        const phys_addr_t pdp_phys = pml4_entry.get_address();
+        auto* pdp = static_cast<PageTable*>(virt_ptr(phys_to_virt(pdp_phys)));
+        bool pdp_modified = false;
+
+        while (va < pml4_limit) {
+            const u64 pdp_i = (va >> 30) & 0x1FFULL;
+            const uptr pdp_next = (va & ~(PD_SPAN - 1)) + PD_SPAN;
+            const uptr pdp_limit = (pdp_next > va && pdp_next < pml4_limit) ? pdp_next : pml4_limit;
+
+            PageDirectoryEntry& pdp_entry = pdp->entries[pdp_i];
+            if (!pdp_entry.get_flag(PtFlag::Present)) {
+                va = pdp_limit;
+                continue;
+            }
+
+            const phys_addr_t pd_phys = pdp_entry.get_address();
+            auto* pd = static_cast<PageTable*>(virt_ptr(phys_to_virt(pd_phys)));
+            bool pd_modified = false;
+
+            while (va < pdp_limit) {
+                const u64 pd_i = (va >> 21) & 0x1FFULL;
+                const uptr pd_next = (va & ~(PT_SPAN - 1)) + PT_SPAN;
+                const uptr pd_limit = (pd_next > va && pd_next < pdp_limit) ? pd_next : pdp_limit;
+
+                PageDirectoryEntry& pd_entry = pd->entries[pd_i];
+                if (!pd_entry.get_flag(PtFlag::Present)) {
+                    va = pd_limit;
+                    continue;
+                }
+
+                const phys_addr_t pt_phys = pd_entry.get_address();
+                auto* pt = static_cast<PageTable*>(virt_ptr(phys_to_virt(pt_phys)));
+                bool pt_modified = false;
+                const uptr pt_first_va = va;
+
+                while (va < pd_limit) {
+                    const u64 pt_i = (va >> 12) & 0x1FFULL;
+                    PageDirectoryEntry& pte = pt->entries[pt_i];
+                    if (pte.value != 0) {
+                        const phys_addr_t leaf_phys = pte.get_address();
+                        const bool was_present = pte.get_flag(PtFlag::Present);
+                        __atomic_store_n(&pte.value, 0ULL, __ATOMIC_RELEASE);
+                        pt_modified = true;
+
+                        if (was_present) {
+                            batch.record_page(va);
+                        }
+                        if (free_leaf_phys && !phys_null(leaf_phys)) {
+                            batch.defer_free(leaf_phys);
+                        }
+                    }
+                    va += PAGE_SZ;
+                }
+
+                if (pt_modified && is_table_empty(pt)) {
+                    __atomic_store_n(&pd_entry.value, 0ULL, __ATOMIC_RELEASE);
+                    batch.record_page(pt_first_va);
+                    batch.defer_free(pt_phys);
+                    pd_modified = true;
+                }
+            }
+
+            if (pd_modified && is_table_empty(pd)) {
+                __atomic_store_n(&pdp_entry.value, 0ULL, __ATOMIC_RELEASE);
+                batch.defer_free(pd_phys);
+                pdp_modified = true;
+            }
+        }
+
+        if (pdp_modified && is_table_empty(pdp)) {
+            __atomic_store_n(&pml4_entry.value, 0ULL, __ATOMIC_RELEASE);
+            batch.defer_free(pdp_phys);
+        }
+    }
+}
+
 void PageTableManager::unmap_range(const virt_addr_t virt_start, const usize size) const {
     const phys_addr_t pml4_phys = make_phys(reinterpret_cast<u64>(pml4));
     TlbShootdownBatch batch(pml4_phys);
-    for (usize offset = 0; offset < size; offset += kernel::memory::PAGE_SIZE) {
-        unmap_memory_batched(virt_add(virt_start, offset), batch);
-    }
+    unmap_range_batched(virt_raw(virt_start), virt_raw(virt_start) + size, /*free_leaf_phys=*/false, batch);
     batch.flush();
 }
 

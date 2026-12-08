@@ -32,6 +32,17 @@ class TlbShootdownBatch {
     void flush();
 
    private:
+    struct DeferredFrameBlock {
+        static constexpr usize CAPACITY =
+            (4096 - sizeof(DeferredFrameBlock*) - sizeof(phys_addr_t) - sizeof(usize)) / sizeof(phys_addr_t);
+
+        DeferredFrameBlock* next;
+        phys_addr_t self_phys;
+        usize count;
+        phys_addr_t frames[CAPACITY];
+    };
+    static_assert(sizeof(DeferredFrameBlock) <= 4096);
+
     phys_addr_t pml4_phys_{};
     uptr range_start_{0};
     uptr range_end_{0};
@@ -39,6 +50,7 @@ class TlbShootdownBatch {
     bool force_full_flush_{false};
     phys_addr_t deferred_[MAX_DEFERRED_FRAMES]{};
     usize deferred_count_{0};
+    DeferredFrameBlock* overflow_head_{nullptr};
 };
 
 class PageTableManager {
@@ -85,6 +97,16 @@ class PageTableManager {
      * @return The previously mapped leaf physical address, or null if unmapped.
      */
     phys_addr_t unmap_memory_batched(virt_addr_t virt_addr, TlbShootdownBatch& batch) const;
+
+    /**
+     * @brief Hierarchically unmaps [start, end) under a single page-table lock,
+     *        skipping absent PML4/PDP/PD subtrees in O(1) and checking empty
+     *        intermediate tables once per table instead of once per page.
+     *
+     * @param free_leaf_phys When true, unmapped leaf physical frames are queued
+     *                       into @p batch for post-shootdown release.
+     */
+    void unmap_range_batched(uptr start, uptr end, bool free_leaf_phys, TlbShootdownBatch& batch) const;
 
     [[nodiscard]] bool is_mapped(virt_addr_t virt_addr) const;
     phys_addr_t get_physical_address(virt_addr_t virt_addr) const;

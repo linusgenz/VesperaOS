@@ -57,6 +57,11 @@ namespace arch::x86_64::tlb {
         // CAS, and the target CPU atomically drains the entire list via exchange.
         PerCpuTlbQueue g_queues[kernel::acpi::madt::MAX_CPU_CORES]{};
 
+        struct alignas(64) ActiveCr3Slot {
+            volatile u64 cr3{0};
+        };
+        ActiveCr3Slot g_active_cr3[kernel::acpi::madt::MAX_CPU_CORES]{};
+
         inline bool are_irqs_enabled() {
             return (kernel::cpu::read_rflags() & RFLAGS_IF) != 0;
         }
@@ -122,6 +127,12 @@ namespace arch::x86_64::tlb {
         }
     }  // namespace
 
+    void set_cpu_active_cr3(const u8 cpu_id, const u64 cr3_phys) {
+        if (cpu_id < kernel::acpi::madt::MAX_CPU_CORES) {
+            __atomic_store_n(&g_active_cr3[cpu_id].cr3, cr3_phys & CR3_ADDR_MASK, __ATOMIC_SEQ_CST);
+        }
+    }
+
     void shootdown(const phys_addr_t pml4_phys, const uptr start_va, const usize page_count) {
         const u64 kernel_cr3 = kernel::memory::get_pagetable_address() & CR3_ADDR_MASK;
         const u64 target_cr3 = phys_raw(pml4_phys) & CR3_ADDR_MASK;
@@ -134,6 +145,9 @@ namespace arch::x86_64::tlb {
             }
             return;
         }
+
+        // Order prior PTE clears before reading remote CPUs' active CR3.
+        kernel::cpu::memory_fence();
 
         const u32 self_apic_id = arch::x86_64::interrupts::apic::get_id();
         u32 self_cpu_id = 0;
@@ -148,6 +162,12 @@ namespace arch::x86_64::tlb {
                 return;
             }
             if (cpu.cpu_id < kernel::acpi::madt::MAX_CPU_CORES && target_count < kernel::acpi::madt::MAX_CPU_CORES) {
+                if (!all_spaces) {
+                    const u64 remote_cr3 = __atomic_load_n(&g_active_cr3[cpu.cpu_id].cr3, __ATOMIC_SEQ_CST);
+                    if (remote_cr3 != 0 && remote_cr3 != target_cr3) {
+                        return;
+                    }
+                }
                 target_apic_ids[target_count] = cpu.apic_id;
                 target_cpu_ids[target_count] = cpu.cpu_id;
                 ++target_count;

@@ -46,21 +46,20 @@ namespace kernel::vm {
 
         uptr find_free_range(kernel::realm::AddressSpace* as, const usize length) {
             uptr current = MMAP_BASE;
-
-            while (current + length <= MMAP_END) {
-                bool overlap = false;
-                for (const kernel::units::VmArea* v = as->vma_list().head(); v; v = v->next) {
-                    const uptr v_start = v->start;
-                    const uptr v_end = (v->start + v->length + kernel::memory::PAGE_SIZE - 1) & ~(kernel::memory::PAGE_SIZE - 1);
-                    if (v_end > current && v_start < current + length) {
-                        current = v_end;
-                        overlap = true;
-                        break;
-                    }
+            for (const kernel::units::VmArea* v = as->vma_list().head(); v; v = v->next) {
+                const uptr v_start = v->start;
+                const uptr v_end =
+                    (v->start + v->length + kernel::memory::PAGE_SIZE - 1) & ~(kernel::memory::PAGE_SIZE - 1);
+                if (v_end <= current) continue;
+                if (current + length <= v_start) {
+                    return current;
                 }
-                if (!overlap) return current;
+                current = v_end;
+                if (current > MMAP_END || length > MMAP_END - current) {
+                    return 0;
+                }
             }
-            return 0;
+            return (current <= MMAP_END && length <= MMAP_END - current) ? current : 0;
         }
 
         kernel::realm::AddressSpace* as_for(const Unit* u) {
@@ -68,7 +67,7 @@ namespace kernel::vm {
         }
 
         struct DroppedBackings {
-            static constexpr usize MAX_DROPPED = 32;
+            static constexpr usize MAX_DROPPED = 128;
             VmBackingObject* items[MAX_DROPPED]{};
             usize count{0};
 
@@ -90,9 +89,6 @@ namespace kernel::vm {
             }
         };
 
-        constexpr usize MUNMAP_CHUNK_PAGES = 32;
-        constexpr usize MUNMAP_CHUNK_BYTES = MUNMAP_CHUNK_PAGES * kernel::memory::PAGE_SIZE;
-
         i64 munmap_locked(
             kernel::realm::AddressSpace* as,
             const uptr base,
@@ -107,8 +103,9 @@ namespace kernel::vm {
 
             // Pass 1: Falls eine VMA [base, end) komplett umschließt, Split-Knoten vorab allokieren
             for (kernel::units::VmArea* vma = as->vma_list().head(); vma; vma = vma->next) {
+                if (vma->start >= base) break;
                 const uptr vma_end = vma->start + vma->length;
-                if (vma->start < base && vma_end > end) {
+                if (vma_end > end) {
                     split_tail = new kernel::units::VmArea{};
                     if (!split_tail) {
                         return -ENOMEM;
@@ -120,10 +117,11 @@ namespace kernel::vm {
 
             kernel::units::VmArea* vma = as->vma_list().head();
             while (vma) {
+                if (vma->start >= end) break;
                 kernel::units::VmArea* const next_vma = vma->next;
                 const uptr vma_end = vma->start + vma->length;
 
-                if (vma->start >= end || vma_end <= base) {
+                if (vma_end <= base) {
                     vma = next_vma;
                     continue;
                 }
@@ -131,14 +129,7 @@ namespace kernel::vm {
                 const uptr unmap_start = (vma->start > base) ? vma->start : base;
                 const uptr unmap_end = (vma_end < end) ? vma_end : end;
 
-                for (uptr a = unmap_start; a < unmap_end; a += kernel::memory::PAGE_SIZE) {
-                    const virt_addr_t va = virt_from_raw(a);
-                    if (const phys_addr_t phys = ptm->unmap_memory_batched(va, batch); !phys_null(phys)) {
-                        if (vma->flags & MAP_ANONYMOUS) {
-                            batch.defer_free(phys);
-                        }
-                    }
-                }
+                ptm->unmap_range_batched(unmap_start, unmap_end, (vma->flags & MAP_ANONYMOUS) != 0, batch);
 
                 if (vma->start >= base && vma_end <= end) {
                     if (!(vma->flags & MAP_ANONYMOUS) && vma->backing_obj) {
@@ -249,16 +240,6 @@ namespace kernel::vm {
             return -ENOMEM;
         }
 
-        if ((flags & MAP_FIXED) && length > MUNMAP_CHUNK_BYTES) {
-            if (const i64 err = munmap(u, addr, length - MUNMAP_CHUNK_BYTES); err < 0) {
-                delete area;
-                if (backing_obj) {
-                    backing_obj->remove_mapping();
-                }
-                return err;
-            }
-        }
-
         TlbShootdownBatch batch(as->pml4_phys());
         DroppedBackings dropped{};
         uptr base = 0;
@@ -269,8 +250,7 @@ namespace kernel::vm {
             if (addr != 0) {
                 if (flags & MAP_FIXED) {
                     base = addr;
-                    const uptr tail_start = (length > MUNMAP_CHUNK_BYTES) ? (base + length - MUNMAP_CHUNK_BYTES) : base;
-                    if (const i64 err = munmap_locked(as, tail_start, base + length, batch, dropped); err < 0) {
+                    if (const i64 err = munmap_locked(as, base, base + length, batch, dropped); err < 0) {
                         delete area;
                         if (backing_obj) {
                             backing_obj->remove_mapping();
@@ -280,7 +260,9 @@ namespace kernel::vm {
                 } else {
                     bool addr_free = true;
                     for (const kernel::units::VmArea* v = as->vma_list().head(); v; v = v->next) {
-                        const uptr v_end = (v->start + v->length + kernel::memory::PAGE_SIZE - 1) & ~(kernel::memory::PAGE_SIZE - 1);
+                        if (v->start >= addr + length) break;
+                        const uptr v_end =
+                            (v->start + v->length + kernel::memory::PAGE_SIZE - 1) & ~(kernel::memory::PAGE_SIZE - 1);
                         if (v_end > addr && v->start < addr + length) {
                             addr_free = false;
                             break;
@@ -399,12 +381,7 @@ namespace kernel::vm {
                 const uptr start = (addr + kernel::memory::PAGE_MASK) & ~static_cast<uptr>(kernel::memory::PAGE_MASK);
                 const uptr end = (as->heap_end() + kernel::memory::PAGE_MASK) & ~static_cast<uptr>(kernel::memory::PAGE_MASK);
 
-                for (uptr a = start; a < end; a += kernel::memory::PAGE_SIZE) {
-                    const virt_addr_t vaddr = virt_from_raw(a);
-                    if (const phys_addr_t phys = ptm->unmap_memory_batched(vaddr, batch); !phys_null(phys)) {
-                        batch.defer_free(phys);
-                    }
-                }
+                ptm->unmap_range_batched(start, end, /*free_leaf_phys=*/true, batch);
 
                 if (kernel::units::VmArea* vma = as->vma_list().find(addr, 0)) {
                     vma->length = addr - vma->start;
@@ -438,22 +415,16 @@ namespace kernel::vm {
         auto* as = as_for(u);
         const uptr end = base + len;
 
-        for (uptr cur = base; cur < end; cur += MUNMAP_CHUNK_BYTES) {
-            const uptr chunk_end = (end - cur > MUNMAP_CHUNK_BYTES) ? (cur + MUNMAP_CHUNK_BYTES) : end;
-            TlbShootdownBatch batch(as->pml4_phys());
-            DroppedBackings dropped{};
-            i64 err = 0;
-            {
-                SpinlockGuardIrq guard(as->vm_lock());
-                err = munmap_locked(as, cur, chunk_end, batch, dropped);
-            }
-            batch.flush();
-            dropped.release_all();
-            if (err < 0) {
-                return err;
-            }
+        TlbShootdownBatch batch(as->pml4_phys());
+        DroppedBackings dropped{};
+        i64 err = 0;
+        {
+            SpinlockGuardIrq guard(as->vm_lock());
+            err = munmap_locked(as, base, end, batch, dropped);
         }
-        return 0;
+        batch.flush();
+        dropped.release_all();
+        return err;
     }
 
     i64 mprotect(Unit* u, const uptr addr, usize length, const u64 prot) {
@@ -609,24 +580,44 @@ bool handle_page_fault(Unit* u, const uptr fault_addr, const u64 error_code) {
             return true;
         };
 
+        constexpr usize PREFAULT_PAGES = 8;  // 32 KiB fault-around batch
+
         const uptr page_addr = fault_addr & ~(kernel::memory::PAGE_SIZE - 1);
         auto* as = u->parent->address_space;
 
         u64 flags = 0;
         usize obj_offset = 0;
         VmBackingObject* backing = nullptr;
+        usize want_count = 0;
 
-        // 1. Lock-Block: VMA suchen und Berechtigungen prüfen
+        // 1. Lock-Block: VMA suchen, Berechtigungen prüfen und ungemappte Folge-Seiten zählen
         {
             SpinlockGuardIrq guard(as->vm_lock());
             kernel::units::VmArea* vma = nullptr;
             for (auto* v = as->vma_list().head(); v; v = v->next) {
+                if (v->start > fault_addr) break;
                 if (fault_addr >= v->start && fault_addr < v->start + v->length) {
                     vma = v;
                     break;
                 }
             }
             if (!vma || !access_allowed(vma->prot)) return false;
+
+            const PageTableManager* ptm = as->page_table();
+            const uptr vma_end = vma->start + vma->length;
+
+            // If another thread already mapped page_addr before we got here, we're done.
+            if (!phys_null(ptm->get_physical_address_ignore_present(virt_from_raw(page_addr)))) {
+                return true;
+            }
+
+            want_count = 1;
+            for (usize i = 1; i < PREFAULT_PAGES; ++i) {
+                const uptr next_va = page_addr + i * kernel::memory::PAGE_SIZE;
+                if (next_va < page_addr || next_va + kernel::memory::PAGE_SIZE > vma_end) break;
+                if (!phys_null(ptm->get_physical_address_ignore_present(virt_from_raw(next_va)))) break;
+                ++want_count;
+            }
 
             flags = vma->flags;
             obj_offset = vma->file_off + (page_addr - vma->start);
@@ -635,22 +626,31 @@ bool handle_page_fault(Unit* u, const uptr fault_addr, const u64 error_code) {
             if (backing) backing->add_mapping();
         }
 
-        auto phys = phys_addr_t{};
+        phys_addr_t phys_pages[PREFAULT_PAGES]{};
+        usize alloc_count = 0;
         auto cache_mode = CacheMode::WriteBack;
         bool allocated_anon = false;
 
         if (flags & MAP_ANONYMOUS) {
-            phys = kernel::memory::request_page_phys();
-            if (phys_null(phys)) {
+            allocated_anon = true;
+            for (usize i = 0; i < want_count; ++i) {
+                const phys_addr_t p = kernel::memory::request_page_phys();
+                if (phys_null(p)) break;
+                memset(phys_to_virt(p), 0, kernel::memory::PAGE_SIZE);
+                phys_pages[alloc_count++] = p;
+            }
+            if (alloc_count == 0) {
                 if (backing) backing->remove_mapping();
                 return false;
             }
-            memset(phys_to_virt(phys), 0, kernel::memory::PAGE_SIZE);
-            allocated_anon = true;
         } else if (backing) {
             cache_mode = backing->get_cache_mode();
-            phys = backing->get_page(obj_offset);
-            if (phys_null(phys)) {
+            for (usize i = 0; i < want_count; ++i) {
+                const phys_addr_t p = backing->get_page(obj_offset + i * kernel::memory::PAGE_SIZE);
+                if (phys_null(p)) break;
+                phys_pages[alloc_count++] = p;
+            }
+            if (alloc_count == 0) {
                 backing->remove_mapping();
                 return false;
             }
@@ -664,6 +664,7 @@ bool handle_page_fault(Unit* u, const uptr fault_addr, const u64 error_code) {
 
             kernel::units::VmArea* vma = nullptr;
             for (auto* v = as->vma_list().head(); v; v = v->next) {
+                if (v->start > fault_addr) break;
                 if (fault_addr >= v->start && fault_addr < v->start + v->length) {
                     vma = v;
                     break;
@@ -676,25 +677,36 @@ bool handle_page_fault(Unit* u, const uptr fault_addr, const u64 error_code) {
                                           (allocated_anon || (vma->file_off + (page_addr - vma->start) == obj_offset));
 
                 if (!same_anon || !same_backing) {
-                    if (allocated_anon) kernel::memory::free_page_phys(phys);
+                    if (allocated_anon) {
+                        for (usize i = 0; i < alloc_count; ++i) {
+                            kernel::memory::free_page_phys(phys_pages[i]);
+                        }
+                    }
                     success = true;
                 } else {
                     const PageTableManager* ptm = as->page_table();
-                    const virt_addr_t va = virt_from_raw(page_addr);
+                    const uptr vma_end = vma->start + vma->length;
+                    u64 pt_flags = (1ULL << UserSuper);
+                    if (vma->prot & PROT_WRITE) pt_flags |= (1ULL << ReadWrite);
+                    // TODO: set NX bit
 
-                    if (!phys_null(ptm->get_physical_address_ignore_present(va))) {
-                        if (allocated_anon) kernel::memory::free_page_phys(phys);
-                        success = true;
-                    } else {
-                        u64 pt_flags = (1ULL << UserSuper);
-                        if (vma->prot & PROT_WRITE) pt_flags |= (1ULL << ReadWrite);
-                        // TODO: set NX bit
-                        ptm->map_memory(va, phys, pt_flags, cache_mode, true);
-                        success = true;
+                    for (usize i = 0; i < alloc_count; ++i) {
+                        const uptr va_raw = page_addr + i * kernel::memory::PAGE_SIZE;
+                        const bool in_bounds = (i == 0) || (va_raw + kernel::memory::PAGE_SIZE <= vma_end);
+                        const virt_addr_t va = virt_from_raw(va_raw);
+
+                        if (in_bounds && phys_null(ptm->get_physical_address_ignore_present(va))) {
+                            ptm->map_memory(va, phys_pages[i], pt_flags, cache_mode, true);
+                        } else if (allocated_anon) {
+                            kernel::memory::free_page_phys(phys_pages[i]);
+                        }
                     }
+                    success = true;
                 }
             } else if (allocated_anon) {
-                kernel::memory::free_page_phys(phys);
+                for (usize i = 0; i < alloc_count; ++i) {
+                    kernel::memory::free_page_phys(phys_pages[i]);
+                }
             }
         }
 
