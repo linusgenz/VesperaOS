@@ -32,47 +32,163 @@
 
 #include "vespera_errno.h"
 #include "units/unit.h"
+#include "vespera/cpu/intrinsics.h"
 #include "vespera/log.h"
 #include "vespera/cpu/cpu_manager.h"
 
 namespace syscalls::internal {
 
-    static constexpr usize FUTEX_BUCKETS = 64;
+    static constexpr usize FUTEX_BUCKETS = 256;
+    static constexpr usize WAKE_BATCH_SIZE = 64;
 
-    struct FutexBucket {
+    // Intrusive stack-allocated waiter node: zero heap allocation (no
+    // kernel_heap_lock), O(1) enqueue and O(1) unlink.
+    struct FutexWaiter {
+        Unit* unit{nullptr};
+        RealmId rid{0};
+        uptr uaddr{0};
+        FutexWaiter* prev{nullptr};
+        FutexWaiter* next{nullptr};
+        volatile bool queued{false};
+        // Set to 1 by FUTEX_WAKE under bucket.lock when unlinking, cleared to 0
+        // after add_unit() finishes so this stack frame stays valid until the
+        // waker is completely done with it.
+        volatile u32 waking{0};
+    };
+
+    struct alignas(64) FutexBucket {
         Spinlock lock;
-        WaitQueue queue;
+        FutexWaiter* head{nullptr};
+        FutexWaiter* tail{nullptr};
+        volatile u32 waiter_count{0};
+
+        void push_locked(FutexWaiter* w) {
+            w->prev = tail;
+            w->next = nullptr;
+            if (tail) {
+                tail->next = w;
+            } else {
+                head = w;
+            }
+            tail = w;
+            __atomic_store_n(&w->queued, true, __ATOMIC_RELEASE);
+            __atomic_fetch_add(&waiter_count, 1u, __ATOMIC_SEQ_CST);
+        }
+
+        void unlink_locked(FutexWaiter* w) {
+            if (w->prev) {
+                w->prev->next = w->next;
+            } else {
+                head = w->next;
+            }
+            if (w->next) {
+                w->next->prev = w->prev;
+            } else {
+                tail = w->prev;
+            }
+            w->prev = nullptr;
+            w->next = nullptr;
+            __atomic_store_n(&w->queued, false, __ATOMIC_RELEASE);
+            __atomic_fetch_sub(&waiter_count, 1u, __ATOMIC_SEQ_CST);
+        }
     };
 
     static FutexBucket futex_table[FUTEX_BUCKETS];
-    static bool futex_initialized = false;
+    static volatile u32 futex_initialized = 0;
 
     static void ensure_init() {
-        if (futex_initialized) return;
-        for (auto& b : futex_table) {
-            b.lock.init("futex_bucket");
+        if (__atomic_load_n(&futex_initialized, __ATOMIC_ACQUIRE) == 2u) return;
+        if (__atomic_exchange_n(&futex_initialized, 1u, __ATOMIC_ACQ_REL) == 0u) {
+            for (auto& b : futex_table) {
+                b.lock.init("futex_bucket");
+            }
+            __atomic_store_n(&futex_initialized, 2u, __ATOMIC_RELEASE);
+        } else {
+            while (__atomic_load_n(&futex_initialized, __ATOMIC_ACQUIRE) != 2u) {
+                kernel::cpu::pause();
+            }
         }
-        futex_initialized = true;
     }
 
-    struct FutexKey {
-        RealmId rid;
-        uptr uaddr;
-    };
-
     static FutexBucket& get_bucket(const RealmId rid, const u32* uaddr) {
-        const uptr h = reinterpret_cast<uptr>(uaddr);
-        const usize idx = ((h >> 2) ^ (h >> 8) ^ (h >> 14) ^ (static_cast<uptr>(rid) * 31ULL)) % FUTEX_BUCKETS;
+        const u64 h = (reinterpret_cast<uptr>(uaddr) >> 2) ^ (static_cast<u64>(rid) * 0x9e3779b97f4a7c15ULL);
+        const usize idx = static_cast<usize>((h * 0x9e3779b97f4a7c15ULL) >> 56);
         return futex_table[idx];
     }
 
-    static bool match_futex_key(const Unit* u, void* raw_ctx) {
-        if (!u || !raw_ctx) return false;
-        const auto* key = static_cast<const FutexKey*>(raw_ctx);
-        return u->rid == key->rid && u->futex_uaddr == key->uaddr;
+    static i64 futex_wake_impl(FutexBucket& bucket, const RealmId rid, const uptr uaddr, const u32 max_wake) {
+        if (max_wake == 0) return 0;
+
+        // Lock-free fast path: order caller's userspace store before reading
+        // waiter_count (paired with SEQ_CST waiter_count++ before *uaddr load
+        // in FUTEX_WAIT).
+        kernel::cpu::memory_fence();
+        if (__atomic_load_n(&bucket.waiter_count, __ATOMIC_ACQUIRE) == 0u) {
+            return 0;
+        }
+
+        u32 total_woken = 0;
+
+        // Unlink matching waiters under bucket.lock, then release bucket.lock
+        // BEFORE calling add_unit() / sending APIC IPIs so other CPUs never
+        // spin on bucket.lock waiting for IPI delivery.
+        while (total_woken < max_wake) {
+            FutexWaiter* batch[WAKE_BATCH_SIZE];
+            usize batch_count = 0;
+            const u32 remaining = max_wake - total_woken;
+            const usize limit = (remaining < WAKE_BATCH_SIZE) ? remaining : WAKE_BATCH_SIZE;
+
+            {
+                SpinlockGuardIrq g(bucket.lock);
+                FutexWaiter* cur = bucket.head;
+                while (cur && batch_count < limit) {
+                    FutexWaiter* next = cur->next;
+                    if (cur->rid == rid && cur->uaddr == uaddr) {
+                        bucket.unlink_locked(cur);
+                        __atomic_store_n(&cur->waking, 1u, __ATOMIC_RELEASE);
+                        if (cur->unit) {
+                            cur->unit->futex_uaddr = 0;
+                        }
+                        batch[batch_count++] = cur;
+                    }
+                    cur = next;
+                }
+            }
+
+            if (batch_count == 0) {
+                break;
+            }
+
+            for (usize i = 0; i < batch_count; ++i) {
+                FutexWaiter* w = batch[i];
+                Unit* u = w->unit;
+                if (u) {
+                    const auto st = static_cast<UnitState>(
+                        __atomic_load_n(reinterpret_cast<const u8*>(&u->state), __ATOMIC_ACQUIRE)
+                    );
+                    if (st != UnitState::Terminated && st != UnitState::Zombie) {
+                        if (u->sleep_context.wakeup_ns != 0) {
+                            u->sleep_context.wakeup_ns = 0;
+                            kernel::scheduling::remove_blocked_unit(u);
+                        }
+                        kernel::scheduling::add_unit(u);
+                        ++total_woken;
+                    }
+                }
+                __atomic_store_n(&w->waking, 0u, __ATOMIC_RELEASE);
+            }
+
+            if (batch_count < limit) {
+                break;
+            }
+        }
+
+        return static_cast<i64>(total_woken);
     }
 
     i64 sys_futex(u64 arg0, u64 arg1, u64 arg2, u64 arg3, u64 arg4, u64 arg5) {
+        (void)arg4;
+        (void)arg5;
         ensure_init();
 
         auto* uaddr        = reinterpret_cast<u32*>(arg0);
@@ -92,6 +208,12 @@ namespace syscalls::internal {
         switch (op) {
 
         case FUTEX_WAIT: {
+            // Lock-free fast path: if *uaddr already changed, bail immediately
+            // without touching bucket.lock.
+            if (__atomic_load_n(uaddr, __ATOMIC_ACQUIRE) != val) {
+                return -EAGAIN;
+            }
+
             FutexBucket& bucket = get_bucket(rid, uaddr);
 
             u64 timeout_ns = 0;
@@ -112,18 +234,30 @@ namespace syscalls::internal {
                 }
             }
 
+            FutexWaiter waiter{};
+            waiter.unit = self;
+            waiter.rid = rid;
+            waiter.uaddr = reinterpret_cast<uptr>(uaddr);
+
             {
                 SpinlockGuardIrq guard(bucket.lock);
 
+                // Push waiter (which bumps waiter_count with SEQ_CST) BEFORE
+                // re-checking *uaddr with SEQ_CST so FUTEX_WAKE's lock-free
+                // waiter_count check can never miss us.
+                bucket.push_locked(&waiter);
+
                 const u32 current = __atomic_load_n(uaddr, __ATOMIC_SEQ_CST);
                 if (current != val) {
+                    bucket.unlink_locked(&waiter);
                     return -EAGAIN;
                 }
 
                 self->futex_uaddr = reinterpret_cast<uptr>(uaddr);
                 self->sleep_context.wakeup_ns = timeout_ns;
-
-                bucket.queue.add_wait(self);
+                __atomic_store_n(
+                    reinterpret_cast<u8*>(&self->state), static_cast<u8>(UnitState::Blocked), __ATOMIC_RELEASE
+                );
 
                 if (arg3) {
                     kernel::scheduling::add_blocked_unit(self, self->cpu_id);
@@ -138,10 +272,19 @@ namespace syscalls::internal {
             }
 
             bool removed_from_wait_queue = false;
-            {
+            if (__atomic_load_n(&waiter.queued, __ATOMIC_ACQUIRE)) {
                 SpinlockGuardIrq guard(bucket.lock);
-                removed_from_wait_queue = bucket.queue.remove(self);
-                self->futex_uaddr = 0;
+                if (__atomic_load_n(&waiter.queued, __ATOMIC_RELAXED)) {
+                    bucket.unlink_locked(&waiter);
+                    self->futex_uaddr = 0;
+                    removed_from_wait_queue = true;
+                }
+            }
+
+            // If FUTEX_WAKE unlinked us, wait until it finishes add_unit() and
+            // clears waiter.waking so our stack frame stays valid.
+            while (__atomic_load_n(&waiter.waking, __ATOMIC_ACQUIRE) != 0u) {
+                kernel::cpu::pause();
             }
 
             if (arg3) {
@@ -158,20 +301,12 @@ namespace syscalls::internal {
 
         case FUTEX_WAKE: {
             FutexBucket& bucket = get_bucket(rid, uaddr);
-            SpinlockGuardIrq g(bucket.lock);
-
-            FutexKey key{rid, reinterpret_cast<uptr>(uaddr)};
-            const i64 woken = static_cast<i64>(bucket.queue.wake_matching(val, match_futex_key, &key));
-            return woken;
+            return futex_wake_impl(bucket, rid, reinterpret_cast<uptr>(uaddr), val);
         }
 
         case FUTEX_WAKE_ALL: {
             FutexBucket& bucket = get_bucket(rid, uaddr);
-            SpinlockGuardIrq g(bucket.lock);
-
-            FutexKey key{rid, reinterpret_cast<uptr>(uaddr)};
-            const i64 woken = static_cast<i64>(bucket.queue.wake_matching(U32_MAX, match_futex_key, &key));
-            return woken;
+            return futex_wake_impl(bucket, rid, reinterpret_cast<uptr>(uaddr), U32_MAX);
         }
 
         default:
@@ -183,7 +318,7 @@ namespace syscalls::internal {
         auto sputs = [](const char* s) {
             if (s) serial::write(s, strlen(s));
         };
-        if (!futex_initialized) {
+        if (__atomic_load_n(&futex_initialized, __ATOMIC_ACQUIRE) != 2u) {
             sputs("--- Futex Buckets: uninitialized ---\n");
             return;
         }
@@ -192,25 +327,28 @@ namespace syscalls::internal {
         u32 shown = 0;
         for (usize i = 0; i < FUTEX_BUCKETS; ++i) {
             const auto& b = futex_table[i];
-            const bool locked = b.lock.is_locked() || b.queue.is_locked();
-            u32 count = 0;
-            b.queue.for_each_unlocked([&](const WaitQueueEntry*) { ++count; }, 32);
+            const bool locked = b.lock.is_locked();
+            const u32 count = __atomic_load_n(&b.waiter_count, __ATOMIC_RELAXED);
             if (count == 0 && !locked) continue;
 
             ++shown;
-            int n = snprintf(buf, sizeof(buf), "  bucket[%zu] lock=%u q_lock=%u waiters(%u):",
-                             i, b.lock.is_locked() ? 1u : 0u, b.queue.is_locked() ? 1u : 0u, count);
+            int n = snprintf(buf, sizeof(buf), "  bucket[%zu] lock=%u waiters(%u):",
+                             i, locked ? 1u : 0u, count);
             if (n > 0) serial::write(buf, static_cast<usize>(n));
 
-            b.queue.for_each_unlocked([&](const WaitQueueEntry* e) {
-                if (e->unit) {
+            const FutexWaiter* cur = b.head;
+            u32 printed = 0;
+            while (cur && printed < 16) {
+                if (cur->unit) {
                     int m = snprintf(buf, sizeof(buf), " u%llu(r%llu,uaddr=0x%llx)",
-                                     static_cast<unsigned long long>(e->unit->id),
-                                     static_cast<unsigned long long>(e->unit->rid),
-                                     static_cast<unsigned long long>(e->unit->futex_uaddr));
+                                     static_cast<unsigned long long>(cur->unit->id),
+                                     static_cast<unsigned long long>(cur->rid),
+                                     static_cast<unsigned long long>(cur->uaddr));
                     if (m > 0) serial::write(buf, static_cast<usize>(m));
                 }
-            }, 16);
+                cur = cur->next;
+                ++printed;
+            }
             sputs("\n");
         }
         if (shown == 0) {

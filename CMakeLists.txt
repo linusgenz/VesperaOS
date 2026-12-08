@@ -1,5 +1,19 @@
 cmake_minimum_required(VERSION 3.24)
-project(VesperaOS C CXX)
+
+set(CMAKE_C_COMPILER_WORKS 1)
+set(CMAKE_CXX_COMPILER_WORKS 1)
+set(CMAKE_ASM_COMPILER_WORKS 1)
+
+project(VesperaOS C CXX ASM)
+
+add_compile_definitions(__vespera__ __VESPERA__)
+
+set(CMAKE_SYSTEM_NAME Generic)
+
+set(CMAKE_CXX_IMPLICIT_LINK_LIBRARIES "")
+set(CMAKE_CXX_IMPLICIT_LINK_DIRECTORIES "")
+set(CMAKE_C_IMPLICIT_LINK_LIBRARIES "")
+set(CMAKE_C_IMPLICIT_LINK_DIRECTORIES "")
 
 set(CMAKE_BUILD_TYPE Debug)
 set(CMAKE_CXX_STANDARD 20)
@@ -25,6 +39,7 @@ message(STATUS "=== Compile Options ===")
 add_debug_option(ENABLE_DEBUG_FAULT    "Enable fault/callstack debugger" ON)
 add_debug_option(ENABLE_DEBUG_SPINLOCK "Enable spinlock/deadlock debugger" ON)
 add_debug_option(ENABLE_ELF_LOGGING    "Enable logging for ELF module"   OFF)
+add_debug_option(ENABLE_UBSAN          "Enable Kernel UndefinedBehaviorSanitizer" ON)
 message(STATUS "=====================")
 
 # ────────────────────────────────────────────────────────────────
@@ -42,8 +57,6 @@ else()
     enable_language(ASM_NASM)
 endif()
 
-set(CMAKE_C_COMPILER_WORKS 1)
-set(CMAKE_CXX_COMPILER_WORKS 1)
 
 add_subdirectory(arch)
 add_subdirectory(drivers)

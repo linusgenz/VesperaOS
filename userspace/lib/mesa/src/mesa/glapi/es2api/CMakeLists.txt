@@ -48,16 +48,17 @@ target_include_directories(GLESv2 PRIVATE
 )
 
 target_link_libraries(GLESv2 PRIVATE
-        vesplib
-        -Wl,--whole-archive $<TARGET_FILE:vesplib_cpp> -Wl,--no-whole-archive
         glapi                   # Das Target aus shared-glapi/CMakeLists.txt
         # ${DEP_LIBDRM}
-        mesa_util_c11
-        mesa_util
         mesa
+        mesa_util
+        mesa_util_c11
+        ${VESPERA_SYSROOT}/usr/lib/libc++.a
+        ${VESPERA_SYSROOT}/usr/lib/libc++abi.a
+        vesplib
 )
 
-target_compile_options(GLESv2 PRIVATE ${MESA_COMMON_CXX_FLAGS})
+target_compile_options(GLESv2 PRIVATE ${MESA_COMMON_C_FLAGS})
 
 target_link_options(GLESv2 PRIVATE
         ${MESA_COMMON_CXX_FLAGS}
@@ -102,12 +103,13 @@ target_include_directories(GL PRIVATE
 )
 
 target_link_libraries(GL PRIVATE
-        vesplib
-        -Wl,--whole-archive $<TARGET_FILE:vesplib_cpp> -Wl,--no-whole-archive
         glapi
-        mesa_util_c11
-        mesa_util
         mesa
+        mesa_util
+        mesa_util_c11
+        ${VESPERA_SYSROOT}/usr/lib/libc++.a
+        ${VESPERA_SYSROOT}/usr/lib/libc++abi.a
+        vesplib
 )
 
 target_compile_options(GL PRIVATE ${MESA_COMMON_C_FLAGS})

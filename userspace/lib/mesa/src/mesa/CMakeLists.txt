@@ -511,9 +511,10 @@ target_link_libraries(mesa PRIVATE
         mesa_vtn
         mesa_util_c11
         mesa_iris_driver
+        mesa_llvmpipe_driver
         mesa_softpipe_driver
         mesa_gallium_aux
         glapi
 )
 
-add_dependencies(mesa mesa_iris_driver mesa_softpipe_driver mesa_gallium_aux)
+add_dependencies(mesa mesa_iris_driver mesa_llvmpipe_driver mesa_softpipe_driver mesa_gallium_aux)

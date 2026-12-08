@@ -255,6 +255,8 @@ target_link_options(mesa_util PRIVATE
 target_link_libraries(mesa_util
         PUBLIC
         mesa_blake3
+        ${VESPERA_SYSROOT}/usr/lib/libc++.a
+        ${VESPERA_SYSROOT}/usr/lib/libc++abi.a
         vesplib
         PRIVATE
         mesa_util_c11

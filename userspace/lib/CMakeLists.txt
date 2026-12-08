@@ -149,6 +149,7 @@ set(LIB_SOURCES
         #  src/malloc.c
         src/realm.c
         src/reboot.c
+        src/spawn.c
         src/stdio.c
         src/stdlib.c
         src/string.c
@@ -201,6 +202,7 @@ set(LIB_SOURCES
         src/sys/timerfd.c
         src/sys/eventfd.c
         src/sys/signalfd.c
+        src/sys/wait.c
 
         src/internal/fd_table.c
         src/internal/internal.c
@@ -382,35 +384,6 @@ target_compile_options(crt0_obj PRIVATE
         $<$<COMPILE_LANGUAGE:C>:-fPIC>
 )
 
-# ────────────────────────────────────────────────────────────────
-# vesp++ (C++ runtime support)
-# ────────────────────────────────────────────────────────────────
-add_library(vesplib_cpp STATIC src/c++/cxx_runtime.cpp)
-
-target_compile_options(vesplib_cpp PRIVATE
-        $<$<COMPILE_LANGUAGE:CXX>:-fno-exceptions>
-        $<$<COMPILE_LANGUAGE:CXX>:-fno-rtti>
-        $<$<COMPILE_LANGUAGE:CXX>:-fno-stack-protector>
-        $<$<COMPILE_LANGUAGE:CXX>:-fno-builtin>
-        $<$<COMPILE_LANGUAGE:CXX>:-nostdinc++>
-        $<$<COMPILE_LANGUAGE:CXX>:-Wall>
-        $<$<COMPILE_LANGUAGE:CXX>:-Wextra>
-        $<$<COMPILE_LANGUAGE:CXX>:-O2>
-        $<$<COMPILE_LANGUAGE:CXX>:-fPIC>
-)
-
-target_include_directories(vesplib_cpp PUBLIC
-        ${CMAKE_CURRENT_SOURCE_DIR}/include
-        ${CMAKE_CURRENT_SOURCE_DIR}/include/c++
-)
-
-target_link_libraries(vesplib_cpp PUBLIC vesplib)
-
-set_target_properties(vesplib_cpp PROPERTIES
-        POSITION_INDEPENDENT_CODE ON
-        OUTPUT_NAME "vesp++"
-)
-
 add_library(dso_handle_stub OBJECT ${CMAKE_CURRENT_SOURCE_DIR}/src/c++/dso_handle.cpp)
 
 # ────────────────────────────────────────────────────────────────
@@ -456,10 +429,6 @@ install(FILES       $<TARGET_FILE:vesplib>
         RENAME      "libvesp.a"
         COMPONENT   runtime
 )
-install(FILES       $<TARGET_FILE:vesplib_cpp>
-        DESTINATION "${VESPERA_SYSROOT}/usr/lib"
-        COMPONENT   runtime
-)
 
 # Static sysroot data directories
 install(DIRECTORY   ${CMAKE_CURRENT_SOURCE_DIR}/../etc/
@@ -486,7 +455,7 @@ add_dependencies(wayland-protocols-code sysroot_headers)
 # sysroot_install — build all libs and populate the sysroot.
 add_custom_target(sysroot_install
         DEPENDS
-        vesplib vesplib_cpp crt0_obj
+        vesplib crt0_obj
         zlib lua lua_bin lvespera ld_vespera # drm::drm
         mesa_root sysroot_install_readline
         libffi wayland/wayland-server wayland/wayland-client wayland/wayland-protocols

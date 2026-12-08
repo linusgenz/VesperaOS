@@ -159,7 +159,7 @@ set(GALLIUM_AUX_SOURCES
         ${GALLIUM_AUX_ROOT}/nir/nir_draw_helpers.c
         ${GALLIUM_AUX_ROOT}/nir/tgsi_to_nir.c
         ${GALLIUM_AUX_ROOT}/nir/nir_to_tgsi.c
-        #  ${GALLIUM_AUX_ROOT}/nir/nir_to_tgsi_info.c
+        ${GALLIUM_AUX_ROOT}/nir/nir_to_tgsi_info.c
 
         ${GALLIUM_AUX_ROOT}/hud/font.c
         ${GALLIUM_AUX_ROOT}/hud/hud_context.c
@@ -324,6 +324,76 @@ set(GALLIUM_AUX_DRAW_SOURCES
         ${GALLIUM_AUX_ROOT}/draw/draw_vs_exec.c
         ${GALLIUM_AUX_ROOT}/draw/draw_vs.h
         ${GALLIUM_AUX_ROOT}/draw/draw_vs_variant.c
+        ${GALLIUM_AUX_ROOT}/draw/draw_llvm.c
+        ${GALLIUM_AUX_ROOT}/draw/draw_llvm.h
+        ${GALLIUM_AUX_ROOT}/draw/draw_pt_fetch_shade_pipeline_llvm.c
+        ${GALLIUM_AUX_ROOT}/draw/draw_vs_llvm.c
+)
+
+set(GALLIUM_AUX_TESSELLATOR_SOURCES
+        ${GALLIUM_AUX_ROOT}/tessellator/p_tessellator.cpp
+        ${GALLIUM_AUX_ROOT}/tessellator/p_tessellator.h
+        ${GALLIUM_AUX_ROOT}/tessellator/tessellator.cpp
+        ${GALLIUM_AUX_ROOT}/tessellator/tessellator.hpp
+)
+
+set(GALLIUM_AUX_GALLIVM_SOURCES
+        ${GALLIUM_AUX_ROOT}/gallivm/lp_bld_arit.c
+        ${GALLIUM_AUX_ROOT}/gallivm/lp_bld_arit_overflow.c
+        ${GALLIUM_AUX_ROOT}/gallivm/lp_bld_assert.c
+        ${GALLIUM_AUX_ROOT}/gallivm/lp_bld_bitarit.c
+        ${GALLIUM_AUX_ROOT}/gallivm/lp_bld_const.c
+        ${GALLIUM_AUX_ROOT}/gallivm/lp_bld_conv.c
+        ${GALLIUM_AUX_ROOT}/gallivm/lp_bld_coro.c
+        ${GALLIUM_AUX_ROOT}/gallivm/lp_bld_debug.cpp
+        ${GALLIUM_AUX_ROOT}/gallivm/lp_bld_flow.c
+        ${GALLIUM_AUX_ROOT}/gallivm/lp_bld_format.c
+        ${GALLIUM_AUX_ROOT}/gallivm/lp_bld_format_aos.c
+        ${GALLIUM_AUX_ROOT}/gallivm/lp_bld_format_aos_array.c
+        ${GALLIUM_AUX_ROOT}/gallivm/lp_bld_format_float.c
+        ${GALLIUM_AUX_ROOT}/gallivm/lp_bld_format_s3tc.c
+        ${GALLIUM_AUX_ROOT}/gallivm/lp_bld_format_soa.c
+        ${GALLIUM_AUX_ROOT}/gallivm/lp_bld_format_srgb.c
+        ${GALLIUM_AUX_ROOT}/gallivm/lp_bld_format_yuv.c
+        ${GALLIUM_AUX_ROOT}/gallivm/lp_bld_gather.c
+        ${GALLIUM_AUX_ROOT}/gallivm/lp_bld_init.c
+        ${GALLIUM_AUX_ROOT}/gallivm/lp_bld_init_common.c
+        ${GALLIUM_AUX_ROOT}/gallivm/lp_bld_intr.c
+        ${GALLIUM_AUX_ROOT}/gallivm/lp_bld_ir_common.c
+        ${GALLIUM_AUX_ROOT}/gallivm/lp_bld_jit_sample.c
+        ${GALLIUM_AUX_ROOT}/gallivm/lp_bld_jit_types.c
+        ${GALLIUM_AUX_ROOT}/gallivm/lp_bld_logic.c
+        ${GALLIUM_AUX_ROOT}/gallivm/lp_bld_misc.cpp
+        ${GALLIUM_AUX_ROOT}/gallivm/lp_bld_nir.c
+        ${GALLIUM_AUX_ROOT}/gallivm/lp_bld_nir_aos.c
+        ${GALLIUM_AUX_ROOT}/gallivm/lp_bld_nir_lower.c
+        ${GALLIUM_AUX_ROOT}/gallivm/lp_bld_nir_soa.c
+        ${GALLIUM_AUX_ROOT}/gallivm/lp_bld_pack.c
+        ${GALLIUM_AUX_ROOT}/gallivm/lp_bld_passmgr.c
+        ${GALLIUM_AUX_ROOT}/gallivm/lp_bld_printf.c
+        ${GALLIUM_AUX_ROOT}/gallivm/lp_bld_quad.c
+        ${GALLIUM_AUX_ROOT}/gallivm/lp_bld_sample.c
+        ${GALLIUM_AUX_ROOT}/gallivm/lp_bld_sample_aos.c
+        ${GALLIUM_AUX_ROOT}/gallivm/lp_bld_sample_soa.c
+        ${GALLIUM_AUX_ROOT}/gallivm/lp_bld_struct.c
+        ${GALLIUM_AUX_ROOT}/gallivm/lp_bld_swizzle.c
+        ${GALLIUM_AUX_ROOT}/gallivm/lp_bld_tgsi.c
+        ${GALLIUM_AUX_ROOT}/gallivm/lp_bld_tgsi_action.c
+        ${GALLIUM_AUX_ROOT}/gallivm/lp_bld_tgsi_info.c
+        ${GALLIUM_AUX_ROOT}/gallivm/lp_bld_tgsi_soa.c
+        ${GALLIUM_AUX_ROOT}/gallivm/lp_bld_type.c
+)
+
+set(LP_BLD_NIR_NO_INTEGER_ALGEBRAIC_C ${GALLIUM_AUX_GEN_DIR}/lp_bld_nir_no_integer_algebraic.c)
+add_custom_command(
+        OUTPUT ${LP_BLD_NIR_NO_INTEGER_ALGEBRAIC_C}
+        COMMAND ${MESA_PYTHON3_EXECUTABLE}
+        ${GALLIUM_AUX_ROOT}/gallivm/lp_bld_nir_no_integer_algebraic.py
+        -p ${MESA_ROOT}/src/compiler/nir
+        > ${LP_BLD_NIR_NO_INTEGER_ALGEBRAIC_C}
+        DEPENDS ${GALLIUM_AUX_ROOT}/gallivm/lp_bld_nir_no_integer_algebraic.py
+        COMMENT "Generating gallium/auxiliary/lp_bld_nir_no_integer_algebraic.c (Python codegen)"
+        VERBATIM
 )
 
 set(DRAW_NIR_LOWER_OPCODES_C ${GALLIUM_AUX_GEN_DIR}/draw_nir_lower_opcodes.c)
@@ -409,6 +479,7 @@ add_custom_target(mesa_gallium_aux_gen
         ${TR_UTIL_C} ${TR_UTIL_H}
         ${U_TRACEPOINTS_C} ${U_TRACEPOINTS_H}
         ${DRAW_NIR_LOWER_OPCODES_C}
+        ${LP_BLD_NIR_NO_INTEGER_ALGEBRAIC_C}
 )
 
 # ────────────────────────────────────────────────────────────────
@@ -422,7 +493,10 @@ add_library(mesa_gallium_aux STATIC
         ${GALLIUM_AUX_INDICES_SOURCES}
         ${GALLIUM_AUX_TGSI_SOURCES}
         ${GALLIUM_AUX_DRAW_SOURCES}
+        ${GALLIUM_AUX_TESSELLATOR_SOURCES}
+        ${GALLIUM_AUX_GALLIVM_SOURCES}
         ${DRAW_NIR_LOWER_OPCODES_C}
+        ${LP_BLD_NIR_NO_INTEGER_ALGEBRAIC_C}
         ${GALLIUM_AUX_DRIVER_TRACE_SOURCES}
         ${U_INDICES_GEN_C}
         ${U_UNFILLED_GEN_C}
@@ -456,6 +530,7 @@ target_compile_options(mesa_gallium_aux PRIVATE -fvisibility=hidden)
 target_compile_definitions(mesa_gallium_aux PRIVATE HAVE_DRI)
 
 target_link_libraries(mesa_gallium_aux PUBLIC
+        mesa_llvm
         mesa_util
         mesa_nir
         swdri

@@ -25,12 +25,22 @@
 namespace kernel::units {
 
     void VmAreaList::add(VmArea* vma) {
-        vma->next = head_;
-        head_     = vma;
+        if (!head_ || vma->start < head_->start) {
+            vma->next = head_;
+            head_ = vma;
+            return;
+        }
+        VmArea* cur = head_;
+        while (cur->next && cur->next->start <= vma->start) {
+            cur = cur->next;
+        }
+        vma->next = cur->next;
+        cur->next = vma;
     }
 
     VmArea* VmAreaList::find(const uptr addr, const usize len) const {
         for (VmArea* v = head_; v; v = v->next) {
+            if (v->start > addr) break;
             if (addr >= v->start && (addr + len) <= (v->start + v->length))
                 return v;
         }
@@ -42,6 +52,7 @@ namespace kernel::units {
         VmArea* cur  = head_;
 
         while (cur) {
+            if (cur->start > addr) break;
             if (cur->start == addr && cur->length == len) {
                 if (prev)
                     prev->next = cur->next;

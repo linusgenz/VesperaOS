@@ -22,7 +22,10 @@
 
 #pragma once
 
+#include <vespera/types.h>
+
 namespace kernel::time {
     void read_rtc(unsigned char& h, unsigned char& min, unsigned char& sec,
                          unsigned char& day, unsigned char& mon, unsigned char& yr);
+    u64 get_realtime_ns();
 }

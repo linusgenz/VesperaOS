@@ -77,6 +77,14 @@ function(apply_kernel_compile_options target)
             $<$<COMPILE_LANGUAGE:CXX>:-Wall>
             $<$<COMPILE_LANGUAGE:CXX>:-Wextra>
     )
+    if(ENABLE_UBSAN)
+        target_compile_options(${target} PRIVATE
+                $<$<COMPILE_LANGUAGE:C,CXX>:-fsanitize=undefined>
+                $<$<COMPILE_LANGUAGE:C,CXX>:-fno-sanitize=vptr>
+                $<$<COMPILE_LANGUAGE:C,CXX>:-fno-sanitize=function>
+                $<$<COMPILE_LANGUAGE:C,CXX>:-fsanitize-recover=undefined>
+        )
+    endif()
 endfunction()
 
 # ── kernel_module_includes ───────────────────────────────────────

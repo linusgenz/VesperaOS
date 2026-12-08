@@ -45,6 +45,14 @@ namespace arch::x86_64::tlb {
     void shootdown(phys_addr_t pml4_phys, uptr start_va, usize page_count);
 
     /**
+     * @brief Records the CR3 physical address currently active on @p cpu_id.
+     *
+     * Called by the scheduler immediately before loading CR3 so user-space TLB
+     * shootdowns can skip idle CPUs and CPUs running a different address space.
+     */
+    void set_cpu_active_cr3(u8 cpu_id, u64 cr3_phys);
+
+    /**
      * @brief Performs a full SMP TLB shootdown for the given address space.
      */
     inline void shootdown_all(const phys_addr_t pml4_phys) {

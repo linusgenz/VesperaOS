@@ -426,7 +426,11 @@ void ld_start_c(uint64_t* stack_ptr) {
     elf_loader_apply_relocations(&main_obj, main_scan.rela_addr, main_scan.rela_size, main_scan.rela_ent);
     elf_loader_apply_relocations(&main_obj, main_scan.jmprel_addr, main_scan.jmprel_size, sizeof(Elf64_Rela));
 
-    elf_loader_run_init_functions(&main_obj);
+    // Do NOT run main_obj's init_array here: crt0 (_start -> init_environ ->
+    // __stdio_init -> start_main) runs __preinit_array / __init_array for the
+    // main executable. Running them here too executes every C++ static
+    // constructor twice (and before stdio/fd_table/environ are initialized),
+    // which makes LLVM's cl::opt abort before main().
 
     ld_jump_to_entry(auxv.entry, (uint64_t)stack_ptr, argc, argv, envp);
 }

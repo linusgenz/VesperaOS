@@ -30,6 +30,9 @@ add_compile_definitions(PACKAGE_VERSION="${MESA_VERSION}"
         HAVE_OPENGL=1
         HAVE_OPENGL_ES_1=0
         HAVE_OPENGL_ES_2=1
+        DRAW_LLVM_AVAILABLE=1
+        GALLIVM_USE_ORCJIT=0
+        MESA_LLVM_VERSION_STRING="18.1.8"
 )
 
 set(MESA_COMMON_C_FLAGS
@@ -44,7 +47,6 @@ set(MESA_COMMON_C_FLAGS
         # -fvisibility=hidden
         --sysroot=${VESPERA_SYSROOT}
         -isystem${VESPERA_SYSROOT}/usr/include
-        -isystem${VESPERA_SYSROOT}/usr/include/c++
         -idirafter ${COMPILER_BUILTIN_INCLUDE}
 )
 
@@ -52,11 +54,86 @@ set(MESA_COMMON_CXX_FLAGS
         -nostdinc++
         -nostdlib++
         -fno-exceptions
-        -fno-rtti
         -fno-use-cxa-atexit
         -nodefaultlibs
         ${MESA_COMMON_C_FLAGS}
 )
+
+# Static LLVM 18.1.8 libraries (X86 MCJIT + passes + disassembler) in link order
+set(MESA_LLVM_LIBS
+        ${VESPERA_SYSROOT}/usr/lib/libLLVMX86Disassembler.a
+        ${VESPERA_SYSROOT}/usr/lib/libLLVMX86AsmParser.a
+        ${VESPERA_SYSROOT}/usr/lib/libLLVMX86CodeGen.a
+        ${VESPERA_SYSROOT}/usr/lib/libLLVMX86Desc.a
+        ${VESPERA_SYSROOT}/usr/lib/libLLVMX86Info.a
+        ${VESPERA_SYSROOT}/usr/lib/libLLVMGlobalISel.a
+        ${VESPERA_SYSROOT}/usr/lib/libLLVMSelectionDAG.a
+        ${VESPERA_SYSROOT}/usr/lib/libLLVMAsmPrinter.a
+        ${VESPERA_SYSROOT}/usr/lib/libLLVMMCDisassembler.a
+        ${VESPERA_SYSROOT}/usr/lib/libLLVMPasses.a
+        ${VESPERA_SYSROOT}/usr/lib/libLLVMIRPrinter.a
+        ${VESPERA_SYSROOT}/usr/lib/libLLVMHipStdPar.a
+        ${VESPERA_SYSROOT}/usr/lib/libLLVMCodeGen.a
+        ${VESPERA_SYSROOT}/usr/lib/libLLVMObjCARCOpts.a
+        ${VESPERA_SYSROOT}/usr/lib/libLLVMCodeGenTypes.a
+        ${VESPERA_SYSROOT}/usr/lib/libLLVMCFGuard.a
+        ${VESPERA_SYSROOT}/usr/lib/libLLVMCoroutines.a
+        ${VESPERA_SYSROOT}/usr/lib/libLLVMipo.a
+        ${VESPERA_SYSROOT}/usr/lib/libLLVMInstrumentation.a
+        ${VESPERA_SYSROOT}/usr/lib/libLLVMVectorize.a
+        ${VESPERA_SYSROOT}/usr/lib/libLLVMLinker.a
+        ${VESPERA_SYSROOT}/usr/lib/libLLVMFrontendOpenMP.a
+        ${VESPERA_SYSROOT}/usr/lib/libLLVMFrontendOffloading.a
+        ${VESPERA_SYSROOT}/usr/lib/libLLVMScalarOpts.a
+        ${VESPERA_SYSROOT}/usr/lib/libLLVMInstCombine.a
+        ${VESPERA_SYSROOT}/usr/lib/libLLVMAggressiveInstCombine.a
+        ${VESPERA_SYSROOT}/usr/lib/libLLVMTransformUtils.a
+        ${VESPERA_SYSROOT}/usr/lib/libLLVMBitWriter.a
+        ${VESPERA_SYSROOT}/usr/lib/libLLVMMCJIT.a
+        ${VESPERA_SYSROOT}/usr/lib/libLLVMExecutionEngine.a
+        ${VESPERA_SYSROOT}/usr/lib/libLLVMTarget.a
+        ${VESPERA_SYSROOT}/usr/lib/libLLVMAnalysis.a
+        ${VESPERA_SYSROOT}/usr/lib/libLLVMProfileData.a
+        ${VESPERA_SYSROOT}/usr/lib/libLLVMSymbolize.a
+        ${VESPERA_SYSROOT}/usr/lib/libLLVMDebugInfoBTF.a
+        ${VESPERA_SYSROOT}/usr/lib/libLLVMDebugInfoPDB.a
+        ${VESPERA_SYSROOT}/usr/lib/libLLVMDebugInfoMSF.a
+        ${VESPERA_SYSROOT}/usr/lib/libLLVMDebugInfoDWARF.a
+        ${VESPERA_SYSROOT}/usr/lib/libLLVMRuntimeDyld.a
+        ${VESPERA_SYSROOT}/usr/lib/libLLVMOrcTargetProcess.a
+        ${VESPERA_SYSROOT}/usr/lib/libLLVMOrcShared.a
+        ${VESPERA_SYSROOT}/usr/lib/libLLVMObject.a
+        ${VESPERA_SYSROOT}/usr/lib/libLLVMTextAPI.a
+        ${VESPERA_SYSROOT}/usr/lib/libLLVMMCParser.a
+        ${VESPERA_SYSROOT}/usr/lib/libLLVMIRReader.a
+        ${VESPERA_SYSROOT}/usr/lib/libLLVMAsmParser.a
+        ${VESPERA_SYSROOT}/usr/lib/libLLVMBitReader.a
+        ${VESPERA_SYSROOT}/usr/lib/libLLVMMC.a
+        ${VESPERA_SYSROOT}/usr/lib/libLLVMDebugInfoCodeView.a
+        ${VESPERA_SYSROOT}/usr/lib/libLLVMCore.a
+        ${VESPERA_SYSROOT}/usr/lib/libLLVMRemarks.a
+        ${VESPERA_SYSROOT}/usr/lib/libLLVMBitstreamReader.a
+        ${VESPERA_SYSROOT}/usr/lib/libLLVMBinaryFormat.a
+        ${VESPERA_SYSROOT}/usr/lib/libLLVMTargetParser.a
+        ${VESPERA_SYSROOT}/usr/lib/libLLVMSupport.a
+        ${VESPERA_SYSROOT}/usr/lib/libLLVMDemangle.a
+)
+
+add_library(mesa_llvm INTERFACE)
+target_compile_definitions(mesa_llvm INTERFACE
+        __STDC_CONSTANT_MACROS
+        __STDC_FORMAT_MACROS
+        __STDC_LIMIT_MACROS
+)
+target_link_libraries(mesa_llvm INTERFACE
+        ${MESA_LLVM_LIBS}
+        ${VESPERA_SYSROOT}/usr/lib/libc++.a
+        ${VESPERA_SYSROOT}/usr/lib/libc++abi.a
+)
+
+# Ensure libc++ headers precede any target's -I .../usr/include or vesplib/include
+# so libc++'s C-header wrappers (#include_next <stdlib.h>, <math.h>, ...) resolve cleanly.
+include_directories(BEFORE $<$<COMPILE_LANGUAGE:CXX>:${VESPERA_SYSROOT}/usr/include/c++/v1>)
 
 include(${CMAKE_CURRENT_SOURCE_DIR}/FindMesaPython.cmake)
 include(ExternalProject)
@@ -96,6 +173,7 @@ add_subdirectory(src/intel/ds)
 add_subdirectory(src/gallium/auxiliary)
 add_subdirectory(src/gallium/drivers/iris)
 add_subdirectory(src/gallium/drivers/softpipe)
+add_subdirectory(src/gallium/drivers/llvmpipe)
 add_subdirectory(src/gallium/frontends/dri)
 add_subdirectory(src/gallium/targets/dri)
 add_subdirectory(src/gallium/winsys/sw/dri)
@@ -129,6 +207,7 @@ add_custom_target(mesa_root
         mesa_dri_frontend
         mesa_iris_driver
         mesa_softpipe_driver
+        mesa_llvmpipe_driver
         mesa_loader
         glapi
         GLESv2

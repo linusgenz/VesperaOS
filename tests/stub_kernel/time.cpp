@@ -20,9 +20,15 @@
 // You should have received a copy of the GNU General Public License
 // along with VesperaOS. If not, see <https://www.gnu.org/licenses/>.
 
+#include <vespera/time.h>
+
 namespace kernel::time {
     void read_rtc(unsigned char& h, unsigned char& min, unsigned char& sec,
                              unsigned char& day, unsigned char& mon, unsigned char& yr) {
         h = min = sec = day = mon = yr = 0;
+    }
+
+    u64 get_realtime_ns() {
+        return 0;
     }
 }

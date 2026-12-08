@@ -3,6 +3,7 @@
 #include <arch/x86_64/apic.h>
 #include <arch/x86_64/cpu/msr.h>
 #include <arch/x86_64/gdt.h>
+#include <arch/x86_64/tlb.h>
 #include <cpu/cpu_manager.h>
 #include <vespera/cpu/intrinsics.h>
 #include <vespera/debug/profiler.h>
@@ -159,11 +160,9 @@ namespace kernel::scheduling::cpu_scheduler {
         }
 
         // only user units get the cr3 field set so we do not have to check for the type of unit
-        if (next->cr3 != 0) {
-            kernel::cpu::write_cr3(next->cr3);
-        } else {
-            kernel::cpu::write_cr3(memory::get_pagetable_address());
-        }
+        const u64 target_cr3 = (next->cr3 != 0) ? next->cr3 : memory::get_pagetable_address();
+        arch::x86_64::tlb::set_cpu_active_cr3(cpu_id, target_cr3);
+        kernel::cpu::write_cr3(target_cr3);
 
         tss_set_rsp0(cpu_id, virt_raw(next->context.stack_pointer));
         wrmsr(MSR_FS_BASE, next->context.fs_base);

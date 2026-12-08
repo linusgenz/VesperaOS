@@ -283,7 +283,7 @@ static int lproc_exit(lua_State* L) {
 static int lproc_wait(lua_State* L) {
     uint64_t realm = (uint64_t)luaL_checkinteger(L, 1);
     int nohang = lua_toboolean(L, 2); /* defaults to false/0 if absent */
-    uint32_t flags = nohang ? WAIT_FLAG_NOHANG : WAIT_FLAG_NONE;
+    uint32_t flags = nohang ? WNOHANG : 0;
 
     int exit_code = 0;
     int64_t result = sys_wait(realm, (uint64_t)&exit_code, (uint64_t)flags, 0, 0, 0);

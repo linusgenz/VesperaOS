@@ -237,6 +237,13 @@ void Log::log_dbc(const char* fmt, ...) {
     dbc_commit_line();
 }
 
+void Log::print_dbc(const void* buf, const usize count) {
+    if (!is_debug_ || !buf || count == 0) return;
+
+    usb::XhciDbcManager::write(static_cast<const u8*>(buf), count);
+    dbc_buf_.len = 0;
+}
+
 static void term_write(void* ctx, char c) {
     static_cast<Terminal*>(ctx)->put_char(c);
 }
