@@ -36,6 +36,7 @@ template<typename Node>
 class IntrusiveQueue {
     Node *head_ = nullptr;
     Node *tail_ = nullptr;
+    usize size_ = 0;
 
 public:
     IntrusiveQueue() : head_(nullptr), tail_(nullptr) {}
@@ -56,6 +57,7 @@ public:
             tail_ = element;
             element->next = nullptr;
         }
+        __atomic_store_n(&size_, size_ + 1, __ATOMIC_RELAXED);
     }
 
     // LIFO
@@ -63,6 +65,7 @@ public:
         element->next = head_;
         head_ = element;
         if (!tail_) tail_ = element;
+        __atomic_store_n(&size_, size_ + 1, __ATOMIC_RELAXED);
     }
 
     // FIFO
@@ -73,6 +76,9 @@ public:
         head_ = head_->next;
         if (!head_) tail_ = nullptr;
         element->next = nullptr;
+        if (size_ > 0) {
+            __atomic_store_n(&size_, size_ - 1, __ATOMIC_RELAXED);
+        }
         return element;
     }
 
@@ -84,6 +90,9 @@ public:
             head_ = head_->next;
             if (!head_) tail_ = nullptr;
             target->next = nullptr;
+            if (size_ > 0) {
+                __atomic_store_n(&size_, size_ - 1, __ATOMIC_RELAXED);
+            }
             return true;
         }
 
@@ -94,6 +103,9 @@ public:
                 prev->next = cur->next;
                 if (cur == tail_) tail_ = prev;
                 cur->next = nullptr;
+                if (size_ > 0) {
+                    __atomic_store_n(&size_, size_ - 1, __ATOMIC_RELAXED);
+                }
                 return true;
             }
             prev = cur;
@@ -109,6 +121,7 @@ public:
 
         Node *prev = nullptr;
         Node *cur = head_;
+        usize removed = 0;
 
         while (cur) {
             Node *next = cur->next;
@@ -126,10 +139,16 @@ public:
                 } else {
                     result_head = result_tail = cur;
                 }
+                ++removed;
             } else {
                 prev = cur;
             }
             cur = next;
+        }
+
+        if (removed > 0) {
+            const usize next_size = (size_ >= removed) ? (size_ - removed) : 0;
+            __atomic_store_n(&size_, next_size, __ATOMIC_RELAXED);
         }
 
         if (out_tail) *out_tail = result_tail;
@@ -159,13 +178,22 @@ public:
         return head_ == nullptr;
     }
 
+    [[nodiscard]] usize size() const {
+        return __atomic_load_n(&size_, __ATOMIC_RELAXED);
+    }
+
     [[nodiscard]] Node *front() {
         return head_;
+    }
+
+    [[nodiscard]] const Node *front() const {
+        return __atomic_load_n(&head_, __ATOMIC_RELAXED);
     }
 
     void clear() {
         head_ = nullptr;
         tail_ = nullptr;
+        __atomic_store_n(&size_, 0, __ATOMIC_RELAXED);
     }
 };
 

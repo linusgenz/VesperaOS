@@ -74,12 +74,16 @@ void WaitQueue::wake_all_impl() {
         if (entry->waiter) {
             entry->waiter->wake();
         } else if (entry->unit) {
-            entry->unit->state = UnitState::Ready;
-            if (entry->unit->sleep_context.wakeup_ns != 0) {
-                entry->unit->sleep_context.wakeup_ns = 0;
-                kernel::scheduling::remove_blocked_unit(entry->unit);
+            const auto st = static_cast<UnitState>(
+                __atomic_load_n(reinterpret_cast<const u8*>(&entry->unit->state), __ATOMIC_ACQUIRE)
+            );
+            if (st != UnitState::Terminated && st != UnitState::Zombie) {
+                if (entry->unit->sleep_context.wakeup_ns != 0) {
+                    entry->unit->sleep_context.wakeup_ns = 0;
+                    kernel::scheduling::remove_blocked_unit(entry->unit);
+                }
+                kernel::scheduling::add_unit(entry->unit);
             }
-            kernel::scheduling::add_unit(entry->unit);
         }
 
         delete entry;
@@ -111,12 +115,16 @@ void WaitQueue::wake_one_impl() {
         }
 
         if (entry->unit) {
-            entry->unit->state = UnitState::Ready;
-            if (entry->unit->sleep_context.wakeup_ns != 0) {
-                entry->unit->sleep_context.wakeup_ns = 0;
-                kernel::scheduling::remove_blocked_unit(entry->unit);
+            const auto st = static_cast<UnitState>(
+                __atomic_load_n(reinterpret_cast<const u8*>(&entry->unit->state), __ATOMIC_ACQUIRE)
+            );
+            if (st != UnitState::Terminated && st != UnitState::Zombie) {
+                if (entry->unit->sleep_context.wakeup_ns != 0) {
+                    entry->unit->sleep_context.wakeup_ns = 0;
+                    kernel::scheduling::remove_blocked_unit(entry->unit);
+                }
+                kernel::scheduling::add_unit(entry->unit);
             }
-            kernel::scheduling::add_unit(entry->unit);
         }
 
         delete entry;
@@ -164,14 +172,14 @@ bool WaitQueue::remove(const Unit *u) {
     return false;
 }
 
-u32 WaitQueue::wake_matching(u32 max_wake, bool (*predicate)(const Unit*)) {
+u32 WaitQueue::wake_matching(u32 max_wake, bool (*predicate)(const Unit*, void*), void* ctx) {
     SpinlockGuardIrq guard(lock_);
     u32 woken = 0;
     WaitQueueEntry* prev = nullptr;
     WaitQueueEntry* cur = head_;
 
     while (cur && woken < max_wake) {
-        if (predicate(cur->unit)) {
+        if (predicate(cur->unit, ctx)) {
             WaitQueueEntry* next = cur->next;
             if (prev) {
                 prev->next = next;
@@ -183,13 +191,17 @@ u32 WaitQueue::wake_matching(u32 max_wake, bool (*predicate)(const Unit*)) {
             if (cur->waiter) {
                 cur->waiter->wake();
             } else if (cur->unit) {
-                cur->unit->state = UnitState::Ready;
-                if (cur->unit->sleep_context.wakeup_ns != 0) {
-                    cur->unit->sleep_context.wakeup_ns = 0;
-                    kernel::scheduling::remove_blocked_unit(cur->unit);
+                const auto st = static_cast<UnitState>(
+                    __atomic_load_n(reinterpret_cast<const u8*>(&cur->unit->state), __ATOMIC_ACQUIRE)
+                );
+                if (st != UnitState::Terminated && st != UnitState::Zombie) {
+                    if (cur->unit->sleep_context.wakeup_ns != 0) {
+                        cur->unit->sleep_context.wakeup_ns = 0;
+                        kernel::scheduling::remove_blocked_unit(cur->unit);
+                    }
+                    kernel::scheduling::add_unit(cur->unit);
+                    ++woken;
                 }
-                kernel::scheduling::add_unit(cur->unit);
-                ++woken;
             }
 
             delete cur;

@@ -49,7 +49,6 @@ namespace kernel {
         locked_.clear();
 
         if (to_wake) {
-            to_wake->state = UnitState::Ready;
             scheduling::add_unit(to_wake);
         }
     }

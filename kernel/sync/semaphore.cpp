@@ -142,7 +142,6 @@ void Semaphore::signal(u32 units) {
         }
 
         if (to_wake) {
-            to_wake->state = UnitState::Ready;
             kernel::scheduling::add_unit(to_wake);
         }
     }
