@@ -46,7 +46,7 @@ set_source_files_properties(
         ${CMAKE_CURRENT_SOURCE_DIR}/x86_64/interrupts/interrupts.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/x86_64/tlb/tlb_shootdown.cpp
         PROPERTIES COMPILE_FLAGS
-        "-mno-red-zone -mgeneral-regs-only -ffreestanding"
+        "-mno-red-zone -mgeneral-regs-only -ffreestanding -fno-sanitize=undefined"
 )
 
 add_library(arch_lib OBJECT

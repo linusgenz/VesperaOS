@@ -49,8 +49,23 @@ class WaitQueue {
     void wake_one();
     void wake_one_irq();
     bool remove(const Unit *u);
-    u32 wake_matching(u32 max_wake, bool (*predicate)(const Unit*));
+    u32 wake_matching(u32 max_wake, bool (*predicate)(const Unit*, void*), void* ctx);
     void add_poll_wait(Unit* u, PollWaiter* waiter);
+
+    [[nodiscard]] bool is_locked() const {
+        return lock_.is_locked();
+    }
+
+    template <typename Fn>
+    void for_each_unlocked(Fn&& fn, const usize max_nodes = 64) const {
+        const WaitQueueEntry* cur = __atomic_load_n(&head_, __ATOMIC_RELAXED);
+        usize steps = 0;
+        while (cur && steps < max_nodes) {
+            fn(cur);
+            cur = __atomic_load_n(&cur->next, __ATOMIC_RELAXED);
+            ++steps;
+        }
+    }
 
 private:
     void wake_one_impl();

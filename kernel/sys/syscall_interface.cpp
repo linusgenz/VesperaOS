@@ -26,11 +26,14 @@
 #include <vespera_errno.h>
 #include <arch/x86_64/cpu/msr.h>
 #include <vespera/cpu/intrinsics.h>
+#include <vespera/debug/profiler.h>
 #include <vespera/log.h>
 #include <vespera/scheduling.h>
 #include <vespera/signals.h>
 #include <vespera/sched/sched_hooks.h>
 #include <vespera/sys/syscall_numbers.h>
+#include <vespera/time.h>
+#include <units/unit.h>
 
 constexpr int MAX_SYSCALLS = 512;
 static syscalls::internal::syscall_fn_t syscall_table[MAX_SYSCALLS];
@@ -150,15 +153,28 @@ void install_syscalls() {
 
 extern "C" i64 syscall_handler(u64 num, u64 arg0, u64 arg1, u64 arg2, u64 arg3, u64 arg4, u64 arg5) {
     u64 ret = 0;
+    Unit* cur = kernel::scheduling::get_current_unit();
 
     if (num < MAX_SYSCALLS && syscall_table[num]) [[likely]] {
+        if (cur) {
+            __atomic_store_n(&cur->last_syscall, num, __ATOMIC_RELAXED);
+            __atomic_store_n(&cur->in_syscall, true, __ATOMIC_RELEASE);
+        }
+        const bool prof = kernel::debug::profiler::is_enabled();
+        const u64 prof_t0 = prof ? kernel::time::get_uptime_ns() : 0;
         kernel::cpu::enable_interrupts();
         ret = syscall_table[num](arg0, arg1, arg2, arg3, arg4, arg5);
+        if (prof) {
+            kernel::debug::profiler::record_syscall(num, kernel::time::get_uptime_ns() - prof_t0);
+        }
+        if (cur) {
+            __atomic_store_n(&cur->in_syscall, false, __ATOMIC_RELEASE);
+        }
     } else {
         Log::print_ln("[SYSCALL] Invalid syscall number: %u", num);
 
-        if (Unit* current = kernel::scheduling::get_current_unit()) {
-            signal_send_unit(current, Signal::SIGSYS);
+        if (cur) {
+            signal_send_unit(cur, Signal::SIGSYS);
         }
 
         ret = -ENOSYS;

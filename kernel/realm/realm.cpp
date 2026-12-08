@@ -54,7 +54,7 @@ Realm::Realm()
 
 TtyDevice* Realm::get_tty_device() const {
     {
-        SpinlockGuard guard(lock);
+        SpinlockGuardIrq guard(lock);
         if (controlling_tty != nullptr) {
             return controlling_tty;
         }
@@ -79,7 +79,7 @@ TtyDevice* Realm::get_tty_device() const {
 VoidResult Realm::assign_controlling_tty(TtyDevice* tty) {
     if (!tty) return Error::NotTty;
 
-    SpinlockGuard guard(lock);
+    SpinlockGuardIrq guard(lock);
     if (sid != id) return Error::Perm;
     if (controlling_tty != nullptr) return Error::Perm;
     controlling_tty = tty;
@@ -87,26 +87,26 @@ VoidResult Realm::assign_controlling_tty(TtyDevice* tty) {
 }
 
 bool Realm::is_controlling_tty(const TtyDevice* tty) const {
-    SpinlockGuard guard(lock);
+    SpinlockGuardIrq guard(lock);
     return controlling_tty == tty;
 }
 
 TtyDevice* Realm::detach_controlling_tty() {
-    SpinlockGuard guard(lock);
+    SpinlockGuardIrq guard(lock);
     TtyDevice* prev = controlling_tty;
     controlling_tty = nullptr;
     return prev;
 }
 
 void Realm::detach_controlling_tty_if(const TtyDevice* tty) {
-    SpinlockGuard guard(lock);
+    SpinlockGuardIrq guard(lock);
     if (active && controlling_tty == tty) {
         controlling_tty = nullptr;
     }
 }
 
 Result<RealmId> Realm::become_session_leader() {
-    SpinlockGuard guard(lock);
+    SpinlockGuardIrq guard(lock);
     if (sid == id) return Error::Perm;
 
     controlling_tty = nullptr;

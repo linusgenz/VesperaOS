@@ -82,6 +82,11 @@ namespace arch::x86_64::interrupts::apic {
     [[nodiscard]] u32 get_id();
 
     /**
+     * @brief Returns the accumulated APIC timer tick count for @p cpu_id.
+     */
+    [[nodiscard]] u64 get_ticks(u8 cpu_id);
+
+    /**
      * @brief Sends the INIT IPI sequence to the target AP.
      *
      * Performs INIT assert + deassert with the required 10 ms delays.

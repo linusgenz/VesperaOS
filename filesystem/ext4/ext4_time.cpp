@@ -22,36 +22,33 @@
 
 #include <vespera/types.h>
 #include <vespera/time.h>
-#include <klib/time.h>
 #include "ext4.h"
 
 namespace ext4::time {
-    static u64 rtc_to_unix_time() {
-        u8 sec = 0, min = 0, hour = 0, day = 0, month = 0, year = 0;
-        kernel::time::read_rtc(sec, min, hour, day, month, year);
-        return klib::time::to_unix(2000u + year, month, day, hour, min, sec);
+    static u64 current_unix_time() {
+        return kernel::time::get_realtime_ns() / 1'000'000'000ULL;
     }
 
     void update_write(Inode& inode) {
-        const u32 t = static_cast<u32>(rtc_to_unix_time());
+        const u32 t = static_cast<u32>(current_unix_time());
         inode.i_mtime = t;
         inode.i_ctime = t;
     }
 
     void update_change(Inode& inode) {
-        const u32 t = static_cast<u32>(rtc_to_unix_time());
+        const u32 t = static_cast<u32>(current_unix_time());
         inode.i_ctime = t;
     }
 
     void set_creation(Inode& inode) {
-        const u32 t = static_cast<u32>(rtc_to_unix_time());
+        const u32 t = static_cast<u32>(current_unix_time());
         inode.i_mtime = t;
         inode.i_ctime = t;
         inode.i_atime = t;
-        inode.i_crtime =t;
+        inode.i_crtime = t;
     }
 
     void update_access(Inode& inode) {
-        inode.i_atime = static_cast<u32>(rtc_to_unix_time());
+        inode.i_atime = static_cast<u32>(current_unix_time());
     }
 }

@@ -23,6 +23,7 @@
 
 #include <klib/string.h>
 #include <units/unit.h>
+#include <vespera/debug/profiler.h>
 #include <vespera/input/input_event.h>
 #include <vespera/input/input_manager.h>
 #include <vespera/input/kbd_device.h>
@@ -58,6 +59,15 @@ namespace kernel::input {
     }
 
     void InputManager::push_key_event(const KeyboardEvent& ev) {
+        if (ev.action == KeyAction::PRESS && ev.keycode == KeyCode::F10) {
+            kernel::debug::profiler::toggle_from_irq();
+            return;
+        }
+        if (ev.action == KeyAction::PRESS && ev.keycode == KeyCode::F12) {
+            kernel::scheduling::dump_debug_state();
+            return;
+        }
+
         if (s_kbd_dev_ && s_kbd_dev_->is_grabbed()) {
             s_kbd_dev_->push_event(ev);
             return;

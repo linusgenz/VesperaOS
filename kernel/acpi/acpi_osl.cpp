@@ -137,7 +137,7 @@ void acpi_osl_init_worker() {
 
     static constexpr UnitConfig kWorkerCfg = {
         .name = "acpi_worker",
-        .cpu_id = 7,
+        .cpu_id = CPU_ANY,
         .priority = 5,
         .stack_size = DEFAULT_UNIT_KERNEL_STACK_SIZE,
         .initial_handles = nullptr,

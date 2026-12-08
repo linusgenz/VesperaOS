@@ -4,9 +4,12 @@
 
 #include <klib/time.h>
 #include <vespera/log.h>
+#include <vespera/sync/spinlock.h>
 #include <vespera/time.h>
 
 namespace kernel::time {
+    static Spinlock g_rtc_lock{};
+
     u8 cmos_read(u8 reg) {
         asm volatile("outb %0, %1" : : "a"(reg), "Nd"(CMOS_ADDRESS));
         u8 value;
@@ -19,22 +22,51 @@ namespace kernel::time {
     }
 
     void read_rtc(u8& second, u8& minute, u8& hour, u8& day, u8& month, u8& year) {
-        while (cmos_read(0x0A) & 0x80) {
+        SpinlockGuardIrq guard(g_rtc_lock);
+
+        u8 sec1 = 0, min1 = 0, hour1 = 0, day1 = 0, month1 = 0, year1 = 0;
+        u8 sec2 = 0, min2 = 0, hour2 = 0, day2 = 0, month2 = 0, year2 = 0;
+
+        constexpr u32 MAX_ATTEMPTS = 16;
+        for (u32 attempt = 0; attempt < MAX_ATTEMPTS; ++attempt) {
+            while (cmos_read(0x0A) & 0x80) {
+            }
+
+            sec1 = cmos_read(0x00);
+            min1 = cmos_read(0x02);
+            hour1 = cmos_read(0x04);
+            day1 = cmos_read(0x07);
+            month1 = cmos_read(0x08);
+            year1 = cmos_read(0x09);
+
+            while (cmos_read(0x0A) & 0x80) {
+            }
+
+            sec2 = cmos_read(0x00);
+            min2 = cmos_read(0x02);
+            hour2 = cmos_read(0x04);
+            day2 = cmos_read(0x07);
+            month2 = cmos_read(0x08);
+            year2 = cmos_read(0x09);
+
+            if (sec1 == sec2 && min1 == min2 && hour1 == hour2 && day1 == day2 && month1 == month2 && year1 == year2) {
+                break;
+            }
         }
 
-        second = cmos_read(0x00);
-        minute = cmos_read(0x02);
-        hour = cmos_read(0x04);
-        day = cmos_read(0x07);
-        month = cmos_read(0x08);
-        year = cmos_read(0x09);
-
         const u8 status_b = cmos_read(0x0B);
+
+        second = sec1;
+        minute = min1;
+        hour = hour1;
+        day = day1;
+        month = month1;
+        year = year1;
 
         if (!(status_b & 0x04)) {
             second = bcd_to_binary(second);
             minute = bcd_to_binary(minute);
-            hour = bcd_to_binary(hour);
+            hour = static_cast<u8>(((hour & 0x0F) + (((hour & 0x70) / 16) * 10)) | (hour & 0x80));
             day = bcd_to_binary(day);
             month = bcd_to_binary(month);
             year = bcd_to_binary(year);
@@ -42,7 +74,7 @@ namespace kernel::time {
 
         // 1 = 24h, 0 = 12h
         if (!(status_b & 0x02) && (hour & 0x80)) {
-            hour = ((hour & 0x7F) + 12) % 24;
+            hour = static_cast<u8>(((hour & 0x7F) + 12) % 24);
         }
     }
 

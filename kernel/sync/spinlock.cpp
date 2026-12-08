@@ -22,7 +22,9 @@
 // along with VesperaOS. If not, see <https://www.gnu.org/licenses/>.
 
 #include <vespera/cpu/intrinsics.h>
+#include <vespera/debug/profiler.h>
 #include <vespera/sync/spinlock.h>
+#include <vespera/time.h>
 
 #if DEBUG_SPINLOCK
 #include <kernel/debug/lock_debug.h>
@@ -30,30 +32,41 @@
 
 void Spinlock::init(const char* name) {
     locked_ = 0;
+    if (name && name[0]) {
+        usize i = 0;
+        for (; i < sizeof(name_) - 1 && name[i] != '\0'; ++i) {
+            name_[i] = name[i];
+        }
+        name_[i] = '\0';
+    } else {
+        name_[0] = 'u'; name_[1] = 'n'; name_[2] = 'n'; name_[3] = 'a';
+        name_[4] = 'm'; name_[5] = 'e'; name_[6] = 'd'; name_[7] = '\0';
+    }
 #if DEBUG_SPINLOCK
     lock_debug_register(this, name);
 #endif
 }
 
 void Spinlock::lock() {
-    // u32 uid = kernel::scheduling::get_current_unit()->id;
-
-    //  auto* info = lock_debug_find(this);
-
-    /* if (info && uid != 0 && info->owner_unit == uid) {
-         Log::PrintLn("*** SELF-DEADLOCK: unit %u tried to relock %s", uid, info->name);
-         lock_debug_report_deadlock(info, uid);
-         kernel::SystemManager::system_panic("SELF-DEADLOCK", -KESELFDEADLK);
-     }*/
-
-    //  lock_debug_before_acquire(this, uid);
-
-    while (xchg(&locked_, 1)) {
-        //  lock_debug_before_acquire(this, uid);
-        kernel::cpu::pause();
+    if (xchg(&locked_, 1) == 0) {
+        return;
     }
 
-    // lock_debug_after_acquire(this, uid);
+    if (!kernel::debug::profiler::is_enabled()) {
+        while (xchg(&locked_, 1)) {
+            kernel::cpu::pause();
+        }
+        return;
+    }
+
+    const u64 t0 = kernel::time::get_uptime_ns();
+    u64 spins = 0;
+    while (xchg(&locked_, 1)) {
+        kernel::cpu::pause();
+        ++spins;
+    }
+    const u64 wait_ns = kernel::time::get_uptime_ns() - t0;
+    kernel::debug::profiler::record_spinlock_contention(name_, wait_ns, spins);
 }
 
 void Spinlock::unlock() {

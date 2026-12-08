@@ -235,6 +235,104 @@ isize Channel::send(const void* data, const usize len, const bool blocking) {
     }
 }
 
+isize Channel::send_all(const void* data, const usize len, const bool blocking) {
+    if (len == 0) return 0;
+    if (!data) return -EINVAL;
+    if (len > capacity) return -EMSGSIZE;
+
+    while (true) {
+        Unit* cur = blocking ? kernel::scheduling::get_current_unit() : nullptr;
+
+        lock_.lock();
+
+        if (!has_readers()) {
+            lock_.unlock();
+            return -EPIPE;
+        }
+
+        const usize space = capacity - used;
+        if (space < len) {
+            if (!blocking || !cur) {
+                lock_.unlock();
+                return -EAGAIN;
+            }
+
+            write_wait_.add_wait(cur);
+            lock_.unlock();
+            kernel::scheduling::yield();
+            continue;
+        }
+
+        const usize first = min(len, capacity - head_);
+        memcpy(buf_ + head_, data, first);
+        if (first < len)
+            memcpy(buf_, static_cast<const u8*>(data) + first, len - first);
+
+        head_ = (head_ + len) % capacity;
+        used += len;
+
+        lock_.unlock();
+
+        read_wait_.wake_one();
+
+        return static_cast<isize>(len);
+    }
+}
+
+isize Channel::send_framed_stream(const u32 magic, const void* payload, const usize payload_len, const bool blocking) {
+    if (payload_len == 0) return 0;
+    if (!payload) return -EINVAL;
+
+    constexpr usize hdr_len = sizeof(u32) * 3; // magic, rights_count=0, payload_len
+    if (capacity <= hdr_len) return -EMSGSIZE;
+
+    while (true) {
+        Unit* cur = blocking ? kernel::scheduling::get_current_unit() : nullptr;
+
+        lock_.lock();
+
+        if (!has_readers()) {
+            lock_.unlock();
+            return -EPIPE;
+        }
+
+        const usize space = capacity - used;
+        if (space <= hdr_len) {
+            if (!blocking || !cur) {
+                lock_.unlock();
+                return -EAGAIN;
+            }
+
+            write_wait_.add_wait(cur);
+            lock_.unlock();
+            kernel::scheduling::yield();
+            continue;
+        }
+
+        const usize to_write = min(payload_len, space - hdr_len);
+        const u32 hdr[3] = {magic, 0u, static_cast<u32>(to_write)};
+
+        auto write_ring = [&](const u8* src, const usize n) {
+            const usize first = min(n, capacity - head_);
+            memcpy(buf_ + head_, src, first);
+            if (first < n) {
+                memcpy(buf_, src + first, n - first);
+            }
+            head_ = (head_ + n) % capacity;
+            used += n;
+        };
+
+        write_ring(reinterpret_cast<const u8*>(hdr), hdr_len);
+        write_ring(static_cast<const u8*>(payload), to_write);
+
+        lock_.unlock();
+
+        read_wait_.wake_one();
+
+        return static_cast<isize>(to_write);
+    }
+}
+
 isize Channel::recv(void* out, const usize len, const bool blocking) {
     if (!out || len == 0) return 0;
 
@@ -287,8 +385,9 @@ isize Channel::recv(void* out, const usize len, const bool blocking) {
 
         lock_.unlock();
 
-        // Space freed up: wake a blocked writer, if any.
-        write_wait_.wake_one();
+        // Space freed up: wake blocked writers (wake_all so a large send_all
+        // waiter cannot starve a smaller writer).
+        write_wait_.wake_all();
 
         return static_cast<isize>(to_read);
     }

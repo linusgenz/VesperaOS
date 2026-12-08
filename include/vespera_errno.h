@@ -82,6 +82,7 @@ inline constexpr int ECONNREFUSED = 111; /* Connection refused */
 inline constexpr int ECONNABORTED = 103; /* Software caused connection abort */
 inline constexpr int EISCONN = 106; /* Transport endpoint is already connected */
 inline constexpr int ENOTCONN = 107; /* Transport endpoint is not connected */
+inline constexpr int ETOOMANYREFS = 109; /* Too many references: cannot splice */
 inline constexpr int EUNKNOWN     = 1000;
 inline constexpr int EUNSUPPORTED = 1001;
 inline constexpr int EDEADLOCK    = 1002;

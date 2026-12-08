@@ -5,10 +5,12 @@
 #include <arch/x86_64/gdt.h>
 #include <cpu/cpu_manager.h>
 #include <vespera/cpu/intrinsics.h>
+#include <vespera/debug/profiler.h>
 #include <klib/string.h>
 #include <units/unit.h>
 #include <vespera/log.h>
 #include <vespera/realm/realm_types.h>
+#include <vespera/scheduling.h>
 #include <vespera/time.h>
 #include <vespera/time/itimer.h>
 #include <vespera/unit/unit_manager.h>
@@ -37,16 +39,34 @@ extern "C" [[noreturn]] void idle_unit_func(void* /*arg*/) {
     Unit* u = cpu->current_unit;
 
     if (u && !u->is_idle) {
-        u->state = UnitState::Terminated;
-        cpu->ready_queue.remove(u);
-        cpu->blocked_queue.remove(u);
-        cpu->reaper.enqueue(u);
+        if (!__atomic_exchange_n(&u->terminating, true, __ATOMIC_ACQ_REL)) {
+            bool do_enqueue = false;
+            {
+                SpinlockGuardIrq guard(cpu->lock);
+                __atomic_store_n(
+                    reinterpret_cast<u8*>(&u->state), static_cast<u8>(UnitState::Terminated), __ATOMIC_RELEASE
+                );
+                cpu->ready_queue.remove(u);
+                cpu->blocked_queue.remove(u);
+                if (cpu->current_unit == u) {
+                    cpu->current_unit = nullptr;
+                }
+                cpu->need_resched = true;
+                do_enqueue = !__atomic_exchange_n(&u->reaper_enqueued, true, __ATOMIC_ACQ_REL);
+            }
+            if (do_enqueue) {
+                cpu->reaper.enqueue(u);
+            }
+            kernel::scheduling::yield();
+            while (true) kernel::cpu::halt();
+        }
     }
 
-    cpu->need_resched = true;
     kernel::cpu::enable_interrupts();
-
-    while (true) kernel::cpu::halt();
+    while (true) {
+        kernel::scheduling::yield();
+        kernel::cpu::halt();
+    }
 }
 
 /// Entry trampoline for every new unit.
@@ -97,7 +117,7 @@ namespace kernel::scheduling::cpu_scheduler {
     ///
     /// For kernel units isr_common_entry skips swapgs, so GS_BASE stays as
     /// GsData* directly.
-    static void do_switch(Unit* prev, Unit* next, TrapFrame* tf) {
+    static void do_switch(const u8 cpu_id, Unit* prev, Unit* next, TrapFrame* tf) {
         const u64 now = kernel::time::get_uptime_ns();
         const usize area_size = simd::fpu_area_size();
         const usize fpu_copy_size =
@@ -123,6 +143,7 @@ namespace kernel::scheduling::cpu_scheduler {
 
         next->run_start_ns = now;
         next->itimer_last_ns = now;
+        kernel::debug::profiler::record_ctx_switch(cpu_id, next, now);
         if (tf->fpu_state) {
             memcpy(tf->fpu_state, next->context.fpu_ctx.area, fpu_copy_size);
         } else {
@@ -130,7 +151,6 @@ namespace kernel::scheduling::cpu_scheduler {
         }
         cpu_context_load(&next->context.cpu_ctx, tf);
 
-        const u8 cpu_id = next->cpu_id;
         g_per_cpu[cpu_id].current_ctx = &next->context;
 
         wrmsr(MSR_GS_BASE, reinterpret_cast<u64>(&g_per_cpu[cpu_id]));
@@ -145,7 +165,7 @@ namespace kernel::scheduling::cpu_scheduler {
             kernel::cpu::write_cr3(memory::get_pagetable_address());
         }
 
-        tss_set_rsp0(next->cpu_id, virt_raw(next->context.stack_pointer));
+        tss_set_rsp0(cpu_id, virt_raw(next->context.stack_pointer));
         wrmsr(MSR_FS_BASE, next->context.fs_base);
     }
 
@@ -160,6 +180,7 @@ namespace kernel::scheduling::cpu_scheduler {
         cpu->current_unit = nullptr;
         cpu->quantum_ticks = SCHEDULER_TICKS;
         cpu->ticks_remaining = cpu->quantum_ticks;
+        cpu->assigned_units = 0;
         cpu->scheduler_enabled = false;
         cpu->ready_queue.clear();
         cpu->blocked_queue.clear();
@@ -185,12 +206,12 @@ namespace kernel::scheduling::cpu_scheduler {
 
     void enable_cpu(const u8 cpu_id) {
         CpuScheduler* cpu = get_cpu_data(cpu_id);
-        cpu->scheduler_enabled = true;
         cpu->ticks_remaining = cpu->quantum_ticks;
+        __atomic_store_n(&cpu->scheduler_enabled, true, __ATOMIC_RELEASE);
     }
 
     void disable_cpu(const u8 cpu_id) {
-        get_cpu_data(cpu_id)->scheduler_enabled = false;
+        __atomic_store_n(&get_cpu_data(cpu_id)->scheduler_enabled, false, __ATOMIC_RELEASE);
     }
 
     void add_unit_to_cpu(Unit* unit, const u8 cpu_id) {
@@ -199,9 +220,26 @@ namespace kernel::scheduling::cpu_scheduler {
         u64 flags = 0;
         cpu->lock.lock_irqsave(flags);
 
+        if (unit->state == UnitState::Terminated || unit->state == UnitState::Zombie) {
+            cpu->lock.unlock_irqrestore(flags);
+            return;
+        }
+
         cpu->blocked_queue.remove(unit);
-        unit->state = UnitState::Ready;
+        if (cpu->current_unit == unit) {
+            __atomic_store_n(
+                reinterpret_cast<u8*>(&unit->state), static_cast<u8>(UnitState::Running), __ATOMIC_RELEASE
+            );
+            cpu->lock.unlock_irqrestore(flags);
+            return;
+        }
+        __atomic_store_n(
+            reinterpret_cast<u8*>(&unit->state), static_cast<u8>(UnitState::Ready), __ATOMIC_RELEASE
+        );
         if (!cpu->ready_queue.contains(unit)) {
+            if (kernel::debug::profiler::is_enabled()) {
+                unit->ready_since_ns = time::get_uptime_ns();
+            }
             unit->next = nullptr;
             cpu->ready_queue.push(unit);
         }
@@ -252,8 +290,18 @@ namespace kernel::scheduling::cpu_scheduler {
         const bool idle = prev && prev->is_idle;
         const bool can_requeue = prev && !terminated && !blocked && !idle && prev->state == UnitState::Running;
 
-        if (can_requeue) {
+        Unit* reap_prev = nullptr;
+        if (terminated) {
+            cpu->ready_queue.remove(prev);
+            cpu->blocked_queue.remove(prev);
+            if (!__atomic_exchange_n(&prev->reaper_enqueued, true, __ATOMIC_ACQ_REL)) {
+                reap_prev = prev;
+            }
+        } else if (can_requeue) {
             prev->state = UnitState::Ready;
+            if (kernel::debug::profiler::is_enabled()) {
+                prev->ready_since_ns = time::get_uptime_ns();
+            }
             cpu->ready_queue.push(prev);
         }
 
@@ -277,14 +325,26 @@ namespace kernel::scheduling::cpu_scheduler {
             cpu_id, time::get_uptime_ns() + arch::x86_64::interrupts::apic::QUANTUM_NS
         );
 
-        // Unlock before touching the TrapFrame; IRQs are still off.
+        // Unlock before touching the TrapFrame or waking the reaper; IRQs are still off.
         cpu->lock.unlock();
-        do_switch(prev, next, tf);
+
+        if (reap_prev) {
+            cpu->reaper.enqueue(reap_prev);
+        }
+
+        do_switch(cpu_id, terminated ? nullptr : prev, next, tf);
     }
 
     void tick_cpu(const u8 cpu_id, TrapFrame* frame) {
         CpuScheduler* cpu = get_cpu_data(cpu_id);
         if (!cpu->scheduler_enabled) return;
+
+        if (kernel::debug::profiler::is_enabled() && frame) {
+            const Unit* cur = cpu->current_unit;
+            const bool is_idle = (!cur || cur->is_idle);
+            const bool is_user = (frame->cs & 0x3ULL) != 0;
+            kernel::debug::profiler::record_tick(cpu_id, is_idle, is_user, frame->rip, cpu->ready_queue.size());
+        }
 
         bool should_yield = false;
 
@@ -369,11 +429,16 @@ namespace kernel::scheduling::cpu_scheduler {
                 Unit* next = woken->next;
                 woken->next = nullptr;
                 woken->sleep_context.wakeup_ns = 0;
-                woken->state = UnitState::Ready;
-                if (!cpu->ready_queue.contains(woken)) {
-                    cpu->ready_queue.push(woken);
+                if (woken->state != UnitState::Terminated && woken->state != UnitState::Zombie) {
+                    woken->state = UnitState::Ready;
+                    if (!cpu->ready_queue.contains(woken)) {
+                        if (kernel::debug::profiler::is_enabled()) {
+                            woken->ready_since_ns = now;
+                        }
+                        cpu->ready_queue.push(woken);
+                    }
+                    any_woken = true;
                 }
-                any_woken = true;
                 woken = next;
             }
 

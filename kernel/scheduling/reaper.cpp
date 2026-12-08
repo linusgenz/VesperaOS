@@ -97,7 +97,9 @@
         auto* cpu = kernel::scheduling::cpu_scheduler::get_cpu_data(cpu_id);
 
         cpu->reaper.wait_for_work();
-        kernel::scheduling::yield();
+        if (const Unit* cur = kernel::scheduling::get_current_unit(); cur && cur->state == UnitState::Blocked) {
+            kernel::scheduling::yield();
+        }
 
         if (cpu->reaper.empty()) continue;
         cpu->reaper.reap();
@@ -105,13 +107,13 @@
 }
 
 void Reaper::enqueue(Unit* unit) {
-    SpinlockGuard guard(lock_);
+    SpinlockGuardIrq guard(lock_);
     pending_.push(unit);
     wake_queue_.wake_all();
 }
 
 void Reaper::wait_for_work() {
-    SpinlockGuard guard(lock_);
+    SpinlockGuardIrq guard(lock_);
     if (!pending_.empty()) return;
     wake_queue_.add_wait(kernel::scheduling::get_current_unit());
 }
@@ -120,7 +122,7 @@ void Reaper::reap() {
     while (true) {
         Unit* unit = nullptr;
         {
-            SpinlockGuard guard(lock_);
+            SpinlockGuardIrq guard(lock_);
             if (pending_.empty()) {
                 break;
             }
@@ -135,6 +137,6 @@ void Reaper::reap() {
 }
 
 bool Reaper::empty() {
-    SpinlockGuard guard(lock_);
+    SpinlockGuardIrq guard(lock_);
     return pending_.empty();
 }

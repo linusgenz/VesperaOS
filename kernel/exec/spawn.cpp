@@ -61,7 +61,6 @@ namespace kernel::exec {
 
     }  // namespace
 
-    bool tes = true;
     Result<RealmId> spawn(const char* path, const char** argv, const char** envp, const spawn_config_t* cfg) {
         if (!path) return Error::Inval;
 
@@ -181,10 +180,9 @@ namespace kernel::exec {
             .interp_base = elf.interp_base,
         };
 
-        tes = !tes;
-         UnitConfig ucfg = {
+        const UnitConfig ucfg = {
             .name = "main_unit",
-            .cpu_id = static_cast<u8>(tes ? 6 : 5),
+            .cpu_id = CPU_ANY,
             .priority = 5,
             .is_user = true,
             .is_main_unit = true,

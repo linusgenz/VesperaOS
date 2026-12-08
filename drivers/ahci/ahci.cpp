@@ -892,7 +892,7 @@ namespace ahci {
             port->configure();
             port->enable_interrupts();
             port->identify();
-            port->start_io_worker(4);
+            port->start_io_worker(CPU_ANY);
 
             char name_buf[16] = {};
             DeviceManager::generate_sd_device_name(name_buf, sizeof(name_buf));

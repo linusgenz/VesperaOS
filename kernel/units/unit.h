@@ -93,7 +93,11 @@ class Unit {
 
     u8 priority{0};
     u8 cpu_id{0};
+    bool pinned{false};
     bool active{false};
+    bool cpu_accounted{false};
+    bool terminating{false};
+    bool reaper_enqueued{false};
 
     bool is_idle{false};
     bool is_user{false};
@@ -103,6 +107,12 @@ class Unit {
     u64 cpu_time_ns{0};
     u64 run_start_ns{0};
     u64 itimer_last_ns{0};
+
+    // Profiler window metrics (updated lock-free per unit)
+    u64 ready_since_ns{0};
+    u64 prof_start_cpu_ns{0};
+    u64 prof_ctx_switches{0};
+    u64 prof_rq_wait_max_ns{0};
 
     int exit_code{0};
     u32 user_stack_slot{0};
@@ -121,6 +131,8 @@ class Unit {
     usize tls_pages;
 
     uptr futex_uaddr{0};
+    u64 last_syscall{0};
+    bool in_syscall{false};
 
     uptr pending_signal_frame_addr{0};
 

@@ -29,6 +29,16 @@ namespace kernel::scheduling {
     void add_blocked_unit(Unit* unit, u8 cpu_id);
     void remove_blocked_unit(Unit* unit);
 
+    /**
+     * @brief Selects the least-loaded online CPU suitable for a newly created unit.
+     *
+     * Prefers CPUs that are online and already have scheduling enabled, ranking by
+     * (runnable load, total assigned units) with round-robin tie-breaking.
+     */
+    [[nodiscard]] u8 select_target_cpu();
+    void on_unit_assigned(u8 cpu_id);
+    void on_unit_unassigned(u8 cpu_id);
+
     // CPU management
     void enable_on_cpu(u8 cpu_id);
     void disable_on_cpu(u8 cpu_id);
@@ -120,6 +130,12 @@ namespace kernel::scheduling {
     void wake_sleeping_units(u8 cpu_id);
 
     void tick_cpu(u8 cpu_id, TrapFrame* frame);
+
+    /**
+     * @brief Lock-free diagnostic dump of all CPUs, runqueues, active units,
+     *        and futex waitqueues directly to the serial port (triggered via F12).
+     */
+    void dump_debug_state();
 }  // namespace kernel::scheduling
 
 #endif  // SCHEDULER_H

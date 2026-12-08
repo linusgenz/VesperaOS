@@ -92,7 +92,7 @@ namespace gpu::intel::bcs {
         fb_alloc(res, TileMode::Linear);
         fb_alloc_back();
         scratch_init();
-        worker_start(1);
+        worker_start(CPU_ANY);
         fb_set_display();
     }
 

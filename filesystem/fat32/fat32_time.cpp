@@ -91,6 +91,8 @@ namespace fat32 {
         const u8 month = (date >>  5) & 0x0F;
         const u32 year = (date >>  9) + 1980;
 
+        if (month < 1 || month > 12 || day < 1 || day > 31) return 0;
+
         const u8 sec  = (time & 0x1F) * 2;
         const u8 min  = (time >>  5) & 0x3F;
         const u8 hour = (time >> 11) & 0x1F;

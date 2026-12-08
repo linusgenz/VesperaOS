@@ -53,6 +53,9 @@ class UnitManager {
     static void reap(Unit* u);
     static Result<int> join(UnitId id);
     static void list();
+    static void dump_units_serial();
+    static void profiler_snapshot_units();
+    static void profiler_dump_top_units(u64 window_ns);
 
     static Result<usize> get_status(void* manager_ref, void* buffer, usize size, usize offset);
     static Result<usize> get_info(UnitId id, RealmId caller_rid, void* buffer, usize size);

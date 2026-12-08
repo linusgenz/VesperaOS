@@ -4,6 +4,7 @@
 #include <vespera/cpu/intrinsics.h>
 #include <vespera/cpu/io.h>
 #include <vespera/debug/fault_logger.h>
+#include <vespera/debug/profiler.h>
 #include <vespera/interrupts.h>
 #include <vespera/kerrno.h>
 #include <vespera/log.h>
@@ -11,6 +12,7 @@
 #include <vespera/sched/sched_hooks.h>
 #include <vespera/scheduling.h>
 #include <vespera/system/system_manager.h>
+#include <vespera/time.h>
 
 #include "apic.h"
 #include "idt.h"
@@ -45,9 +47,17 @@ void double_fault_handler(const TrapFrame* frame) {
 
 void page_fault_handler(TrapFrame* frame) {
     const u64 fault_addr = kernel::cpu::read_cr2();
+    const bool prof = kernel::debug::profiler::is_enabled();
+    const u64 prof_t0 = prof ? kernel::time::get_uptime_ns() : 0;
 
     Unit* u = kernel::scheduling::get_current_unit();
     if (u && u->is_user && kernel::vm::handle_page_fault(u, fault_addr, frame->error_code)) {
+        if (prof) {
+            kernel::debug::profiler::record_page_fault(
+                cpu_manager::get_current_cpu_id(),
+                kernel::time::get_uptime_ns() - prof_t0
+            );
+        }
         return;
     }
 

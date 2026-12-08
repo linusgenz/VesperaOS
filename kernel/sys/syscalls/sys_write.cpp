@@ -40,7 +40,7 @@ namespace syscalls::internal {
             return 0;
         }
 
-        if (hid == HANDLE_STDOUT) {
+        if (hid == HANDLE_STDOUT || hid == HANDLE_STDERR) {
             serial::write(buf, count);
             Log::print_dbc(buf, count);
         }

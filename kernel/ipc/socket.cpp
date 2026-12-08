@@ -22,6 +22,8 @@
 
 
 #include <vespera/ipc/socket.h>
+#include <vespera/log.h>
+#include <vespera/scheduling.h>
 #include <vespera_errno.h>
 #include <klib/string.h>
 
@@ -39,6 +41,62 @@ namespace {
     void unwind_channel(ChannelEndpoint* a_side, ChannelEndpoint* b_side) {
         if (a_side) ChannelEndpoint::destroy(a_side);
         if (b_side) ChannelEndpoint::destroy(b_side);
+    }
+
+    class RxLockGuard {
+        Spinlock& lock_;
+        WaitQueue& waitq_;
+        bool& busy_;
+        bool acquired_{false};
+
+    public:
+        RxLockGuard(Spinlock& lock, WaitQueue& waitq, bool& busy, const bool blocking)
+            : lock_(lock), waitq_(waitq), busy_(busy) {
+            while (true) {
+                lock_.lock();
+                if (!busy_) {
+                    busy_ = true;
+                    acquired_ = true;
+                    lock_.unlock();
+                    return;
+                }
+                if (!blocking) {
+                    lock_.unlock();
+                    return;
+                }
+                Unit* cur = kernel::scheduling::get_current_unit();
+                if (cur) {
+                    waitq_.add_wait(cur);
+                }
+                lock_.unlock();
+                kernel::scheduling::yield();
+            }
+        }
+
+        ~RxLockGuard() {
+            if (!acquired_) return;
+            lock_.lock();
+            busy_ = false;
+            waitq_.wake_one();
+            lock_.unlock();
+        }
+
+        [[nodiscard]] bool acquired() const { return acquired_; }
+
+        RxLockGuard(const RxLockGuard&) = delete;
+        RxLockGuard& operator=(const RxLockGuard&) = delete;
+    };
+
+    isize recv_exact(Channel* ch, void* out, const usize len) {
+        usize got = 0;
+        auto* dst = static_cast<u8*>(out);
+        while (got < len) {
+            const isize r = ch->recv(dst + got, len - got, /*blocking=*/true);
+            if (r < 0) return r;
+            if (r == 0) return -EPROTO; // unexpected EOF mid-frame
+            got += static_cast<usize>(r);
+        }
+        return static_cast<isize>(got);
     }
 }
 
@@ -146,29 +204,40 @@ isize SocketEndpoint::sendmsg(const msghdr* msg, const unsigned flags, const Rea
     Realm* self_realm = RealmManager::get(sender_realm);
     if (!self_realm) return -ESRCH;
 
+    auto release_rights = [&]() {
+        for (usize j = 0; j < rights_count; j++) {
+            self_realm->handle_table->release(rights[j].src_hid);
+        }
+    };
+
     if (msg->msg_control && msg->msg_controllen > 0) {
         auto* mhdr = const_cast<msghdr*>(msg); // CMSG_* macros take non-const
         for (cmsghdr* c = CMSG_FIRSTHDR(mhdr); c; c = CMSG_NXTHDR(mhdr, c)) {
             if (c->cmsg_level != SOL_SOCKET || c->cmsg_type != SCM_RIGHTS) continue;
 
             const usize hdr_size = CMSG_ALIGN(sizeof(cmsghdr));
-            if (c->cmsg_len < hdr_size) return -EINVAL;
+            if (c->cmsg_len < hdr_size) {
+                release_rights();
+                return -EINVAL;
+            }
             const usize n = (c->cmsg_len - hdr_size) / sizeof(HandleId);
             const auto* hids = reinterpret_cast<const HandleId*>(CMSG_DATA(c));
 
             for (usize i = 0; i < n; i++) {
                 if (rights_count >= 64) {
-                    // Too many fds in one message -- unwind and bail.
-                    for (usize j = 0; j < rights_count; j++) {
-                        HandleEntry* e = self_realm->handle_table->lookup(rights[j].src_hid);
-                        if (e && e->acquire) self_realm->handle_table->release(rights[j].src_hid);
-                    }
-                    return -EINVAL; // consider a dedicated ETOOMANYREFS-equivalent
+                    release_rights();
+                    return -ETOOMANYREFS;
                 }
 
                 HandleEntry* entry = self_realm->handle_table->lookup(hids[i]);
-                if (!entry) return -EBADH;
-                if (!entry->transferable) return -EACCES;
+                if (!entry) {
+                    release_rights();
+                    return -EBADH;
+                }
+                if (!entry->transferable) {
+                    release_rights();
+                    return -EACCES;
+                }
 
                 self_realm->handle_table->acquire(hids[i]); // held until peer's recvmsg()
                 rights[rights_count++] = FrameRight{sender_realm, hids[i]};
@@ -176,9 +245,70 @@ isize SocketEndpoint::sendmsg(const msghdr* msg, const unsigned flags, const Rea
         }
     }
 
-    // 3. Build the frame and write it atomically in one Channel::send().
-    //    Fixed-size scratch buffer sized for the cap above; payload
-    //    itself is gathered separately below rather than copied twice.
+    // 3. Fast path for data-only SOCK_STREAM sends (rights_count == 0):
+    //    supports partial writes when channel space is tight so non-blocking
+    //    callers (like libwayland's wl_connection_flush) make forward progress
+    //    instead of failing with -EAGAIN.
+    if (rights_count == 0 && payload_len > 0) {
+        // Find if all payload sits in a single non-empty iovec to avoid copying.
+        const void* single_ptr = nullptr;
+        usize non_empty_iovs = 0;
+        for (usize i = 0; i < msg->msg_iovlen; i++) {
+            if (msg->msg_iov[i].iov_len > 0) {
+                single_ptr = msg->msg_iov[i].iov_base;
+                non_empty_iovs++;
+            }
+        }
+
+        if (non_empty_iovs == 1 && single_ptr) {
+            const isize sent = tx->channel->send_framed_stream(
+                SENDMSG_FRAME_MAGIC, single_ptr, payload_len, blocking);
+            if (sent < 0 && sent != -EAGAIN) {
+                Log::warning("[socket] sendmsg(r%llu): send_framed_stream err=%lld (payload=%zu)",
+                             static_cast<unsigned long long>(sender_realm),
+                             static_cast<long long>(sent),
+                             payload_len);
+            }
+            return sent;
+        }
+
+        constexpr usize hdr_len = sizeof(u32) * 3;
+        const usize max_chunk = (tx->channel->capacity > hdr_len) ? (tx->channel->capacity - hdr_len) : 0;
+        const usize gather_len = min(payload_len, max_chunk);
+        if (gather_len == 0) return -EMSGSIZE;
+
+        u8 stack_buf[4096];
+        u8* heap_buf = nullptr;
+        u8* dst_buf = stack_buf;
+        if (gather_len > sizeof(stack_buf)) {
+            heap_buf = static_cast<u8*>(kernel::memory::malloc(gather_len));
+            if (!heap_buf) return -ENOMEM;
+            dst_buf = heap_buf;
+        }
+
+        usize copied = 0;
+        for (usize i = 0; i < msg->msg_iovlen && copied < gather_len; i++) {
+            const usize ilen = msg->msg_iov[i].iov_len;
+            if (ilen == 0) continue;
+            const usize n = min(ilen, gather_len - copied);
+            memcpy(dst_buf + copied, msg->msg_iov[i].iov_base, n);
+            copied += n;
+        }
+
+        const isize sent = tx->channel->send_framed_stream(
+            SENDMSG_FRAME_MAGIC, dst_buf, copied, blocking);
+        if (heap_buf) kernel::memory::free(heap_buf);
+
+        if (sent < 0 && sent != -EAGAIN) {
+            Log::warning("[socket] sendmsg(r%llu): send_framed_stream err=%lld (payload=%zu)",
+                         static_cast<unsigned long long>(sender_realm),
+                         static_cast<long long>(sent),
+                         copied);
+        }
+        return sent;
+    }
+
+    // 4. Framed all-or-nothing send (for SCM_RIGHTS or zero-length payload).
     u8 header[sizeof(u32) * 2 + sizeof(FrameRight) * 64 + sizeof(u32)];
     usize hoff = 0;
 
@@ -190,50 +320,43 @@ isize SocketEndpoint::sendmsg(const msghdr* msg, const unsigned flags, const Rea
     hoff += rights_count * sizeof(FrameRight);
     put_u32(static_cast<u32>(payload_len));
 
-    // NOTE: this whole frame needs to land in the channel as ONE
-    // logical unit, but Channel::send() only atomically writes what's
-    // passed to a SINGLE call. Sending header and payload as two
-    // separate send() calls would let another sendmsg()/write() on the
-    // same channel interleave between them. Channel::send() has no
-    // vectored/multi-buffer variant yet -- this needs either (a) a
-    // Channel::send that accepts multiple (data,len) fragments under
-    // one lock acquisition, or (b) copying header+payload into one
-    // scratch buffer first (extra copy, but works with today's API).
-    // Going with (b) here; flag (a) as a real Channel improvement if
-    // this copy shows up as a hot path later.
+    const usize frame_len = hoff + payload_len;
+    if (frame_len > tx->channel->capacity) {
+        release_rights();
+        Log::warning("[socket] sendmsg(r%llu): frame too large (%zu > %zu)",
+                     static_cast<unsigned long long>(sender_realm),
+                     frame_len,
+                     tx->channel->capacity);
+        return -EMSGSIZE;
+    }
 
-    // (b): single scratch buffer for header + gathered payload.
-    // Bounded by hoff (header, capped above) + payload_len (caller-
-    // controlled -- validate/cap this before allocating in the real
-    // implementation; omitted here for brevity).
-    u8* frame = static_cast<u8*>(kernel::memory::malloc(hoff + payload_len));
+    u8* frame = static_cast<u8*>(kernel::memory::malloc(frame_len));
     if (!frame) {
-        for (usize j = 0; j < rights_count; j++) self_realm->handle_table->release(rights[j].src_hid);
+        release_rights();
         return -ENOMEM;
     }
 
     memcpy(frame, header, hoff);
     usize poff = hoff;
     for (usize i = 0; i < msg->msg_iovlen; i++) {
+        if (msg->msg_iov[i].iov_len == 0) continue;
         memcpy(frame + poff, msg->msg_iov[i].iov_base, msg->msg_iov[i].iov_len);
         poff += msg->msg_iov[i].iov_len;
     }
 
-    const isize sent = tx->channel->send(frame, hoff + payload_len, blocking);
+    const isize sent = tx->channel->send_all(frame, frame_len, blocking);
     kernel::memory::free(frame);
 
     if (sent < 0) {
-        for (usize j = 0; j < rights_count; j++) self_realm->handle_table->release(rights[j].src_hid);
+        if (sent != -EAGAIN) {
+            Log::warning("[socket] sendmsg(r%llu): channel->send_all err=%lld (frame=%zu rights=%zu)",
+                         static_cast<unsigned long long>(sender_realm),
+                         static_cast<long long>(sent),
+                         frame_len,
+                         rights_count);
+        }
+        release_rights();
         return sent;
-    }
-    if (static_cast<usize>(sent) < hoff + payload_len) {
-        // Partial frame write -- the channel guarantees atomicity of a
-        // single send() call's worth of bytes it actually accepted, but
-        // if capacity ran out mid-frame the peer will see a truncated,
-        // unparseable frame. This shouldn't happen if the channel's
-        // capacity comfortably exceeds one frame; treat as fatal here.
-        for (usize j = 0; j < rights_count; j++) self_realm->handle_table->release(rights[j].src_hid);
-        return -EMSGSIZE;
     }
 
     return static_cast<isize>(payload_len);
@@ -245,40 +368,117 @@ isize SocketEndpoint::recvmsg(msghdr* msg, const unsigned flags, const RealmId r
 
     const bool blocking = !(flags & MSG_DONTWAIT);
 
+    // Serialize RX framing and leftover payload continuation per endpoint.
+    RxLockGuard rx_guard(rx_lock_, rx_wait_, rx_busy_, blocking);
+    if (!rx_guard.acquired()) {
+        return -EAGAIN;
+    }
+
+    // Stream continuation: if the previous recvmsg() had smaller msg_iov than
+    // the frame's payload_len, deliver the remaining payload bytes first before
+    // parsing the next SCM1 frame header.
+    if (rx_payload_remaining_ > 0) {
+        usize total_read = 0;
+        for (usize i = 0; i < msg->msg_iovlen && rx_payload_remaining_ > 0; i++) {
+            const usize iov_len = msg->msg_iov[i].iov_len;
+            if (iov_len == 0) continue;
+            const usize want = min(rx_payload_remaining_, iov_len);
+            const isize r = rx->channel->recv(msg->msg_iov[i].iov_base, want, blocking && total_read == 0);
+            if (r < 0) {
+                if (total_read > 0) break;
+                return r;
+            }
+            if (r == 0) break;
+            total_read += static_cast<usize>(r);
+            rx_payload_remaining_ -= static_cast<usize>(r);
+            if (static_cast<usize>(r) < want) break;
+        }
+        msg->msg_controllen = 0;
+        return static_cast<isize>(total_read);
+    }
+
     u32 header[2];
     isize r = rx->channel->recv(header, sizeof(header), blocking);
-    if (r <= 0) return r; // 0 = EOF, <0 = error, propagate as-is
-    if (r != sizeof(header) || header[0] != SENDMSG_FRAME_MAGIC) return -EPROTO;
+    if (r == 0) {
+        msg->msg_controllen = 0;
+        return 0; // EOF
+    }
+    if (r < 0) return r; // error, propagate as-is
+    if (static_cast<usize>(r) < sizeof(header)) {
+        const isize rest = recv_exact(
+            rx->channel,
+            reinterpret_cast<u8*>(header) + r,
+            sizeof(header) - static_cast<usize>(r));
+        if (rest < 0) {
+            Log::warning("[socket] recvmsg(r%llu): -EPROTO short header r=%lld rest=%lld",
+                         static_cast<unsigned long long>(receiver_realm),
+                         static_cast<long long>(r),
+                         static_cast<long long>(rest));
+            return -EPROTO;
+        }
+    }
+    if (header[0] != SENDMSG_FRAME_MAGIC) {
+        Log::warning("[socket] recvmsg(r%llu): -EPROTO bad header magic=0x%x rc=%u",
+                     static_cast<unsigned long long>(receiver_realm),
+                     header[0],
+                     header[1]);
+        return -EPROTO;
+    }
 
     const u32 rights_count = header[1];
     FrameRight rights[64];
-    if (rights_count > 64) return -EPROTO;
+    if (rights_count > 64) {
+        Log::warning("[socket] recvmsg(r%llu): -EPROTO rights_count=%u > 64",
+                     static_cast<unsigned long long>(receiver_realm),
+                     rights_count);
+        return -EPROTO;
+    }
 
     if (rights_count > 0) {
-        r = rx->channel->recv(rights, rights_count * sizeof(FrameRight), blocking);
-        if (r != static_cast<isize>(rights_count * sizeof(FrameRight))) return -EPROTO;
+        r = recv_exact(rx->channel, rights, rights_count * sizeof(FrameRight));
+        if (r < 0) {
+            Log::warning("[socket] recvmsg(r%llu): -EPROTO short rights read err=%lld (want=%zu)",
+                         static_cast<unsigned long long>(receiver_realm),
+                         static_cast<long long>(r),
+                         rights_count * sizeof(FrameRight));
+            return -EPROTO;
+        }
     }
 
     u32 payload_len = 0;
-    r = rx->channel->recv(&payload_len, sizeof(payload_len), blocking);
-    if (r != sizeof(payload_len)) return -EPROTO;
+    r = recv_exact(rx->channel, &payload_len, sizeof(payload_len));
+    if (r < 0) {
+        Log::warning("[socket] recvmsg(r%llu): -EPROTO short payload_len read err=%lld",
+                     static_cast<unsigned long long>(receiver_realm),
+                     static_cast<long long>(r));
+        return -EPROTO;
+    }
+
+    // Track remaining bytes of this frame so callers with smaller iovecs
+    // continue receiving the stream cleanly on the next recvmsg() call.
+    rx_payload_remaining_ = payload_len;
 
     // Scatter payload into msg_iov.
-    usize remaining = payload_len;
     usize total_read = 0;
-    for (usize i = 0; i < msg->msg_iovlen && remaining > 0; i++) {
-        const usize want = min(remaining, msg->msg_iov[i].iov_len);
-        r = rx->channel->recv(msg->msg_iov[i].iov_base, want, blocking);
-        if (r < 0) return r;
-        total_read += r;
-        remaining -= r;
-        if (static_cast<usize>(r) < want) break; // short read, bail
+    for (usize i = 0; i < msg->msg_iovlen && rx_payload_remaining_ > 0; i++) {
+        const usize iov_len = msg->msg_iov[i].iov_len;
+        if (iov_len == 0) continue;
+        const usize want = min(rx_payload_remaining_, iov_len);
+        r = rx->channel->recv(msg->msg_iov[i].iov_base, want, /*blocking=*/true);
+        if (r < 0) {
+            Log::warning("[socket] recvmsg(r%llu): payload recv err=%lld (read=%zu/%u)",
+                         static_cast<unsigned long long>(receiver_realm),
+                         static_cast<long long>(r),
+                         total_read,
+                         payload_len);
+            if (total_read > 0) break;
+            return r;
+        }
+        if (r == 0) break;
+        total_read += static_cast<usize>(r);
+        rx_payload_remaining_ -= static_cast<usize>(r);
+        if (static_cast<usize>(r) < want) break;
     }
-    // If the caller's iovecs are smaller than payload_len, the rest of
-    // the frame's payload bytes are still sitting in the channel and
-    // will corrupt the NEXT recvmsg()/read() call -- same truncation
-    // hazard recvmsg(2) has on Linux with MSG_TRUNC. Not handled here;
-    // flag if you want a drain-and-discard fallback.
 
     // Transfer each carried handle into the receiver's realm now.
     Realm* dst = RealmManager::get(receiver_realm);

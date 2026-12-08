@@ -10,6 +10,7 @@
 #include <vespera/log.h>
 #include <vespera/system/system_manager.h>
 #include <vespera/time.h>
+#include <vespera/unit_config.h>
 #include <vespera/cpu/cpu.h>
 #include <vespera/cpu/intrinsics.h>
 
@@ -307,7 +308,7 @@ namespace usb {
                     }
 
                     if (dbc_port->wait_for_connect(10000)) {
-                        XhciDbcManager::init(dbc_port, 4);
+                        XhciDbcManager::init(dbc_port, CPU_ANY);
                         XhciDbcManager::writeln("VesperaOS DbC ready");
                     } else {
                         Log::warning("DbC: kein Host innerhalb des Timeouts");

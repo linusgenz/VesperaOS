@@ -9,6 +9,14 @@
 
 collect_cpp(DRIVERS_CPP_SOURCES ${CMAKE_CURRENT_SOURCE_DIR})
 
+if(ENABLE_UBSAN)
+    # Serial output is called directly from the UBSan runtime handler.
+    set_source_files_properties(
+            ${CMAKE_CURRENT_SOURCE_DIR}/serial/serial.cpp
+            PROPERTIES COMPILE_FLAGS "-fno-sanitize=undefined"
+    )
+endif()
+
 add_library(drivers_lib OBJECT
         ${DRIVERS_CPP_SOURCES}
 )

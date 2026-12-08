@@ -102,7 +102,7 @@ namespace kernel::tty {
     void initialize_tty_input_worker() {
         constexpr UnitConfig uc = {
             .name = "tty_input_worker",
-            .cpu_id = 3,
+            .cpu_id = CPU_ANY,
             .priority = 5,
             .stack_size = DEFAULT_UNIT_KERNEL_STACK_SIZE,
             .initial_handles = nullptr,

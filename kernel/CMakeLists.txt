@@ -63,6 +63,18 @@ if (NOT ENABLE_DEBUG_FAULT)
     list(FILTER KERNEL_CPP_SOURCES EXCLUDE REGEX ".*/debug/symbols\\.cpp")
 endif ()
 
+if (NOT ENABLE_UBSAN)
+    list(FILTER KERNEL_CPP_SOURCES EXCLUDE REGEX ".*/debug/ubsan\\.cpp")
+else ()
+    # Never instrument the UBSan runtime itself or the backtrace helpers it calls.
+    set_source_files_properties(
+            ${CMAKE_CURRENT_SOURCE_DIR}/debug/ubsan.cpp
+            ${CMAKE_CURRENT_SOURCE_DIR}/debug/trace.cpp
+            ${CMAKE_CURRENT_SOURCE_DIR}/debug/symbols.cpp
+            PROPERTIES COMPILE_FLAGS "-fno-sanitize=undefined"
+    )
+endif ()
+
 # ── Version header ────────────────────────────────────────────────
 add_custom_command(
         OUTPUT ${CMAKE_CURRENT_SOURCE_DIR}/kversion.h

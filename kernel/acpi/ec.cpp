@@ -288,7 +288,7 @@ namespace kernel::acpi::ec {
 
         static constexpr UnitConfig kEcWorkerCfg = {
             .name = "ec_worker",
-            .cpu_id = 7,
+            .cpu_id = CPU_ANY,
             .priority = 5,
             .stack_size = 0x4000,
             .initial_handles = nullptr,

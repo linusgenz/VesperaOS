@@ -112,7 +112,7 @@ namespace usb {
 
         const UnitConfig cfg = {
             .name               = unit_name,
-            .cpu_id             = 2,
+            .cpu_id             = CPU_ANY,
             .priority           = 5,
             .stack_size         = 0x4000,
             .initial_handles    = nullptr,

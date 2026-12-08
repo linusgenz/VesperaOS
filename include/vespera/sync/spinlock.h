@@ -15,6 +15,7 @@
 
 class Spinlock {
     volatile u32 locked_{0};
+    char name_[24]{'u', 'n', 'n', 'a', 'm', 'e', 'd', '\0'};
 
    public:
     void init(const char *name = "unnamed_lock");
@@ -31,6 +32,10 @@ class Spinlock {
     void unlock_irqrestore(const u64 flags) {
         unlock();
         irq_restore(flags);
+    }
+
+    [[nodiscard]] bool is_locked() const {
+        return __atomic_load_n(&locked_, __ATOMIC_RELAXED) != 0;
     }
 
     Spinlock() = default;

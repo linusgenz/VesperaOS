@@ -38,6 +38,9 @@
 #include <vespera/system/system_manager.h>
 #include <vespera/unit/unit_manager.h>
 #include <vespera/unit_config.h>
+#include <vespera/sys/syscall_numbers.h>
+#include <vespera/time.h>
+#include <drivers/serial/serial.h>
 
 #include "unit.h"
 #include "exec/elf.h"
@@ -88,6 +91,180 @@ void UnitManager::list() {
     SpinlockGuard g(global_lock_);
     for (const auto& u : units_) {
         if (u.active) Log::print_ln("Unit %u (Realm %u): name=%s", u.id, u.rid, u.name);
+    }
+}
+
+static const char* unit_state_str(const UnitState s) {
+    switch (s) {
+        case UnitState::New:        return "New";
+        case UnitState::Ready:      return "Ready";
+        case UnitState::Running:    return "Running";
+        case UnitState::Blocked:    return "Blocked";
+        case UnitState::Zombie:     return "Zombie";
+        case UnitState::Terminated: return "Terminated";
+        default:                    return "?";
+    }
+}
+
+static const char* syscall_name_short(const u64 num) {
+    switch (num) {
+        case SYSCALL_READ:            return "read";
+        case SYSCALL_WRITE:           return "write";
+        case SYSCALL_OPEN:            return "open";
+        case SYSCALL_CLOSE:           return "close";
+        case SYSCALL_POLL:            return "poll";
+        case SYSCALL_MMAP:            return "mmap";
+        case SYSCALL_MPROTECT:        return "mprotect";
+        case SYSCALL_MUNMAP:          return "munmap";
+        case SYSCALL_IOCTL:           return "ioctl";
+        case SYSCALL_YIELD:           return "yield";
+        case SYSCALL_NANOSLEEP:       return "nanosleep";
+        case SYSCALL_SENDMSG:         return "sendmsg";
+        case SYSCALL_RECVMSG:         return "recvmsg";
+        case SYSCALL_UNIT_SPAWN:      return "unit_spawn";
+        case SYSCALL_EXIT:            return "exit";
+        case SYSCALL_WAIT:            return "wait";
+        case SYSCALL_SPAWN:           return "spawn";
+        case SYSCALL_FUTEX:           return "futex";
+        case SYSCALL_CLOCK_NANOSLEEP: return "clock_nanosleep";
+        case SYSCALL_EXIT_GROUP:      return "exit_group";
+        case SYSCALL_JOIN_UNIT:       return "join_unit";
+        case SYSCALL_CHANNEL_SEND:    return "ch_send";
+        case SYSCALL_CHANNEL_RECEIVE: return "ch_recv";
+        default:                      return "other";
+    }
+}
+
+void UnitManager::dump_units_serial() {
+    auto sputs = [](const char* s) {
+        if (s) serial::write(s, strlen(s));
+    };
+    const u64 now = kernel::time::get_uptime_ns();
+    char buf[320];
+
+    int h = snprintf(buf, sizeof(buf), "--- Active Units (non-idle, unit_mgr_lock=%u) ---\n",
+                     global_lock_.is_locked() ? 1u : 0u);
+    if (h > 0) serial::write(buf, static_cast<usize>(h));
+
+    for (const auto& u : units_) {
+        if (!__atomic_load_n(&u.active, __ATOMIC_RELAXED) || u.is_idle) {
+            continue;
+        }
+        const auto st = static_cast<UnitState>(
+            __atomic_load_n(reinterpret_cast<const u8*>(&u.state), __ATOMIC_RELAXED)
+        );
+        const bool in_sys = __atomic_load_n(&u.in_syscall, __ATOMIC_RELAXED);
+        const u64 sysno = __atomic_load_n(&u.last_syscall, __ATOMIC_RELAXED);
+        const char* rname = (u.parent && u.parent->name[0]) ? u.parent->name : "?";
+        const char* uname = u.name ? u.name : "?";
+
+        i64 wake_ms = 0;
+        if (u.sleep_context.wakeup_ns != 0) {
+            wake_ms = (u.sleep_context.wakeup_ns > now)
+                          ? static_cast<i64>((u.sleep_context.wakeup_ns - now) / 1'000'000ULL)
+                          : -static_cast<i64>((now - u.sleep_context.wakeup_ns) / 1'000'000ULL);
+        }
+
+        const int n = snprintf(
+            buf, sizeof(buf),
+            "  u%-3llu r%-2llu(%-12.12s) %-16.16s cpu=%u%s %-10s in_sys=%u sys=%llu(%s) futex=0x%llx wake=%lldms cpu_ms=%llu rip=0x%llx urip=0x%llx sig=0x%llx\n",
+            static_cast<unsigned long long>(u.id),
+            static_cast<unsigned long long>(u.rid),
+            rname,
+            uname,
+            static_cast<unsigned>(u.cpu_id),
+            u.pinned ? "*" : " ",
+            unit_state_str(st),
+            in_sys ? 1u : 0u,
+            static_cast<unsigned long long>(sysno),
+            syscall_name_short(sysno),
+            static_cast<unsigned long long>(u.futex_uaddr),
+            static_cast<long long>(wake_ms),
+            static_cast<unsigned long long>(u.cpu_time_ns / 1'000'000ULL),
+            static_cast<unsigned long long>(u.context.cpu_ctx.rip),
+            static_cast<unsigned long long>(u.context.current_trap_frame.rip),
+            static_cast<unsigned long long>(u.signals_pending)
+        );
+        if (n > 0) serial::write(buf, static_cast<usize>(n));
+    }
+    (void)sputs;
+}
+
+void UnitManager::profiler_snapshot_units() {
+    for (auto& u : units_) {
+        if (!__atomic_load_n(&u.active, __ATOMIC_RELAXED)) continue;
+        u.prof_start_cpu_ns = __atomic_load_n(&u.cpu_time_ns, __ATOMIC_RELAXED);
+        u.prof_ctx_switches = 0;
+        u.prof_rq_wait_max_ns = 0;
+        u.ready_since_ns = 0;
+    }
+}
+
+void UnitManager::profiler_dump_top_units(const u64 window_ns) {
+    const char* hdr = "--- Top Units by CPU Time Delta ---\n";
+    serial::write(hdr, strlen(hdr));
+
+    struct UnitProfRow {
+        usize slot;
+        u64 delta_ns;
+        u64 switches;
+        u64 max_wait_ns;
+    };
+    static UnitProfRow rows[MAX_UNITS];
+    usize row_count = 0;
+
+    for (usize i = 0; i < MAX_UNITS; ++i) {
+        const Unit& u = units_[i];
+        if (!__atomic_load_n(&u.active, __ATOMIC_RELAXED) || u.is_idle) continue;
+        const u64 cur_cpu = __atomic_load_n(&u.cpu_time_ns, __ATOMIC_RELAXED);
+        const u64 delta = (cur_cpu > u.prof_start_cpu_ns) ? (cur_cpu - u.prof_start_cpu_ns) : 0;
+        const u64 sw = u.prof_ctx_switches;
+        if (delta == 0 && sw == 0) continue;
+        rows[row_count++] = {i, delta, sw, u.prof_rq_wait_max_ns};
+    }
+
+    if (row_count == 0) {
+        const char* none = "  (no non-idle unit activity recorded)\n";
+        serial::write(none, strlen(none));
+        return;
+    }
+
+    const usize top_n = (row_count < 15) ? row_count : 15;
+    char buf[256];
+    for (usize i = 0; i < top_n; ++i) {
+        usize best = i;
+        for (usize j = i + 1; j < row_count; ++j) {
+            if (rows[j].delta_ns > rows[best].delta_ns) best = j;
+        }
+        if (best != i) {
+            const UnitProfRow tmp = rows[i];
+            rows[i] = rows[best];
+            rows[best] = tmp;
+        }
+        const UnitProfRow& r = rows[i];
+        const Unit& u = units_[r.slot];
+        const char* rname = (u.parent && u.parent->name[0]) ? u.parent->name : "?";
+        const char* uname = u.name ? u.name : "?";
+        const u64 pct_x10 = (window_ns > 0) ? ((r.delta_ns * 1000ULL) / window_ns) : 0;
+        const u64 wait_us = r.max_wait_ns / 1000ULL;
+
+        const int n = snprintf(
+            buf, sizeof(buf),
+            "  u%-3llu r%-2llu(%-12.12s) %-16.16s cpu=%u%s cpu=%5llu ms (%3llu.%llu%%) sw=%-6llu max_rq_wait=%llu.%03llums\n",
+            static_cast<unsigned long long>(u.id),
+            static_cast<unsigned long long>(u.rid),
+            rname,
+            uname,
+            static_cast<unsigned>(u.cpu_id),
+            u.pinned ? "*" : " ",
+            static_cast<unsigned long long>(r.delta_ns / 1'000'000ULL),
+            static_cast<unsigned long long>(pct_x10 / 10ULL),
+            static_cast<unsigned long long>(pct_x10 % 10ULL),
+            static_cast<unsigned long long>(r.switches),
+            static_cast<unsigned long long>(wait_us / 1000ULL),
+            static_cast<unsigned long long>(wait_us % 1000ULL)
+        );
+        if (n > 0) serial::write(buf, static_cast<usize>(n));
     }
 }
 
@@ -183,7 +360,16 @@ Unit* UnitManager::alloc_slot(
         u->name = strdup(name ? name : "");
         u->active = true;
         u->priority = cfg->priority;
-        u->cpu_id = cfg->cpu_id;
+        if (cfg->cpu_id == CPU_ANY) {
+            u->cpu_id = kernel::scheduling::select_target_cpu();
+            u->pinned = cfg->is_idle;
+        } else {
+            const u32 num_cpus = kernel::scheduling::get_num_cpus();
+            u->cpu_id = (num_cpus > 0 && cfg->cpu_id < num_cpus)
+                            ? cfg->cpu_id
+                            : kernel::scheduling::select_target_cpu();
+            u->pinned = true;
+        }
         u->is_idle = cfg->is_idle;
         u->is_user = cfg->is_user;
         u->is_main_unit = cfg->is_main_unit;
@@ -419,10 +605,13 @@ void UnitManager::attach_initial_handles(Unit* u, Realm* realm, const UnitConfig
 }
 
 void UnitManager::register_unit(Unit* u, Realm* realm, const UnitConfig* cfg) {
-    if (!u->is_idle && cfg->auto_schedule) kernel::scheduling::add_unit(u);
+    if (!u->is_idle) {
+        u->cpu_accounted = true;
+        kernel::scheduling::on_unit_assigned(u->cpu_id);
+    }
 
     {
-        SpinlockGuard rg(realm->lock);
+        SpinlockGuardIrq rg(realm->lock);
         u->realm_next = realm->unit_list;
         realm->unit_list = u;
         realm->unit_count++;
@@ -432,6 +621,8 @@ void UnitManager::register_unit(Unit* u, Realm* realm, const UnitConfig* cfg) {
 
     SYS_EVENT_UNIT_CREATED(u->id, u->rid);
     RealmFs::register_unit(u->id, u->name, u, realm->name);
+
+    if (!u->is_idle && cfg->auto_schedule) kernel::scheduling::add_unit(u);
 }
 
 bool UnitManager::destroy(const UnitId id) {
@@ -649,6 +840,10 @@ uptr setup_user_args_and_env(Unit* u, const char** argv, const char** envp, cons
 
 
 void UnitManager::release_resources(Unit* u) {
+    if (__atomic_exchange_n(&u->cpu_accounted, false, __ATOMIC_ACQ_REL)) {
+        kernel::scheduling::on_unit_unassigned(u->cpu_id);
+    }
+
     u->detach_all_handles();
 
     if (!virt_null(u->context.stack)) {
@@ -693,7 +888,7 @@ void UnitManager::complete_termination(Unit* u) {
     RealmId realm_id = 0;
 
     if (r) {
-        SpinlockGuard rg(r->lock);
+        SpinlockGuardIrq rg(r->lock);
         Unit** prev = &r->unit_list;
         while (*prev) {
             if (*prev == u) {

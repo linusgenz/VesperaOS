@@ -181,7 +181,7 @@ extern "C" [[noreturn]] void kernel_main(BootInfo* boot_info) {
 
     const UnitConfig uc = {
         .name                 = "init",
-        .cpu_id               = 0,
+        .cpu_id               = CPU_ANY,
         .priority             = 10,
         .stack_size           = DEFAULT_UNIT_KERNEL_STACK_SIZE,
         .initial_handles      = nullptr,
@@ -190,6 +190,7 @@ extern "C" [[noreturn]] void kernel_main(BootInfo* boot_info) {
         .is_user              = true,
         .is_main_unit         = true,
         .user_stack_size      = 0,
+        .auto_schedule        = false,
         .argv                 = argv_init,
         .envp                 = envp_init
     };
@@ -197,8 +198,9 @@ extern "C" [[noreturn]] void kernel_main(BootInfo* boot_info) {
     shell_realm->tls_region_next =
         (result.load_end + kernel::memory::PAGE_MASK) & ~static_cast<uptr>(kernel::memory::PAGE_MASK);
 
-    if (Unit* shell_unit =
-        UnitManager::create(shell_realm->id, reinterpret_cast<unit_entry_t>(result.entry_point), nullptr, &uc)) {
+    Unit* shell_unit =
+        UnitManager::create(shell_realm->id, reinterpret_cast<unit_entry_t>(result.entry_point), nullptr, &uc);
+    if (shell_unit) {
         shell_realm->address_space->set_heap_start(shell_realm->tls_region_next + TLS_REGION_SIZE);
         shell_realm->address_space->set_heap_end(shell_realm->tls_region_next + TLS_REGION_SIZE);
     }
@@ -207,6 +209,10 @@ extern "C" [[noreturn]] void kernel_main(BootInfo* boot_info) {
     kernel::SystemManager::get_system_terminal()->set_cursor_visible(true);
     //  Debug_PrintAllDevices();
     per_cpu_init(0);
+    if (shell_unit) {
+        kernel::cpu::memory_fence();
+        kernel::scheduling::add_unit(shell_unit);
+    }
     kernel::scheduling::enable_on_cpu(0);
 
     while (true);

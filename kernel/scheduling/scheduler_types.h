@@ -17,6 +17,7 @@ namespace kernel::scheduling::cpu_scheduler {
         Unit* idle_unit;
         u32 quantum_ticks;
         u32 ticks_remaining;
+        u32 assigned_units;
         bool scheduler_enabled;
         bool need_resched;
         Spinlock lock;
@@ -27,6 +28,7 @@ namespace kernel::scheduling {
     struct GlobalScheduler {
         cpu_scheduler::CpuScheduler cpus[acpi::madt::MAX_CPU_CORES];
         u32 num_cpus;
+        u32 rr_cursor;
         bool initialized;
     };
 

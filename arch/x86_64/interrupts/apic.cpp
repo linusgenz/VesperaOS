@@ -149,6 +149,11 @@ namespace arch::x86_64::interrupts::apic {
         apic_ticks[cpu]++;
     }
 
+    u64 get_ticks(const u8 cpu_id) {
+        if (cpu_id >= kernel::acpi::madt::MAX_CPU_CORES) return 0;
+        return __atomic_load_n(&apic_ticks[cpu_id], __ATOMIC_RELAXED);
+    }
+
     void timer_tick(TrapFrame *frame) {
 #if DEBUG_SPINLOCK
         deadlock_detector_tick();

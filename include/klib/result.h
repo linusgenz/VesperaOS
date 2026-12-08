@@ -77,6 +77,7 @@ namespace klib {
         ConnAborted = ECONNABORTED,  // ECONNABORTED
         NotConn = ENOTCONN,          // ENOTCONN
         AfNoSupport = EAFNOSUPPORT,  // EAFNOSUPPORT
+        TooManyRefs = ETOOMANYREFS,  // ETOOMANYREFS
 
         Unknown = EUNKNOWN,          // EUNKNOWN
         Unsupported = EUNSUPPORTED,  // EUNSUPPORTED

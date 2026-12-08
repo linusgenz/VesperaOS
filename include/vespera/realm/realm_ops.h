@@ -28,12 +28,58 @@
 
 #include <uapi/vespera/wait.h>
 
+class TtyDevice;
 enum class Signal : u32;
 
 namespace kernel::realm {
     [[nodiscard]] Result<RealmId> get_pgid(RealmId id);
     [[nodiscard]] Result<RealmId> get_sid(RealmId id);
-    VoidResult set_pgid(RealmId id, RealmId pgid);
+
+    /**
+     * @brief Sets process group ID of a realm (POSIX setpgid rules).
+     *
+     * - Session leaders cannot change their pgid.
+     * - Target must be in the same session as caller.
+     * - Desired pgid must equal target_id or refer to an existing process group in the same session.
+     */
+    [[nodiscard]] VoidResult set_pgid(RealmId caller_id, RealmId target_id, RealmId desired_pgid);
+
+    /**
+     * @brief Creates a new session for the given realm (setsid).
+     *
+     * The realm becomes session leader and process group leader; any controlling TTY is detached.
+     *
+     * @return Error::Perm if the realm is already a session leader.
+     */
+    [[nodiscard]] Result<RealmId> create_session(RealmId realm_id);
+
+    /**
+     * @brief Assigns a controlling TTY to a realm (TIOCSCTTY).
+     *
+     * Requires the realm to be its own session leader and have no controlling TTY yet.
+     *
+     * @return Error::Perm if preconditions are not met.
+     */
+    VoidResult assign_controlling_tty(RealmId realm_id, TtyDevice* tty);
+
+    /**
+     * @brief Returns true if @p tty is the controlling TTY of the given realm.
+     */
+    [[nodiscard]] bool is_controlling_tty(RealmId realm_id, const TtyDevice* tty);
+
+    /**
+     * @brief Sets the foreground process group on a TTY (tcsetpgrp).
+     *
+     * Requires @p tty to be the controlling TTY of @p realm_id.
+     *
+     * @return Error::Perm if the TTY is not the controlling TTY.
+     */
+    VoidResult set_foreground_pgid(RealmId realm_id, TtyDevice* tty, RealmId new_pgid);
+
+    /**
+     * @brief Returns the current foreground process group of a TTY (tcgetpgrp).
+     */
+    [[nodiscard]] Result<RealmId> get_foreground_pgid(const TtyDevice* tty);
 
     /**
      * @brief Sends a signal to the first unit in the given realm.

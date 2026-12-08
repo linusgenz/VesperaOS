@@ -62,8 +62,13 @@ struct SocketEndpoint {
     [[nodiscard]] int poll(PollTable* pt) const;
 
 private:
+    mutable Spinlock rx_lock_;
+    mutable WaitQueue rx_wait_;
+    mutable bool rx_busy_{false};
+    mutable usize rx_payload_remaining_{0};
+
     SocketEndpoint(ChannelEndpoint* tx, ChannelEndpoint* rx)
-        : tx(tx), rx(rx) {
+        : tx(tx), rx(rx), rx_lock_("socket_rx_lock") {
     }
 
 };

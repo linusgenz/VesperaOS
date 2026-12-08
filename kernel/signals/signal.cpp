@@ -50,12 +50,14 @@ static DefaultAction default_action_for(Signal sig) {
         case Signal::SIGBUS:
         case Signal::SIGSYS:
             return DefaultAction::TerminateCore;
+        case Signal::SIGHUP:
         case Signal::SIGINT:
         case Signal::SIGKILL:
         case Signal::SIGTERM:
             return DefaultAction::Terminate;
         case Signal::SIGPIPE:
         case Signal::SIGCHLD:
+        case Signal::SIGWINCH:
             return DefaultAction::Ignore;
         default:
             return DefaultAction::Terminate;
@@ -64,6 +66,8 @@ static DefaultAction default_action_for(Signal sig) {
 
 static const char* signal_name(Signal sig) {
     switch (sig) {
+        case Signal::SIGHUP:
+            return "hangup";
         case Signal::SIGFPE:
             return "floating point exception";
         case Signal::SIGILL:
@@ -90,6 +94,8 @@ static const char* signal_name(Signal sig) {
             return "user 1";
         case Signal::SIGUSR2:
             return "user 2";
+        case Signal::SIGWINCH:
+            return "window changed";
         case Signal::SIGSYS:
             return "bad system call";
         default:
@@ -99,6 +105,7 @@ static const char* signal_name(Signal sig) {
 
 bool is_valid_signal(i32 signum) {
     switch (static_cast<Signal>(signum)) {
+        case Signal::SIGHUP:
         case Signal::SIGINT:
         case Signal::SIGFPE:
         case Signal::SIGKILL:
@@ -113,6 +120,7 @@ bool is_valid_signal(i32 signum) {
         case Signal::SIGPIPE:
         case Signal::SIGUSR1:
         case Signal::SIGUSR2:
+        case Signal::SIGWINCH:
         case Signal::SIGSYS:
             return true;
         default:

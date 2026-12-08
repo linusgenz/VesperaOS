@@ -95,7 +95,7 @@ namespace kernel::realm {
             if (!found) return Error::Perm;
         }
 
-        SpinlockGuard guard(target->lock);
+        SpinlockGuardIrq guard(target->lock);
         target->pgid = desired_pgid;
         return VoidResult::ok();
     }

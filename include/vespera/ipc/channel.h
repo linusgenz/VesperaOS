@@ -94,6 +94,18 @@ public:
     // return: bytes written (>=0) or negative errno
     isize send(const void* data, usize len, bool blocking = false);
 
+    // Atomic all-or-nothing send: writes all `len` bytes under one lock
+    // acquisition (blocking until enough space is available if `blocking` is
+    // true, or returning -EAGAIN if non-blocking and insufficient space).
+    // Returns -EMSGSIZE if `len > capacity`.
+    isize send_all(const void* data, usize len, bool blocking = false);
+
+    // Atomic framed stream send (rights_count == 0): writes a 12-byte header
+    // {magic, 0, to_write} plus `to_write` payload bytes (up to free space)
+    // under one lock acquisition. Returns payload bytes written (>0) or
+    // negative errno.
+    isize send_framed_stream(u32 magic, const void* payload, usize payload_len, bool blocking = false);
+
     // return: bytes read (>=0) or negative errno, 0 if empty
     isize recv(void* out, usize len, bool blocking = false);
 

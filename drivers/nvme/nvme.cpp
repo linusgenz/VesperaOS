@@ -159,7 +159,7 @@ namespace nvme {
 
             bool supports_dsm = controller_identity_->oncs.dataset_management;
             auto* ns = new NvmeNamespace(namespace_id, &io_queue_, ns_identify, supports_dsm);
-            ns->start_io_worker(4);
+            ns->start_io_worker(CPU_ANY);
 
             char name_namespace[32];
             DeviceManager::generate_nvme_device_name(kd_, name_namespace, sizeof(name_namespace), namespace_id);
