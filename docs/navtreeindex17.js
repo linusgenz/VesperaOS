@@ -1,5 +1,14 @@
 var NAVTREEINDEX17 =
 {
+"structstack__t.html#a72825bf6898b7e0bc0b916b220440d9e":[4,0,163,0],
+"structstack__t.html#ae3df42e1671d5e8861bca62318fb063f":[4,0,163,1],
+"structstat.html":[4,0,164],
+"structstat.html#a040e19c8b9766f841fde8786ce9297bf":[4,0,164,15],
+"structstat.html#a0ed9092fa6c77a3251b9b9a4738ef84f":[4,0,164,13],
+"structstat.html#a38d474e1ae3cf6fbdde89ac3c3e308f1":[4,0,164,3],
+"structstat.html#a3cf633467fcf61fa7e1a166be2413a2a":[4,0,164,19],
+"structstat.html#a3ebd13cd4fe609f2bae1165d1a054695":[4,0,164,12],
+"structstat.html#a42dd716b2f9234f961d949fc9500eefb":[4,0,164,4],
 "structstat.html#a4a8708a3d18be60ee7b2f06c4cab0c70":[4,0,164,16],
 "structstat.html#a5cbdd829011af82ba61e83773bbcbc7d":[4,0,164,10],
 "structstat.html#a6df70754175ad1b1efb7862de3ddd079":[4,0,164,6],
@@ -240,14 +249,5 @@ var NAVTREEINDEX17 =
 "structversion__info.html#a9afd19a42bedf6a5a94aa2e4c1d3b1d7":[4,0,200,6],
 "structversion__info.html#af66f7bb63210a3e96259e90dfe57d5e9":[4,0,200,5],
 "structwinsize.html":[4,0,201],
-"structwinsize.html#a73698fa1d966374b0701e4bf225f0141":[4,0,201,1],
-"structwinsize.html#a80bedf71a49fd324e0d92d0702cc7005":[4,0,201,0],
-"structwinsize.html#a98b55f3411b646eca1e13cb52c5795e4":[4,0,201,2],
-"structwinsize.html#aca568563970602b60eb32fc17bd5a630":[4,0,201,3],
-"structxucred.html":[4,0,202],
-"structxucred.html#a272a4aa044f296558e0622aca45c9707":[4,0,202,5],
-"structxucred.html#a3db42fa178356dfb5967661b38701e77":[4,0,202,1],
-"structxucred.html#a4f98991066c3f1269bc264e520bd37dd":[4,0,202,0],
-"structxucred.html#a88db80fc1268c45c42f8681522542bc7":[4,0,202,3],
-"structxucred.html#a8dbab8a958aad0b1890199a73a78c629":[4,0,202,4]
+"structwinsize.html#a73698fa1d966374b0701e4bf225f0141":[4,0,201,1]
 };

@@ -1,5 +1,14 @@
 var NAVTREEINDEX21 =
 {
+"userspace_2lib_2include_2sys_2stat_8h.html#aecd62777ab7c6c1d6d23e4967632c5ef":[5,0,1,0,0,7,14,2],
+"userspace_2lib_2include_2sys_2stat_8h.html#aee98bbe743c2d14dbaa67f01c3fb9ed5":[5,0,1,0,0,7,14,11],
+"userspace_2lib_2include_2sys_2stat_8h.html#af33f7e02d6b1207d62997105df0d9b32":[5,0,1,0,0,7,14,16],
+"userspace_2lib_2include_2sys_2stat_8h.html#af3bc16428845db8f0ee5717fc06351ed":[5,0,1,0,0,7,14,13],
+"userspace_2lib_2include_2sys_2stat_8h_source.html":[5,0,1,0,0,7,14],
+"userspace_2lib_2include_2sys_2sysinfo_8h.html":[5,0,1,0,0,7,17],
+"userspace_2lib_2include_2sys_2sysinfo_8h.html#a8eb9bb661b566bdce3f438940690f453":[5,0,1,0,0,7,17,0],
+"userspace_2lib_2include_2sys_2sysinfo_8h_source.html":[5,0,1,0,0,7,17],
+"userspace_2lib_2include_2sys_2time_8h.html":[5,0,1,0,0,7,20],
 "userspace_2lib_2include_2sys_2time_8h.html#a1b323191a938e99215e6579a2149c2e1":[5,0,1,0,0,7,20,1],
 "userspace_2lib_2include_2sys_2time_8h.html#a415580cf951082188f0f9577bc510c55":[5,0,1,0,0,7,20,4],
 "userspace_2lib_2include_2sys_2time_8h.html#a6e6617fc349ed4777425d667ff250fa7":[5,0,1,0,0,7,20,5],

@@ -109,6 +109,10 @@ Macros</h2></td></tr>
 <tr class="memitem:a7a53367e8fae9c437ba85b459ae8b7c9" id="r_a7a53367e8fae9c437ba85b459ae8b7c9"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7a53367e8fae9c437ba85b459ae8b7c9">IOCTL_TTY_SET_MODE</a>&#160;&#160;&#160;<a class="el" href="include_2uapi_2vespera_2ioctl_8h.html#aaeaa9a3c5d36256209ca5c628b75df91">IOW</a>('T', 0x02, <a class="el" href="structtty__mode__t.html">tty_mode_t</a>)</td></tr>
 <tr class="memitem:a53d6e936abb574516ede1cf81e3f7697" id="r_a53d6e936abb574516ede1cf81e3f7697"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a53d6e936abb574516ede1cf81e3f7697">IOCTL_TTY_GET_SIZE</a>&#160;&#160;&#160;<a class="el" href="include_2uapi_2vespera_2ioctl_8h.html#a945e5e598fe152a10508bab9e8943306">IOR</a>('T', 0x03, <a class="el" href="structtty__size__t.html">tty_size_t</a>)</td></tr>
 <tr class="memitem:a6190b01427a76620b36670123372f442" id="r_a6190b01427a76620b36670123372f442"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6190b01427a76620b36670123372f442">TIOCSCTTY</a>&#160;&#160;&#160;<a class="el" href="include_2uapi_2vespera_2ioctl_8h.html#af4c2af5d9d0f423792c40a43aad3b703">IO</a>('T', 0x04)</td></tr>
+<tr class="memitem:aadeb3674f0ada1564af540abce429f75" id="r_aadeb3674f0ada1564af540abce429f75"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aadeb3674f0ada1564af540abce429f75">IOCTL_TTY_SET_SIZE</a>&#160;&#160;&#160;<a class="el" href="include_2uapi_2vespera_2ioctl_8h.html#aaeaa9a3c5d36256209ca5c628b75df91">IOW</a>('T', 0x05, <a class="el" href="structtty__size__t.html">tty_size_t</a>)</td></tr>
+<tr class="memitem:ae20ffe4f6d9049713a1270c435a746e2" id="r_ae20ffe4f6d9049713a1270c435a746e2"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae20ffe4f6d9049713a1270c435a746e2">TIOCGPTN</a>&#160;&#160;&#160;<a class="el" href="include_2uapi_2vespera_2ioctl_8h.html#a945e5e598fe152a10508bab9e8943306">IOR</a>('T', 0x30, unsigned int)</td></tr>
+<tr class="memitem:afb74839eed02999ff4c8b65aff0f2d3a" id="r_afb74839eed02999ff4c8b65aff0f2d3a"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afb74839eed02999ff4c8b65aff0f2d3a">TIOCSPTLCK</a>&#160;&#160;&#160;<a class="el" href="include_2uapi_2vespera_2ioctl_8h.html#aaeaa9a3c5d36256209ca5c628b75df91">IOW</a>('T', 0x31, int)</td></tr>
+<tr class="memitem:af9886223f5a6320be32cd8c0a18621bd" id="r_af9886223f5a6320be32cd8c0a18621bd"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af9886223f5a6320be32cd8c0a18621bd">TIOCGPTLCK</a>&#160;&#160;&#160;<a class="el" href="include_2uapi_2vespera_2ioctl_8h.html#a945e5e598fe152a10508bab9e8943306">IOR</a>('T', 0x32, int)</td></tr>
 </table>
 <a name="doc-define-members" id="doc-define-members"></a><h2 id="header-doc-define-members" class="groupheader">Macro Definition Documentation</h2>
 <a id="a2cd4beda57c7c9b0696cd2860c7d0a0a" name="a2cd4beda57c7c9b0696cd2860c7d0a0a"></a>
@@ -153,6 +157,48 @@ Macros</h2></td></tr>
 
 </div>
 </div>
+<a id="aadeb3674f0ada1564af540abce429f75" name="aadeb3674f0ada1564af540abce429f75"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aadeb3674f0ada1564af540abce429f75">&#9670;&#160;</a></span>IOCTL_TTY_SET_SIZE</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define IOCTL_TTY_SET_SIZE&#160;&#160;&#160;<a class="el" href="include_2uapi_2vespera_2ioctl_8h.html#aaeaa9a3c5d36256209ca5c628b75df91">IOW</a>('T', 0x05, <a class="el" href="structtty__size__t.html">tty_size_t</a>)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="af9886223f5a6320be32cd8c0a18621bd" name="af9886223f5a6320be32cd8c0a18621bd"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af9886223f5a6320be32cd8c0a18621bd">&#9670;&#160;</a></span>TIOCGPTLCK</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define TIOCGPTLCK&#160;&#160;&#160;<a class="el" href="include_2uapi_2vespera_2ioctl_8h.html#a945e5e598fe152a10508bab9e8943306">IOR</a>('T', 0x32, int)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ae20ffe4f6d9049713a1270c435a746e2" name="ae20ffe4f6d9049713a1270c435a746e2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae20ffe4f6d9049713a1270c435a746e2">&#9670;&#160;</a></span>TIOCGPTN</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define TIOCGPTN&#160;&#160;&#160;<a class="el" href="include_2uapi_2vespera_2ioctl_8h.html#a945e5e598fe152a10508bab9e8943306">IOR</a>('T', 0x30, unsigned int)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a6190b01427a76620b36670123372f442" name="a6190b01427a76620b36670123372f442"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a6190b01427a76620b36670123372f442">&#9670;&#160;</a></span>TIOCSCTTY</h2>
 
@@ -161,6 +207,20 @@ Macros</h2></td></tr>
       <table class="memname">
         <tr>
           <td class="memname">#define TIOCSCTTY&#160;&#160;&#160;<a class="el" href="include_2uapi_2vespera_2ioctl_8h.html#af4c2af5d9d0f423792c40a43aad3b703">IO</a>('T', 0x04)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="afb74839eed02999ff4c8b65aff0f2d3a" name="afb74839eed02999ff4c8b65aff0f2d3a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afb74839eed02999ff4c8b65aff0f2d3a">&#9670;&#160;</a></span>TIOCSPTLCK</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define TIOCSPTLCK&#160;&#160;&#160;<a class="el" href="include_2uapi_2vespera_2ioctl_8h.html#aaeaa9a3c5d36256209ca5c628b75df91">IOW</a>('T', 0x31, int)</td>
         </tr>
       </table>
 </div><div class="memdoc">

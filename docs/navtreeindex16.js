@@ -1,5 +1,14 @@
 var NAVTREEINDEX16 =
 {
+"structmice__event.html#a94aa616d404a7674025e42e8dc8d546d":[4,0,122,1],
+"structmice__event.html#a9fa6583700ddad470038e5f88c49f3cf":[4,0,122,0],
+"structmice__event.html#ad9e285b4f04f39de4a172f4681a490ac":[4,0,122,3],
+"structmsghdr.html":[4,0,123],
+"structmsghdr.html#a1b893a6f84c4ba52708c5dcfcc720293":[4,0,123,3],
+"structmsghdr.html#a47762b69eee1c9ba5736d64516ea0960":[4,0,123,6],
+"structmsghdr.html#a691a8866b21c7083974a2ff1e7987ce1":[4,0,123,5],
+"structmsghdr.html#a9e8ff97d402c99551cbfd564e9e10a74":[4,0,123,2],
+"structmsghdr.html#ac23c08657b5f48364c658ee1c548936c":[4,0,123,1],
 "structmsghdr.html#ad4ef1bd6821e599bf42f936850d2c4d7":[4,0,123,4],
 "structmsghdr.html#afba5fc31b0f197e25602d2232ca6d783":[4,0,123,0],
 "structpasswd.html":[4,0,124],
@@ -240,14 +249,5 @@ var NAVTREEINDEX16 =
 "structspawn__config.html#aa7041fbe4b7d23fd0725d539bd835e2c":[4,0,162,1],
 "structspawn__config.html#ad5659e6dcb23acfb894f7a23ba988923":[4,0,162,0],
 "structstack__t.html":[4,0,163],
-"structstack__t.html#a4e768ba748dc571d736f38cbb138f8e6":[4,0,163,2],
-"structstack__t.html#a72825bf6898b7e0bc0b916b220440d9e":[4,0,163,0],
-"structstack__t.html#ae3df42e1671d5e8861bca62318fb063f":[4,0,163,1],
-"structstat.html":[4,0,164],
-"structstat.html#a040e19c8b9766f841fde8786ce9297bf":[4,0,164,15],
-"structstat.html#a0ed9092fa6c77a3251b9b9a4738ef84f":[4,0,164,13],
-"structstat.html#a38d474e1ae3cf6fbdde89ac3c3e308f1":[4,0,164,3],
-"structstat.html#a3cf633467fcf61fa7e1a166be2413a2a":[4,0,164,19],
-"structstat.html#a3ebd13cd4fe609f2bae1165d1a054695":[4,0,164,12],
-"structstat.html#a42dd716b2f9234f961d949fc9500eefb":[4,0,164,4]
+"structstack__t.html#a4e768ba748dc571d736f38cbb138f8e6":[4,0,163,2]
 };
