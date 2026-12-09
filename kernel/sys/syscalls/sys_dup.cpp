@@ -37,30 +37,41 @@ namespace syscalls::internal {
 
         HandleTable* ht = realm->handle_table;
 
-        const HandleEntry* src = ht->lookup(src_hid);
+        const HandleEntry* src = ht->lookup_and_acquire(src_hid);
         if (!src) return -EBADH;
 
-        if (dst_hid != K_INVALID_HANDLE && dst_hid == src_hid)
+        if (dst_hid != K_INVALID_HANDLE && dst_hid == src_hid) {
+            ht->release(src_hid);
             return static_cast<i64>(src_hid);
+        }
 
-        if (src->acquire && src->resource)
-            src->acquire(src->resource);
+        const u64 type = src->type;
+        HandleResource* resource = src->resource;
+        const capability_set caps = src->capabilities;
+        const bool transferable = src->transferable;
+        void (*destroy_fn)(void*) = src->destroy;
+        void (*acquire_fn)(void*) = src->acquire;
 
-        if (dst_hid != K_INVALID_HANDLE && ht->lookup(dst_hid))
-            ht->release(dst_hid);
+        if (acquire_fn && resource)
+            acquire_fn(resource);
+
+        ht->release(src_hid);
+
+        if (dst_hid != K_INVALID_HANDLE)
+            ht->close(dst_hid);
 
         Result<HandleId> result = Result<HandleId>::err(Error::NoMem);
 
         if (dst_hid == K_INVALID_HANDLE) {
             result = ht->add(
-                src->type,     src->resource, src->capabilities,
-                src->transferable, src->destroy, src->acquire
+                type, resource, caps,
+                transferable, destroy_fn, acquire_fn
             );
         } else {
             const VoidResult vr = ht->add_at(
                 dst_hid,
-                src->type,     src->resource, src->capabilities,
-                src->transferable, src->destroy, src->acquire
+                type, resource, caps,
+                transferable, destroy_fn, acquire_fn
             );
             result = vr.is_ok()
                 ? Result<HandleId>::ok(dst_hid)
@@ -68,8 +79,8 @@ namespace syscalls::internal {
         }
 
         if (result.is_err()) {
-            if (src->acquire && src->resource)
-                src->destroy(src->resource);
+            if (acquire_fn && resource && destroy_fn)
+                destroy_fn(resource);
             return result.to_errno();
         }
 

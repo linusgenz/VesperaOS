@@ -17,6 +17,9 @@ class FramebufferDriver final : public IRenderDriver, public IDeviceInfo {
     bool blit_region(
         const u32* pixels, u32 src_stride, u32 src_x, u32 src_y, u32 w, u32 h, u32 dst_x, u32 dst_y
     ) override;
+    int blit_direct(
+        const u32* pixels, u32 src_stride, u32 src_x, u32 src_y, u32 w, u32 h, u32 dst_x, u32 dst_y
+    ) override;
 
     void present() override;
 

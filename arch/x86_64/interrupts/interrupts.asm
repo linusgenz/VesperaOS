@@ -35,6 +35,15 @@
 %define HDR_RSP       0x28
 %define HDR_SS        0x30
 
+; Per-CPU GsData offsets (must match kernel/scheduling/per_cpu.h static_asserts)
+%define GS_SCRATCH        0x10
+%define GS_IRET_FRAME_PTR 0x20
+%define GS_IRET_RIP       0x28
+%define GS_IRET_CS        0x30
+%define GS_IRET_RFLAGS    0x38
+%define GS_IRET_RSP       0x40
+%define GS_IRET_SS        0x48
+
 bits 64
 section .text
 
@@ -176,6 +185,7 @@ isr_common_entry:
     and     rsp, -16                    ; SysV AMD64 16-byte stack alignment
     mov     rdi, r12                    ; arg0 = TrapFrame*
     call    vespera_trap_handler
+    mov     r13, rax                    ; deferred &prev->on_cpu (or 0 if no ctx switch)
 
     ; Restore FPU/SSE/AVX state AFTER all C++ code (including do_switch) finishes.
     mov     rbx, [r12 + TF_FPU_STATE]
@@ -197,6 +207,8 @@ isr_common_entry:
 
 .skip_fpu_restore:
     mov     rsp, r12
+    test    r13, r13
+    jnz     .context_switch_exit
 
     lea     rsi, [rsp + TF_SIZE]
     mov     rax, [rsp + TF_RIP]
@@ -235,4 +247,59 @@ isr_common_entry:
     lfence
 .no_swapgs_back:
     add     rsp, 16 ; skip vector & error code
+    iretq
+
+.context_switch_exit:
+    ; r13 = &prev->on_cpu. GS_BASE is guaranteed == &g_per_cpu[cpu_id] because
+    ; do_switch() just loaded MSR_GS_BASE on this CPU.
+    ; Copy hardware iretq frame onto per-CPU GsData::iret_frame while still
+    ; safely protected by prev->on_cpu == true.
+    mov     rcx, [rsp + TF_RIP]
+    mov     [gs:GS_IRET_RIP],    rcx
+    mov     rcx, [rsp + TF_CS]
+    mov     [gs:GS_IRET_CS],     rcx
+    mov     rcx, [rsp + TF_RFLAGS]
+    mov     [gs:GS_IRET_RFLAGS], rcx
+    mov     rcx, [rsp + TF_RSP]
+    mov     [gs:GS_IRET_RSP],    rcx
+    mov     rcx, [rsp + TF_SS]
+    mov     [gs:GS_IRET_SS],     rcx
+
+    ; Preserve &prev->on_cpu in rax and next's RAX in per-CPU scratch so all
+    ; 14 other GPRs (including r13) can be restored before leaving prev's stack.
+    mov     rax, r13
+    mov     rcx, [rsp + TF_RAX]
+    mov     [gs:GS_SCRATCH],     rcx
+
+    mov     r15, [rsp + TF_R15]
+    mov     r14, [rsp + TF_R14]
+    mov     r13, [rsp + TF_R13]
+    mov     r12, [rsp + TF_R12]
+    mov     r11, [rsp + TF_R11]
+    mov     r10, [rsp + TF_R10]
+    mov     r9,  [rsp + TF_R9]
+    mov     r8,  [rsp + TF_R8]
+    mov     rbp, [rsp + TF_RBP]
+    mov     rdi, [rsp + TF_RDI]
+    mov     rsi, [rsp + TF_RSI]
+    mov     rdx, [rsp + TF_RDX]
+    mov     rcx, [rsp + TF_RCX]
+    mov     rbx, [rsp + TF_RBX]
+
+    ; Switch RSP completely off prev's kernel stack onto GsData::iret_frame.
+    mov     rsp, [gs:GS_IRET_FRAME_PTR]
+
+    ; Release prev->on_cpu = false. On x86-64 TSO, all prior loads from prev's
+    ; stack and stores to prev->context are globally visible before this store.
+    mov     byte [rax], 0
+
+    ; Restore next's RAX from per-CPU scratch.
+    mov     rax, [gs:GS_SCRATCH]
+
+    ; Swap GS back if returning to user mode (CS at [rsp + 8] has RPL == 3).
+    test    byte [rsp + 8], 3
+    jz      .ctx_no_swapgs_back
+    swapgs
+    lfence
+.ctx_no_swapgs_back:
     iretq

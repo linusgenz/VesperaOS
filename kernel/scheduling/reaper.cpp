@@ -83,6 +83,7 @@
 
 #include <scheduling/scheduler_types.h>
 #include <units/unit.h>
+#include <vespera/cpu/intrinsics.h>
 #include <vespera/log.h>
 #include <vespera/time.h>
 #include <vespera/unit/unit_manager.h>
@@ -130,6 +131,9 @@ void Reaper::reap() {
         }
 
         if (unit) {
+            while (__atomic_load_n(&unit->on_cpu, __ATOMIC_ACQUIRE)) {
+                kernel::cpu::pause();
+            }
             unit->next = nullptr;
             UnitManager::complete_termination(unit);
         }

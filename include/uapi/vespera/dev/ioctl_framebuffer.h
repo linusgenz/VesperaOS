@@ -229,4 +229,14 @@ typedef struct fb_cursor_pos {
  */
 #define FB_IOCTL_RELEASE            IO('F', 0x12)
 
+/**
+ * @brief Blits a pixel buffer directly to the visible frontbuffer and presents
+ *        immediately, bypassing any driver shadow backbuffer.
+ *
+ * Drivers that require double-buffered async page flips (e.g. Intel KMS)
+ * return -EUNSUPPORTED so callers fall back to FB_IOCTL_BLIT +
+ * FB_IOCTL_PRESENT_ASYNC.
+ */
+#define FB_IOCTL_BLIT_DIRECT        IOW('F', 0x13, fb_blit_t)
+
 #endif //VESPERAOS_IOCTL_FRAMEBUFFER_H

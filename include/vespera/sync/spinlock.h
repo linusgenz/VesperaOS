@@ -22,6 +22,10 @@ class Spinlock {
 
     void lock();
 
+    [[nodiscard]] bool try_lock() {
+        return xchg(&locked_, 1) == 0;
+    }
+
     void unlock();
 
     void lock_irqsave(u64 &flags) {

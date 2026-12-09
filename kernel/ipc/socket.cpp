@@ -229,17 +229,17 @@ isize SocketEndpoint::sendmsg(const msghdr* msg, const unsigned flags, const Rea
                     return -ETOOMANYREFS;
                 }
 
-                HandleEntry* entry = self_realm->handle_table->lookup(hids[i]);
+                HandleEntry* entry = self_realm->handle_table->lookup_and_acquire(hids[i]);
                 if (!entry) {
                     release_rights();
                     return -EBADH;
                 }
                 if (!entry->transferable) {
+                    self_realm->handle_table->release(hids[i]);
                     release_rights();
                     return -EACCES;
                 }
 
-                self_realm->handle_table->acquire(hids[i]); // held until peer's recvmsg()
                 rights[rights_count++] = FrameRight{sender_realm, hids[i]};
             }
         }
@@ -275,14 +275,22 @@ isize SocketEndpoint::sendmsg(const msghdr* msg, const unsigned flags, const Rea
         constexpr usize hdr_len = sizeof(u32) * 3;
         const usize max_chunk = (tx->channel->capacity > hdr_len) ? (tx->channel->capacity - hdr_len) : 0;
         const usize gather_len = min(payload_len, max_chunk);
-        if (gather_len == 0) return -EMSGSIZE;
+        if (gather_len == 0) {
+            Log::warning("[socket] sendmsg(r%llu): gather_len=0 (payload=%zu cap=%zu)",
+                         static_cast<unsigned long long>(sender_realm), payload_len, tx->channel->capacity);
+            return -EMSGSIZE;
+        }
 
         u8 stack_buf[4096];
         u8* heap_buf = nullptr;
         u8* dst_buf = stack_buf;
         if (gather_len > sizeof(stack_buf)) {
             heap_buf = static_cast<u8*>(kernel::memory::malloc(gather_len));
-            if (!heap_buf) return -ENOMEM;
+            if (!heap_buf) {
+                Log::warning("[socket] sendmsg(r%llu): malloc(%zu) failed",
+                             static_cast<unsigned long long>(sender_realm), gather_len);
+                return -ENOMEM;
+            }
             dst_buf = heap_buf;
         }
 
@@ -496,7 +504,7 @@ isize SocketEndpoint::recvmsg(msghdr* msg, const unsigned flags, const RealmId r
         HandleId new_hid = 0;
 
         if (src) {
-            const HandleEntry* src_entry = src->handle_table->lookup(rights[i].src_hid);
+            const HandleEntry* src_entry = src->handle_table->lookup_held(rights[i].src_hid);
             if (src_entry) {
                 auto transfer_res = kernel::realm::transfer_handle_to_realm(
                     src_entry, dst, src_entry->capabilities);

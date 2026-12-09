@@ -34,19 +34,32 @@ namespace syscalls {
         Realm* realm = kernel::scheduling::get_current_realm();
         if (!realm) return Error::Srch;
 
-        HandleEntry* he = realm->handle_table->lookup(hid);
+        HandleEntry* he = realm->handle_table->lookup_and_acquire(hid);
         if (!he) return Error::BadH;
 
-        if (required_caps != 0 && !(he->capabilities & required_caps))
+        if (required_caps != 0 && !(he->capabilities & required_caps)) {
+            realm->handle_table->release(hid);
             return Error::Acces;
+        }
 
-        if (type_mask != 0 && (he->type & HANDLE_TYPE_MASK) != type_mask)
+        if (type_mask != 0 && (he->type & HANDLE_TYPE_MASK) != type_mask) {
+            realm->handle_table->release(hid);
             return Error::NotTty;
+        }
 
-        return Result<ResolvedHandle>::ok(ResolvedHandle{realm, he});
+        return Result<ResolvedHandle>::ok(ResolvedHandle{realm, he, hid});
     }
 
-    void ResolvedHandle::release() const {
-        realm->handle_table->release(hid());
+    ResolvedHandle::~ResolvedHandle() {
+        reset();
+    }
+
+    void ResolvedHandle::reset() noexcept {
+        if (realm && entry_) {
+            realm->handle_table->release(hid_);
+        }
+        realm = nullptr;
+        entry_ = nullptr;
+        hid_ = 0;
     }
 } // namespace syscalls

@@ -107,6 +107,7 @@ private:
     int draw_rect_outline(const FbRectOutline *rect);
     int clear_screen(const FbClear *clear);
     int blit_pixels(const FbBlit *blit);
+    int blit_pixels_direct(const FbBlit *blit);
 
     // Display master ownership
     int acquire_master(CharFile* cf);

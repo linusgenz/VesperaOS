@@ -153,11 +153,43 @@ ElfLoader::LoadResult ElfLoader::load_internal(
         return make_load_error("Failed to load segments", is_pie);
     }
 
+    if (is_pie) {
+        if (!apply_relocations(header, file_data.data, load_bias, realm)) {
+            kernel::memory::free(file_data.data);
+            return make_load_error("Failed to apply relocations", is_pie);
+        }
+    }
+
+    // Copy PT_TLS template after relocations so pointer initializers in .tdata (e.g. R_X86_64_RELATIVE)
+    // carry their relocated runtime addresses into every thread's TLS block.
     const TlsInfo tls = find_tls_segment(header, file_data.data);
     if (tls.present) {
-        void* tmpl = kernel::memory::malloc(tls.file_size);
-        if (tls.file_size > 0)
-            memcpy(tmpl, static_cast<const u8*>(file_data.data) + tls.file_offset, tls.file_size);
+        void* tmpl = nullptr;
+        if (tls.file_size > 0) {
+            tmpl = kernel::memory::malloc(tls.file_size);
+            if (!tmpl) {
+                kernel::memory::free(file_data.data);
+                return make_load_error("Failed to allocate TLS template", is_pie);
+            }
+
+            auto* dst = static_cast<u8*>(tmpl);
+            usize copied = 0;
+            while (copied < tls.file_size) {
+                const uptr src_vaddr = tls.vaddr + load_bias + copied;
+                const usize page_off = src_vaddr & kernel::memory::PAGE_MASK;
+                const usize remaining = tls.file_size - copied;
+                const usize page_avail = kernel::memory::PAGE_SIZE - page_off;
+                const usize chunk = remaining < page_avail ? remaining : page_avail;
+
+                const phys_addr_t phys = realm_get_phys(realm, src_vaddr);
+                if (!phys_null(phys)) {
+                    memcpy(dst + copied, phys_to_virt(phys).ptr, chunk);
+                } else {
+                    memcpy(dst + copied, static_cast<const u8*>(file_data.data) + tls.file_offset + copied, chunk);
+                }
+                copied += chunk;
+            }
+        }
 
         realm->tls_template = {
             .init_data = tmpl,
@@ -166,13 +198,6 @@ ElfLoader::LoadResult ElfLoader::load_internal(
             .align     = tls.align ? tls.align : 1,
             .present   = true,
         };
-    }
-
-    if (is_pie) {
-        if (!apply_relocations(header, file_data.data, load_bias, realm)) {
-            kernel::memory::free(file_data.data);
-            return make_load_error("Failed to apply relocations", is_pie);
-        }
     }
 
     const uptr entry_point = header->e_entry + load_bias;
@@ -478,6 +503,7 @@ ElfLoader::TlsInfo ElfLoader::find_tls_segment(const Elf64_Ehdr* header, const v
     for (int i = 0; i < header->e_phnum; ++i) {
         if (phdrs[i].p_type == PT_TLS) {
             return {
+                .vaddr = phdrs[i].p_vaddr,
                 .file_offset = phdrs[i].p_offset,
                 .file_size = phdrs[i].p_filesz,
                 .mem_size = phdrs[i].p_memsz,
@@ -486,7 +512,7 @@ ElfLoader::TlsInfo ElfLoader::find_tls_segment(const Elf64_Ehdr* header, const v
             };
         }
     }
-    return {0, 0, 0, 1, false};
+    return {0, 0, 0, 0, 1, false};
 }
 
 uptr ElfLoader::align_down(const uptr v, const usize align) {

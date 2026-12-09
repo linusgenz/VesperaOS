@@ -29,6 +29,20 @@ class IRenderDriver {
         const u32* pixels, u32 src_stride, u32 src_x, u32 src_y, u32 w, u32 h, u32 dst_x, u32 dst_y
     ) = 0;
 
+    /**
+     * @brief Blit directly to the visible frontbuffer (bypassing any shadow
+     *        backbuffer) and present immediately in a single operation.
+     *
+     * Returns 0 on success, -EUNSUPPORTED if the driver prefers the standard
+     * blit_region() + present_async()/present() flow, or a negative errno.
+     */
+    [[nodiscard]] virtual int blit_direct(
+        const u32* /*pixels*/, u32 /*src_stride*/, u32 /*src_x*/, u32 /*src_y*/,
+        u32 /*w*/, u32 /*h*/, u32 /*dst_x*/, u32 /*dst_y*/
+    ) {
+        return -EUNSUPPORTED;
+    }
+
     virtual void present() {};
 
     virtual int present_async() { return -EUNSUPPORTED; }

@@ -21,14 +21,16 @@
 // You should have received a copy of the GNU General Public License
 // along with VesperaOS. If not, see <https://www.gnu.org/licenses/>.
 
+#include <realm/handle_table.h>
+#include <realm/realm.h>
+#include <vespera/scheduling.h>
 #include <vespera/types.h>
-
-#include "../handle_resolution.h"
+#include <vespera_errno.h>
 
 namespace syscalls::internal {
     i64 sys_close(u64 arg0, u64, u64, u64, u64, u64) {
-        const auto rh = SYSCALL_TRY(resolve_handle(arg0));
-        rh.release();
-        return SUCCESS_CODE;
+        const Realm* realm = kernel::scheduling::get_current_realm();
+        if (!realm || !realm->handle_table) return -ESRCH;
+        return realm->handle_table->close(arg0) ? SUCCESS_CODE : -EBADH;
     }
 }  // namespace syscalls::internal

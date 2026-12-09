@@ -21,17 +21,26 @@
 // You should have received a copy of the GNU General Public License
 // along with VesperaOS. If not, see <https://www.gnu.org/licenses/>.
 
+#include <vespera/debug/profiler.h>
 #include <vespera/mm/vm.h>
 #include <vespera/scheduling.h>
+#include <vespera/sys/mman.h>
 
 namespace syscalls::internal {
 
     i64 sys_mmap(u64 addr, u64 length, u64 prot, u64 flags, u64 handle, u64 offset) {
-        return kernel::vm::mmap(
+        const i64 ret = kernel::vm::mmap(
             kernel::scheduling::get_current_unit(),
             static_cast<uptr>(addr), static_cast<usize>(length),
             prot, flags, handle, offset
         );
+        if (ret >= 0 && kernel::debug::profiler::is_enabled()) {
+            kernel::debug::profiler::record_mmap(
+                static_cast<usize>(length),
+                (flags & MAP_ANONYMOUS) != 0
+            );
+        }
+        return ret;
     }
 
 } // namespace syscalls::internal

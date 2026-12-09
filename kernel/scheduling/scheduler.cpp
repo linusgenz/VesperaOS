@@ -130,19 +130,13 @@ namespace kernel::scheduling {
     void add_unit(Unit* unit) {
         if (!unit || !global_scheduler.initialized) return;
 
-        const u8 cpu_id = unit->cpu_id;
-        if (cpu_id >= global_scheduler.num_cpus) return;
-
-        cpu_scheduler::add_unit_to_cpu(unit, cpu_id);
+        cpu_scheduler::add_unit_auto(unit);
     }
 
     void remove_unit(Unit* unit) {
         if (!unit || !global_scheduler.initialized) return;
 
-        const u8 cpu_id = unit->cpu_id;
-        if (cpu_id >= global_scheduler.num_cpus) return;
-
-        cpu_scheduler::remove_unit_from_cpu(unit, cpu_id);
+        cpu_scheduler::remove_unit_auto(unit);
     }
 
     void yield() {
@@ -151,6 +145,10 @@ namespace kernel::scheduling {
 
     void yield_cpu(u8 cpu_id, TrapFrame* frame) {
         cpu_scheduler::yield_cpu(cpu_id, frame);
+    }
+
+    volatile bool* take_deferred_on_cpu(u8 cpu_id) {
+        return cpu_scheduler::take_deferred_on_cpu(cpu_id);
     }
 
     void enable_on_cpu(u8 cpu_id) {

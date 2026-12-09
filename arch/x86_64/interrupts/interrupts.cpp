@@ -217,7 +217,7 @@ static void handle_dynamic_irq(TrapFrame* tf) {
     arch::x86_64::interrupts::apic::send_eoi();
 }
 
-extern "C" void vespera_trap_handler(TrapFrame* tf) {
+extern "C" volatile bool* vespera_trap_handler(TrapFrame* tf) {
     const u8 vec = static_cast<u8>(tf->vector);
 
     switch (vec) {
@@ -261,9 +261,15 @@ extern "C" void vespera_trap_handler(TrapFrame* tf) {
             mouse_int_handler(tf);
             break;
 
-        case IRQ_TIMER:
+        case IRQ_TIMER: {
             apic_timer_int_handler(tf);
-            break;
+            if (kernel::scheduling::is_initialized()) {
+                return kernel::scheduling::take_deferred_on_cpu(
+                    static_cast<u8>(cpu_manager::get_current_cpu_id())
+                );
+            }
+            return nullptr;
+        }
         case IRQ_SPURIOUS:
             spurious_int_handler(tf);
             break;
@@ -271,10 +277,10 @@ extern "C" void vespera_trap_handler(TrapFrame* tf) {
             panic_ipi_handler(tf);
 
         case IRQ_YIELD: {
-            u8 cpu_id = cpu_manager::get_current_cpu_id();
+            const u8 cpu_id = cpu_manager::get_current_cpu_id();
             kernel::scheduling::yield_cpu(cpu_id, tf);
             arch::x86_64::interrupts::apic::send_eoi();
-            break;
+            return kernel::scheduling::take_deferred_on_cpu(cpu_id);
         }
         case IRQ_TLB_SHOOTDOWN:
             arch::x86_64::tlb::handle_shootdown_ipi();
@@ -293,4 +299,6 @@ extern "C" void vespera_trap_handler(TrapFrame* tf) {
             }
             break;
     }
+
+    return nullptr;
 }

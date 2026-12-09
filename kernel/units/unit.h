@@ -98,6 +98,7 @@ class Unit {
     bool cpu_accounted{false};
     bool terminating{false};
     bool reaper_enqueued{false};
+    volatile bool on_cpu{false};
 
     bool is_idle{false};
     bool is_user{false};

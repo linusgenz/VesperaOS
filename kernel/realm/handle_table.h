@@ -41,6 +41,7 @@ struct HandleEntry {
     capability_set capabilities;
     volatile u64 refcount;
     bool transferable;
+    bool closed;
     void (*destroy)(void*);
     void (*acquire)(void*);
 };
@@ -80,7 +81,12 @@ public:
 
     [[nodiscard]] HandleEntry* lookup(HandleId hid);
 
+    // Lookup for kernel callers that ALREADY hold an acquired reference to `hid`
+    // (e.g. in-flight SCM_RIGHTS handles whose sender closed the fd after sendmsg).
+    [[nodiscard]] HandleEntry* lookup_held(HandleId hid);
+
     void acquire(HandleId hid);
+    bool close(HandleId hid);
     void release(HandleId hid);
 
     void clear();

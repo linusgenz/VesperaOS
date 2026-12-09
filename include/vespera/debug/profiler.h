@@ -51,6 +51,9 @@ namespace kernel::debug::profiler {
     // Recorded on page fault handled by kernel::vm::handle_page_fault.
     void record_page_fault(u8 cpu_id, u64 duration_ns);
 
+    // Recorded on successful sys_mmap() calls (size histogram + anon/backed split).
+    void record_mmap(usize length, bool is_anon);
+
     // Recorded on contended Spinlock::lock() acquisitions only.
     void record_spinlock_contention(const char* name, u64 wait_ns, u64 spins);
 

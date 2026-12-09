@@ -156,6 +156,27 @@ public:
     }
 
     template<typename Predicate>
+    Node *pop_first_matching(Predicate &&pred) {
+        Node *prev = nullptr;
+        Node *cur = head_;
+        while (cur) {
+            if (pred(cur)) {
+                if (prev) prev->next = cur->next;
+                else head_ = cur->next;
+                if (cur == tail_) tail_ = prev;
+                cur->next = nullptr;
+                if (size_ > 0) {
+                    __atomic_store_n(&size_, size_ - 1, __ATOMIC_RELAXED);
+                }
+                return cur;
+            }
+            prev = cur;
+            cur = cur->next;
+        }
+        return nullptr;
+    }
+
+    template<typename Predicate>
     void for_each(Predicate&& pred) const {
         Node* cur = head_;
         while (cur) {

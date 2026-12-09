@@ -459,6 +459,7 @@ private:
     };
 
     struct TlsInfo {
+        uptr vaddr;
         uptr file_offset;
         usize file_size;
         usize mem_size;

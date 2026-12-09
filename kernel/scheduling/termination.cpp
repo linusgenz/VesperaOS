@@ -46,38 +46,40 @@ static void finish_terminate_unit(Unit* unit, i32 exit_code, u8 self_cpu_id) {
         unit->run_start_ns = 0;
     }
 
-    const u8 target_cpu_id = unit->cpu_id;
-    auto* target_cpu = kernel::scheduling::cpu_scheduler::get_cpu_data(target_cpu_id);
+    u8 target_cpu_id = 0;
+    u64 lock_flags = 0;
+    auto* target_cpu = kernel::scheduling::cpu_scheduler::lock_unit_cpu(unit, target_cpu_id, lock_flags);
 
     bool do_enqueue = false;
     bool send_ipi = false;
 
-    {
-        SpinlockGuardIrq guard(target_cpu->lock);
+    unit->exit_code = exit_code;
+    __atomic_store_n(
+        reinterpret_cast<u8*>(&unit->state), static_cast<u8>(UnitState::Terminated), __ATOMIC_RELEASE
+    );
 
-        unit->exit_code = exit_code;
-        __atomic_store_n(
-            reinterpret_cast<u8*>(&unit->state), static_cast<u8>(UnitState::Terminated), __ATOMIC_RELEASE
-        );
+    target_cpu->ready_queue.remove(unit);
+    target_cpu->blocked_queue.remove(unit);
 
-        target_cpu->ready_queue.remove(unit);
-        target_cpu->blocked_queue.remove(unit);
-
-        if (target_cpu->current_unit == unit) {
-            if (target_cpu_id == self_cpu_id) {
-                target_cpu->current_unit = nullptr;
-                do_enqueue = !__atomic_exchange_n(&unit->reaper_enqueued, true, __ATOMIC_ACQ_REL);
-            } else {
-                // Unit is actively executing on another core: request an immediate reschedule
-                // via IPI and let that core's yield_cpu() enqueue it to its reaper once it has
-                // switched off the unit's stack.
-                target_cpu->need_resched = true;
-                send_ipi = true;
-            }
+    if (target_cpu->current_unit == unit) {
+        if (target_cpu_id == self_cpu_id) {
+            // Self-termination (IRQs disabled): keep current_unit == unit so the
+            // immediately following yield() sees prev == unit as Terminated,
+            // enqueues it to the reaper, and defers unit->on_cpu = false until
+            // isr_common_entry switches off unit's kernel stack.
+            target_cpu->need_resched = true;
         } else {
-            do_enqueue = !__atomic_exchange_n(&unit->reaper_enqueued, true, __ATOMIC_ACQ_REL);
+            // Unit is actively executing on another core: request an immediate reschedule
+            // via IPI and let that core's yield_cpu() enqueue it to its reaper once it has
+            // switched off the unit's stack.
+            target_cpu->need_resched = true;
+            send_ipi = true;
         }
+    } else {
+        do_enqueue = !__atomic_exchange_n(&unit->reaper_enqueued, true, __ATOMIC_ACQ_REL);
     }
+
+    target_cpu->lock.unlock_irqrestore(lock_flags);
 
     if (do_enqueue) {
         target_cpu->reaper.enqueue(unit);

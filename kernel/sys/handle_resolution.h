@@ -44,6 +44,32 @@ namespace syscalls {
     class ResolvedHandle {
        public:
         ResolvedHandle() = default;
+        ~ResolvedHandle();
+
+        ResolvedHandle(const ResolvedHandle&) = delete;
+        ResolvedHandle& operator=(const ResolvedHandle&) = delete;
+
+        ResolvedHandle(ResolvedHandle&& other) noexcept
+            : realm(other.realm)
+            , entry_(other.entry_)
+            , hid_(other.hid_) {
+            other.realm = nullptr;
+            other.entry_ = nullptr;
+            other.hid_ = 0;
+        }
+
+        ResolvedHandle& operator=(ResolvedHandle&& other) noexcept {
+            if (this != &other) {
+                reset();
+                realm = other.realm;
+                entry_ = other.entry_;
+                hid_ = other.hid_;
+                other.realm = nullptr;
+                other.entry_ = nullptr;
+                other.hid_ = 0;
+            }
+            return *this;
+        }
 
         // Realm is intentionally accessible — some syscalls need it for
         // secondary handle operations (transfer, close, spawn inheritance).
@@ -62,7 +88,7 @@ namespace syscalls {
         }
 
         [[nodiscard]] HandleId hid() const {
-            return entry_->hid;
+            return hid_;
         }
 
         template <typename T>
@@ -98,8 +124,6 @@ namespace syscalls {
             return entry_->resource ? entry_->resource->as_tty() : nullptr;
         }
 
-        void release() const;
-
         [[nodiscard]] HandleEntry* entry() const {
             return entry_;
         }
@@ -107,11 +131,15 @@ namespace syscalls {
        private:
         friend Result<ResolvedHandle> resolve_handle(HandleId, u64, capability_set);
         HandleEntry* entry_{nullptr};
+        HandleId hid_{0};
 
-        ResolvedHandle(Realm* r, HandleEntry* e)
+        ResolvedHandle(Realm* r, HandleEntry* e, HandleId h)
             : realm(r)
-            , entry_(e) {
+            , entry_(e)
+            , hid_(h) {
         }
+
+        void reset() noexcept;
     };
 
     /**

@@ -173,6 +173,10 @@ int FramebufferDevice::ioctl(CharFile* cf, const u32 cmd, void* arg) {
             if (!is_draw_allowed(cf)) return -EBUSY;
             if (!arg) return -EINVAL;
             return blit_pixels(static_cast<const FbBlit*>(arg));
+        case FB_IOCTL_BLIT_DIRECT:
+            if (!is_draw_allowed(cf)) return -EBUSY;
+            if (!arg) return -EINVAL;
+            return blit_pixels_direct(static_cast<const FbBlit*>(arg));
         case FB_IOCTL_PRESENT:
             if (!is_draw_allowed(cf)) return -EBUSY;
             drv->present();
@@ -307,4 +311,13 @@ int FramebufferDevice::blit_pixels(const FbBlit* blit) {
     }
 
     return 0;
+}
+
+int FramebufferDevice::blit_pixels_direct(const FbBlit* blit) {
+    if (!validate_blit(blit)) return -EINVAL;
+
+    auto backend = DisplayManager::primary();
+    return backend.drv->blit_direct(
+        blit->pixels, blit->src_stride, blit->src_x, blit->src_y, blit->w, blit->h, blit->dst_x, blit->dst_y
+    );
 }

@@ -24,13 +24,21 @@ namespace kernel::scheduling::cpu_scheduler {
 
     void disable_cpu(u8 cpu_id);
 
-    // Thread queue management for specific CPU
+    // Lock the CpuScheduler currently owning `unit`, retrying if `unit` is
+    // migrated concurrently. Returns the locked CpuScheduler with IRQs saved.
+    CpuScheduler *lock_unit_cpu(Unit *unit, u8 &out_cpu_id, u64 &out_flags);
+
+    // Thread queue management (migration-safe)
     void add_unit_to_cpu(Unit *unit, u8 cpu_id);
+    void add_unit_auto(Unit *unit);
 
     void remove_unit_from_cpu(Unit *unit, u8 cpu_id);
+    void remove_unit_auto(Unit *unit);
 
     // Context switching and execution
     void yield_cpu(u8 cpu_id, TrapFrame *frame = nullptr);
+
+    volatile bool *take_deferred_on_cpu(u8 cpu_id);
 
     void tick_cpu(u8 cpu_id, TrapFrame *frame);
 

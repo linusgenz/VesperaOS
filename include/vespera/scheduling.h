@@ -21,6 +21,7 @@ namespace kernel::scheduling {
     void init(u32 num_cpus);
     void yield();
     void yield_cpu(u8 cpu_id, TrapFrame* frame);
+    volatile bool* take_deferred_on_cpu(u8 cpu_id);
     //   void tick();
 
     // Global thread management

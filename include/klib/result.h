@@ -91,7 +91,7 @@ namespace klib {
         Error error_;
 
         constexpr Result(T v, Error e)
-            : value_(v)
+            : value_(static_cast<T&&>(v))
             , error_(e) {
         }
 
@@ -135,6 +135,13 @@ namespace klib {
             return value_;
         }
 
+        [[nodiscard]] T&& take() {
+            if (is_err()) {
+                panic("Result::take() called on error state");
+            }
+            return static_cast<T&&>(value_);
+        }
+
         [[nodiscard]] T& operator*() {
             return unwrap();
         }
@@ -150,7 +157,7 @@ namespace klib {
         }
 
         [[nodiscard]] static constexpr Result ok(T v) {
-            return {v, Error::Ok};
+            return {static_cast<T&&>(v), Error::Ok};
         }
         [[nodiscard]] static constexpr Result err(Error e) {
             return {{}, e};
@@ -203,7 +210,7 @@ namespace klib {
     ({                                        \
         auto _r = (expr);                     \
         if (_r.is_err()) return {_r.error()}; \
-        _r.unwrap();                          \
+        _r.take();                            \
     })
 
 #define TRY_VOID(expr)                                       \
@@ -216,7 +223,7 @@ namespace klib {
     ({                                         \
         auto _r = (expr);                      \
         if (_r.is_err()) return _r.to_errno(); \
-        _r.unwrap();                           \
+        _r.take();                             \
     })
 
 #define SYSCALL_TRY_VOID(expr)                 \

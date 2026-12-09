@@ -29,6 +29,8 @@
 #include <vespera/time.h>
 #include <vespera/unit/unit_manager.h>
 
+#include "vespera/log.h"
+
 #if ENABLE_DEBUG_FAULT
 #include "debug/symbols.h"
 #endif
@@ -45,6 +47,14 @@ namespace kernel::debug::profiler {
         constexpr usize PROF_LOCK_SLOTS    = 32;
         constexpr usize PROF_MERGED_LOCKS  = 64;
         constexpr usize PROF_MERGED_SYMS   = 128;
+        constexpr usize PROF_MMAP_BUCKETS  = 6;
+
+        struct MmapHistData {
+            u64 count[PROF_MMAP_BUCKETS];
+            u64 bytes[PROF_MMAP_BUCKETS];
+            u64 anon_calls;
+            u64 backed_calls;
+        };
 
         struct alignas(64) CpuProfData {
             u64 ticks_total;
@@ -88,6 +98,7 @@ namespace kernel::debug::profiler {
         CpuProfData g_cpu[PROF_MAX_CPUS]{};
         SyscallProfData g_syscalls[PROF_MAX_SYSCALLS]{};
         CpuLockTable g_locks[PROF_MAX_CPUS]{};
+        MmapHistData g_mmap_hist{};
 
         u64 g_start_ns = 0;
         u64 g_end_ns   = 0;
@@ -104,7 +115,10 @@ namespace kernel::debug::profiler {
         }
 
         void sputs(const char* s) {
-            if (s) serial::write(s, strlen(s));
+            if (s) {
+                serial::write(s, strlen(s));
+                Log::log_dbc(s);
+            }
         }
 
         void copy_lock_name(char (&dst)[24], const char* src) {
@@ -123,6 +137,7 @@ namespace kernel::debug::profiler {
             memset(g_cpu, 0, sizeof(g_cpu));
             memset(g_syscalls, 0, sizeof(g_syscalls));
             memset(g_locks, 0, sizeof(g_locks));
+            memset(&g_mmap_hist, 0, sizeof(g_mmap_hist));
             UnitManager::profiler_snapshot_units();
         }
 
@@ -191,6 +206,34 @@ namespace kernel::debug::profiler {
                     static_cast<unsigned long long>(max_pf_ns / 1000ULL)
                 );
                 if (n > 0) serial::write(buf, static_cast<usize>(n));
+            }
+
+            const u64 mmap_anon = __atomic_load_n(&g_mmap_hist.anon_calls, __ATOMIC_RELAXED);
+            const u64 mmap_backed = __atomic_load_n(&g_mmap_hist.backed_calls, __ATOMIC_RELAXED);
+            if (mmap_anon + mmap_backed > 0) {
+                static constexpr const char* kBucketNames[PROF_MMAP_BUCKETS] = {
+                    "<=4K", "4K-32K", "32K-128K", "128K-512K", "512K-2M", ">=2M"
+                };
+                n = snprintf(
+                    buf, sizeof(buf),
+                    "  mmap Sizes (anon=%llu backed=%llu):",
+                    static_cast<unsigned long long>(mmap_anon),
+                    static_cast<unsigned long long>(mmap_backed)
+                );
+                if (n > 0) serial::write(buf, static_cast<usize>(n));
+                for (usize b = 0; b < PROF_MMAP_BUCKETS; ++b) {
+                    const u64 cnt = __atomic_load_n(&g_mmap_hist.count[b], __ATOMIC_RELAXED);
+                    const u64 mb  = __atomic_load_n(&g_mmap_hist.bytes[b], __ATOMIC_RELAXED) / (1024ULL * 1024ULL);
+                    n = snprintf(
+                        buf, sizeof(buf),
+                        " %s=%llu(%lluM)",
+                        kBucketNames[b],
+                        static_cast<unsigned long long>(cnt),
+                        static_cast<unsigned long long>(mb)
+                    );
+                    if (n > 0) serial::write(buf, static_cast<usize>(n));
+                }
+                sputs("\n");
             }
 
             // 2. Top Units by CPU time delta
@@ -501,6 +544,33 @@ namespace kernel::debug::profiler {
         ++d.page_faults;
         d.page_fault_total_ns += duration_ns;
         if (duration_ns > d.page_fault_max_ns) d.page_fault_max_ns = duration_ns;
+    }
+
+    void record_mmap(const usize length, const bool is_anon) {
+        if (!is_enabled()) return;
+
+        usize bucket = 0;
+        if (length <= 4096ULL) {
+            bucket = 0;
+        } else if (length <= 32ULL * 1024ULL) {
+            bucket = 1;
+        } else if (length <= 128ULL * 1024ULL) {
+            bucket = 2;
+        } else if (length <= 512ULL * 1024ULL) {
+            bucket = 3;
+        } else if (length < 2ULL * 1024ULL * 1024ULL) {
+            bucket = 4;
+        } else {
+            bucket = 5;
+        }
+
+        __atomic_fetch_add(&g_mmap_hist.count[bucket], 1ULL, __ATOMIC_RELAXED);
+        __atomic_fetch_add(&g_mmap_hist.bytes[bucket], static_cast<u64>(length), __ATOMIC_RELAXED);
+        if (is_anon) {
+            __atomic_fetch_add(&g_mmap_hist.anon_calls, 1ULL, __ATOMIC_RELAXED);
+        } else {
+            __atomic_fetch_add(&g_mmap_hist.backed_calls, 1ULL, __ATOMIC_RELAXED);
+        }
     }
 
     void record_spinlock_contention(const char* name, const u64 wait_ns, const u64 spins) {
