@@ -43,6 +43,7 @@ namespace ext4 {
           , sector_size_(device->get_sector_size())
           , valid_(false)
           , lru_counter_(0) {
+        fs_lock_.init();
         constexpr usize inode_cache_pages = bytes_to_pages(sizeof(InodeCacheEntry) * EXT4_INODE_CACHE_SIZE);
         constexpr usize block_cache_pages = bytes_to_pages(sizeof(BlockCacheEntry) * EXT4_BLOCK_CACHE_SIZE);
 
@@ -105,12 +106,18 @@ namespace ext4 {
     }
 
     VoidResult FileSystem::sync() const {
-        flush_inode_cache();
+        kernel::MutexGuard guard(fs_lock_);
+        flush_inode_cache_locked();
         flush_block_cache();
         return VoidResult::ok();
     }
 
     void FileSystem::flush_inode_cache() const {
+        kernel::MutexGuard guard(fs_lock_);
+        flush_inode_cache_locked();
+    }
+
+    void FileSystem::flush_inode_cache_locked() const {
         for (u32 i = 0; i < EXT4_INODE_CACHE_SIZE; ++i) {
             if (inode_cache_[i].valid && inode_cache_[i].dirty) {
                 write_inode_raw(inode_cache_[i].inode_no, inode_cache_[i].inode);
@@ -856,7 +863,7 @@ namespace ext4 {
 
     bool FileSystem::dir_is_empty(u32 inode_no) const {
         usize count = 0;
-        Result<FileEntry*> entries_result = read_directory(inode_no, count);
+        Result<FileEntry*> entries_result = read_directory_locked(inode_no, count);
         if (entries_result.is_err()) return true;
         FileEntry* entries = entries_result.unwrap();
 
@@ -1417,6 +1424,13 @@ namespace ext4 {
     Result<FileEntry*> FileSystem::read_directory(
         const u32 inode_number, usize& out_count, const char* find_name
     ) const {
+        kernel::MutexGuard guard(fs_lock_);
+        return read_directory_locked(inode_number, out_count, find_name);
+    }
+
+    Result<FileEntry*> FileSystem::read_directory_locked(
+        const u32 inode_number, usize& out_count, const char* find_name
+    ) const {
         out_count = 0;
 
         Inode dir_inode{};
@@ -1478,6 +1492,7 @@ namespace ext4 {
     }
 
     Result<usize> FileSystem::read_file(u32 inode_number, u64 offset, usize size, void* buf, bool update_atime) const {
+        kernel::MutexGuard guard(fs_lock_);
         Inode inode{};
         if (!read_inode(inode_number, inode)) return Result<usize>::err(Error::Io);
         if (inode_get_type(inode) != InodeType::RegularFile) return Result<usize>::err(Error::IsDir);
@@ -1642,6 +1657,7 @@ namespace ext4 {
     }
 
     Result<usize> FileSystem::write_file(u32 inode_number, u64 offset, usize size, const void* buf) {
+        kernel::MutexGuard guard(fs_lock_);
         Inode inode{};
         if (!read_inode(inode_number, inode)) return Result<usize>::err(Error::Io);
 
@@ -1743,6 +1759,7 @@ namespace ext4 {
     } // namespace
 
     Result<u32> FileSystem::create_file(u32 dir_inode_no, const char* name, mode_t mode) {
+        kernel::MutexGuard guard(fs_lock_);
         if (!name || name[0] == '\0') return Result<u32>::err(Error::Inval);
         if (strlen(name) > EXT4_NAME_LEN) return Result<u32>::err(Error::NameTooLong);
 
@@ -1768,6 +1785,7 @@ namespace ext4 {
     }
 
     Result<u32> FileSystem::create_dir(u32 dir_inode_no, const char* name, mode_t mode) {
+        kernel::MutexGuard guard(fs_lock_);
         if (!name || name[0] == '\0') return Result<u32>::err(Error::Inval);
         if (strlen(name) > EXT4_NAME_LEN) return Result<u32>::err(Error::NameTooLong);
 
@@ -1850,8 +1868,9 @@ namespace ext4 {
     }
 
     VoidResult FileSystem::unlink(u32 dir_inode_no, const char* name) {
+        kernel::MutexGuard guard(fs_lock_);
         usize count = 0;
-        auto dir_res = read_directory(dir_inode_no, count);
+        auto dir_res = read_directory_locked(dir_inode_no, count);
         if (dir_res.is_err()) return VoidResult::err(dir_res.error());
 
         FileEntry* entries = dir_res.unwrap();
@@ -1891,8 +1910,9 @@ namespace ext4 {
     }
 
     VoidResult FileSystem::rmdir(u32 dir_inode_no, const char* name) {
+        kernel::MutexGuard guard(fs_lock_);
         usize count = 0;
-        auto dir_res = read_directory(dir_inode_no, count);
+        auto dir_res = read_directory_locked(dir_inode_no, count);
         if (dir_res.is_err()) return VoidResult::err(dir_res.error());
 
         FileEntry* entries = dir_res.unwrap();
@@ -1939,8 +1959,9 @@ namespace ext4 {
     }
 
     VoidResult FileSystem::rename(u32 old_dir_inode, const char* old_name, u32 new_dir_inode, const char* new_name) {
+        kernel::MutexGuard guard(fs_lock_);
         usize src_count = 0;
-        auto src_res = read_directory(old_dir_inode, src_count);
+        auto src_res = read_directory_locked(old_dir_inode, src_count);
         if (src_res.is_err()) return VoidResult::err(src_res.error());
 
         FileEntry* src_entries = src_res.unwrap();
@@ -1961,7 +1982,7 @@ namespace ext4 {
         if (src_inode == 0) return VoidResult::err(Error::NoEnt);
 
         usize dst_count = 0;
-        auto dst_res = read_directory(new_dir_inode, dst_count);
+        auto dst_res = read_directory_locked(new_dir_inode, dst_count);
 
         u32 dst_inode = 0;
         bool dst_is_dir = false;
@@ -2070,6 +2091,7 @@ namespace ext4 {
     }
 
     VoidResult FileSystem::stat(u32 inode_no, struct stat* out, u32 dev_id) const {
+        kernel::MutexGuard guard(fs_lock_);
         if (!out || inode_no == 0) return VoidResult::err(Error::Inval);
 
         Inode inode{};
@@ -2143,6 +2165,7 @@ namespace ext4 {
     }
 
     VoidResult FileSystem::truncate(u32 inode_no, u64 new_size) {
+        kernel::MutexGuard guard(fs_lock_);
         Inode inode{};
         if (!read_inode(inode_no, inode)) return VoidResult::err(Error::Io);
         if (inode_get_type(inode) != InodeType::RegularFile) return VoidResult::err(Error::IsDir);
@@ -2201,6 +2224,7 @@ namespace ext4 {
     }
 
     VoidResult FileSystem::chown(u32 inode_no, u32 uid, u32 gid) const {
+        kernel::MutexGuard guard(fs_lock_);
         if (inode_no == 0) return VoidResult::err(Error::Inval);
 
         Inode inode{};
@@ -2219,6 +2243,7 @@ namespace ext4 {
     }
 
     VoidResult FileSystem::chmod(u32 inode_no, u16 new_mode) const {
+        kernel::MutexGuard guard(fs_lock_);
         if (inode_no == 0) return VoidResult::err(Error::Inval);
 
         Inode inode{};

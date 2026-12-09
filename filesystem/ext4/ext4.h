@@ -27,6 +27,7 @@
 #include <klib/string.h>
 #include <klib/vector.h>
 #include <vespera/devices/block.h>
+#include <vespera/sync/mutex.h>
 
 #include "klib/result.h"
 #include "uapi/vespera/stat.h"
@@ -314,6 +315,7 @@ namespace ext4 {
         mutable BlockCacheEntry* block_cache_{nullptr};
         u8* block_data_slab_{nullptr};
         mutable u32 lru_counter_;
+        mutable kernel::Mutex fs_lock_{};
 
         [[nodiscard]] static u64 inode_get_size(const Inode& inode) {
             return (static_cast<u64>(inode.i_size_high) << 32) | inode.i_size_lo;
@@ -328,7 +330,9 @@ namespace ext4 {
             return static_cast<InodeType>(inode.i_mode & static_cast<u16>(InodeType::Mask));
         }
 
+        void flush_inode_cache_locked() const;
         void flush_block_cache() const;
+        Result<FileEntry*> read_directory_locked(u32 inode_number, usize& out_count, const char* find_name = nullptr) const;
         bool read_superblock();
         [[nodiscard]] bool write_superblock() const;
         bool read_block_raw(u64 block, void* buf, u32 buf_size) const;

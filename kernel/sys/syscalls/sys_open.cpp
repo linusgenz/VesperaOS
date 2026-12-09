@@ -58,7 +58,12 @@ namespace syscalls::internal {
                 if (flags & O_CREAT) {
                     // TODO add umask for realm
                     const auto create_mode = mode & 07777;
-                    SYSCALL_TRY_VOID(VFS::create(norm, create_mode));
+                    const auto create_res = VFS::create(norm, create_mode);
+                    if (create_res.is_err()) {
+                        if (create_res.error() != Error::Exist || (flags & O_EXCL)) {
+                            return create_res.to_errno();
+                        }
+                    }
                     node_res = VFS::open(norm);
                     if (node_res.is_err()) return -ENOENT;
                 } else {

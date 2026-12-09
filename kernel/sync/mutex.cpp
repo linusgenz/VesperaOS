@@ -14,6 +14,7 @@ namespace kernel {
 
     void Mutex::init() {
         locked_.init(false);
+        lock_.init("mutex");
     }
 
     void Mutex::lock() {
@@ -26,12 +27,13 @@ namespace kernel {
 
         while (locked_.test_and_set()) {
             Unit *current = scheduling::get_current_unit();
-            scheduling::remove_unit(current);
-
-            current->state = UnitState::Blocked;
-
             {
-                SpinlockGuard guard(lock_);
+                SpinlockGuardIrq guard(lock_);
+                if (!locked_.test_and_set()) {
+                    return;
+                }
+                scheduling::remove_unit(current);
+                current->state = UnitState::Blocked;
                 waiters_.push(current);
             }
 
@@ -42,11 +44,10 @@ namespace kernel {
     void Mutex::unlock() {
         Unit *to_wake = nullptr;
         {
-            SpinlockGuard guard(lock_);
+            SpinlockGuardIrq guard(lock_);
+            locked_.clear();
             to_wake = waiters_.pop();
         }
-
-        locked_.clear();
 
         if (to_wake) {
             scheduling::add_unit(to_wake);
