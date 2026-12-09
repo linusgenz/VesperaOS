@@ -1,5 +1,6 @@
 var NAVTREEINDEX6 =
 {
+"include_2uapi_2vespera_2socket_8h.html#a004c2a0c4d43e6cc2d23c385a932dcc1":[5,0,0,0,0,17,70],
 "include_2uapi_2vespera_2socket_8h.html#a013a262a3dabf8ed6e43bfc8a11efb69":[5,0,0,0,0,17,51],
 "include_2uapi_2vespera_2socket_8h.html#a0407288f5fb975a03b21d5287c282b2e":[5,0,0,0,0,17,108],
 "include_2uapi_2vespera_2socket_8h.html#a047d03678ee1062acec7160e73097d39":[5,0,0,0,0,17,21],
@@ -248,6 +249,5 @@ var NAVTREEINDEX6 =
 "include_2uapi_2vespera_2wait_8h_source.html":[5,0,0,0,0,26],
 "index.html":[],
 "index.html":[0],
-"index.html#contact_sec":[0,1],
-"index.html#intro_sec":[0,0]
+"index.html#contact_sec":[0,1]
 };

@@ -1,11 +1,23 @@
 var searchData=
 [
-  ['va_5flist_0',['va_list',['../alltypes_8h.html#af53f622e3b6c080daeb167c1955d7ec1',1,'alltypes.h']]],
-  ['vbus_5fac_5ft_1',['vbus_ac_t',['../include_2uapi_2vespera_2vbus_8h.html#a608293cf5245bbd10f314ef9f0552d35',1,'vbus.h']]],
-  ['vbus_5fbattery_5ft_2',['vbus_battery_t',['../include_2uapi_2vespera_2vbus_8h.html#ade5fbf641f4242f7da44b3aba1ae9f2d',1,'vbus.h']]],
-  ['vbus_5fheader_5ft_3',['vbus_header_t',['../include_2uapi_2vespera_2vbus_8h.html#a463577f0d0326140acc109fafcf0e178',1,'vbus.h']]],
-  ['vbus_5flid_5ft_4',['vbus_lid_t',['../include_2uapi_2vespera_2vbus_8h.html#a37285d58ed95879f964254559c46e81f',1,'vbus.h']]],
-  ['vbus_5forphaned_5ft_5',['vbus_orphaned_t',['../include_2uapi_2vespera_2vbus_8h.html#ad4ad922428e520375c45221ecae27c1a',1,'vbus.h']]],
-  ['vbus_5fsubscribe_5fargs_5ft_6',['vbus_subscribe_args_t',['../include_2uapi_2vespera_2vbus_8h.html#a5802eb43f914f7236421d7acb1e9cbd6',1,'vbus.h']]],
-  ['version_5finfo_5ft_7',['version_info_t',['../version_8h.html#a195ad89cc910dc22b56263f8862e8aa9',1,'version.h']]]
+  ['ucontext_5ft_0',['ucontext_t',['../ucontext_8h.html#a17c730d208d822f24ad94487df8498c8',1,'ucontext.h']]],
+  ['uid_5ft_1',['uid_t',['../alltypes_8h.html#a6e28f77f9ed84a3dc1ff80d2124e1212',1,'uid_t:&#160;alltypes.h'],['../unistd_8h.html#af2306308627701b66dc6f3babe821ab4',1,'uid_t:&#160;unistd.h']]],
+  ['uint16_5ft_2',['uint16_t',['../stdint_8h.html#a273cf69d639a59973b6019625df33e30',1,'stdint.h']]],
+  ['uint32_5ft_3',['uint32_t',['../stdint_8h.html#a435d1572bf3f880d55459d9805097f62',1,'stdint.h']]],
+  ['uint64_5ft_4',['uint64_t',['../stdint_8h.html#aaa5d1cd013383c889537491c3cfd9aad',1,'stdint.h']]],
+  ['uint8_5ft_5',['uint8_t',['../stdint_8h.html#aba7bc1797add20fe3efdf37ced1182c5',1,'stdint.h']]],
+  ['uint_5ffast16_5ft_6',['uint_fast16_t',['../stdint_8h.html#a6ed085329b153773ff76afa0702cf897',1,'stdint.h']]],
+  ['uint_5ffast32_5ft_7',['uint_fast32_t',['../stdint_8h.html#a8f075c759c74e109e8184306c663809d',1,'stdint.h']]],
+  ['uint_5ffast64_5ft_8',['uint_fast64_t',['../stdint_8h.html#a6fd055dddb7d91fab0635146851af8d5',1,'stdint.h']]],
+  ['uint_5ffast8_5ft_9',['uint_fast8_t',['../stdint_8h.html#ad0fca8b15c218d2c687f8c373a71d228',1,'stdint.h']]],
+  ['uint_5fleast16_5ft_10',['uint_least16_t',['../stdint_8h.html#a4f3f6e6631cb4aaeadf1c59ff597b2fb',1,'stdint.h']]],
+  ['uint_5fleast32_5ft_11',['uint_least32_t',['../stdint_8h.html#ac0af81082969e5e3f4d939b1de7002ac',1,'stdint.h']]],
+  ['uint_5fleast64_5ft_12',['uint_least64_t',['../stdint_8h.html#ab604f73dd823867b43702ae88b4f4445',1,'stdint.h']]],
+  ['uint_5fleast8_5ft_13',['uint_least8_t',['../stdint_8h.html#ac76e2383debd5a3b100514044828961a',1,'stdint.h']]],
+  ['uintmax_5ft_14',['uintmax_t',['../stdint_8h.html#a2ba5f6c0633401558d277b2c0e4f758d',1,'stdint.h']]],
+  ['uintptr_5ft_15',['uintptr_t',['../alltypes_8h.html#a83242de74310b4aec3fc506bc3644211',1,'alltypes.h']]],
+  ['unit_5finfo_5ft_16',['unit_info_t',['../unit__info_8h.html#a8faceb5edcb942d5b915fff8c42cd75f',1,'unit_info.h']]],
+  ['unitid_17',['UnitID',['../realm_8h.html#ad4a7e3111654c8366cd31c6c5580883c',1,'realm.h']]],
+  ['usb_5fdevice_5finfo_5ft_18',['usb_device_info_t',['../ioctl__usb__device_8h.html#aa993bd81bf252104e7432ebe3acc42f6',1,'ioctl_usb_device.h']]],
+  ['useconds_5ft_19',['useconds_t',['../alltypes_8h.html#a37c7344d7adecbabe4afe05a458ecc70',1,'alltypes.h']]]
 ];

@@ -2,6 +2,7 @@ var hierarchy =
 [
     [ "addrinfo", "structaddrinfo.html", null ],
     [ "arphdr", "structarphdr.html", null ],
+    [ "atomic_flag", "structatomic__flag.html", null ],
     [ "battery_info", "structbattery__info.html", null ],
     [ "battery_status", "structbattery__status.html", null ],
     [ "chronos_event", "structchronos__event.html", null ],

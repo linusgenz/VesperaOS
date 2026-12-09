@@ -11,5 +11,6 @@ var searchData=
   ['kbd_5fmod_5frshift_8',['KBD_MOD_RSHIFT',['../kbd_8h.html#a5caa25efff3e20645c18cad7dc8eb868',1,'kbd.h']]],
   ['kbd_5fmod_5frsuper_9',['KBD_MOD_RSUPER',['../kbd_8h.html#a850ce6fcaad3178eb766057bf44d27bc',1,'kbd.h']]],
   ['kbd_5fmod_5fshift_10',['KBD_MOD_SHIFT',['../kbd_8h.html#a98b7c5097ed625483f1b6a8cb0dc4b2e',1,'kbd.h']]],
-  ['kbd_5fmod_5fsuper_11',['KBD_MOD_SUPER',['../kbd_8h.html#a26a2fdb4af154957a45ba940eaca77dd',1,'kbd.h']]]
+  ['kbd_5fmod_5fsuper_11',['KBD_MOD_SUPER',['../kbd_8h.html#a26a2fdb4af154957a45ba940eaca77dd',1,'kbd.h']]],
+  ['kill_5fdependency_12',['kill_dependency',['../stdatomic_8h.html#a7842957c8e3ed3622f693b195c35b3f8',1,'stdatomic.h']]]
 ];

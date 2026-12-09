@@ -35,5 +35,11 @@ var searchData=
   ['atexit_32',['atexit',['../stdlib_8h.html#a7fd89c82095df80e5e12d6b2834a2acc',1,'stdlib.h']]],
   ['atof_33',['atof',['../stdlib_8h.html#ac03da055b7752247b034fb582cb4372f',1,'stdlib.h']]],
   ['atoi_34',['atoi',['../stdlib_8h.html#a30670a60464f77af17dfb353353d6df8',1,'stdlib.h']]],
-  ['atol_35',['atol',['../stdlib_8h.html#a825c37450147a643edbcb1a435518307',1,'stdlib.h']]]
+  ['atol_35',['atol',['../stdlib_8h.html#a825c37450147a643edbcb1a435518307',1,'stdlib.h']]],
+  ['atomic_5fflag_5fclear_36',['atomic_flag_clear',['../stdatomic_8h.html#a622a84d2689ab88b45bc79a6647aae1a',1,'stdatomic.h']]],
+  ['atomic_5fflag_5fclear_5fexplicit_37',['atomic_flag_clear_explicit',['../stdatomic_8h.html#ad6b43389aed35411c8037318b8e5749c',1,'stdatomic.h']]],
+  ['atomic_5fflag_5ftest_5fand_5fset_38',['atomic_flag_test_and_set',['../stdatomic_8h.html#aaf8a1df8d942280bb1a8c84047c1473b',1,'stdatomic.h']]],
+  ['atomic_5fflag_5ftest_5fand_5fset_5fexplicit_39',['atomic_flag_test_and_set_explicit',['../stdatomic_8h.html#aa6eb83ad2850d3d1420f3b6b608dad9d',1,'stdatomic.h']]],
+  ['atomic_5fsignal_5ffence_40',['atomic_signal_fence',['../stdatomic_8h.html#ac99bc150351bf74e0252f279fe77450f',1,'stdatomic.h']]],
+  ['atomic_5fthread_5ffence_41',['atomic_thread_fence',['../stdatomic_8h.html#ae9b3f60f5544054edac3e896bbb72531',1,'stdatomic.h']]]
 ];

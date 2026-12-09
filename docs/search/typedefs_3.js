@@ -1,9 +1,18 @@
 var searchData=
 [
-  ['dev_5ft_0',['dev_t',['../include_2uapi_2vespera_2types_8h.html#a25ab4acd63db23ce8ebc580b48d6c32f',1,'types.h']]],
-  ['dir_1',['DIR',['../userspace_2lib_2include_2dirent_8h.html#a0ebe68390948c14bb9d82987adbfc849',1,'dirent.h']]],
-  ['dir_5fhandle_2',['DIR_HANDLE',['../stdlib_8h.html#a05c816d0e8245ff3a980866c04470d0d',1,'stdlib.h']]],
-  ['dirent_5ft_3',['dirent_t',['../include_2uapi_2vespera_2dirent_8h.html#a6673e8f64ca9ebd7e26e6289dca06e87',1,'dirent.h']]],
-  ['dirent_5ftype_5ft_4',['dirent_type_t',['../include_2uapi_2vespera_2dirent_8h.html#a81b0fd606d74c684138331d6fe096516',1,'dirent.h']]],
-  ['double_5ft_5',['double_t',['../alltypes_8h.html#ac340fde9f4743ef7a9398b79d7bea8bd',1,'alltypes.h']]]
+  ['capability_5fset_0',['capability_set',['../capabilities_8h.html#ac74599b7cbe014e0c1e132e6e225bc2e',1,'capabilities.h']]],
+  ['channel_5fhandle_1',['CHANNEL_HANDLE',['../stdlib_8h.html#a22b623254fce41b3721b04fab8805cde',1,'stdlib.h']]],
+  ['chronos_5fevent_5ft_2',['chronos_event_t',['../include_2uapi_2vespera_2chronos_8h.html#a47842c773459044e004a5596145d4586',1,'chronos.h']]],
+  ['chronos_5fuser_5fcheckpoint_5ft_3',['chronos_user_checkpoint_t',['../include_2uapi_2vespera_2chronos_8h.html#a8b8da9fd9cbad6be667a5f96dfbb018f',1,'chronos.h']]],
+  ['clock_5ft_4',['clock_t',['../alltypes_8h.html#a56d31f5d6d90595c821854a129b3e33a',1,'alltypes.h']]],
+  ['clockid_5ft_5',['clockid_t',['../alltypes_8h.html#a6dcac6a5cea7d9c842145e1444d91e22',1,'clockid_t:&#160;alltypes.h'],['../include_2uapi_2vespera_2time_8h.html#af509d60daf16ea1bc4dea76b031a9b9d',1,'clockid_t:&#160;time.h']]],
+  ['cookie_5fclose_5ffn_6',['cookie_close_fn',['../stdio_8h.html#a7cee5929e78c794c3adedc19d21bcc43',1,'stdio.h']]],
+  ['cookie_5fio_5ffunctions_5ft_7',['cookie_io_functions_t',['../stdio_8h.html#a1146d1004a1a0deec59e7173a172ff1c',1,'stdio.h']]],
+  ['cookie_5fread_5ffn_8',['cookie_read_fn',['../stdio_8h.html#a4094341eed3152aaa34c60dd470fcd13',1,'stdio.h']]],
+  ['cookie_5fseek_5ffn_9',['cookie_seek_fn',['../stdio_8h.html#a3e6692cc11172840cad5ef8472aa5759',1,'stdio.h']]],
+  ['cookie_5fwrite_5ffn_10',['cookie_write_fn',['../stdio_8h.html#aa6a1e1d1e33be498a71a759825fff489',1,'stdio.h']]],
+  ['cpu_5finfo_5ft_11',['cpu_info_t',['../cpuinfo_8h.html#aef20e3ec2c8e5b968374b68aeab40953',1,'cpuinfo.h']]],
+  ['cpu_5fusage_5finfo_5ft_12',['cpu_usage_info_t',['../cpustat_8h.html#a28b26ca6af8805a1cfd7c474f956681b',1,'cpustat.h']]],
+  ['cpu_5fusage_5fstat_5ft_13',['cpu_usage_stat_t',['../cpustat_8h.html#a6186b2a46eec53e11e8873b4fe133fb3',1,'cpustat.h']]],
+  ['crep_5fsync_5ft_14',['crep_sync_t',['../crepusculum__protocol_8h.html#adbee56fba671f4f2ea15d4e3d335e025',1,'crepusculum_protocol.h']]]
 ];

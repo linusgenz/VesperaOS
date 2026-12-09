@@ -13,6 +13,7 @@ var annotated_dup =
     ] ],
     [ "addrinfo", "structaddrinfo.html", "structaddrinfo" ],
     [ "arphdr", "structarphdr.html", "structarphdr" ],
+    [ "atomic_flag", "structatomic__flag.html", "structatomic__flag" ],
     [ "battery_info", "structbattery__info.html", "structbattery__info" ],
     [ "battery_status", "structbattery__status.html", "structbattery__status" ],
     [ "chronos_event", "structchronos__event.html", "structchronos__event" ],

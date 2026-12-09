@@ -184,6 +184,7 @@ var menudata={children:[
 {text:"w",url:"globals_vars.html#index_w"}]},
 {text:"Typedefs",url:"globals_type.html",children:[
 {text:"_",url:"globals_type.html#index__5F"},
+{text:"a",url:"globals_type_a.html#index_a"},
 {text:"b",url:"globals_type_b.html#index_b"},
 {text:"c",url:"globals_type_c.html#index_c"},
 {text:"d",url:"globals_type_d.html#index_d"},
