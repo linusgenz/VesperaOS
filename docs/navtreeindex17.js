@@ -1,5 +1,10 @@
 var NAVTREEINDEX17 =
 {
+"structsmart__ata.html":[4,0,153],
+"structsmart__ata.html#a09e14dd824ae74f4a74422cf16f8b978":[4,0,153,2],
+"structsmart__ata.html#a0b5c5aa270acd92e6491d20aedb439cb":[4,0,153,1],
+"structsmart__ata.html#a2fffa0b94dc442b81302ed0fd387dded":[4,0,153,0],
+"structsmart__ata.html#a46a69d9f4b3dd8740eb7e5750cf3b521":[4,0,153,3],
 "structsmart__ata.html#a8804fe2b4d53d8c3d537ea3daed9a4bb":[4,0,153,6],
 "structsmart__ata.html#abc21085d05b96680381be64090b9eda7":[4,0,153,5],
 "structsmart__ata.html#abf836485b0fca7092d4bac61dcc2dbff":[4,0,153,4],
@@ -244,10 +249,5 @@ var NAVTREEINDEX17 =
 "structvbus__battery.html#ae077c323e85ae43e96c8936fc2f92b75":[4,0,186,4],
 "structvbus__battery.html#ae244308c706f18a235cf822a1b08d3b1":[4,0,186,7],
 "structvbus__battery.html#aee518be622750de2d3cf8cb2f4439b27":[4,0,186,3],
-"structvbus__display__commit__t.html":[4,0,187],
-"structvbus__display__commit__t.html#a8f3879c44e1a12200bc609c141f48495":[4,0,187,0],
-"structvbus__display__commit__t.html#aebe3eb9dee9b7e603e9b53c94bf53cdc":[4,0,187,1],
-"structvbus__display__configure__t.html":[4,0,188],
-"structvbus__display__configure__t.html#a05d57cfb1fe41ad8b820268dddbbbc4d":[4,0,188,3],
-"structvbus__display__configure__t.html#a54a662d26239e507d2cb7bf2c2032f67":[4,0,188,1]
+"structvbus__display__commit__t.html":[4,0,187]
 };

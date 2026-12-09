@@ -1,5 +1,10 @@
 var NAVTREEINDEX18 =
 {
+"structvbus__display__commit__t.html#a8f3879c44e1a12200bc609c141f48495":[4,0,187,0],
+"structvbus__display__commit__t.html#aebe3eb9dee9b7e603e9b53c94bf53cdc":[4,0,187,1],
+"structvbus__display__configure__t.html":[4,0,188],
+"structvbus__display__configure__t.html#a05d57cfb1fe41ad8b820268dddbbbc4d":[4,0,188,3],
+"structvbus__display__configure__t.html#a54a662d26239e507d2cb7bf2c2032f67":[4,0,188,1],
 "structvbus__display__configure__t.html#a8a5f77b5a6fe0fbb6f19173cdeb6022e":[4,0,188,2],
 "structvbus__display__configure__t.html#ac3e04f8f8ccea68993d2c9f1ac1079ac":[4,0,188,0],
 "structvbus__display__create__window__t.html":[4,0,189],
@@ -244,10 +249,5 @@ var NAVTREEINDEX18 =
 "sysstd_8h.html#ab6df909b985faba7ed9cd881d20aec2e":[5,0,1,0,0,70,39],
 "sysstd_8h.html#ab739d5409b3de19f8bc24a79377fb4f3":[5,0,1,0,0,70,18],
 "sysstd_8h.html#aba1a18094b538aa055e144f694578315":[5,0,1,0,0,70,14],
-"sysstd_8h.html#abcef91f070ba25d57c74fc1695184270":[5,0,1,0,0,70,69],
-"sysstd_8h.html#abdb47a830bbecf03b06e7f70be326bc1":[5,0,1,0,0,70,87],
-"sysstd_8h.html#ac0d25831cf3cd6d29e7ea92633d26dfa":[5,0,1,0,0,70,103],
-"sysstd_8h.html#ac3173a54960c45dce4f88f853269b9c1":[5,0,1,0,0,70,76],
-"sysstd_8h.html#acb58ae619c5970e31da62ac79d201dcf":[5,0,1,0,0,70,43],
-"sysstd_8h.html#acc4f74cede646049b3f943ca642770fc":[5,0,1,0,0,70,36]
+"sysstd_8h.html#abcef91f070ba25d57c74fc1695184270":[5,0,1,0,0,70,69]
 };

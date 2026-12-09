@@ -1,5 +1,10 @@
 var NAVTREEINDEX13 =
 {
+"stella_8h.html#af8d597a981ee96270dd02fd5ed2224a4a1c1b094d1e5fa98d655c899369d2328c":[5,0,1,0,0,64,24,0],
+"stella_8h.html#af8d597a981ee96270dd02fd5ed2224a4a1e702a9f13e96a84e9ecb8f436f81971":[5,0,1,0,0,64,24,6],
+"stella_8h.html#af8d597a981ee96270dd02fd5ed2224a4a25f7a4d9b02e21adf266219fe854adc4":[5,0,1,0,0,64,24,20],
+"stella_8h.html#af8d597a981ee96270dd02fd5ed2224a4a32286ecd7749988d1cc7c3a42884bdcf":[5,0,1,0,0,64,24,10],
+"stella_8h.html#af8d597a981ee96270dd02fd5ed2224a4a3bd551cf43f72d6fdd9ba571a779d64e":[5,0,1,0,0,64,24,18],
 "stella_8h.html#af8d597a981ee96270dd02fd5ed2224a4a4af8fbd8241ecacc0fd75314f8b2922d":[5,0,1,0,0,64,24,14],
 "stella_8h.html#af8d597a981ee96270dd02fd5ed2224a4a5c2ce0ad5dd925e7ff2866ff08c045c5":[5,0,1,0,0,64,24,2],
 "stella_8h.html#af8d597a981ee96270dd02fd5ed2224a4a638327c6ee40cd1325c5a1ab266253ae":[5,0,1,0,0,64,24,12],
@@ -244,10 +249,5 @@ var NAVTREEINDEX13 =
 "structcmsghdr.html#ac0ff1400cb63fbc2e0ece19434cb8fef":[4,0,8,1],
 "structcookie__io__functions.html":[4,0,9],
 "structcookie__io__functions.html#a7790da535ffedb77a06b5376e7668c7b":[4,0,9,2],
-"structcookie__io__functions.html#a8889eff57f392c7e59ab600038ac4a74":[4,0,9,3],
-"structcookie__io__functions.html#acb7be655ff95350d029644b9aab3a5df":[4,0,9,1],
-"structcookie__io__functions.html#ad718d3e510280ac68df580f26193af29":[4,0,9,0],
-"structcpu__info.html":[4,0,10],
-"structcpu__info.html#a11216953e3e13ae58e0b22f44cfc4c5b":[4,0,10,3],
-"structcpu__info.html#a261213bcaadbe50b5ac85a91021a0cff":[4,0,10,0]
+"structcookie__io__functions.html#a8889eff57f392c7e59ab600038ac4a74":[4,0,9,3]
 };

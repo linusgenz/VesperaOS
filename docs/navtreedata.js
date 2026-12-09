@@ -75,17 +75,17 @@ var NAVTREEINDEX =
 "math_8h.html#a20a007349ec4295c967d453c75168d2d",
 "mice_8h.html#ad0237e45347643d59a208e731bb1c38ead63d0cf92f38f53fd272e90c0d6b917e",
 "regex_8h.html#aa0ca15a79530976f6d4ef90326c46858",
-"stdio_8h.html#a152a43e71b495278570e5790af9b5043",
-"stella_8h.html#af8d597a981ee96270dd02fd5ed2224a4a4af8fbd8241ecacc0fd75314f8b2922d",
-"structcpu__info.html#a2d4a49a68fd2deca48ad8d82ee9cbb4b",
-"structicmphdr.html#a0890322ed86c87df9b4c7f53319ddde9",
-"structlucifer__query__engines.html",
-"structsmart__ata.html#a8804fe2b4d53d8c3d537ea3daed9a4bb",
-"structvbus__display__configure__t.html#a8a5f77b5a6fe0fbb6f19173cdeb6022e",
-"sysstd_8h.html#acee7bae6bac5777d08b99907e9a2137d",
-"userspace_2lib_2include_2dma-buf_8h.html#a9765328769f7b2d0cb20dafa547d364e",
-"userspace_2lib_2include_2sys_2ioctl_8h.html#ad9edf266656ca64984f397c280c111af",
-"wctype_8h.html#ace90fd0cb631cd7ef4315e81edab3137"
+"stdio_8h.html#a0c7884159d2b3317c5396f023bb2623c",
+"stella_8h.html#af8d597a981ee96270dd02fd5ed2224a4a1c1b094d1e5fa98d655c899369d2328c",
+"structcookie__io__functions.html#acb7be655ff95350d029644b9aab3a5df",
+"structicmp6__hdr.html#a2ee6790ae2931d39921346200bb6676d",
+"structlucifer__query__config.html#a7e8ba79cd68d8d6c849bab5b919266a6",
+"structsmart__ata.html",
+"structvbus__display__commit__t.html#a8f3879c44e1a12200bc609c141f48495",
+"sysstd_8h.html#abdb47a830bbecf03b06e7f70be326bc1",
+"userspace_2lib_2include_2dma-buf_8h.html#a3acae9310e2c2e411e800a8a369171c6",
+"userspace_2lib_2include_2sys_2ioctl_8h.html#a940459ee2c6c48c320095afd60352ec5",
+"wctype_8h.html#abb9733f50cb95a247de842529b0d8ea0"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronization';

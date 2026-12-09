@@ -1,5 +1,9 @@
 var NAVTREEINDEX22 =
 {
+"wctype_8h.html#abb9733f50cb95a247de842529b0d8ea0":[5,0,1,0,0,80,35],
+"wctype_8h.html#abe82719bb42cba2880483d81ff51f8c0":[5,0,1,0,0,80,23],
+"wctype_8h.html#ac4a552d922dc4378e657ea1d4a82fc8d":[5,0,1,0,0,80,0],
+"wctype_8h.html#accdfce8cb06f1f335c9842b0c90784c2":[5,0,1,0,0,80,13],
 "wctype_8h.html#ace90fd0cb631cd7ef4315e81edab3137":[5,0,1,0,0,80,2],
 "wctype_8h.html#ad31c19ebe249dd0620d76eaed5d00761":[5,0,1,0,0,80,1],
 "wctype_8h.html#ad5ebcf7f701523f7c7aa3dfcea89e638":[5,0,1,0,0,80,27],

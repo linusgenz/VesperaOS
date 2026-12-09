@@ -37,7 +37,7 @@ var searchData=
   ['uint_5fleast8_5ft_34',['uint_least8_t',['../stdint_8h.html#ac76e2383debd5a3b100514044828961a',1,'stdint.h']]],
   ['uint_5fmax_35',['UINT_MAX',['../userspace_2lib_2include_2limits_8h.html#ac998ea02fbd821fc123d60445ce76f38',1,'limits.h']]],
   ['uintmax_5ft_36',['uintmax_t',['../stdint_8h.html#a2ba5f6c0633401558d277b2c0e4f758d',1,'stdint.h']]],
-  ['uintptr_5fmax_37',['UINTPTR_MAX',['../userspace_2lib_2include_2limits_8h.html#ab2355300ea19395357e62d780f4dd073',1,'limits.h']]],
+  ['uintptr_5fmax_37',['UINTPTR_MAX',['../stdint_8h.html#ab2355300ea19395357e62d780f4dd073',1,'stdint.h']]],
   ['uintptr_5ft_38',['uintptr_t',['../alltypes_8h.html#a83242de74310b4aec3fc506bc3644211',1,'alltypes.h']]],
   ['uio_2eh_39',['uio.h',['../uio_8h.html',1,'']]],
   ['ullong_5fmax_40',['ULLONG_MAX',['../userspace_2lib_2include_2limits_8h.html#aa1dd7166a75b73ad62b111ae6fc17c59',1,'limits.h']]],
