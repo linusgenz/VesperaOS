@@ -309,8 +309,8 @@ static int vsscanf_internal(const char* str, const char* fmt, va_list args) {
 
         const char spec = *fmt++;
 
-        /* %c does NOT skip whitespace */
-        if (spec != 'c') s = skip_whitespace(s);
+        /* %c and %[ do NOT skip leading whitespace */
+        if (spec != 'c' && spec != '[') s = skip_whitespace(s);
         if (!*s && spec != 'n') break;
 
         switch (spec) {
@@ -469,6 +469,59 @@ static int vsscanf_internal(const char* str, const char* fmt, va_list args) {
                     if (ptr) *ptr++ = *s;
                     s++;
                 }
+                if (!suppress) matches++;
+                break;
+            }
+
+            case '[': {
+                bool invert = false;
+                if (*fmt == '^') {
+                    invert = true;
+                    fmt++;
+                }
+
+                uint8_t set[256];
+                memset(set, 0, sizeof(set));
+
+                /* A leading ']' right after '[' or '[^' is part of the scanset */
+                if (*fmt == ']') {
+                    set[(unsigned char)']'] = 1;
+                    fmt++;
+                }
+
+                while (*fmt && *fmt != ']') {
+                    if (fmt[1] == '-' && fmt[2] && fmt[2] != ']') {
+                        unsigned char start = (unsigned char)fmt[0];
+                        unsigned char end = (unsigned char)fmt[2];
+                        if (start <= end) {
+                            for (unsigned int ch = start; ch <= end; ch++) {
+                                set[ch] = 1;
+                            }
+                        }
+                        fmt += 3;
+                    } else {
+                        set[(unsigned char)*fmt] = 1;
+                        fmt++;
+                    }
+                }
+
+                if (*fmt != ']') goto done;
+                fmt++; /* consume ']' */
+
+                char* ptr = suppress ? NULL : va_arg(args, char*);
+                int n = 0;
+
+                while (*s) {
+                    if (width > 0 && n >= width) break;
+                    bool in_set = set[(unsigned char)*s] != 0;
+                    if (in_set == invert) break;
+                    if (ptr) *ptr++ = *s;
+                    s++;
+                    n++;
+                }
+
+                if (n == 0) goto done;
+                if (ptr) *ptr = '\0';
                 if (!suppress) matches++;
                 break;
             }

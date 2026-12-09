@@ -384,6 +384,7 @@ size_t strlcpy(char* dest, const char* src, size_t size) {
     return src_len;
 }
 
+/* Already defined by mimalloc
 char* strndup(const char* s, size_t n) {
     if (!s) return NULL;
 
@@ -403,6 +404,7 @@ char* strndup(const char* s, size_t n) {
 char* strdup(const char* s) {
     return strndup(s, (size_t)-1);
 }
+*/
 
 char* stpcpy(char* __restrict__ dest, const char* __restrict__ src) {
     while ((*dest = *src) != '\0') {

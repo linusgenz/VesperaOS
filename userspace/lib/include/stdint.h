@@ -112,6 +112,15 @@ typedef uint64_t uintmax_t;
 # define UINT_LEAST32_MAX	(4294967295U)
 # define UINT_LEAST64_MAX	(__UINT64_C(18446744073709551615))
 
+#define INTPTR_MAX  INT64_MAX
+#define INTPTR_MIN  (-INTPTR_MAX - 1)
+#define UINTPTR_MAX 0xffffffffffffffffULL
+
+/* Minimum for largest signed integral type.  */
+# define INTMAX_MIN		(-__INT64_C(9223372036854775807)-1)
+/* Maximum for largest signed integral type.  */
+# define INTMAX_MAX		(__INT64_C(9223372036854775807))
+
 #define INT32_C(value)  value
 #define UINT32_C(value) value ## U
 

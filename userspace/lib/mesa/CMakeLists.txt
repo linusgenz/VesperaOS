@@ -21,6 +21,7 @@ set(MESA_BUILD_ROOT ${CMAKE_CURRENT_BINARY_DIR})
 
 file(STRINGS "${CMAKE_CURRENT_SOURCE_DIR}/VERSION" MESA_VERSION)
 add_compile_definitions(PACKAGE_VERSION="${MESA_VERSION}"
+        NDEBUG
         HAVE_ENDIAN_H=1
         HAVE_PTHREAD
         MAJOR_IN_SYSMACROS
@@ -42,7 +43,8 @@ set(MESA_COMMON_C_FLAGS
         -fno-stack-protector
         -Wno-initializer-overrides
         -fPIC
-        -O2
+        -O3
+        -mavx2
         -g
         # -fvisibility=hidden
         --sysroot=${VESPERA_SYSROOT}

@@ -12,9 +12,13 @@ extern exit
 section .text
 
 _start:
+    xor rbp, rbp            ; ABI: mark deepest stack frame
+    and rsp, -16            ; ensure 16-byte stack alignment
+
     push rdi
     push rsi
     push rdx
+    sub rsp, 8              ; keep 16-byte alignment (3 pushes + 8 = 32 bytes)
 
     mov rdi, rdx            ; rdx = envp
     call init_environ
@@ -24,6 +28,7 @@ _start:
     mov rdx, HANDLE_STDERR
     call __stdio_init
 
+    add rsp, 8
     pop rdx
     pop rsi
     pop rdi

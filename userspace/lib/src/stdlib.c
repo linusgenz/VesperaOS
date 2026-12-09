@@ -74,25 +74,37 @@ static unsigned int gather_seed(void) {
 }
 
 void init_environ(char** envp) {
+    // Expose the initial kernel-provided envp immediately so early allocators
+    // (e.g. mimalloc during the first allocation) see a valid, NULL-terminated environ.
+    environ = envp;
+
     srand(gather_seed());
     fd_table_init();
 
     size_t count = 0;
-    while (envp[count]) count++;
+    if (envp) {
+        while (envp[count]) count++;
+    }
 
-    env_capacity = count + 16; // more space for variables by default
-    environ = malloc(env_capacity * sizeof(char*));
-    if (!environ) return;
+    size_t capacity = count + 16; // more space for variables by default
+    char** new_env = calloc(capacity, sizeof(char*));
+    if (!new_env) return;
 
     for (size_t i = 0; i < count; i++) {
         size_t len = strlen(envp[i]) + 1;
-        environ[i] = malloc(len);
-        if (!environ[i]) return;
-        memcpy(environ[i], envp[i], len);
+        new_env[i] = malloc(len);
+        if (!new_env[i]) {
+            for (size_t j = 0; j < i; j++) free(new_env[j]);
+            free(new_env);
+            return;
+        }
+        memcpy(new_env[i], envp[i], len);
     }
 
-    environ[count] = NULL;
+    new_env[count] = NULL;
+    environ = new_env;
     env_count = count;
+    env_capacity = capacity;
 }
 
 char* getenv(const char* name) {
@@ -1168,6 +1180,7 @@ size_t mbstowcs(wchar_t *__restrict__ dest, const char *__restrict__ src, size_t
     return count;
 }
 
+/* Already defined by mimalloc
 int posix_memalign(void **res, size_t align, size_t len)
 {
     if (align < sizeof(void *)) return EINVAL;
@@ -1176,6 +1189,7 @@ int posix_memalign(void **res, size_t align, size_t len)
     *res = mem;
     return 0;
 }
+*/
 
 char* realpath(const char* __restrict__ file_name, char* __restrict__ resolved_name) {
     if (!file_name) {
