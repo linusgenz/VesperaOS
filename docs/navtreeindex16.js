@@ -1,5 +1,6 @@
 var NAVTREEINDEX16 =
 {
+"structlucifer__query__config.html#a758e3886f35a081f6b957462af0692fa":[4,0,109,0],
 "structlucifer__query__config.html#a7e8ba79cd68d8d6c849bab5b919266a6":[4,0,109,1],
 "structlucifer__query__config.html#a9051b6ffc6b3619118b861193c244e79":[4,0,109,8],
 "structlucifer__query__config.html#ac357b33f755eaf73635e0eb9d6521279":[4,0,109,4],
@@ -248,6 +249,5 @@ var NAVTREEINDEX16 =
 "structsignalfd__siginfo.html#ace31427ddd3502f51c3b023b1fd0deac":[4,0,152,14],
 "structsignalfd__siginfo.html#adc338c6f12a3859a32e6c131caa50fc5":[4,0,152,0],
 "structsignalfd__siginfo.html#ae051375e9cb2d511b15c687e8b6896d2":[4,0,152,17],
-"structsignalfd__siginfo.html#ae059a8b8e8aff56b7869f40517fac106":[4,0,152,1],
-"structsignalfd__siginfo.html#afe925e1f3476791208dbf9aa7acbbaf3":[4,0,152,21]
+"structsignalfd__siginfo.html#ae059a8b8e8aff56b7869f40517fac106":[4,0,152,1]
 };

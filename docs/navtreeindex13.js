@@ -1,5 +1,6 @@
 var NAVTREEINDEX13 =
 {
+"stella_8h.html#af8d597a981ee96270dd02fd5ed2224a4a18d5da61e5b191bf4f45aac1cc2076fb":[5,0,1,0,0,64,24,1],
 "stella_8h.html#af8d597a981ee96270dd02fd5ed2224a4a1c1b094d1e5fa98d655c899369d2328c":[5,0,1,0,0,64,24,0],
 "stella_8h.html#af8d597a981ee96270dd02fd5ed2224a4a1e702a9f13e96a84e9ecb8f436f81971":[5,0,1,0,0,64,24,6],
 "stella_8h.html#af8d597a981ee96270dd02fd5ed2224a4a25f7a4d9b02e21adf266219fe854adc4":[5,0,1,0,0,64,24,20],
@@ -248,6 +249,5 @@ var NAVTREEINDEX13 =
 "structcmsghdr.html#a7cf479e5e162e65ad164616453d61df2":[4,0,8,0],
 "structcmsghdr.html#ac0ff1400cb63fbc2e0ece19434cb8fef":[4,0,8,1],
 "structcookie__io__functions.html":[4,0,9],
-"structcookie__io__functions.html#a7790da535ffedb77a06b5376e7668c7b":[4,0,9,2],
-"structcookie__io__functions.html#a8889eff57f392c7e59ab600038ac4a74":[4,0,9,3]
+"structcookie__io__functions.html#a7790da535ffedb77a06b5376e7668c7b":[4,0,9,2]
 };

@@ -1,5 +1,6 @@
 var NAVTREEINDEX8 =
 {
+"ioctl__usb__device_8h_source.html":[5,0,0,0,0,0,8],
 "iovec_8h.html":[5,0,0,0,0,9],
 "iovec_8h_source.html":[5,0,0,0,0,9],
 "ip_8h.html":[5,0,1,0,0,6,3],
@@ -248,6 +249,5 @@ var NAVTREEINDEX8 =
 "math_8h.html#a182f6e3d64183e5f9e90a44445bd2dc4":[5,0,1,0,0,40,203],
 "math_8h.html#a1843725b3ee331c39ae10349940875db":[5,0,1,0,0,40,197],
 "math_8h.html#a1c21389567c4b06af8d1989673204fb1":[5,0,1,0,0,40,86],
-"math_8h.html#a1d481cc6e6a8ff729147ed46e61a4c9f":[5,0,1,0,0,40,7],
-"math_8h.html#a1f3a69f685963ac78914b8368d1324f1":[5,0,1,0,0,40,73]
+"math_8h.html#a1d481cc6e6a8ff729147ed46e61a4c9f":[5,0,1,0,0,40,7]
 };

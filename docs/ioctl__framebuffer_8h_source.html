@@ -205,8 +205,10 @@ $(function(){initNavTree('ioctl__framebuffer_8h_source.html','',''); });
 <div class="line"><a id="l00225" name="l00225"></a><span class="lineno"><a class="line" href="ioctl__framebuffer_8h.html#a75358b88eff350d960fcd426a5010c07">  225</a></span><span class="preprocessor">#define FB_IOCTL_ACQUIRE            IO(&#39;F&#39;, 0x11)</span></div>
 <div class="line"><a id="l00226" name="l00226"></a><span class="lineno">  226</span></div>
 <div class="line"><a id="l00230" name="l00230"></a><span class="lineno"><a class="line" href="ioctl__framebuffer_8h.html#a5bd054e24e1df508bdbbdec26555e9a4">  230</a></span><span class="preprocessor">#define FB_IOCTL_RELEASE            IO(&#39;F&#39;, 0x12)</span></div>
-<div class="line"><a id="l00231" name="l00231"></a><span class="lineno">  231</span> </div>
-<div class="line"><a id="l00232" name="l00232"></a><span class="lineno">  232</span><span class="preprocessor">#endif </span><span class="comment">//VESPERAOS_IOCTL_FRAMEBUFFER_H</span></div>
+<div class="line"><a id="l00231" name="l00231"></a><span class="lineno">  231</span></div>
+<div class="line"><a id="l00240" name="l00240"></a><span class="lineno"><a class="line" href="ioctl__framebuffer_8h.html#ac019c20ed4a8c799906c9095c6624969">  240</a></span><span class="preprocessor">#define FB_IOCTL_BLIT_DIRECT        IOW(&#39;F&#39;, 0x13, fb_blit_t)</span></div>
+<div class="line"><a id="l00241" name="l00241"></a><span class="lineno">  241</span> </div>
+<div class="line"><a id="l00242" name="l00242"></a><span class="lineno">  242</span><span class="preprocessor">#endif </span><span class="comment">//VESPERAOS_IOCTL_FRAMEBUFFER_H</span></div>
 <div class="ttc" id="ainclude_2uapi_2vespera_2ioctl_8h_html"><div class="ttname"><a href="include_2uapi_2vespera_2ioctl_8h.html">ioctl.h</a></div></div>
 <div class="ttc" id="ainclude_2uapi_2vespera_2types_8h_html"><div class="ttname"><a href="include_2uapi_2vespera_2types_8h.html">types.h</a></div></div>
 <div class="ttc" id="aioctl__framebuffer_8h_html_a2a3236d323f8bdedf6d53513274310b7"><div class="ttname"><a href="ioctl__framebuffer_8h.html#a2a3236d323f8bdedf6d53513274310b7">fb_rect_outline_t</a></div><div class="ttdeci">struct fb_rect_outline fb_rect_outline_t</div><div class="ttdoc">Defines a rectangle outline (border) to be drawn on the framebuffer.</div></div>

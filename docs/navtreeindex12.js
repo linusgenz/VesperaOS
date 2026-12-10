@@ -1,5 +1,6 @@
 var NAVTREEINDEX12 =
 {
+"stdio_8h.html#a0c0ef221f95f64e8632451312fd18cc8":[5,0,1,0,0,61,16],
 "stdio_8h.html#a0c7884159d2b3317c5396f023bb2623c":[5,0,1,0,0,61,50],
 "stdio_8h.html#a0ca90f87a0b0045c83be0a7d9b252896":[5,0,1,0,0,61,27],
 "stdio_8h.html#a0d112bae8fd35be772185b6ec6bcbe64":[5,0,1,0,0,61,13],
@@ -248,6 +249,5 @@ var NAVTREEINDEX12 =
 "stella_8h.html#af2d9585acce75f57b923febc51a5334f":[5,0,1,0,0,64,75],
 "stella_8h.html#af8d597a981ee96270dd02fd5ed2224a4":[5,0,1,0,0,64,24],
 "stella_8h.html#af8d597a981ee96270dd02fd5ed2224a4a07f7d2e60019b00f249ebfe2ad22569d":[5,0,1,0,0,64,24,5],
-"stella_8h.html#af8d597a981ee96270dd02fd5ed2224a4a1085dd459bb591a03a7c379e2b537176":[5,0,1,0,0,64,24,7],
-"stella_8h.html#af8d597a981ee96270dd02fd5ed2224a4a18d5da61e5b191bf4f45aac1cc2076fb":[5,0,1,0,0,64,24,1]
+"stella_8h.html#af8d597a981ee96270dd02fd5ed2224a4a1085dd459bb591a03a7c379e2b537176":[5,0,1,0,0,64,24,7]
 };

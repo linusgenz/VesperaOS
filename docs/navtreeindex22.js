@@ -1,5 +1,6 @@
 var NAVTREEINDEX22 =
 {
+"wctype_8h.html#ab43155ef353d095b6e067d0b95bafa60":[5,0,1,0,0,80,29],
 "wctype_8h.html#abb9733f50cb95a247de842529b0d8ea0":[5,0,1,0,0,80,35],
 "wctype_8h.html#abe82719bb42cba2880483d81ff51f8c0":[5,0,1,0,0,80,23],
 "wctype_8h.html#ac4a552d922dc4378e657ea1d4a82fc8d":[5,0,1,0,0,80,0],

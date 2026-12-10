@@ -138,6 +138,8 @@ Macros</h2></td></tr>
 <tr class="memdesc:a75358b88eff350d960fcd426a5010c07"><td class="mdescLeft">&#160;</td><td class="mdescRight">Acquires exclusive display master ownership of /dev/fb0.  <br /></td></tr>
 <tr class="memitem:a5bd054e24e1df508bdbbdec26555e9a4" id="r_a5bd054e24e1df508bdbbdec26555e9a4"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5bd054e24e1df508bdbbdec26555e9a4">FB_IOCTL_RELEASE</a>&#160;&#160;&#160;<a class="el" href="include_2uapi_2vespera_2ioctl_8h.html#af4c2af5d9d0f423792c40a43aad3b703">IO</a>('F', 0x12)</td></tr>
 <tr class="memdesc:a5bd054e24e1df508bdbbdec26555e9a4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Releases display master ownership and restores kernel console rendering.  <br /></td></tr>
+<tr class="memitem:ac019c20ed4a8c799906c9095c6624969" id="r_ac019c20ed4a8c799906c9095c6624969"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac019c20ed4a8c799906c9095c6624969">FB_IOCTL_BLIT_DIRECT</a>&#160;&#160;&#160;<a class="el" href="include_2uapi_2vespera_2ioctl_8h.html#aaeaa9a3c5d36256209ca5c628b75df91">IOW</a>('F', 0x13, <a class="el" href="#ab9143d60ca815a1a22420114f44f9e73">fb_blit_t</a>)</td></tr>
+<tr class="memdesc:ac019c20ed4a8c799906c9095c6624969"><td class="mdescLeft">&#160;</td><td class="mdescRight">Blits a pixel buffer directly to the visible frontbuffer and presents immediately, bypassing any driver shadow backbuffer.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-typedef-members" class="groupheader"><a id="typedef-members" name="typedef-members"></a>
 Typedefs</h2></td></tr>
@@ -186,6 +188,23 @@ Typedefs</h2></td></tr>
 
 <p>IOCTL code to copy a pixel buffer to the framebuffer. </p>
 <p>Pass a pointer to <a class="el" href="structfb__blit.html" title="Describes a rectangular pixel buffer transfer (blit) operation.">fb_blit</a> struct containing the buffer and destination. The buffer must contain ARGB pixels (0xAARRGGBB format). </p>
+
+</div>
+</div>
+<a id="ac019c20ed4a8c799906c9095c6624969" name="ac019c20ed4a8c799906c9095c6624969"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac019c20ed4a8c799906c9095c6624969">&#9670;&#160;</a></span>FB_IOCTL_BLIT_DIRECT</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define FB_IOCTL_BLIT_DIRECT&#160;&#160;&#160;<a class="el" href="include_2uapi_2vespera_2ioctl_8h.html#aaeaa9a3c5d36256209ca5c628b75df91">IOW</a>('F', 0x13, <a class="el" href="#ab9143d60ca815a1a22420114f44f9e73">fb_blit_t</a>)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Blits a pixel buffer directly to the visible frontbuffer and presents immediately, bypassing any driver shadow backbuffer. </p>
+<p>Drivers that require double-buffered async page flips (e.g. Intel KMS) return -EUNSUPPORTED so callers fall back to FB_IOCTL_BLIT + FB_IOCTL_PRESENT_ASYNC. </p>
 
 </div>
 </div>

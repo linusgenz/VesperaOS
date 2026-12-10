@@ -1,5 +1,6 @@
 var NAVTREEINDEX18 =
 {
+"structvbus__display__commit__t.html":[4,0,187],
 "structvbus__display__commit__t.html#a8f3879c44e1a12200bc609c141f48495":[4,0,187,0],
 "structvbus__display__commit__t.html#aebe3eb9dee9b7e603e9b53c94bf53cdc":[4,0,187,1],
 "structvbus__display__configure__t.html":[4,0,188],
@@ -248,6 +249,5 @@ var NAVTREEINDEX18 =
 "sysstd_8h.html#aae36ba127d19661091389127b17131db":[5,0,1,0,0,70,40],
 "sysstd_8h.html#ab6df909b985faba7ed9cd881d20aec2e":[5,0,1,0,0,70,39],
 "sysstd_8h.html#ab739d5409b3de19f8bc24a79377fb4f3":[5,0,1,0,0,70,18],
-"sysstd_8h.html#aba1a18094b538aa055e144f694578315":[5,0,1,0,0,70,14],
-"sysstd_8h.html#abcef91f070ba25d57c74fc1695184270":[5,0,1,0,0,70,69]
+"sysstd_8h.html#aba1a18094b538aa055e144f694578315":[5,0,1,0,0,70,14]
 };

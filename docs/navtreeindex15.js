@@ -1,5 +1,6 @@
 var NAVTREEINDEX15 =
 {
+"structicmp6__hdr.html#a20e62a28b56de2f001a6bcfbf8b9e95d":[4,0,69,6],
 "structicmp6__hdr.html#a2ee6790ae2931d39921346200bb6676d":[4,0,69,1],
 "structicmp6__hdr.html#a61a949afe549d40f4ca7c12c049930c2":[4,0,69,3],
 "structicmp6__hdr.html#a8576605aae69bef7f0aa8fa7c921c0fc":[4,0,69,4],
@@ -248,6 +249,5 @@ var NAVTREEINDEX15 =
 "structlucifer__query__config.html":[4,0,109],
 "structlucifer__query__config.html#a0791853956e7bd4ab062d08a473a7685":[4,0,109,6],
 "structlucifer__query__config.html#a386271ac6e3d45e30158e4c0e9950918":[4,0,109,2],
-"structlucifer__query__config.html#a3cd87ff7e4962f1be723bf8d9c31b84b":[4,0,109,7],
-"structlucifer__query__config.html#a758e3886f35a081f6b957462af0692fa":[4,0,109,0]
+"structlucifer__query__config.html#a3cd87ff7e4962f1be723bf8d9c31b84b":[4,0,109,7]
 };

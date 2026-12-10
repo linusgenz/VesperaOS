@@ -1,5 +1,6 @@
 var NAVTREEINDEX14 =
 {
+"structcookie__io__functions.html#a8889eff57f392c7e59ab600038ac4a74":[4,0,9,3],
 "structcookie__io__functions.html#acb7be655ff95350d029644b9aab3a5df":[4,0,9,1],
 "structcookie__io__functions.html#ad718d3e510280ac68df580f26193af29":[4,0,9,0],
 "structcpu__info.html":[4,0,10],
@@ -248,6 +249,5 @@ var NAVTREEINDEX14 =
 "structicmp.html#affdacbec7b7893d29be26a24a4421a6e":[4,0,68,0],
 "structicmp6__hdr.html":[4,0,69],
 "structicmp6__hdr.html#a0df68af5787320467dc8f9874582b3ed":[4,0,69,5],
-"structicmp6__hdr.html#a111d9a80ef510d1d865320c229539ffb":[4,0,69,0],
-"structicmp6__hdr.html#a20e62a28b56de2f001a6bcfbf8b9e95d":[4,0,69,6]
+"structicmp6__hdr.html#a111d9a80ef510d1d865320c229539ffb":[4,0,69,0]
 };

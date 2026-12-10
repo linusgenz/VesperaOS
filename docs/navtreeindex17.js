@@ -1,5 +1,6 @@
 var NAVTREEINDEX17 =
 {
+"structsignalfd__siginfo.html#afe925e1f3476791208dbf9aa7acbbaf3":[4,0,152,21],
 "structsmart__ata.html":[4,0,153],
 "structsmart__ata.html#a09e14dd824ae74f4a74422cf16f8b978":[4,0,153,2],
 "structsmart__ata.html#a0b5c5aa270acd92e6491d20aedb439cb":[4,0,153,1],
@@ -248,6 +249,5 @@ var NAVTREEINDEX17 =
 "structvbus__battery.html#ac9cae7c9046e84eaed252363f41b7311":[4,0,186,5],
 "structvbus__battery.html#ae077c323e85ae43e96c8936fc2f92b75":[4,0,186,4],
 "structvbus__battery.html#ae244308c706f18a235cf822a1b08d3b1":[4,0,186,7],
-"structvbus__battery.html#aee518be622750de2d3cf8cb2f4439b27":[4,0,186,3],
-"structvbus__display__commit__t.html":[4,0,187]
+"structvbus__battery.html#aee518be622750de2d3cf8cb2f4439b27":[4,0,186,3]
 };

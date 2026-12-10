@@ -9,6 +9,7 @@ var ioctl__framebuffer_8h =
     [ "fb_cursor_pos", "structfb__cursor__pos.html", "structfb__cursor__pos" ],
     [ "FB_IOCTL_ACQUIRE", "ioctl__framebuffer_8h.html#a75358b88eff350d960fcd426a5010c07", null ],
     [ "FB_IOCTL_BLIT", "ioctl__framebuffer_8h.html#ad71190457db3eb8efc3c39ca2bb49fea", null ],
+    [ "FB_IOCTL_BLIT_DIRECT", "ioctl__framebuffer_8h.html#ac019c20ed4a8c799906c9095c6624969", null ],
     [ "FB_IOCTL_CLEAR", "ioctl__framebuffer_8h.html#a35cc9883ccfa2e21ff7e26766cb868e4", null ],
     [ "FB_IOCTL_CURSOR_MOVE", "ioctl__framebuffer_8h.html#afe3892b26273e9f1419cb483b3c67b20", null ],
     [ "FB_IOCTL_CURSOR_SET_IMAGE", "ioctl__framebuffer_8h.html#a93ee65da010f0f8e08aed521505c2ec8", null ],
