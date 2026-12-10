@@ -377,6 +377,7 @@ wl_client_connection_data(int fd, uint32_t mask, void *data)
 	int len;
 
 	if (mask & WL_EVENT_HANGUP) {
+		wl_log("wl_client_connection_data: WL_EVENT_HANGUP fd=%d (pid %u)\n", fd, client->pid);
 		wl_client_destroy(client);
 		return 1;
 	}
@@ -1757,6 +1758,8 @@ wl_display_flush_clients(struct wl_display *display)
 						  WL_EVENT_WRITABLE |
 						  WL_EVENT_READABLE);
 		} else if (ret < 0) {
+			wl_log("wl_display_flush_clients: flush failed ret=%d errno=%d (pid %u)\n",
+			       ret, errno, client->pid);
 			wl_client_destroy(client);
 		}
 	}

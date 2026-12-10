@@ -23,15 +23,12 @@
 #include "fd_table.h"
 
 #include <errno.h>
+#include <pthread.h>
 #include <string.h>
 #include <vespera/handles.h>
 
 #include "stdio.h"
 
-// TODO: not thread-safe. VesperaOS userspace threading (once units share
-// an fd table across the same realm) will need a lock here — a simple
-// spinlock/futex is enough since the critical sections are tiny. Tracked
-// alongside the errno TLS TODO in unistd.c/sysstd.
 typedef struct {
     FILE_HANDLE handle;
     int in_use;
@@ -39,9 +36,14 @@ typedef struct {
 
 static fd_entry_t g_fd_table[FD_TABLE_MAX];
 static int g_fd_table_initialized = 0;
+static pthread_mutex_t g_fd_table_lock = PTHREAD_MUTEX_INITIALIZER;
 
 void fd_table_init(void) {
-    if (g_fd_table_initialized) return;
+    pthread_mutex_lock(&g_fd_table_lock);
+    if (g_fd_table_initialized) {
+        pthread_mutex_unlock(&g_fd_table_lock);
+        return;
+    }
 
     memset(g_fd_table, 0, sizeof(g_fd_table));
 
@@ -55,18 +57,22 @@ void fd_table_init(void) {
     g_fd_table[3].in_use = 1;
 
     g_fd_table_initialized = 1;
+    pthread_mutex_unlock(&g_fd_table_lock);
 }
 
 int fd_table_insert(FILE_HANDLE handle) {
+    pthread_mutex_lock(&g_fd_table_lock);
     // Start scanning past the standard streams; not required for
     // correctness but avoids re-checking slots 0-2 on every open().
     for (int fd = 3; fd < FD_TABLE_MAX; fd++) {
         if (!g_fd_table[fd].in_use) {
             g_fd_table[fd].handle = handle;
             g_fd_table[fd].in_use = 1;
+            pthread_mutex_unlock(&g_fd_table_lock);
             return fd;
         }
     }
+    pthread_mutex_unlock(&g_fd_table_lock);
     errno = EMFILE;
     return -1;
 }
@@ -77,25 +83,36 @@ int fd_table_insert_at(int fd, FILE_HANDLE handle) {
         return -1;
     }
 
+    pthread_mutex_lock(&g_fd_table_lock);
     g_fd_table[fd].handle = handle;
     g_fd_table[fd].in_use = 1;
+    pthread_mutex_unlock(&g_fd_table_lock);
     return 0;
 }
 
 FILE_HANDLE fd_table_get(int fd) {
-    if (fd < 0 || fd >= FD_TABLE_MAX || !g_fd_table[fd].in_use) {
+    if (fd < 0 || fd >= FD_TABLE_MAX) {
         return INVALID_HANDLE;
     }
-    return g_fd_table[fd].handle;
+
+    pthread_mutex_lock(&g_fd_table_lock);
+    FILE_HANDLE handle = g_fd_table[fd].in_use ? g_fd_table[fd].handle : INVALID_HANDLE;
+    pthread_mutex_unlock(&g_fd_table_lock);
+    return handle;
 }
 
 void fd_table_remove(int fd) {
     if (fd < 0 || fd >= FD_TABLE_MAX) return;
+    pthread_mutex_lock(&g_fd_table_lock);
     g_fd_table[fd].in_use = 0;
     g_fd_table[fd].handle = 0;
+    pthread_mutex_unlock(&g_fd_table_lock);
 }
 
 int fd_table_valid(int fd) {
     if (fd < 0 || fd >= FD_TABLE_MAX) return 0;
-    return g_fd_table[fd].in_use;
+    pthread_mutex_lock(&g_fd_table_lock);
+    int valid = g_fd_table[fd].in_use;
+    pthread_mutex_unlock(&g_fd_table_lock);
+    return valid;
 }

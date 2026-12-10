@@ -215,10 +215,7 @@ set(LIB_SOURCES
         src/regex/tre-mem.c
         src/regex/fnmatch.c
 
-        src/oldmalloc/malloc.c
-        src/oldmalloc/aligned_alloc.c
-        src/oldmalloc/malloc_usable_size.c
-        src/oldmalloc/calloc.c
+        mimalloc/src/static.c
 
         ${LIBJPEG_SRC}/jcapimin.c
         ${LIBJPEG_SRC}/jdapimin.c
@@ -322,6 +319,11 @@ add_library(vesplib STATIC
 )
 
 set_source_files_properties(
+        ${CMAKE_CURRENT_SOURCE_DIR}/mimalloc/src/static.c
+        PROPERTIES COMPILE_DEFINITIONS "MI_NO_PTHREAD_ATFORK=1;MI_MALLOC_OVERRIDE=1"
+)
+
+set_source_files_properties(
         src/crt0.asm
         src/setjmp.asm
         PROPERTIES
@@ -336,6 +338,7 @@ set_target_properties(vesplib PROPERTIES
 
 target_include_directories(vesplib PUBLIC
         ${CMAKE_CURRENT_SOURCE_DIR}/include
+        ${CMAKE_CURRENT_SOURCE_DIR}/mimalloc/include
         ${CMAKE_CURRENT_SOURCE_DIR}/src/internal
         ${VESPERA_UAPI_INCLUDE_DIR}
         ${CMAKE_CURRENT_SOURCE_DIR}/libjpeg/include
