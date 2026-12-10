@@ -202,7 +202,23 @@ ElfLoader::LoadResult ElfLoader::load_internal(
 
     const uptr entry_point = header->e_entry + load_bias;
 
-    const uptr phdr_vaddr = header->e_phoff + load_bias;
+    uptr phdr_vaddr = 0;
+    const auto* phdrs = reinterpret_cast<const Elf64_Phdr*>(static_cast<const u8*>(file_data.data) + header->e_phoff);
+    for (int i = 0; i < header->e_phnum; ++i) {
+        if (phdrs[i].p_type == PT_PHDR) {
+            phdr_vaddr = phdrs[i].p_vaddr + load_bias;
+            break;
+        }
+    }
+    if (phdr_vaddr == 0) {
+        for (int i = 0; i < header->e_phnum; ++i) {
+            if (phdrs[i].p_type == PT_LOAD && header->e_phoff >= phdrs[i].p_offset &&
+                header->e_phoff < phdrs[i].p_offset + phdrs[i].p_filesz) {
+                phdr_vaddr = phdrs[i].p_vaddr + (header->e_phoff - phdrs[i].p_offset) + load_bias;
+                break;
+            }
+        }
+    }
 
     const uptr load_end = align_up(range.vaddr_max + load_bias, kernel::memory::PAGE_SIZE);
 
