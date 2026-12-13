@@ -56,6 +56,19 @@ struct SleepContext {
     bool interrupted = false;
 };
 
+struct FutexWaiter {
+    Unit* unit{nullptr};
+    RealmId rid{0};
+    uptr uaddr{0};
+    FutexWaiter* prev{nullptr};
+    FutexWaiter* next{nullptr};
+    volatile bool queued{false};
+    // Set to 1 by FUTEX_WAKE under bucket.lock when unlinking, cleared to 0
+    // after add_unit() finishes so this stack frame stays valid until the
+    // waker is completely done with it.
+    volatile u32 waking{0};
+};
+
 // ---------------------------------------------------------------------------
 // Unit — kernel-internal representation of a schedulable execution context.
 //
@@ -132,6 +145,7 @@ class Unit {
     usize tls_pages;
 
     uptr futex_uaddr{0};
+    FutexWaiter futex_waiter{};
     u64 last_syscall{0};
     bool in_syscall{false};
 

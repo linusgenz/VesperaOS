@@ -625,6 +625,11 @@ void UnitManager::register_unit(Unit* u, Realm* realm, const UnitConfig* cfg) {
     if (!u->is_idle && cfg->auto_schedule) kernel::scheduling::add_unit(u);
 }
 
+// TODO make this right with header declr. put into /sync, as a primitive
+namespace syscalls::internal {
+    void futex_unlink_unit(Unit* u);
+}
+
 bool UnitManager::destroy(const UnitId id) {
     SpinlockGuard g(global_lock_);
 
@@ -633,14 +638,13 @@ bool UnitManager::destroy(const UnitId id) {
 
         Unit* u = &slot;
 
+        // A blocked unit may still sit in a futex bucket. Unlink it (and wait
+        // for a concurrent FUTEX_WAKE) BEFORE remove_unit(): otherwise the
+        // waker could re-add the unit to a run queue after remove_unit().
+        syscalls::internal::futex_unlink_unit(u);
+
         kernel::scheduling::remove_unit(u);
 
-        // Den schweren Speicher-Footprint (Stack, TLS, Handles, VMAs) geben
-        // wir SOFORT frei, nicht erst beim finalen Slot-Teardown: der
-        // Realm/Prozess kann beliebig lange weiterlaufen, bevor jemand
-        // join()t, und eine Zombie-Unit soll währenddessen nur noch ihren
-        // exit_code vorhalten. release_resources() ist idempotent, falls sie
-        // (z.B. durch exit_current()) schon vorher gelaufen ist.
         release_resources(u);
 
         if (u->joined_no_wait) {
@@ -840,6 +844,10 @@ uptr setup_user_args_and_env(Unit* u, const char** argv, const char** envp, cons
 
 
 void UnitManager::release_resources(Unit* u) {
+    // Never free the kernel stack / slot while the unit is still linked in a
+    // futex bucket (idempotent, no-op if not queued).
+    syscalls::internal::futex_unlink_unit(u);
+
     if (__atomic_exchange_n(&u->cpu_accounted, false, __ATOMIC_ACQ_REL)) {
         kernel::scheduling::on_unit_unassigned(u->cpu_id);
     }

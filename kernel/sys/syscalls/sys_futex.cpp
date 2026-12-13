@@ -41,20 +41,9 @@ namespace syscalls::internal {
     static constexpr usize FUTEX_BUCKETS = 256;
     static constexpr usize WAKE_BATCH_SIZE = 64;
 
-    // Intrusive stack-allocated waiter node: zero heap allocation (no
-    // kernel_heap_lock), O(1) enqueue and O(1) unlink.
-    struct FutexWaiter {
-        Unit* unit{nullptr};
-        RealmId rid{0};
-        uptr uaddr{0};
-        FutexWaiter* prev{nullptr};
-        FutexWaiter* next{nullptr};
-        volatile bool queued{false};
-        // Set to 1 by FUTEX_WAKE under bucket.lock when unlinking, cleared to 0
-        // after add_unit() finishes so this stack frame stays valid until the
-        // waker is completely done with it.
-        volatile u32 waking{0};
-    };
+    // The intrusive waiter node (FutexWaiter) is embedded in Unit (unit.h):
+    // zero heap allocation, O(1) enqueue/unlink, and it stays valid even if
+    // the waiting unit is destroyed and its kernel stack is freed.
 
     struct alignas(64) FutexBucket {
         Spinlock lock;
@@ -144,8 +133,8 @@ namespace syscalls::internal {
                 while (cur && batch_count < limit) {
                     FutexWaiter* next = cur->next;
                     if (cur->rid == rid && cur->uaddr == uaddr) {
-                        bucket.unlink_locked(cur);
                         __atomic_store_n(&cur->waking, 1u, __ATOMIC_RELEASE);
+                        bucket.unlink_locked(cur);
                         if (cur->unit) {
                             cur->unit->futex_uaddr = 0;
                         }
@@ -234,10 +223,14 @@ namespace syscalls::internal {
                 }
             }
 
-            FutexWaiter waiter{};
+            // Previous wait of this unit is fully finished (queued == false,
+            // waking == 0), so the embedded node can be reused.
+            FutexWaiter& waiter = self->futex_waiter;
             waiter.unit = self;
             waiter.rid = rid;
             waiter.uaddr = reinterpret_cast<uptr>(uaddr);
+            waiter.prev = nullptr;
+            waiter.next = nullptr;
 
             {
                 SpinlockGuardIrq guard(bucket.lock);
@@ -282,7 +275,7 @@ namespace syscalls::internal {
             }
 
             // If FUTEX_WAKE unlinked us, wait until it finishes add_unit() and
-            // clears waiter.waking so our stack frame stays valid.
+            // clears waiter.waking before the node may be reused.
             while (__atomic_load_n(&waiter.waking, __ATOMIC_ACQUIRE) != 0u) {
                 kernel::cpu::pause();
             }
@@ -311,6 +304,28 @@ namespace syscalls::internal {
 
         default:
             return -ENOSYS;
+        }
+    }
+
+    void futex_unlink_unit(Unit* u) {
+        if (!u) return;
+        if (__atomic_load_n(&futex_initialized, __ATOMIC_ACQUIRE) != 2u) return;
+
+        FutexWaiter& w = u->futex_waiter;
+
+        if (__atomic_load_n(&w.queued, __ATOMIC_ACQUIRE)) {
+            FutexBucket& bucket = get_bucket(w.rid, reinterpret_cast<const u32*>(w.uaddr));
+            SpinlockGuardIrq guard(bucket.lock);
+            if (__atomic_load_n(&w.queued, __ATOMIC_RELAXED)) {
+                bucket.unlink_locked(&w);
+                u->futex_uaddr = 0;
+            }
+        }
+
+        // A FUTEX_WAKE may have unlinked the node just before and still be
+        // working on it (add_unit). Wait until it is done.
+        while (__atomic_load_n(&w.waking, __ATOMIC_ACQUIRE) != 0u) {
+            kernel::cpu::pause();
         }
     }
 

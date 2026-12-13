@@ -167,7 +167,9 @@ extern "C" [[noreturn]] void kernel_main(BootInfo* boot_info) {
     Realm* shell_realm = RealmManager::create(&realm_config_shell);
     TtyDevice* default_tty = kernel::tty::get_default_tty();
     shell_realm->controlling_tty = default_tty;
-    const char* init_stdio_path = (default_tty && default_tty->tty_dev_path()) ? default_tty->tty_dev_path() : "/dev/tty0";
+    const char* init_stdio_path = (default_tty && default_tty->tty_dev_path())
+                                      ? default_tty->tty_dev_path()
+                                      : "/dev/tty0";
     shell_realm->handle_table->setup_stdio(init_stdio_path);
     shell_realm->handle_table->setup_vbus();
 
@@ -178,6 +180,17 @@ extern "C" [[noreturn]] void kernel_main(BootInfo* boot_info) {
 
     const char* argv_init[] = {"lua", "/etc/init.lua", nullptr};
     const char* envp_init[] = {"PATH=/bin", "LUA_PATH=/etc/lib/?.lua", nullptr};
+
+    const AuxVectorInfo aux_info = {
+        .phdr_vaddr  = result.phdr_vaddr,
+        .phent       = result.phent,
+        .phnum       = result.phnum,
+        .entry_point = reinterpret_cast<uptr>(result.entry_point),
+        .has_interp  = result.has_interp,
+        .interp_base = result.interp_base,
+    };
+
+    Log::debug("interp: %d", result.has_interp);
 
     const UnitConfig uc = {
         .name                 = "init",
@@ -192,14 +205,18 @@ extern "C" [[noreturn]] void kernel_main(BootInfo* boot_info) {
         .user_stack_size      = 0,
         .auto_schedule        = false,
         .argv                 = argv_init,
-        .envp                 = envp_init
+        .envp                 = envp_init,
+        .has_aux_info         = true,
+        .aux_info             = aux_info,
     };
+
+    void* start_entry = result.has_interp ? result.interp_entry : result.entry_point;
 
     shell_realm->tls_region_next =
         (result.load_end + kernel::memory::PAGE_MASK) & ~static_cast<uptr>(kernel::memory::PAGE_MASK);
 
     Unit* shell_unit =
-        UnitManager::create(shell_realm->id, reinterpret_cast<unit_entry_t>(result.entry_point), nullptr, &uc);
+        UnitManager::create(shell_realm->id, reinterpret_cast<unit_entry_t>(start_entry), nullptr, &uc);
     if (shell_unit) {
         shell_realm->address_space->set_heap_start(shell_realm->tls_region_next + TLS_REGION_SIZE);
         shell_realm->address_space->set_heap_end(shell_realm->tls_region_next + TLS_REGION_SIZE);
