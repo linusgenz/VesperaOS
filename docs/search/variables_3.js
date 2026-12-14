@@ -43,7 +43,8 @@ var searchData=
   ['critical_40',['critical',['../structvbus__battery.html#a82024c16cbd5bc7dd7cee9621f44ef56',1,'vbus_battery']]],
   ['critical_5ftemp_5ftime_5fmin_41',['critical_temp_time_min',['../structsmart__nvme.html#a81f1f1d349920616750778df660d85c1',1,'smart_nvme']]],
   ['critical_5fwarning_5fraw_42',['critical_warning_raw',['../structsmart__common.html#a823e16177dc6731dd4e4011ec18b6e2e',1,'smart_common::critical_warning_raw'],['../structsmart__nvme.html#a961a686c46d2501990c90c4618e24384',1,'smart_nvme::critical_warning_raw']]],
-  ['currency_5fsymbol_43',['currency_symbol',['../structlconv.html#af3657bb8bf2a83a868cdeb0b108ab921',1,'lconv']]],
-  ['current_44',['current',['../structsmart__attribute.html#a155ab40ed3e4de91102c24042646f8e3',1,'smart_attribute::current'],['../ioctl__smart_8h.html#a50f63c1ee4d6aebea66e795845c5aba5',1,'current:&#160;ioctl_smart.h']]],
-  ['cwd_5fpath_45',['cwd_path',['../structrealm__info.html#a67f9f2249f051e2db33767036222e22c',1,'realm_info']]]
+  ['ctx_43',['ctx',['../structelf__fd__ops.html#abb7dfcf40c17fe2f4acaaedaad3ecfcf',1,'elf_fd_ops']]],
+  ['currency_5fsymbol_44',['currency_symbol',['../structlconv.html#af3657bb8bf2a83a868cdeb0b108ab921',1,'lconv']]],
+  ['current_45',['current',['../structsmart__attribute.html#a155ab40ed3e4de91102c24042646f8e3',1,'smart_attribute::current'],['../ioctl__smart_8h.html#a50f63c1ee4d6aebea66e795845c5aba5',1,'current:&#160;ioctl_smart.h']]],
+  ['cwd_5fpath_46',['cwd_path',['../structrealm__info.html#a67f9f2249f051e2db33767036222e22c',1,'realm_info']]]
 ];

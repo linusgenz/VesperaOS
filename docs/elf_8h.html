@@ -112,6 +112,8 @@ Classes</h2></td></tr>
 <tr class="memitem:Elf64_5FPhdr" id="r_Elf64_5FPhdr"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structElf64__Phdr.html">Elf64_Phdr</a></td></tr>
 <tr class="memitem:Elf32_5FDyn" id="r_Elf32_5FDyn"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structElf32__Dyn.html">Elf32_Dyn</a></td></tr>
 <tr class="memitem:Elf64_5FDyn" id="r_Elf64_5FDyn"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structElf64__Dyn.html">Elf64_Dyn</a></td></tr>
+<tr class="memitem:Elf32_5FNhdr" id="r_Elf32_5FNhdr"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structElf32__Nhdr.html">Elf32_Nhdr</a></td></tr>
+<tr class="memitem:Elf64_5FNhdr" id="r_Elf64_5FNhdr"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structElf64__Nhdr.html">Elf64_Nhdr</a></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-define-members" class="groupheader"><a id="define-members" name="define-members"></a>
 Macros</h2></td></tr>
@@ -319,6 +321,15 @@ Macros</h2></td></tr>
 <tr class="memitem:a4a4df0c81494728a712ca7abff8cf2c2" id="r_a4a4df0c81494728a712ca7abff8cf2c2"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4a4df0c81494728a712ca7abff8cf2c2">DT_LOPROC</a>&#160;&#160;&#160;0x70000000   /* Start of processor-specific */</td></tr>
 <tr class="memitem:a7377382bbab2251f41e913733978817e" id="r_a7377382bbab2251f41e913733978817e"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7377382bbab2251f41e913733978817e">DT_HIPROC</a>&#160;&#160;&#160;0x7fffffff   /* End of processor-specific */</td></tr>
 <tr class="memitem:a034c637255309ebfd0c87acc2e4bcb85" id="r_a034c637255309ebfd0c87acc2e4bcb85"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a034c637255309ebfd0c87acc2e4bcb85">DT_PROCNUM</a>&#160;&#160;&#160;DT_MIPS_NUM /* Most used by any processor */</td></tr>
+<tr class="memitem:a7339b1db25ae88cb0990fc420a7a750d" id="r_a7339b1db25ae88cb0990fc420a7a750d"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7339b1db25ae88cb0990fc420a7a750d">DF_ORIGIN</a>&#160;&#160;&#160;0x00000001 /* Object may use DF_ORIGIN */</td></tr>
+<tr class="memitem:a8bb031173bf527ad8a838bcd64a083c5" id="r_a8bb031173bf527ad8a838bcd64a083c5"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8bb031173bf527ad8a838bcd64a083c5">DF_SYMBOLIC</a>&#160;&#160;&#160;0x00000002 /* Symbol resolutions starts here */</td></tr>
+<tr class="memitem:aacb2dd17e6ccd3a532e1f8d099f7605f" id="r_aacb2dd17e6ccd3a532e1f8d099f7605f"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aacb2dd17e6ccd3a532e1f8d099f7605f">DF_TEXTREL</a>&#160;&#160;&#160;0x00000004 /* Object contains text relocations */</td></tr>
+<tr class="memitem:aa1040cf19eeac77ce545b53c299573d9" id="r_aa1040cf19eeac77ce545b53c299573d9"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa1040cf19eeac77ce545b53c299573d9">DF_BIND_NOW</a>&#160;&#160;&#160;0x00000008 /* No lazy binding for this object */</td></tr>
+<tr class="memitem:aa4f480c8bad394d4e2fc001aa9b605a0" id="r_aa4f480c8bad394d4e2fc001aa9b605a0"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa4f480c8bad394d4e2fc001aa9b605a0">DF_STATIC_TLS</a>&#160;&#160;&#160;0x00000010 /* Module uses the static TLS model */</td></tr>
+<tr class="memitem:ab85c3663766b3179ae0ffbd4d0bca5b6" id="r_ab85c3663766b3179ae0ffbd4d0bca5b6"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab85c3663766b3179ae0ffbd4d0bca5b6">DT_FLAGS_1</a>&#160;&#160;&#160;0x6ffffffb</td></tr>
+<tr class="memitem:a38a7f491e7c7b46511cdd1d1d1cbe961" id="r_a38a7f491e7c7b46511cdd1d1d1cbe961"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a38a7f491e7c7b46511cdd1d1d1cbe961">DF_1_NOW</a>&#160;&#160;&#160;0x00000001 /* Set <a class="el" href="dlfcn_8h.html#a98a6517467cf7d1dd27d6c6dce78a6cf">RTLD_NOW</a> for this object */</td></tr>
+<tr class="memitem:af2502c05bd732bde1561ec370bea7a8a" id="r_af2502c05bd732bde1561ec370bea7a8a"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af2502c05bd732bde1561ec370bea7a8a">DF_1_GLOBAL</a>&#160;&#160;&#160;0x00000002 /* Set <a class="el" href="dlfcn_8h.html#ace65454279c135fe5e6168d456c31263">RTLD_GLOBAL</a> for this object */</td></tr>
+<tr class="memitem:a18dce51c5c08655879d14f7b8c9de862" id="r_a18dce51c5c08655879d14f7b8c9de862"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a18dce51c5c08655879d14f7b8c9de862">DF_1_NODELETE</a>&#160;&#160;&#160;0x00000008 /* Set RTLD_NODELETE for this object */</td></tr>
 <tr class="memitem:a71de5f30a43c996a79ff10df6cab3e9d" id="r_a71de5f30a43c996a79ff10df6cab3e9d"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a71de5f30a43c996a79ff10df6cab3e9d">DT_ADDRRNGLO</a>&#160;&#160;&#160;0x6ffffe00</td></tr>
 <tr class="memitem:a63655e20865a6f3c5740d36237b5b6d1" id="r_a63655e20865a6f3c5740d36237b5b6d1"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a63655e20865a6f3c5740d36237b5b6d1">DT_GNU_HASH</a>&#160;&#160;&#160;0x6ffffef5  /* GNU-style hash table.  */</td></tr>
 <tr class="memitem:a4e5b93587d8ce529fff232e0a865194d" id="r_a4e5b93587d8ce529fff232e0a865194d"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4e5b93587d8ce529fff232e0a865194d">DT_TLSDESC_PLT</a>&#160;&#160;&#160;0x6ffffef6</td></tr>
@@ -689,6 +700,118 @@ Typedefs</h2></td></tr>
 
 </div>
 </div>
+<a id="af2502c05bd732bde1561ec370bea7a8a" name="af2502c05bd732bde1561ec370bea7a8a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af2502c05bd732bde1561ec370bea7a8a">&#9670;&#160;</a></span>DF_1_GLOBAL</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define DF_1_GLOBAL&#160;&#160;&#160;0x00000002 /* Set <a class="el" href="dlfcn_8h.html#ace65454279c135fe5e6168d456c31263">RTLD_GLOBAL</a> for this object */</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a18dce51c5c08655879d14f7b8c9de862" name="a18dce51c5c08655879d14f7b8c9de862"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a18dce51c5c08655879d14f7b8c9de862">&#9670;&#160;</a></span>DF_1_NODELETE</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define DF_1_NODELETE&#160;&#160;&#160;0x00000008 /* Set RTLD_NODELETE for this object */</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a38a7f491e7c7b46511cdd1d1d1cbe961" name="a38a7f491e7c7b46511cdd1d1d1cbe961"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a38a7f491e7c7b46511cdd1d1d1cbe961">&#9670;&#160;</a></span>DF_1_NOW</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define DF_1_NOW&#160;&#160;&#160;0x00000001 /* Set <a class="el" href="dlfcn_8h.html#a98a6517467cf7d1dd27d6c6dce78a6cf">RTLD_NOW</a> for this object */</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="aa1040cf19eeac77ce545b53c299573d9" name="aa1040cf19eeac77ce545b53c299573d9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa1040cf19eeac77ce545b53c299573d9">&#9670;&#160;</a></span>DF_BIND_NOW</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define DF_BIND_NOW&#160;&#160;&#160;0x00000008 /* No lazy binding for this object */</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a7339b1db25ae88cb0990fc420a7a750d" name="a7339b1db25ae88cb0990fc420a7a750d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7339b1db25ae88cb0990fc420a7a750d">&#9670;&#160;</a></span>DF_ORIGIN</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define DF_ORIGIN&#160;&#160;&#160;0x00000001 /* Object may use DF_ORIGIN */</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="aa4f480c8bad394d4e2fc001aa9b605a0" name="aa4f480c8bad394d4e2fc001aa9b605a0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa4f480c8bad394d4e2fc001aa9b605a0">&#9670;&#160;</a></span>DF_STATIC_TLS</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define DF_STATIC_TLS&#160;&#160;&#160;0x00000010 /* Module uses the static TLS model */</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a8bb031173bf527ad8a838bcd64a083c5" name="a8bb031173bf527ad8a838bcd64a083c5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8bb031173bf527ad8a838bcd64a083c5">&#9670;&#160;</a></span>DF_SYMBOLIC</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define DF_SYMBOLIC&#160;&#160;&#160;0x00000002 /* Symbol resolutions starts here */</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="aacb2dd17e6ccd3a532e1f8d099f7605f" name="aacb2dd17e6ccd3a532e1f8d099f7605f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aacb2dd17e6ccd3a532e1f8d099f7605f">&#9670;&#160;</a></span>DF_TEXTREL</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define DF_TEXTREL&#160;&#160;&#160;0x00000004 /* Object contains text relocations */</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a3358cdb8df628edf022b9541f04b315e" name="a3358cdb8df628edf022b9541f04b315e"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a3358cdb8df628edf022b9541f04b315e">&#9670;&#160;</a></span>DT_ADDRNUM</h2>
 
@@ -746,7 +869,7 @@ Typedefs</h2></td></tr>
       </table>
 </div><div class="memdoc">
 <b>Value:</b><div class="fragment"><div class="line">(<a class="code hl_define" href="#a280cb54c0f85be9800cfbdc9b9f5699a">DT_ADDRRNGHI</a> - (tag))  <span class="comment">/* Reverse order! */</span></div>
-<div class="ttc" id="aelf_8h_html_a280cb54c0f85be9800cfbdc9b9f5699a"><div class="ttname"><a href="#a280cb54c0f85be9800cfbdc9b9f5699a">DT_ADDRRNGHI</a></div><div class="ttdeci">#define DT_ADDRRNGHI</div><div class="ttdef"><b>Definition</b> elf.h:508</div></div>
+<div class="ttc" id="aelf_8h_html_a280cb54c0f85be9800cfbdc9b9f5699a"><div class="ttname"><a href="#a280cb54c0f85be9800cfbdc9b9f5699a">DT_ADDRRNGHI</a></div><div class="ttdeci">#define DT_ADDRRNGHI</div><div class="ttdef"><b>Definition</b> elf.h:534</div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -884,6 +1007,20 @@ Typedefs</h2></td></tr>
       <table class="memname">
         <tr>
           <td class="memname">#define DT_FLAGS&#160;&#160;&#160;30            /* Flags for the object being loaded */</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ab85c3663766b3179ae0ffbd4d0bca5b6" name="ab85c3663766b3179ae0ffbd4d0bca5b6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab85c3663766b3179ae0ffbd4d0bca5b6">&#9670;&#160;</a></span>DT_FLAGS_1</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define DT_FLAGS_1&#160;&#160;&#160;0x6ffffffb</td>
         </tr>
       </table>
 </div><div class="memdoc">

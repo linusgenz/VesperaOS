@@ -36,6 +36,7 @@ var dir_248bf60b518f6803bea125e4c4a2da53 =
     [ "langinfo.h", "langinfo_8h.html", "langinfo_8h" ],
     [ "libgen.h", "libgen_8h.html", "libgen_8h" ],
     [ "limits.h", "userspace_2lib_2include_2limits_8h.html", "userspace_2lib_2include_2limits_8h" ],
+    [ "link.h", "link_8h.html", "link_8h" ],
     [ "locale.h", "locale_8h.html", "locale_8h" ],
     [ "log_client.h", "log__client_8h.html", "log__client_8h" ],
     [ "luautil.h", "luautil_8h.html", "luautil_8h" ],
@@ -57,7 +58,6 @@ var dir_248bf60b518f6803bea125e4c4a2da53 =
     [ "spawn.h", "userspace_2lib_2include_2spawn_8h.html", "userspace_2lib_2include_2spawn_8h" ],
     [ "stdalign.h", "stdalign_8h.html", "stdalign_8h" ],
     [ "stdarg.h", "stdarg_8h.html", "stdarg_8h" ],
-    [ "stdatomic.h", "stdatomic_8h.html", "stdatomic_8h" ],
     [ "stdbool.h", "stdbool_8h.html", "stdbool_8h" ],
     [ "stddef.h", "stddef_8h.html", "stddef_8h" ],
     [ "stdint.h", "stdint_8h.html", "stdint_8h" ],
@@ -79,6 +79,7 @@ var dir_248bf60b518f6803bea125e4c4a2da53 =
     [ "urandom.h", "urandom_8h.html", "urandom_8h" ],
     [ "utime.h", "utime_8h.html", "utime_8h" ],
     [ "vbus.h", "userspace_2lib_2include_2vbus_8h.html", "userspace_2lib_2include_2vbus_8h" ],
+    [ "vespera_rtld.h", "vespera__rtld_8h.html", "vespera__rtld_8h" ],
     [ "wchar.h", "wchar_8h.html", "wchar_8h" ],
     [ "wctype.h", "wctype_8h.html", "wctype_8h" ]
 ];

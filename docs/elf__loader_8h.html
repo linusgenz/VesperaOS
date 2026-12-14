@@ -92,24 +92,31 @@ $(function(){initNavTree('elf__loader_8h.html','',''); });
   <div class="headertitle"><div class="title">elf_loader.h File Reference</div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><code>#include &lt;<a class="el" href="stdint_8h_source.html">stdint.h</a>&gt;</code><br />
-<code>#include &lt;<a class="el" href="stddef_8h_source.html">stddef.h</a>&gt;</code><br />
+<div class="textblock"><code>#include &lt;<a class="el" href="stddef_8h_source.html">stddef.h</a>&gt;</code><br />
+<code>#include &lt;<a class="el" href="stdint_8h_source.html">stdint.h</a>&gt;</code><br />
 <code>#include &quot;<a class="el" href="elf_8h_source.html">elf.h</a>&quot;</code><br />
 </div>
 <p><a href="elf__loader_8h_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
+<tr class="memitem:elf_5Ffd_5Fops" id="r_elf_5Ffd_5Fops"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structelf__fd__ops.html">elf_fd_ops</a></td></tr>
 <tr class="memitem:elf_5Floaded_5Fobject" id="r_elf_5Floaded_5Fobject"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structelf__loaded__object.html">elf_loaded_object</a></td></tr>
-<tr class="memitem:elf_5Fdyn_5Fscan_5Fresult_5Ft" id="r_elf_5Fdyn_5Fscan_5Fresult_5Ft"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structelf__dyn__scan__result__t.html">elf_dyn_scan_result_t</a></td></tr>
+<tr class="memitem:elf_5Fdyn_5Fscan_5Fresult" id="r_elf_5Fdyn_5Fscan_5Fresult"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structelf__dyn__scan__result.html">elf_dyn_scan_result</a></td></tr>
+<tr class="memitem:elf_5Freloc_5Fctx" id="r_elf_5Freloc_5Fctx"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structelf__reloc__ctx.html">elf_reloc_ctx</a></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-define-members" class="groupheader"><a id="define-members" name="define-members"></a>
 Macros</h2></td></tr>
 <tr class="memitem:adcac1ad9519a1477db899967009ffba6" id="r_adcac1ad9519a1477db899967009ffba6"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#adcac1ad9519a1477db899967009ffba6">ELF_LOADER_MAX_NEEDED</a>&#160;&#160;&#160;32</td></tr>
+<tr class="memitem:a8e2cd4965920472d4b1c687fca01448c" id="r_a8e2cd4965920472d4b1c687fca01448c"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8e2cd4965920472d4b1c687fca01448c">ELF_LOADER_MAX_PHDRS</a>&#160;&#160;&#160;32</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-typedef-members" class="groupheader"><a id="typedef-members" name="typedef-members"></a>
 Typedefs</h2></td></tr>
+<tr class="memitem:aa2961e98052212c1a5c749b227747a69" id="r_aa2961e98052212c1a5c749b227747a69"><td class="memItemLeft" align="right" valign="top">typedef struct <a class="el" href="structelf__fd__ops.html">elf_fd_ops</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa2961e98052212c1a5c749b227747a69">elf_fd_ops_t</a></td></tr>
 <tr class="memitem:a1858b8e372b399d1da9647159c93ab12" id="r_a1858b8e372b399d1da9647159c93ab12"><td class="memItemLeft" align="right" valign="top">typedef struct <a class="el" href="structelf__loaded__object.html">elf_loaded_object</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1858b8e372b399d1da9647159c93ab12">elf_loaded_object_t</a></td></tr>
+<tr class="memitem:a57713d9270226cc53d90a63d14539573" id="r_a57713d9270226cc53d90a63d14539573"><td class="memItemLeft" align="right" valign="top">typedef struct <a class="el" href="structelf__dyn__scan__result.html">elf_dyn_scan_result</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a57713d9270226cc53d90a63d14539573">elf_dyn_scan_result_t</a></td></tr>
+<tr class="memitem:a3cd2403b101d8b35cd626355e96cfda4" id="r_a3cd2403b101d8b35cd626355e96cfda4"><td class="memItemLeft" align="right" valign="top">typedef int(*&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3cd2403b101d8b35cd626355e96cfda4">elf_fallback_sym_fn</a>) (const char *name, <a class="el" href="stdint_8h.html#aaa5d1cd013383c889537491c3cfd9aad">uint64_t</a> *out_addr, void *user)</td></tr>
+<tr class="memitem:a4cb519a783ec1debe69126cacb8e5270" id="r_a4cb519a783ec1debe69126cacb8e5270"><td class="memItemLeft" align="right" valign="top">typedef struct <a class="el" href="structelf__reloc__ctx.html">elf_reloc_ctx</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4cb519a783ec1debe69126cacb8e5270">elf_reloc_ctx_t</a></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
@@ -122,14 +129,25 @@ Functions</h2></td></tr>
 <tr class="memitem:ad023197a9db6943b1a13a09901fec190" id="r_ad023197a9db6943b1a13a09901fec190"><td class="memItemLeft" align="right" valign="top"><a class="el" href="stdint_8h.html#aaa5d1cd013383c889537491c3cfd9aad">uint64_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad023197a9db6943b1a13a09901fec190">elf_loader_align_up</a> (<a class="el" href="stdint_8h.html#aaa5d1cd013383c889537491c3cfd9aad">uint64_t</a> v, <a class="el" href="stdint_8h.html#aaa5d1cd013383c889537491c3cfd9aad">uint64_t</a> align)</td></tr>
 <tr class="memitem:a6c9ff4fed5d2cc2d54bf05c9020ed26d" id="r_a6c9ff4fed5d2cc2d54bf05c9020ed26d"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6c9ff4fed5d2cc2d54bf05c9020ed26d">elf_loader_validate_ehdr</a> (const <a class="el" href="structElf64__Ehdr.html">Elf64_Ehdr</a> *eh)</td></tr>
 <tr class="memitem:a2eed507d3a490e0e563d940f3b6b3582" id="r_a2eed507d3a490e0e563d940f3b6b3582"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2eed507d3a490e0e563d940f3b6b3582">elf_loader_calc_address_range</a> (const <a class="el" href="structElf64__Ehdr.html">Elf64_Ehdr</a> *eh, const void *file, <a class="el" href="stdint_8h.html#aaa5d1cd013383c889537491c3cfd9aad">uint64_t</a> *min_addr, <a class="el" href="stdint_8h.html#aaa5d1cd013383c889537491c3cfd9aad">uint64_t</a> *max_addr)</td></tr>
+<tr class="memitem:aaf37991898a6184801445e033464bf02" id="r_aaf37991898a6184801445e033464bf02"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aaf37991898a6184801445e033464bf02">elf_loader_calc_phdr_range</a> (const <a class="el" href="structElf64__Phdr.html">Elf64_Phdr</a> *phdrs, <a class="el" href="stdint_8h.html#a273cf69d639a59973b6019625df33e30">uint16_t</a> phnum, <a class="el" href="stdint_8h.html#aaa5d1cd013383c889537491c3cfd9aad">uint64_t</a> *min_addr, <a class="el" href="stdint_8h.html#aaa5d1cd013383c889537491c3cfd9aad">uint64_t</a> *max_addr)</td></tr>
 <tr class="memitem:a7acf0a2172701bef06ae8008038667bf" id="r_a7acf0a2172701bef06ae8008038667bf"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structElf64__Phdr.html">Elf64_Phdr</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7acf0a2172701bef06ae8008038667bf">elf_loader_find_dynamic_phdr</a> (const <a class="el" href="structElf64__Ehdr.html">Elf64_Ehdr</a> *eh)</td></tr>
 <tr class="memitem:aa7208136d5f8492c676d3596d500e014" id="r_aa7208136d5f8492c676d3596d500e014"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structElf64__Phdr.html">Elf64_Phdr</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa7208136d5f8492c676d3596d500e014">elf_loader_find_interp_phdr</a> (const <a class="el" href="structElf64__Ehdr.html">Elf64_Ehdr</a> *eh)</td></tr>
+<tr class="memitem:a7c050d2916f16371c331101ce3c6afdb" id="r_a7c050d2916f16371c331101ce3c6afdb"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7c050d2916f16371c331101ce3c6afdb">elf_loader_scan_phdrs</a> (<a class="el" href="#a1858b8e372b399d1da9647159c93ab12">elf_loaded_object_t</a> *obj, const <a class="el" href="structElf64__Phdr.html">Elf64_Phdr</a> *phdrs, <a class="el" href="stdint_8h.html#a273cf69d639a59973b6019625df33e30">uint16_t</a> phnum)</td></tr>
+<tr class="memitem:ad3f3572dbc6c979949183a3ce06c7d3c" id="r_ad3f3572dbc6c979949183a3ce06c7d3c"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad3f3572dbc6c979949183a3ce06c7d3c">elf_loader_map_from_fd</a> (const <a class="el" href="#aa2961e98052212c1a5c749b227747a69">elf_fd_ops_t</a> *ops, <a class="el" href="#a1858b8e372b399d1da9647159c93ab12">elf_loaded_object_t</a> *obj)</td></tr>
 <tr class="memitem:ab0feaa1f1fdd37f1c5689852b1865fcf" id="r_ab0feaa1f1fdd37f1c5689852b1865fcf"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab0feaa1f1fdd37f1c5689852b1865fcf">elf_loader_map_segments</a> (const <a class="el" href="structElf64__Ehdr.html">Elf64_Ehdr</a> *eh, const void *file, <a class="el" href="stdint_8h.html#aaa5d1cd013383c889537491c3cfd9aad">uint64_t</a> load_bias, <a class="el" href="stdint_8h.html#aaa5d1cd013383c889537491c3cfd9aad">uint64_t</a> map_base, <a class="el" href="stdint_8h.html#aaa5d1cd013383c889537491c3cfd9aad">uint64_t</a> map_size)</td></tr>
-<tr class="memitem:a51d9fbf94cfb0e9bcace0a33f3465d66" id="r_a51d9fbf94cfb0e9bcace0a33f3465d66"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a51d9fbf94cfb0e9bcace0a33f3465d66">elf_loader_scan_dynamic</a> (<a class="el" href="#a1858b8e372b399d1da9647159c93ab12">elf_loaded_object_t</a> *obj, const <a class="el" href="structElf64__Dyn.html">Elf64_Dyn</a> *dyn, <a class="el" href="stdint_8h.html#aaa5d1cd013383c889537491c3cfd9aad">uint64_t</a> load_bias, <a class="el" href="structelf__dyn__scan__result__t.html">elf_dyn_scan_result_t</a> *out)</td></tr>
+<tr class="memitem:a00883207d5da67c8ba21420ab6ee0e55" id="r_a00883207d5da67c8ba21420ab6ee0e55"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a00883207d5da67c8ba21420ab6ee0e55">elf_loader_apply_protections</a> (const <a class="el" href="#a1858b8e372b399d1da9647159c93ab12">elf_loaded_object_t</a> *obj)</td></tr>
+<tr class="memitem:a51d9fbf94cfb0e9bcace0a33f3465d66" id="r_a51d9fbf94cfb0e9bcace0a33f3465d66"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a51d9fbf94cfb0e9bcace0a33f3465d66">elf_loader_scan_dynamic</a> (<a class="el" href="#a1858b8e372b399d1da9647159c93ab12">elf_loaded_object_t</a> *obj, const <a class="el" href="structElf64__Dyn.html">Elf64_Dyn</a> *dyn, <a class="el" href="stdint_8h.html#aaa5d1cd013383c889537491c3cfd9aad">uint64_t</a> load_bias, <a class="el" href="#a57713d9270226cc53d90a63d14539573">elf_dyn_scan_result_t</a> *out)</td></tr>
 <tr class="memitem:a4d2f2e725316800568af3472b4cc7b9c" id="r_a4d2f2e725316800568af3472b4cc7b9c"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structElf64__Sym.html">Elf64_Sym</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4d2f2e725316800568af3472b4cc7b9c">elf_loader_find_symbol_in_object</a> (<a class="el" href="#a1858b8e372b399d1da9647159c93ab12">elf_loaded_object_t</a> *obj, const char *name)</td></tr>
 <tr class="memitem:a8b692580f13c55975e874a1757c4fb00" id="r_a8b692580f13c55975e874a1757c4fb00"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structElf64__Sym.html">Elf64_Sym</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8b692580f13c55975e874a1757c4fb00">elf_loader_find_symbol_recursive</a> (<a class="el" href="#a1858b8e372b399d1da9647159c93ab12">elf_loaded_object_t</a> *obj, const char *name, <a class="el" href="#a1858b8e372b399d1da9647159c93ab12">elf_loaded_object_t</a> **found_in, int depth)</td></tr>
+<tr class="memitem:a9eaf9f6b2c5e00d0166783558a794104" id="r_a9eaf9f6b2c5e00d0166783558a794104"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structElf64__Sym.html">Elf64_Sym</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9eaf9f6b2c5e00d0166783558a794104">elf_loader_resolve_symbol</a> (<a class="el" href="#a1858b8e372b399d1da9647159c93ab12">elf_loaded_object_t</a> *obj, const char *name, const <a class="el" href="#a4cb519a783ec1debe69126cacb8e5270">elf_reloc_ctx_t</a> *ctx, int skip_self, <a class="el" href="#a1858b8e372b399d1da9647159c93ab12">elf_loaded_object_t</a> **out_owner)</td></tr>
+<tr class="memitem:a47ee255ea395d0baad5095b8cc8a6f6c" id="r_a47ee255ea395d0baad5095b8cc8a6f6c"><td class="memItemLeft" align="right" valign="top"><a class="el" href="stdint_8h.html#aaa5d1cd013383c889537491c3cfd9aad">uint64_t</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a47ee255ea395d0baad5095b8cc8a6f6c">elf_loader_symbol_address</a> (const <a class="el" href="#a1858b8e372b399d1da9647159c93ab12">elf_loaded_object_t</a> *owner, const <a class="el" href="structElf64__Sym.html">Elf64_Sym</a> *sym)</td></tr>
+<tr class="memitem:a644937f7c5abd90fce67db481034050e" id="r_a644937f7c5abd90fce67db481034050e"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a644937f7c5abd90fce67db481034050e">elf_loader_apply_relr</a> (<a class="el" href="#a1858b8e372b399d1da9647159c93ab12">elf_loaded_object_t</a> *obj, <a class="el" href="stdint_8h.html#aaa5d1cd013383c889537491c3cfd9aad">uint64_t</a> relr_addr, <a class="el" href="stdint_8h.html#aaa5d1cd013383c889537491c3cfd9aad">uint64_t</a> relr_size)</td></tr>
+<tr class="memitem:acec276ad8f9a64feef6375d0cd2ec5ee" id="r_acec276ad8f9a64feef6375d0cd2ec5ee"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acec276ad8f9a64feef6375d0cd2ec5ee">elf_loader_apply_relocations_scoped</a> (<a class="el" href="#a1858b8e372b399d1da9647159c93ab12">elf_loaded_object_t</a> *obj, <a class="el" href="stdint_8h.html#aaa5d1cd013383c889537491c3cfd9aad">uint64_t</a> rela_addr, <a class="el" href="stdint_8h.html#aaa5d1cd013383c889537491c3cfd9aad">uint64_t</a> rela_size, <a class="el" href="stdint_8h.html#aaa5d1cd013383c889537491c3cfd9aad">uint64_t</a> rela_ent, const <a class="el" href="#a4cb519a783ec1debe69126cacb8e5270">elf_reloc_ctx_t</a> *ctx)</td></tr>
 <tr class="memitem:accabdb5fdab6a6325c4338ba086cf0f3" id="r_accabdb5fdab6a6325c4338ba086cf0f3"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#accabdb5fdab6a6325c4338ba086cf0f3">elf_loader_apply_relocations</a> (<a class="el" href="#a1858b8e372b399d1da9647159c93ab12">elf_loaded_object_t</a> *obj, <a class="el" href="stdint_8h.html#aaa5d1cd013383c889537491c3cfd9aad">uint64_t</a> rela_addr, <a class="el" href="stdint_8h.html#aaa5d1cd013383c889537491c3cfd9aad">uint64_t</a> rela_size, <a class="el" href="stdint_8h.html#aaa5d1cd013383c889537491c3cfd9aad">uint64_t</a> rela_ent)</td></tr>
+<tr class="memitem:adfc7f19ac913459434d370a8cf738ce5" id="r_adfc7f19ac913459434d370a8cf738ce5"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#adfc7f19ac913459434d370a8cf738ce5">elf_loader_find_nearest_symbol</a> (const <a class="el" href="#a1858b8e372b399d1da9647159c93ab12">elf_loaded_object_t</a> *obj, <a class="el" href="stdint_8h.html#aaa5d1cd013383c889537491c3cfd9aad">uint64_t</a> addr, const char **out_name, <a class="el" href="stdint_8h.html#aaa5d1cd013383c889537491c3cfd9aad">uint64_t</a> *out_saddr)</td></tr>
+<tr class="memitem:a39979ac0c2e885a20fd7b7685d46c0f5" id="r_a39979ac0c2e885a20fd7b7685d46c0f5"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a39979ac0c2e885a20fd7b7685d46c0f5">elf_loader_contains_addr</a> (const <a class="el" href="#a1858b8e372b399d1da9647159c93ab12">elf_loaded_object_t</a> *obj, <a class="el" href="stdint_8h.html#aaa5d1cd013383c889537491c3cfd9aad">uint64_t</a> addr)</td></tr>
 <tr class="memitem:a0c202fa231608e1e723f54554b52b293" id="r_a0c202fa231608e1e723f54554b52b293"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0c202fa231608e1e723f54554b52b293">elf_loader_run_init_functions</a> (<a class="el" href="#a1858b8e372b399d1da9647159c93ab12">elf_loaded_object_t</a> *obj)</td></tr>
+<tr class="memitem:aac59d09dc24bdbc18a50a9f2648db863" id="r_aac59d09dc24bdbc18a50a9f2648db863"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aac59d09dc24bdbc18a50a9f2648db863">elf_loader_run_fini_functions</a> (<a class="el" href="#a1858b8e372b399d1da9647159c93ab12">elf_loaded_object_t</a> *obj)</td></tr>
 </table>
 <a name="doc-define-members" id="doc-define-members"></a><h2 id="header-doc-define-members" class="groupheader">Macro Definition Documentation</h2>
 <a id="adcac1ad9519a1477db899967009ffba6" name="adcac1ad9519a1477db899967009ffba6"></a>
@@ -146,7 +164,63 @@ Functions</h2></td></tr>
 
 </div>
 </div>
+<a id="a8e2cd4965920472d4b1c687fca01448c" name="a8e2cd4965920472d4b1c687fca01448c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8e2cd4965920472d4b1c687fca01448c">&#9670;&#160;</a></span>ELF_LOADER_MAX_PHDRS</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define ELF_LOADER_MAX_PHDRS&#160;&#160;&#160;32</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a name="doc-typedef-members" id="doc-typedef-members"></a><h2 id="header-doc-typedef-members" class="groupheader">Typedef Documentation</h2>
+<a id="a57713d9270226cc53d90a63d14539573" name="a57713d9270226cc53d90a63d14539573"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a57713d9270226cc53d90a63d14539573">&#9670;&#160;</a></span>elf_dyn_scan_result_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">typedef struct <a class="el" href="structelf__dyn__scan__result.html">elf_dyn_scan_result</a> <a class="el" href="#a57713d9270226cc53d90a63d14539573">elf_dyn_scan_result_t</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a3cd2403b101d8b35cd626355e96cfda4" name="a3cd2403b101d8b35cd626355e96cfda4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3cd2403b101d8b35cd626355e96cfda4">&#9670;&#160;</a></span>elf_fallback_sym_fn</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">typedef int(* elf_fallback_sym_fn) (const char *name, <a class="el" href="stdint_8h.html#aaa5d1cd013383c889537491c3cfd9aad">uint64_t</a> *out_addr, void *user)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="aa2961e98052212c1a5c749b227747a69" name="aa2961e98052212c1a5c749b227747a69"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa2961e98052212c1a5c749b227747a69">&#9670;&#160;</a></span>elf_fd_ops_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">typedef struct <a class="el" href="structelf__fd__ops.html">elf_fd_ops</a> <a class="el" href="#aa2961e98052212c1a5c749b227747a69">elf_fd_ops_t</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a1858b8e372b399d1da9647159c93ab12" name="a1858b8e372b399d1da9647159c93ab12"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a1858b8e372b399d1da9647159c93ab12">&#9670;&#160;</a></span>elf_loaded_object_t</h2>
 
@@ -155,6 +229,20 @@ Functions</h2></td></tr>
       <table class="memname">
         <tr>
           <td class="memname">typedef struct <a class="el" href="structelf__loaded__object.html">elf_loaded_object</a> <a class="el" href="#a1858b8e372b399d1da9647159c93ab12">elf_loaded_object_t</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a4cb519a783ec1debe69126cacb8e5270" name="a4cb519a783ec1debe69126cacb8e5270"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4cb519a783ec1debe69126cacb8e5270">&#9670;&#160;</a></span>elf_reloc_ctx_t</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">typedef struct <a class="el" href="structelf__reloc__ctx.html">elf_reloc_ctx</a> <a class="el" href="#a4cb519a783ec1debe69126cacb8e5270">elf_reloc_ctx_t</a></td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -204,6 +292,23 @@ Functions</h2></td></tr>
 
 </div>
 </div>
+<a id="a00883207d5da67c8ba21420ab6ee0e55" name="a00883207d5da67c8ba21420ab6ee0e55"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a00883207d5da67c8ba21420ab6ee0e55">&#9670;&#160;</a></span>elf_loader_apply_protections()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void elf_loader_apply_protections </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="#a1858b8e372b399d1da9647159c93ab12">elf_loaded_object_t</a> *</td>          <td class="paramname"><span class="paramname"><em>obj</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="accabdb5fdab6a6325c4338ba086cf0f3" name="accabdb5fdab6a6325c4338ba086cf0f3"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#accabdb5fdab6a6325c4338ba086cf0f3">&#9670;&#160;</a></span>elf_loader_apply_relocations()</h2>
 
@@ -229,6 +334,68 @@ Functions</h2></td></tr>
           <td class="paramkey"></td>
           <td></td>
           <td class="paramtype"><a class="el" href="stdint_8h.html#aaa5d1cd013383c889537491c3cfd9aad">uint64_t</a></td>          <td class="paramname"><span class="paramname"><em>rela_ent</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="acec276ad8f9a64feef6375d0cd2ec5ee" name="acec276ad8f9a64feef6375d0cd2ec5ee"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#acec276ad8f9a64feef6375d0cd2ec5ee">&#9670;&#160;</a></span>elf_loader_apply_relocations_scoped()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void elf_loader_apply_relocations_scoped </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="#a1858b8e372b399d1da9647159c93ab12">elf_loaded_object_t</a> *</td>          <td class="paramname"><span class="paramname"><em>obj</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="stdint_8h.html#aaa5d1cd013383c889537491c3cfd9aad">uint64_t</a></td>          <td class="paramname"><span class="paramname"><em>rela_addr</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="stdint_8h.html#aaa5d1cd013383c889537491c3cfd9aad">uint64_t</a></td>          <td class="paramname"><span class="paramname"><em>rela_size</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="stdint_8h.html#aaa5d1cd013383c889537491c3cfd9aad">uint64_t</a></td>          <td class="paramname"><span class="paramname"><em>rela_ent</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="#a4cb519a783ec1debe69126cacb8e5270">elf_reloc_ctx_t</a> *</td>          <td class="paramname"><span class="paramname"><em>ctx</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a644937f7c5abd90fce67db481034050e" name="a644937f7c5abd90fce67db481034050e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a644937f7c5abd90fce67db481034050e">&#9670;&#160;</a></span>elf_loader_apply_relr()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void elf_loader_apply_relr </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="#a1858b8e372b399d1da9647159c93ab12">elf_loaded_object_t</a> *</td>          <td class="paramname"><span class="paramname"><em>obj</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="stdint_8h.html#aaa5d1cd013383c889537491c3cfd9aad">uint64_t</a></td>          <td class="paramname"><span class="paramname"><em>relr_addr</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="stdint_8h.html#aaa5d1cd013383c889537491c3cfd9aad">uint64_t</a></td>          <td class="paramname"><span class="paramname"><em>relr_size</em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -266,6 +433,58 @@ Functions</h2></td></tr>
 
 </div>
 </div>
+<a id="aaf37991898a6184801445e033464bf02" name="aaf37991898a6184801445e033464bf02"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aaf37991898a6184801445e033464bf02">&#9670;&#160;</a></span>elf_loader_calc_phdr_range()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int elf_loader_calc_phdr_range </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structElf64__Phdr.html">Elf64_Phdr</a> *</td>          <td class="paramname"><span class="paramname"><em>phdrs</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="stdint_8h.html#a273cf69d639a59973b6019625df33e30">uint16_t</a></td>          <td class="paramname"><span class="paramname"><em>phnum</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="stdint_8h.html#aaa5d1cd013383c889537491c3cfd9aad">uint64_t</a> *</td>          <td class="paramname"><span class="paramname"><em>min_addr</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="stdint_8h.html#aaa5d1cd013383c889537491c3cfd9aad">uint64_t</a> *</td>          <td class="paramname"><span class="paramname"><em>max_addr</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a39979ac0c2e885a20fd7b7685d46c0f5" name="a39979ac0c2e885a20fd7b7685d46c0f5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a39979ac0c2e885a20fd7b7685d46c0f5">&#9670;&#160;</a></span>elf_loader_contains_addr()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int elf_loader_contains_addr </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="#a1858b8e372b399d1da9647159c93ab12">elf_loaded_object_t</a> *</td>          <td class="paramname"><span class="paramname"><em>obj</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="stdint_8h.html#aaa5d1cd013383c889537491c3cfd9aad">uint64_t</a></td>          <td class="paramname"><span class="paramname"><em>addr</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a7acf0a2172701bef06ae8008038667bf" name="a7acf0a2172701bef06ae8008038667bf"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a7acf0a2172701bef06ae8008038667bf">&#9670;&#160;</a></span>elf_loader_find_dynamic_phdr()</h2>
 
@@ -294,6 +513,37 @@ Functions</h2></td></tr>
           <td>(</td>
           <td class="paramtype">const <a class="el" href="structElf64__Ehdr.html">Elf64_Ehdr</a> *</td>          <td class="paramname"><span class="paramname"><em>eh</em></span></td><td>)</td>
           <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="adfc7f19ac913459434d370a8cf738ce5" name="adfc7f19ac913459434d370a8cf738ce5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#adfc7f19ac913459434d370a8cf738ce5">&#9670;&#160;</a></span>elf_loader_find_nearest_symbol()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int elf_loader_find_nearest_symbol </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="#a1858b8e372b399d1da9647159c93ab12">elf_loaded_object_t</a> *</td>          <td class="paramname"><span class="paramname"><em>obj</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="stdint_8h.html#aaa5d1cd013383c889537491c3cfd9aad">uint64_t</a></td>          <td class="paramname"><span class="paramname"><em>addr</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const char **</td>          <td class="paramname"><span class="paramname"><em>out_name</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="stdint_8h.html#aaa5d1cd013383c889537491c3cfd9aad">uint64_t</a> *</td>          <td class="paramname"><span class="paramname"><em>out_saddr</em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -352,6 +602,27 @@ Functions</h2></td></tr>
 
 </div>
 </div>
+<a id="ad3f3572dbc6c979949183a3ce06c7d3c" name="ad3f3572dbc6c979949183a3ce06c7d3c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad3f3572dbc6c979949183a3ce06c7d3c">&#9670;&#160;</a></span>elf_loader_map_from_fd()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int elf_loader_map_from_fd </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="#aa2961e98052212c1a5c749b227747a69">elf_fd_ops_t</a> *</td>          <td class="paramname"><span class="paramname"><em>ops</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="#a1858b8e372b399d1da9647159c93ab12">elf_loaded_object_t</a> *</td>          <td class="paramname"><span class="paramname"><em>obj</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="ab0feaa1f1fdd37f1c5689852b1865fcf" name="ab0feaa1f1fdd37f1c5689852b1865fcf"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ab0feaa1f1fdd37f1c5689852b1865fcf">&#9670;&#160;</a></span>elf_loader_map_segments()</h2>
 
@@ -382,6 +653,59 @@ Functions</h2></td></tr>
           <td class="paramkey"></td>
           <td></td>
           <td class="paramtype"><a class="el" href="stdint_8h.html#aaa5d1cd013383c889537491c3cfd9aad">uint64_t</a></td>          <td class="paramname"><span class="paramname"><em>map_size</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a9eaf9f6b2c5e00d0166783558a794104" name="a9eaf9f6b2c5e00d0166783558a794104"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9eaf9f6b2c5e00d0166783558a794104">&#9670;&#160;</a></span>elf_loader_resolve_symbol()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structElf64__Sym.html">Elf64_Sym</a> * elf_loader_resolve_symbol </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="#a1858b8e372b399d1da9647159c93ab12">elf_loaded_object_t</a> *</td>          <td class="paramname"><span class="paramname"><em>obj</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const char *</td>          <td class="paramname"><span class="paramname"><em>name</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="#a4cb519a783ec1debe69126cacb8e5270">elf_reloc_ctx_t</a> *</td>          <td class="paramname"><span class="paramname"><em>ctx</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>skip_self</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="#a1858b8e372b399d1da9647159c93ab12">elf_loaded_object_t</a> **</td>          <td class="paramname"><span class="paramname"><em>out_owner</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="aac59d09dc24bdbc18a50a9f2648db863" name="aac59d09dc24bdbc18a50a9f2648db863"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aac59d09dc24bdbc18a50a9f2648db863">&#9670;&#160;</a></span>elf_loader_run_fini_functions()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void elf_loader_run_fini_functions </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="#a1858b8e372b399d1da9647159c93ab12">elf_loaded_object_t</a> *</td>          <td class="paramname"><span class="paramname"><em>obj</em></span></td><td>)</td>
+          <td></td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -429,7 +753,54 @@ Functions</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype"><a class="el" href="structelf__dyn__scan__result__t.html">elf_dyn_scan_result_t</a> *</td>          <td class="paramname"><span class="paramname"><em>out</em></span>&#160;)</td>
+          <td class="paramtype"><a class="el" href="#a57713d9270226cc53d90a63d14539573">elf_dyn_scan_result_t</a> *</td>          <td class="paramname"><span class="paramname"><em>out</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a7c050d2916f16371c331101ce3c6afdb" name="a7c050d2916f16371c331101ce3c6afdb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7c050d2916f16371c331101ce3c6afdb">&#9670;&#160;</a></span>elf_loader_scan_phdrs()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void elf_loader_scan_phdrs </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="#a1858b8e372b399d1da9647159c93ab12">elf_loaded_object_t</a> *</td>          <td class="paramname"><span class="paramname"><em>obj</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="structElf64__Phdr.html">Elf64_Phdr</a> *</td>          <td class="paramname"><span class="paramname"><em>phdrs</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="stdint_8h.html#a273cf69d639a59973b6019625df33e30">uint16_t</a></td>          <td class="paramname"><span class="paramname"><em>phnum</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a47ee255ea395d0baad5095b8cc8a6f6c" name="a47ee255ea395d0baad5095b8cc8a6f6c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a47ee255ea395d0baad5095b8cc8a6f6c">&#9670;&#160;</a></span>elf_loader_symbol_address()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="stdint_8h.html#aaa5d1cd013383c889537491c3cfd9aad">uint64_t</a> elf_loader_symbol_address </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="#a1858b8e372b399d1da9647159c93ab12">elf_loaded_object_t</a> *</td>          <td class="paramname"><span class="paramname"><em>owner</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="structElf64__Sym.html">Elf64_Sym</a> *</td>          <td class="paramname"><span class="paramname"><em>sym</em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">

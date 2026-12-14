@@ -16,5 +16,7 @@ var searchData=
   ['vbus_5forphaned_13',['vbus_orphaned',['../structvbus__orphaned.html',1,'']]],
   ['vbus_5fpayload_5ft_14',['vbus_payload_t',['../unionvbus__payload__t.html',1,'']]],
   ['vbus_5fsubscribe_5fargs_15',['vbus_subscribe_args',['../structvbus__subscribe__args.html',1,'']]],
-  ['version_5finfo_16',['version_info',['../structversion__info.html',1,'']]]
+  ['version_5finfo_16',['version_info',['../structversion__info.html',1,'']]],
+  ['vespera_5frtld_5fapi_17',['vespera_rtld_api',['../structvespera__rtld__api.html',1,'']]],
+  ['vespera_5ftls_5findex_18',['vespera_tls_index',['../structvespera__tls__index.html',1,'']]]
 ];

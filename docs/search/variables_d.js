@@ -1,7 +1,7 @@
 var searchData=
 [
   ['machine_0',['machine',['../structutsname.html#adfa4a80ab040c7e5775dbbc6483f8512',1,'utsname::machine'],['../structversion__info.html#a6a7e7b8bcfa7102b5729e2c541ece141',1,'version_info::machine']]],
-  ['magic_1',['magic',['../structcrep__sync.html#a8677d466bb1db59ecc2703c960efd0b5',1,'crep_sync::magic'],['../structheap__seg.html#a8f0fdfc26ae4de4f7040cc76cdf1811b',1,'heap_seg::magic'],['../structvbus__header.html#a8004f0ce56f4cf08f5893954ad6211fc',1,'vbus_header::magic']]],
+  ['magic_1',['magic',['../structcrep__sync.html#a8677d466bb1db59ecc2703c960efd0b5',1,'crep_sync::magic'],['../structheap__seg.html#a8f0fdfc26ae4de4f7040cc76cdf1811b',1,'heap_seg::magic'],['../structvespera__rtld__api.html#afc2700e23d18158ad4bdcd7d83032270',1,'vespera_rtld_api::magic'],['../structvbus__header.html#a8004f0ce56f4cf08f5893954ad6211fc',1,'vbus_header::magic']]],
   ['major_2',['major',['../structversion__info.html#a36fcf75cb7e6abe06d70d858e9b799f0',1,'version_info']]],
   ['map_5fbase_3',['map_base',['../structelf__loaded__object.html#aae41b8b85751d9b35e2765f92094d5a5',1,'elf_loaded_object']]],
   ['map_5fsize_4',['map_size',['../structelf__loaded__object.html#ab284def43ce26bfbf7ee21b3d15c15c7',1,'elf_loaded_object']]],
