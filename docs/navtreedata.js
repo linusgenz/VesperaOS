@@ -28,18 +28,9 @@ var NAVTREE =
     [ "VesperaOS Standard Library (vesplib)", "index.html", "index" ],
     [ "Todo List", "todo.html", null ],
     [ "Topics", "topics.html", "topics" ],
-    [ "Namespaces", "namespaces.html", [
-      [ "Namespace List", "namespaces.html", "namespaces_dup" ],
-      [ "Namespace Members", "namespacemembers.html", [
-        [ "All", "namespacemembers.html", null ],
-        [ "Variables", "namespacemembers_vars.html", null ],
-        [ "Enumerations", "namespacemembers_enum.html", null ]
-      ] ]
-    ] ],
     [ "Classes", "annotated.html", [
       [ "Class List", "annotated.html", "annotated_dup" ],
       [ "Class Index", "classes.html", null ],
-      [ "Class Hierarchy", "hierarchy.html", "hierarchy" ],
       [ "Class Members", "functions.html", [
         [ "All", "functions.html", "functions_dup" ],
         [ "Functions", "functions_func.html", null ],
@@ -64,28 +55,26 @@ var NAVTREE =
 var NAVTREEINDEX =
 [
 "alloca_8h.html",
-"crepusculum__protocol_8h.html#a0bd05fe153def971ae1eea1be42229b8",
-"elf_8h.html#a4f48322458d6741e9878dee0ef087a2a",
-"elf__loader_8h.html#aa2961e98052212c1a5c749b227747a69",
-"functions_r.html",
-"if_8h.html#a4349b1231de2572765f6b3771e6023f1",
-"include_2uapi_2vespera_2poll_8h.html#ad608aef500ed73985294365ce94c24b4",
-"include_2uapi_2vespera_2vbus_8h.html#a74045c8b08fb33f0fa93f36feb61aa27",
-"ioctl__smart_8h.html#add5329735e4c1f99a0812569e6e50215",
-"math_8h.html#a01e2e5be97c739a5bdcbc619b44f9742",
-"memfd_8h.html#a1d9ebf7ab094a827cd93d1e49e81e8a0",
-"realm_8h.html",
-"stdio_8h.html#a72a591cf0a96cf23c63df5c78712dabe",
-"string_8h.html#a840ecc6fc750bf00e99015d2817b0e12",
-"structdevinfo__t.html#ae1be79acc37dd4116c23e592fd0c5b44",
-"structicmp.html",
-"structlucifer__gem__set__tiling.html#a3e4eccd4082b4677ff5bb67d26537359",
-"structsignalfd__siginfo.html#a32c07f3c8162657856748ee80034695d",
-"structutsname.html#acbd210b282a10423243acb647d3aeaec",
-"sysstd_8h.html#a620fb220d06a49471e651e3375b147c0",
-"userspace_2lib_2include_2bits_2sched_8h.html#aaefa05d667f86e870c62d1c64dedb3e2",
-"userspace_2lib_2include_2spawn_8h.html#a1f24fdcf5210802425fb5b0fa33ff82d",
-"wchar_8h.html#ac6ead98687966ae909a6fb01af553183"
+"elf_8h.html#a0067af965ad01b11be77380eed14efb8",
+"elf_8h.html#abff9f38fd394e09e60f5640550a23e46",
+"features_8h.html#a78c99ffd76a7bb3c8c74db76207e9ab4",
+"globals_type_w.html",
+"include_2uapi_2vespera_2dirent_8h.html#aeb4ad920580973712039ad8e76f2d5d6a2154e45e317a72dc8b51333a7f2930bc",
+"include_2uapi_2vespera_2stat_8h.html#a11fb0652b963a735f3377eb1c9239f2d",
+"inttypes_8h.html#aba7ffd10c01ee7e1264300568ade319e",
+"locale_8h.html#af588b5c83fd842e7b0e7f434d341df58",
+"math_8h.html#a9dc77c64d7b6f9cd8b78e2fd74d63a16",
+"pthread_8h.html#a79839f0f4f4a768bf6d218faf377c209",
+"stdint_8h.html#ad76f76a71e9ffc13963ee895d1828b2c",
+"structElf32__Shdr.html#a6e37227a5777cddc0a9dbbb3c2598ec1",
+"structdrm__syncobj__wait.html#a77e1b392cb3db95a109da7e1220edd7a",
+"structimage__t.html#a59f1805a29e1060950754281201301fa",
+"structmbstate__t.html",
+"structsockaddr__storage.html#ab175a934a26c572c3b6dac072e20963a",
+"structversion__info.html#a2cabec14547f5db72001ecc8099f18c7",
+"thermal_8h.html#a4a9ca36e6bb62017692d766f4bdef2d9a9e2200593ab404c3923517e287670cf1",
+"userspace_2lib_2include_2futex_8h.html#a88546b1e4d0c3dda1fcbdcd72f8d65d1",
+"userspace_2lib_2include_2sys_2socket_8h.html#ad6e62b8e3403ac26d7eade81007c1edb"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronization';

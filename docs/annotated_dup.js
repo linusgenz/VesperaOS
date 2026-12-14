@@ -1,16 +1,5 @@
 var annotated_dup =
 [
-    [ "stella", "namespacestella.html", [
-      [ "Color", "classstella_1_1Color.html", "classstella_1_1Color" ],
-      [ "Widget", "classstella_1_1Widget.html", "classstella_1_1Widget" ],
-      [ "Label", "classstella_1_1Label.html", "classstella_1_1Label" ],
-      [ "Button", "classstella_1_1Button.html", "classstella_1_1Button" ],
-      [ "Container", "classstella_1_1Container.html", "classstella_1_1Container" ],
-      [ "Bar", "classstella_1_1Bar.html", "classstella_1_1Bar" ],
-      [ "Image", "classstella_1_1Image.html", "classstella_1_1Image" ],
-      [ "Timer", "classstella_1_1Timer.html", "classstella_1_1Timer" ],
-      [ "Window", "classstella_1_1Window.html", "classstella_1_1Window" ]
-    ] ],
     [ "addrinfo", "structaddrinfo.html", "structaddrinfo" ],
     [ "arphdr", "structarphdr.html", "structarphdr" ],
     [ "battery_info", "structbattery__info.html", "structbattery__info" ],
@@ -182,8 +171,6 @@ var annotated_dup =
     [ "stat", "structstat.html", "structstat" ],
     [ "stat64", "structstat64.html", "structstat64" ],
     [ "statvfs", "structstatvfs.html", "structstatvfs" ],
-    [ "stella_color_t", "structstella__color__t.html", "structstella__color__t" ],
-    [ "stella_config", "structstella__config.html", "structstella__config" ],
     [ "sysinfo", "structsysinfo.html", "structsysinfo" ],
     [ "thermal_info", "structthermal__info.html", "structthermal__info" ],
     [ "thermal_zone", "structthermal__zone.html", "structthermal__zone" ],

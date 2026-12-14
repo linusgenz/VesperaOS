@@ -69,6 +69,5 @@ var searchData=
   ['gpu_5fopen_66',['gpu_open',['../gpu__api_8h.html#a5760b90ba4552da043ab544d2ca5a2b2',1,'gpu_api.h']]],
   ['gpu_5fpresent_67',['gpu_present',['../gpu__api_8h.html#a9b410b28eafe0c754c2c606efb141d7a',1,'gpu_api.h']]],
   ['gpu_5fquery_5finfo_68',['gpu_query_info',['../gpu__api_8h.html#a909cf55af7eadb0d4099a6517509589e',1,'gpu_api.h']]],
-  ['gpu_5fsubmit_69',['gpu_submit',['../gpu__api_8h.html#aa7a9053e6a4989b7249d7a018e8b8b24',1,'gpu_api.h']]],
-  ['gradient_70',['gradient',['../classstella_1_1Widget.html#a9dda935b850ec010c100780e4229b7ac',1,'stella::Widget']]]
+  ['gpu_5fsubmit_69',['gpu_submit',['../gpu__api_8h.html#aa7a9053e6a4989b7249d7a018e8b8b24',1,'gpu_api.h']]]
 ];

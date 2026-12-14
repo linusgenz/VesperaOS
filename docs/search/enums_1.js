@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['crep_5fstrut_5fedge_5ft_0',['crep_strut_edge_t',['../crepusculum__protocol_8h.html#a266333671c6faaee3a55431bd624f57f',1,'crepusculum_protocol.h']]]
+  ['dirent_5ftype_0',['dirent_type',['../include_2uapi_2vespera_2dirent_8h.html#aeb4ad920580973712039ad8e76f2d5d6',1,'dirent.h']]]
 ];

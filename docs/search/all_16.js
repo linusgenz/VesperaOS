@@ -10,7 +10,7 @@ var searchData=
   ['va_5flist_7',['va_list',['../alltypes_8h.html#af53f622e3b6c080daeb167c1955d7ec1',1,'alltypes.h']]],
   ['va_5fstart_8',['va_start',['../stdarg_8h.html#ade24ac546ea93fde2353ed2db8e89c66',1,'stdarg.h']]],
   ['valloc_9',['valloc',['../malloc_8h.html#ac774edfe4c2ce130b9485c444fa550ab',1,'malloc.h']]],
-  ['value_10',['value',['../structdevinfo__string__t.html#a0ff0f44ce7fcec1a683ce16229c5a319',1,'devinfo_string_t::value'],['../classstella_1_1Bar.html#adb8a2ad70cba93aa3b7b7e1a224a544b',1,'stella::Bar::value()']]],
+  ['value_10',['value',['../structdevinfo__string__t.html#a0ff0f44ce7fcec1a683ce16229c5a319',1,'devinfo_string_t']]],
   ['vasprintf_11',['vasprintf',['../stdio_8h.html#aa1f06a83ce0ad6dc3e12afc0613efd7c',1,'stdio.h']]],
   ['vbus_2eh_12',['vbus.h',['../include_2uapi_2vespera_2vbus_8h.html',1,'(Global Namespace)'],['../userspace_2lib_2include_2vbus_8h.html',1,'(Global Namespace)']]],
   ['vbus_5fac_13',['vbus_ac',['../structvbus__ac.html',1,'']]],

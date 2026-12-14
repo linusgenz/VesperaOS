@@ -1,19 +1,8 @@
 var searchData=
 [
-  ['p10_0',['p10',['../namespacestella.html#ac98bce39648f27dd6443ad0814cc6968aad304601e6638bf2bcdd5345c013a6c1',1,'stella']]],
-  ['p20_1',['p20',['../namespacestella.html#ac98bce39648f27dd6443ad0814cc6968af908f971301411a4259ee45a8d1bc08d',1,'stella']]],
-  ['p30_2',['p30',['../namespacestella.html#ac98bce39648f27dd6443ad0814cc6968aff41163c57ea8378b801dea44ff5429c',1,'stella']]],
-  ['p40_3',['p40',['../namespacestella.html#ac98bce39648f27dd6443ad0814cc6968abbc9a4768b107eb8975d8cb739689fd2',1,'stella']]],
-  ['p50_4',['p50',['../namespacestella.html#ac98bce39648f27dd6443ad0814cc6968a2e03ed8125752a3c906c2bbb6a926de5',1,'stella']]],
-  ['p60_5',['p60',['../namespacestella.html#ac98bce39648f27dd6443ad0814cc6968a91bd5a8010ae732a90a2295c310a91d9',1,'stella']]],
-  ['p70_6',['p70',['../namespacestella.html#ac98bce39648f27dd6443ad0814cc6968aa348245ce1d0927c64eeef190d727c7d',1,'stella']]],
-  ['p80_7',['p80',['../namespacestella.html#ac98bce39648f27dd6443ad0814cc6968a34deed93d9d981b479830594fb829ae7',1,'stella']]],
-  ['p90_8',['p90',['../namespacestella.html#ac98bce39648f27dd6443ad0814cc6968a90de44acffc0744bf81ec57e459affd3',1,'stella']]],
-  ['pixel_5fformat_5fbgr_9',['PIXEL_FORMAT_BGR',['../jpeg_8h.html#a198cda1221b69303955212a59f22677aad448e95c42b40b5fde94f855f3c6a444',1,'jpeg.h']]],
-  ['pixel_5fformat_5fbgra_10',['PIXEL_FORMAT_BGRA',['../jpeg_8h.html#a198cda1221b69303955212a59f22677aa0bd3230b8f239364ee0b87353a1158ca',1,'jpeg.h']]],
-  ['pixel_5fformat_5fbgrx_11',['PIXEL_FORMAT_BGRX',['../jpeg_8h.html#a198cda1221b69303955212a59f22677aaae20349763db51cf67da01ae2b7675a8',1,'jpeg.h']]],
-  ['pixel_5fformat_5fgray_12',['PIXEL_FORMAT_GRAY',['../jpeg_8h.html#a198cda1221b69303955212a59f22677aac6de48855b55fcb5c1b69fa0c43f2115',1,'jpeg.h']]],
-  ['pixel_5fformat_5fgray_5falpha_13',['PIXEL_FORMAT_GRAY_ALPHA',['../jpeg_8h.html#a198cda1221b69303955212a59f22677aa816a0f7055f285c7e3491de676bd92e7',1,'jpeg.h']]],
-  ['pixel_5fformat_5frgb_14',['PIXEL_FORMAT_RGB',['../jpeg_8h.html#a198cda1221b69303955212a59f22677aa4cdcf7a8ba122f88f48248718bac1920',1,'jpeg.h']]],
-  ['pixel_5fformat_5frgba_15',['PIXEL_FORMAT_RGBA',['../jpeg_8h.html#a198cda1221b69303955212a59f22677aa1759049c8216a9444dc2509099e8eed4',1,'jpeg.h']]]
+  ['sfd_5fcloexec_0',['SFD_CLOEXEC',['../include_2uapi_2vespera_2signalfd_8h.html#ae1beb299515bc1f6b16643e626f97089a6b41d08cc988a3ed1ca6de606ceb29bc',1,'signalfd.h']]],
+  ['sfd_5fnonblock_1',['SFD_NONBLOCK',['../include_2uapi_2vespera_2signalfd_8h.html#ae1beb299515bc1f6b16643e626f97089aa7309fdbd6701d30ca0a4fc942deedc6',1,'signalfd.h']]],
+  ['smart_5fdriver_5fata_2',['SMART_DRIVER_ATA',['../ioctl__smart_8h.html#abcc9e6bcf7ee2d9a509faf60a5087a44acbf78631e633f01a414fd9b7e3a47730',1,'ioctl_smart.h']]],
+  ['smart_5fdriver_5fnvme_3',['SMART_DRIVER_NVME',['../ioctl__smart_8h.html#abcc9e6bcf7ee2d9a509faf60a5087a44a407b2fd71f0e9d2ac5a9d3ab40fcd5ac',1,'ioctl_smart.h']]],
+  ['smart_5fdriver_5funknown_4',['SMART_DRIVER_UNKNOWN',['../ioctl__smart_8h.html#abcc9e6bcf7ee2d9a509faf60a5087a44adcaafb97b9fa32dc4694170896737cd9',1,'ioctl_smart.h']]]
 ];

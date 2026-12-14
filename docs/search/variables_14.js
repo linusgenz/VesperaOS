@@ -14,7 +14,7 @@ var searchData=
   ['timestamp_5ffrequency_11',['timestamp_frequency',['../structlucifer__query__config.html#a9051b6ffc6b3619118b861193c244e79',1,'lucifer_query_config']]],
   ['timestamp_5fns_12',['timestamp_ns',['../structkbd__event.html#a3392b1006e87ea69dc27bb8ccdb94719',1,'kbd_event']]],
   ['timezone_13',['timezone',['../userspace_2lib_2include_2time_8h.html#a3e348024a4a098ce0b8b51edba679a16',1,'time.h']]],
-  ['title_14',['title',['../structvbus__display__create__window__t.html#aad7a2b3bfc775dd92b50b529904534b5',1,'vbus_display_create_window_t::title'],['../structvbus__display__window__opened__t.html#a362908b53e11697a32efd48e449f16bd',1,'vbus_display_window_opened_t::title'],['../structstella__config.html#ada22607b423fd7d29905602380b661b9',1,'stella_config::title']]],
+  ['title_14',['title',['../structvbus__display__create__window__t.html#aad7a2b3bfc775dd92b50b529904534b5',1,'vbus_display_create_window_t::title'],['../structvbus__display__window__opened__t.html#a362908b53e11697a32efd48e449f16bd',1,'vbus_display_window_opened_t::title']]],
   ['tls_5falign_15',['tls_align',['../structelf__loaded__object.html#aaec3803cd626b67e454bf187ef567aec',1,'elf_loaded_object']]],
   ['tls_5ffilesz_16',['tls_filesz',['../structelf__loaded__object.html#a3c0808998227e43b2eda473f5706fc2e',1,'elf_loaded_object']]],
   ['tls_5fget_5faddr_17',['tls_get_addr',['../structvespera__rtld__api.html#a4bedf40a0034315c88d39a0592d3978b',1,'vespera_rtld_api']]],

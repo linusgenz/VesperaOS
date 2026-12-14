@@ -39,14 +39,11 @@ var searchData=
   ['wctrans_5fl_36',['wctrans_l',['../wctype_8h.html#aa99b26bcd0ee86b1d84fc1fcbc770975',1,'wctype.h']]],
   ['wctype_37',['wctype',['../wctype_8h.html#a563c472da2729c17957a049388770f5d',1,'wctype.h']]],
   ['wctype_5fl_38',['wctype_l',['../wctype_8h.html#a9196ef868676a317c04507468130cdb5',1,'wctype.h']]],
-  ['widget_39',['Widget',['../classstella_1_1Widget.html#ad8b4689d8f5efcf704a51f80312e0678',1,'stella::Widget']]],
-  ['width_40',['width',['../classstella_1_1Widget.html#a4ca455404e207d7fa21e93379847757c',1,'stella::Widget']]],
-  ['window_41',['Window',['../classstella_1_1Window.html#ab58ce066444b6a802ddef6da86d2d3c6',1,'stella::Window::Window(const char *title, uint32_t w, uint32_t h, uint32_t flags=0)'],['../classstella_1_1Window.html#a92a00092c4b878edcb3b35d28af65820',1,'stella::Window::Window(const Window &amp;)=delete']]],
-  ['wmemchr_42',['wmemchr',['../wchar_8h.html#a529d940937496ac18e0736f0ec0a9557',1,'wchar.h']]],
-  ['wmemcmp_43',['wmemcmp',['../wchar_8h.html#a601fbb9a11c148a7ed2a22ba960618e6',1,'wchar.h']]],
-  ['wmemcpy_44',['wmemcpy',['../wchar_8h.html#a91c64e9f98de36d8274699a84399ea22',1,'wchar.h']]],
-  ['wmemmove_45',['wmemmove',['../wchar_8h.html#adae476a2182be9223e67287e20194119',1,'wchar.h']]],
-  ['wmemset_46',['wmemset',['../wchar_8h.html#ad5846ee5b58ebbd334a8a9cf82db2318',1,'wchar.h']]],
-  ['write_47',['write',['../unistd_8h.html#abb39b21888372e95ad3e5c59b166f5c8',1,'unistd.h']]],
-  ['writev_48',['writev',['../uio_8h.html#ad57f362a0aef72b52ea59288f74dd1ea',1,'uio.h']]]
+  ['wmemchr_39',['wmemchr',['../wchar_8h.html#a529d940937496ac18e0736f0ec0a9557',1,'wchar.h']]],
+  ['wmemcmp_40',['wmemcmp',['../wchar_8h.html#a601fbb9a11c148a7ed2a22ba960618e6',1,'wchar.h']]],
+  ['wmemcpy_41',['wmemcpy',['../wchar_8h.html#a91c64e9f98de36d8274699a84399ea22',1,'wchar.h']]],
+  ['wmemmove_42',['wmemmove',['../wchar_8h.html#adae476a2182be9223e67287e20194119',1,'wchar.h']]],
+  ['wmemset_43',['wmemset',['../wchar_8h.html#ad5846ee5b58ebbd334a8a9cf82db2318',1,'wchar.h']]],
+  ['write_44',['write',['../unistd_8h.html#abb39b21888372e95ad3e5c59b166f5c8',1,'unistd.h']]],
+  ['writev_45',['writev',['../uio_8h.html#ad57f362a0aef72b52ea59288f74dd1ea',1,'uio.h']]]
 ];
