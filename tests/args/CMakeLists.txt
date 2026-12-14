@@ -6,10 +6,10 @@ add_executable(args_tests
 )
 target_link_libraries(args_tests PRIVATE kernel_stubs)
 target_include_directories(args_tests PRIVATE
-        ${CMAKE_SOURCE_DIR}/tests/include
-        ${CMAKE_SOURCE_DIR}/tests/framework
-        ${CMAKE_SOURCE_DIR}/include
-        ${CMAKE_SOURCE_DIR}
+        ${VESPERA_OS_ROOT}/tests/include
+        ${VESPERA_OS_ROOT}/tests/framework
+        ${VESPERA_OS_ROOT}/include
+        ${VESPERA_OS_ROOT}
 )
 target_compile_options(args_tests PRIVATE
         -DUNIT_TEST

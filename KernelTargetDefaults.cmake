@@ -58,6 +58,29 @@ function(collect_asm OUT_VAR)
 endfunction()
 
 
+# Target-scoped kernel compile flags (no global CMAKE_C/CXX_FLAGS
+# pollution so userspace libs and VesperaApps can share one build tree).
+if(NOT TARGET vespera_kernel_flags)
+    add_library(vespera_kernel_flags INTERFACE)
+    target_compile_options(vespera_kernel_flags INTERFACE
+            $<$<COMPILE_LANGUAGE:C,CXX>:-ffreestanding>
+            $<$<COMPILE_LANGUAGE:C,CXX>:-nostdinc>
+            $<$<COMPILE_LANGUAGE:C,CXX>:-fno-stack-protector>
+            $<$<COMPILE_LANGUAGE:C,CXX>:-mno-red-zone>
+            $<$<COMPILE_LANGUAGE:C,CXX>:-fno-pic>
+            $<$<COMPILE_LANGUAGE:C,CXX>:-fno-pie>
+            $<$<COMPILE_LANGUAGE:C,CXX>:-mcmodel=kernel>
+            $<$<COMPILE_LANGUAGE:CXX>:-fno-omit-frame-pointer>
+            $<$<COMPILE_LANGUAGE:CXX>:-fshort-wchar>
+            $<$<COMPILE_LANGUAGE:CXX>:-fno-exceptions>
+            $<$<COMPILE_LANGUAGE:CXX>:-fno-rtti>
+            $<$<COMPILE_LANGUAGE:CXX>:-g>
+            $<$<COMPILE_LANGUAGE:CXX>:-fno-inline>
+            $<$<COMPILE_LANGUAGE:C,CXX>:-O2>
+    )
+endif()
+
+
 # ── apply_kernel_compile_options ─────────────────────────────────
 # Applies the standard freestanding / no-stdlib compile flags to
 # TARGET.  Call this after add_library() / add_executable().
@@ -65,15 +88,8 @@ endfunction()
 # Usage:
 #   apply_kernel_compile_options(my_lib)
 function(apply_kernel_compile_options target)
+    target_link_libraries(${target} PRIVATE vespera_kernel_flags)
     target_compile_options(${target} PRIVATE
-            $<$<COMPILE_LANGUAGE:CXX>:-ffreestanding>
-            $<$<COMPILE_LANGUAGE:CXX>:-fno-stack-protector>
-            $<$<COMPILE_LANGUAGE:CXX>:-fno-pic>
-            $<$<COMPILE_LANGUAGE:CXX>:-fno-rtti>
-            $<$<COMPILE_LANGUAGE:CXX>:-fno-exceptions>
-            $<$<COMPILE_LANGUAGE:CXX>:-mno-red-zone>
-            $<$<COMPILE_LANGUAGE:CXX>:-mcmodel=kernel>
-            $<$<COMPILE_LANGUAGE:CXX>:-O2>
             $<$<COMPILE_LANGUAGE:CXX>:-Wall>
             $<$<COMPILE_LANGUAGE:CXX>:-Wextra>
     )
@@ -103,7 +119,7 @@ function(kernel_module_includes target module_src_dir)
     target_include_directories(${target}
             PRIVATE
             ${module_src_dir}               # internal headers – never exported
-            ${CMAKE_BINARY_DIR}             # generated headers (e.g. ap_trampoline_blob.h)
+            ${VesperaOS_BINARY_DIR}         # generated headers (e.g. ap_trampoline_blob.h)
             PUBLIC
             ${CMAKE_CURRENT_SOURCE_DIR}/../include     # cross-module public API only
             ${CMAKE_CURRENT_SOURCE_DIR}/../limine      # limine protocol headers

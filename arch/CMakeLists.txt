@@ -16,8 +16,8 @@ collect_cpp(ARCH_CPP_SOURCES ${CMAKE_CURRENT_SOURCE_DIR})
 collect_asm(ARCH_ASM_SOURCES ${CMAKE_CURRENT_SOURCE_DIR})
 
 set(AP_TRAMPOLINE_ASM ${CMAKE_CURRENT_SOURCE_DIR}/../kernel/cpu/ap_trampoline.asm)
-set(AP_TRAMPOLINE_BIN ${CMAKE_BINARY_DIR}/ap_trampoline.bin)
-set(AP_TRAMPOLINE_HEADER ${CMAKE_BINARY_DIR}/ap_trampoline_blob.h)
+set(AP_TRAMPOLINE_BIN ${VesperaOS_BINARY_DIR}/ap_trampoline.bin)
+set(AP_TRAMPOLINE_HEADER ${VesperaOS_BINARY_DIR}/ap_trampoline_blob.h)
 
 add_custom_command(
         OUTPUT ${AP_TRAMPOLINE_BIN}
@@ -35,7 +35,7 @@ add_custom_command(
         | sed 's/unsigned int ap_trampoline_bin_len/inline unsigned int ap_trampoline_bin_len/'
         > ${AP_TRAMPOLINE_HEADER}
         DEPENDS ${AP_TRAMPOLINE_BIN}
-        WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
+        WORKING_DIRECTORY ${VesperaOS_BINARY_DIR}
         COMMENT "Generating AP trampoline header"
 )
 add_custom_target(ap_trampoline DEPENDS ${AP_TRAMPOLINE_HEADER})

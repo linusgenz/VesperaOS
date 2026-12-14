@@ -29,16 +29,8 @@ set_target_properties(acpica PROPERTIES LINKER_LANGUAGE C)
 
 set_source_files_properties(${ACPICA_SOURCES} PROPERTIES LANGUAGE C)
 
-target_compile_options(acpica PRIVATE
-        -w
-        -ffreestanding
-        -nostdinc
-        -fno-stack-protector
-        -fno-pic
-        -mno-red-zone
-        -mcmodel=kernel
-        -O2
-)
+target_link_libraries(acpica PRIVATE vespera_kernel_flags)
+target_compile_options(acpica PRIVATE -w)
 
 target_compile_definitions(acpica PRIVATE
         __VESPERA_OS__
@@ -66,16 +58,8 @@ set(ACPI_KERNEL_SOURCES
 
 add_library(acpi_kernel OBJECT ${ACPI_KERNEL_SOURCES})
 
-target_compile_options(acpi_kernel PRIVATE
-        -ffreestanding
-        -fno-stack-protector
-        -fno-pic
-        -mno-red-zone
-        -fno-exceptions
-        -fno-rtti
-        -mcmodel=kernel
-        -O2
-)
+target_link_libraries(acpi_kernel PRIVATE vespera_kernel_flags)
+target_compile_options(acpi_kernel PRIVATE -Wall)
 
 target_compile_definitions(acpi_kernel PRIVATE
         __VESPERA_OS__
@@ -85,7 +69,7 @@ target_compile_definitions(acpi_kernel PRIVATE
 target_include_directories(acpi_kernel PRIVATE
         "${CMAKE_CURRENT_SOURCE_DIR}/../../include"
         "${ACPICA_ROOT}/include"
-        "${CMAKE_BINARY_DIR}"
+        "${VesperaOS_BINARY_DIR}"
 )
 
 target_link_libraries(acpi_kernel PUBLIC acpica)

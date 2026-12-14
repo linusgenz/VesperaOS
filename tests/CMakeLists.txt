@@ -5,6 +5,8 @@ set(CMAKE_CXX_STANDARD 20)
 
 set(CMAKE_BUILD_TYPE Debug)
 
+set(VESPERA_OS_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/..")
+
 # =============================================================================
 # Shared stub library
 # =============================================================================
@@ -17,8 +19,8 @@ add_library(kernel_stubs STATIC
         stub_kernel/systemmanager.cpp
 )
 target_include_directories(kernel_stubs PUBLIC
-        ${CMAKE_SOURCE_DIR}/tests/include
-        ${CMAKE_SOURCE_DIR}/include
+        ${VESPERA_OS_ROOT}/tests/include
+        ${VESPERA_OS_ROOT}/include
 )
 
 # =============================================================================

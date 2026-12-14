@@ -1,17 +1,28 @@
-set(TARGET "x86_64-vespera-elf")
-set(PREFIX "/usr/local/cross")
+set(CMAKE_SYSTEM_NAME Vespera)
+set(CMAKE_SYSTEM_PROCESSOR x86_64)
+
+list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_LIST_DIR}/cmake")
+
+set(VESPERA_TARGET_TRIPLE "x86_64-unknown-none-elf")
 
 set(CMAKE_TRY_COMPILE_TARGET_TYPE "STATIC_LIBRARY")
+
+set(CMAKE_C_COMPILER clang)
+set(CMAKE_CXX_COMPILER clang++)
+set(CMAKE_ASM_COMPILER clang)
+
+set(CMAKE_C_COMPILER_TARGET ${VESPERA_TARGET_TRIPLE})
+set(CMAKE_CXX_COMPILER_TARGET ${VESPERA_TARGET_TRIPLE})
+set(CMAKE_ASM_COMPILER_TARGET ${VESPERA_TARGET_TRIPLE})
+
+set(CMAKE_AR             llvm-ar)
+set(CMAKE_RANLIB         llvm-ranlib)
+set(CMAKE_OBJDUMP        llvm-objdump)
+set(CMAKE_OBJCOPY        llvm-objcopy)
+set(CMAKE_NM             llvm-nm)
+set(CMAKE_LINKER ld.lld)
+
 set(CMAKE_C_STANDARD_LIBRARIES "")
 set(CMAKE_CXX_STANDARD_LIBRARIES "")
 
-set(CMAKE_SYSTEM_NAME Generic)
-set(CMAKE_C_COMPILER "${PREFIX}/bin/${TARGET}-gcc")
-set(CMAKE_CXX_COMPILER "${PREFIX}/bin/${TARGET}-g++")
-set(CMAKE_ASM_COMPILER "${PREFIX}/bin/${TARGET}-gcc")
-
-set(CMAKE_AR             "${PREFIX}/bin/${TARGET}-ar")
-set(CMAKE_RANLIB         "${PREFIX}/bin/${TARGET}-ranlib")
-set(CMAKE_OBJDUMP        "${PREFIX}/bin/${TARGET}-objdump")
-set(CMAKE_OBJCOPY        "${PREFIX}/bin/${TARGET}-objcopy")
-set(CMAKE_NM             "${PREFIX}/bin/${TARGET}-nm")
+add_link_options(-fuse-ld=lld)

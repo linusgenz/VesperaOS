@@ -1,27 +1,23 @@
 cmake_minimum_required(VERSION 3.24)
 
-set(CMAKE_C_COMPILER_WORKS 1)
-set(CMAKE_CXX_COMPILER_WORKS 1)
-set(CMAKE_ASM_COMPILER_WORKS 1)
-
 project(VesperaOS C CXX ASM)
 
 add_compile_definitions(__vespera__ __VESPERA__)
-
-set(CMAKE_SYSTEM_NAME Generic)
 
 set(CMAKE_CXX_IMPLICIT_LINK_LIBRARIES "")
 set(CMAKE_CXX_IMPLICIT_LINK_DIRECTORIES "")
 set(CMAKE_C_IMPLICIT_LINK_LIBRARIES "")
 set(CMAKE_C_IMPLICIT_LINK_DIRECTORIES "")
 
-set(CMAKE_BUILD_TYPE Debug)
+if(NOT CMAKE_BUILD_TYPE)
+    set(CMAKE_BUILD_TYPE Debug)
+endif()
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_ASM_NASM_OBJECT_FORMAT elf64)
 set(CMAKE_POSITION_INDEPENDENT_CODE OFF)
 
-set(VESPERA_UAPI_INCLUDE_DIR ${CMAKE_SOURCE_DIR}/include/uapi)
+set(VESPERA_UAPI_INCLUDE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/include/uapi)
 
 include(KernelTargetDefaults.cmake)
 
@@ -29,7 +25,7 @@ if(NOT DEFINED VESPERA_SYSROOT)
     if(DEFINED ENV{VESPERA_SYSROOT})
         set(VESPERA_SYSROOT "$ENV{VESPERA_SYSROOT}")
     else()
-        set(VESPERA_SYSROOT "${CMAKE_SOURCE_DIR}/../VesperaSysroot")
+        set(VESPERA_SYSROOT "${CMAKE_CURRENT_SOURCE_DIR}/../VesperaSysroot")
     endif()
 endif()
 get_filename_component(VESPERA_SYSROOT "${VESPERA_SYSROOT}" ABSOLUTE)
@@ -99,9 +95,9 @@ add_custom_target(os-sysroot-install
 
 add_custom_target(os-clean-all
         COMMAND ${CMAKE_COMMAND} -E echo "Cleaning VesperaOS build artifacts..."
-        COMMAND ${CMAKE_COMMAND} -E rm -rf "${CMAKE_BINARY_DIR}/*"
-        COMMAND ${CMAKE_COMMAND} -E rm -f  "${CMAKE_SOURCE_DIR}/splash.h"
-        COMMAND ${CMAKE_COMMAND} -E rm -f  "${CMAKE_SOURCE_DIR}/kernel/kversion.h"
+        COMMAND ${CMAKE_COMMAND} -E rm -rf "${CMAKE_CURRENT_BINARY_DIR}/*"
+        COMMAND ${CMAKE_COMMAND} -E rm -f  "${CMAKE_CURRENT_SOURCE_DIR}/splash.h"
+        COMMAND ${CMAKE_COMMAND} -E rm -f  "${CMAKE_CURRENT_SOURCE_DIR}/kernel/kversion.h"
         COMMAND ${CMAKE_COMMAND} -E echo "Clean complete."
         COMMENT "Removing build directory and generated headers"
 )

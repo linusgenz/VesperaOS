@@ -22,18 +22,13 @@ file(GLOB_RECURSE LIBMATH_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/../lib/math/*.cpp
 
 add_library(libmath OBJECT ${LIBMATH_SOURCES})
 
+target_link_libraries(libmath PRIVATE vespera_kernel_flags)
 target_compile_options(libmath PRIVATE
-        -w
-        -ffreestanding
-        -fno-stack-protector
-        -fno-pic
-        -mno-red-zone
-        -mcmodel=kernel
-        -O2
+        $<$<COMPILE_LANGUAGE:C,CXX>:-w>
 )
 target_include_directories(libmath PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/../include
-        ${CMAKE_BINARY_DIR}
+        ${VesperaOS_BINARY_DIR}
 )
 
 # ── Collect kernel core sources ───────────────────────────────────
@@ -89,7 +84,7 @@ set(FONT_FILE "zap-light24.psf")
 set(FONT_PSF "${FONT_DIR}/${FONT_FILE}")
 
 add_custom_command(
-        OUTPUT ${CMAKE_BINARY_DIR}/font.o
+        OUTPUT ${VesperaOS_BINARY_DIR}/font.o
         COMMAND objcopy
         -I binary
         -O elf64-x86-64
@@ -99,12 +94,12 @@ add_custom_command(
         --redefine-sym _binary_zap_light24_psf_size=psf_font_size
         --rename-section .data=.data.font,alloc,load,readonly,data,contents
         ${FONT_FILE}
-        ${CMAKE_BINARY_DIR}/font.o
+        ${VesperaOS_BINARY_DIR}/font.o
         DEPENDS ${FONT_PSF}
         WORKING_DIRECTORY ${FONT_DIR}
         COMMENT "Embedding PSF font (${FONT_FILE}) into kernel binary"
 )
-add_custom_target(embedded_font DEPENDS ${CMAKE_BINARY_DIR}/font.o)
+add_custom_target(embedded_font DEPENDS ${VesperaOS_BINARY_DIR}/font.o)
 
 # ── AP trampoline (separate flat binary → embedded header) ────────
 find_program(NASM_EXECUTABLE nasm REQUIRED)
@@ -114,7 +109,7 @@ if (ENABLE_DEBUG_FAULT)
 
     # Bootstrap boilerplate so Stage 1 can compile even before the
     # real symbol header is generated.
-    set(BOILERPLATE_HEADER "${CMAKE_BINARY_DIR}/kernel_symbols.h")
+    set(BOILERPLATE_HEADER "${VesperaOS_BINARY_DIR}/kernel_symbols.h")
     if (NOT EXISTS ${BOILERPLATE_HEADER})
         file(WRITE ${BOILERPLATE_HEADER}
                 "unsigned char kernel_map[] = {};\nunsigned int kernel_map_len = 0;\n")
@@ -124,7 +119,7 @@ if (ENABLE_DEBUG_FAULT)
     add_executable(kernel_stage1
             ${KERNEL_CPP_SOURCES}
             ${KERNEL_ASM_SOURCES}
-            ${CMAKE_BINARY_DIR}/font.o
+            ${VesperaOS_BINARY_DIR}/font.o
             $<TARGET_OBJECTS:acpica>
             $<TARGET_OBJECTS:acpi_kernel>
             $<TARGET_OBJECTS:libmath>
@@ -144,25 +139,25 @@ if (ENABLE_DEBUG_FAULT)
 
     # Generate kernel.map from stage-1 symbols
     add_custom_command(
-            OUTPUT ${CMAKE_BINARY_DIR}/kernel.map
-            COMMAND ${CMAKE_NM} -n $<TARGET_FILE:kernel_stage1> > ${CMAKE_BINARY_DIR}/kernel.map
+            OUTPUT ${VesperaOS_BINARY_DIR}/kernel.map
+            COMMAND ${CMAKE_NM} -n $<TARGET_FILE:kernel_stage1> > ${VesperaOS_BINARY_DIR}/kernel.map
             DEPENDS kernel_stage1
             COMMENT "Generating kernel.map"
     )
-    add_custom_target(kernel_map DEPENDS ${CMAKE_BINARY_DIR}/kernel.map)
+    add_custom_target(kernel_map DEPENDS ${VesperaOS_BINARY_DIR}/kernel.map)
 
     # Embed kernel.map into kernel_symbols.h
     add_custom_command(
-            OUTPUT ${CMAKE_BINARY_DIR}/kernel_symbols.h
-            COMMAND xxd -i ${CMAKE_BINARY_DIR}/kernel.map
+            OUTPUT ${VesperaOS_BINARY_DIR}/kernel_symbols.h
+            COMMAND xxd -i ${VesperaOS_BINARY_DIR}/kernel.map
             | sed 's/unsigned char .*\\[/inline unsigned char kernel_map[/'
             | sed 's/unsigned int .*_len/inline unsigned int kernel_map_len/'
-            > ${CMAKE_BINARY_DIR}/kernel_symbols.h
-            DEPENDS ${CMAKE_BINARY_DIR}/kernel.map
+            > ${VesperaOS_BINARY_DIR}/kernel_symbols.h
+            DEPENDS ${VesperaOS_BINARY_DIR}/kernel.map
             COMMENT "Embedding kernel.map → kernel_symbols.h"
     )
     add_custom_target(kernel_symbols_header
-            DEPENDS ${CMAKE_BINARY_DIR}/kernel_symbols.h
+            DEPENDS ${VesperaOS_BINARY_DIR}/kernel_symbols.h
     )
 
 endif ()
@@ -171,7 +166,7 @@ endif ()
 # kernel_core_lib  –  kernel internals as OBJECT library
 # ─────────────────────────────────────────────────────────────────
 if (ENABLE_DEBUG_FAULT)
-    set(KERNEL_EXTRA ${CMAKE_BINARY_DIR}/kernel_symbols.h)
+    set(KERNEL_EXTRA ${VesperaOS_BINARY_DIR}/kernel_symbols.h)
 else ()
     set(KERNEL_EXTRA "")
 endif ()
@@ -183,7 +178,7 @@ add_library(kernel_core_lib OBJECT
 )
 
 apply_kernel_compile_options(kernel_core_lib)
-kernel_module_includes(kernel_core_lib ${CMAKE_SOURCE_DIR})
+kernel_module_includes(kernel_core_lib ${VesperaOS_SOURCE_DIR})
 
 # kernel/ needs access to its own root for intra-kernel includes
 target_include_directories(kernel_core_lib PRIVATE
@@ -203,7 +198,7 @@ endif ()
 # via the PUBLIC include dirs of each OBJECT library.
 # ─────────────────────────────────────────────────────────────────
 add_executable(kernel.elf
-        ${CMAKE_BINARY_DIR}/font.o
+        ${VesperaOS_BINARY_DIR}/font.o
         $<TARGET_OBJECTS:kernel_core_lib>
         $<TARGET_OBJECTS:arch_lib>
         $<TARGET_OBJECTS:drivers_lib>
