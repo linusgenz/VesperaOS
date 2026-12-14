@@ -12,7 +12,7 @@ sigsetjmp:
     test esi, esi
     jz setjmp                  ; savemask == 0 -> tail-call setjmp(rdi)
     push rdi                   ; align RSP to 16 bytes & preserve env pointer
-    call __sigsetjmp_save_mask ; saves current sigmask into env->sigmask
+    call __sigsetjmp_save_mask wrt ..plt ; saves current sigmask into env->sigmask
     pop rdi                    ; restore caller's RSP and env pointer
     jmp setjmp                 ; tail-call setjmp(rdi)
 

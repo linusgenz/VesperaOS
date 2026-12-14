@@ -38,6 +38,7 @@ global ld_raw_write
 %define SYS_MPROTECT 10
 %define SYS_MUNMAP 11
 %define SYS_EXIT  60
+%define SYS_ARCH_PRCTL 158
 
 ld_raw_open:
     ; rdi=path, rsi=flags, rdx=mode
@@ -96,5 +97,12 @@ global ld_raw_munmap
 ld_raw_munmap:
     ; int64_t ld_raw_munmap(void* addr, uint64_t length)
     mov rax, SYS_MUNMAP
+    syscall
+    ret
+
+global ld_raw_arch_prctl
+ld_raw_arch_prctl:
+    ; int64_t ld_raw_arch_prctl(uint64_t code, uint64_t addr)
+    mov rax, SYS_ARCH_PRCTL
     syscall
     ret

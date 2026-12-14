@@ -1,0 +1,4 @@
+name=Terminal
+bin=/bin/terminal
+color=0xFF1C71D8
+icon=terminal

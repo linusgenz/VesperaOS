@@ -39,6 +39,8 @@
 #include "internal/fd_table.h"
 #include "internal/internal.h"
 #include "internal/locale_impl.h"
+#include "vespera_rtld.h"
+#include "../../../../VesperaSysroot/usr/include/stdio.h"
 
 char** environ = NULL;
 size_t env_count = 0;
@@ -74,6 +76,9 @@ static unsigned int gather_seed(void) {
 }
 
 void init_environ(char** envp) {
+    // Discover auxv and /lib/ld-vespera.so runtime API before copying envp off the stack.
+    __vespera_auxv_init(envp);
+
     // Expose the initial kernel-provided envp immediately so early allocators
     // (e.g. mimalloc during the first allocation) see a valid, NULL-terminated environ.
     environ = envp;
@@ -900,6 +905,7 @@ __NORETURN void exit(int status) {
         func();
     }
 
+    __vespera_rtld_fini();
 
     fflush(NULL);
 

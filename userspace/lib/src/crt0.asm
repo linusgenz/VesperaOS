@@ -21,12 +21,12 @@ _start:
     sub rsp, 8              ; keep 16-byte alignment (3 pushes + 8 = 32 bytes)
 
     mov rdi, rdx            ; rdx = envp
-    call init_environ
+    call init_environ wrt ..plt
 
     mov rdi, HANDLE_STDIN
     mov rsi, HANDLE_STDOUT
     mov rdx, HANDLE_STDERR
-    call __stdio_init
+    call __stdio_init wrt ..plt
 
     add rsp, 8
     pop rdx
@@ -36,7 +36,7 @@ _start:
     call start_main
 
     mov  rdi, rax            ; return code
-    call exit
+    call exit wrt ..plt
 
     jmp $
 

@@ -33,6 +33,7 @@
 #include "futex.h"
 #include "signal.h"
 #include "stdbool.h"
+#include "vespera_rtld.h"
 
 /* -----------------------------------------------------------------------
  * Thread control block
@@ -153,6 +154,7 @@ static void pthread_trampoline(uint64_t arg_ptr) {
     struct __pthread_cb* cb = (struct __pthread_cb*)(uintptr_t)arg_ptr;
 
     __atomic_store_n(&cb->unit, get_unit_id(), __ATOMIC_RELEASE);
+    __vespera_tls_thread_init();
     tls_self = cb;
 
     void* result = cb->start_routine(cb->arg);
@@ -173,6 +175,7 @@ static void pthread_trampoline(uint64_t arg_ptr) {
         free(cb);
     }
 
+    __vespera_tls_thread_fini();
     sys_exit(0, 0, 0, 0, 0, 0);
     __builtin_unreachable();
 }

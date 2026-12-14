@@ -16,6 +16,14 @@ struct mapi_stub {
 void
 _mesa_noop_entrypoint(const char *name);
 
+
+/* -- inserted start */
+__attribute__((weak))
+void _mesa_noop_entrypoint(const char *name) {
+   (void)name;
+}
+/* -- inserted end */
+
 #define MAPI_TMP_NOOP_ARRAY
 #define MAPI_TMP_PUBLIC_STUBS
 #include "shared_glapi_mapi_tmp.h"

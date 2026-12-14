@@ -489,6 +489,32 @@ typedef struct {
 #define DT_HIPROC 0x7fffffff   /* End of processor-specific */
 #define DT_PROCNUM DT_MIPS_NUM /* Most used by any processor */
 
+/* Values for DT_FLAGS.  */
+#define DF_ORIGIN      0x00000001 /* Object may use DF_ORIGIN */
+#define DF_SYMBOLIC    0x00000002 /* Symbol resolutions starts here */
+#define DF_TEXTREL     0x00000004 /* Object contains text relocations */
+#define DF_BIND_NOW    0x00000008 /* No lazy binding for this object */
+#define DF_STATIC_TLS  0x00000010 /* Module uses the static TLS model */
+
+/* DT_FLAGS_1 dynamic tag and flags.  */
+#define DT_FLAGS_1     0x6ffffffb
+#define DF_1_NOW       0x00000001 /* Set RTLD_NOW for this object */
+#define DF_1_GLOBAL    0x00000002 /* Set RTLD_GLOBAL for this object */
+#define DF_1_NODELETE  0x00000008 /* Set RTLD_NODELETE for this object */
+
+/* Note section headers.  */
+typedef struct {
+    Elf32_Word n_namesz;
+    Elf32_Word n_descsz;
+    Elf32_Word n_type;
+} Elf32_Nhdr;
+
+typedef struct {
+    Elf64_Word n_namesz;
+    Elf64_Word n_descsz;
+    Elf64_Word n_type;
+} Elf64_Nhdr;
+
 /* DT_* entries which fall between DT_ADDRRNGHI & DT_ADDRRNGLO use the
    Dyn.d_un.d_ptr field of the Elf*_Dyn structure.
 
