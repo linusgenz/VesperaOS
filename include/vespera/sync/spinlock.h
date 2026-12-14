@@ -15,10 +15,18 @@
 
 class Spinlock {
     volatile u32 locked_{0};
-    char name_[24]{'u', 'n', 'n', 'a', 'm', 'e', 'd', '\0'};
+    const char* name_{"unnamed"};
+#if DEBUG_SPINLOCK
+    u8 debug_registered_{0};
+#endif
 
-   public:
-    void init(const char *name = "unnamed_lock");
+public:
+    constexpr Spinlock() = default;
+
+    constexpr explicit Spinlock(const char* name)
+        : name_((name && name[0]) ? name : "unnamed") {}
+
+    void init(const char* name = "unnamed_lock");
 
     void lock();
 
@@ -28,7 +36,7 @@ class Spinlock {
 
     void unlock();
 
-    void lock_irqsave(u64 &flags) {
+    void lock_irqsave(u64& flags) {
         flags = irq_save();
         lock();
     }
@@ -42,14 +50,8 @@ class Spinlock {
         return __atomic_load_n(&locked_, __ATOMIC_RELAXED) != 0;
     }
 
-    Spinlock() = default;
-
-    explicit Spinlock(const char *str) {
-        init(str);
-    }
-
-   private:
-    u32 xchg(volatile u32 *ptr, u32 val) {
+private:
+    u32 xchg(volatile u32* ptr, u32 val) {
         u32 old = 0;
         __asm__ volatile("lock xchg %0, %1" : "=r"(old), "+m"(*ptr) : "0"(val) : "memory");
         return old;

@@ -60,10 +60,10 @@ class UnitManager {
     static Result<usize> get_status(void* manager_ref, void* buffer, usize size, usize offset);
     static Result<usize> get_info(UnitId id, RealmId caller_rid, void* buffer, usize size);
 
-   private:
     static constexpr usize MAX_UNITS = 256;
 
-    static Unit units_[MAX_UNITS];
+   private:
+
     static Spinlock global_lock_;
     static UnitId next_id_;
     static bool initialized_;

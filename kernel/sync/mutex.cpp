@@ -14,7 +14,6 @@ namespace kernel {
 
     void Mutex::init() {
         locked_.init(false);
-        lock_.init("mutex");
     }
 
     void Mutex::lock() {

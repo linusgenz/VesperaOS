@@ -32,7 +32,7 @@ phys_addr_t virt_to_phys(const virt_addr_t addr) {
 
 namespace kernel::memory {
     static PageFrameAllocator page_frame_allocator;
-    static PageTableManager page_table_manager = nullptr;
+    static PageTableManager page_table_manager{};
 
     void initialize_page_frame_allocator(void* efi_memory_map, const usize map_size, const usize desc_size) {
         page_frame_allocator.read_efi_memory_map(

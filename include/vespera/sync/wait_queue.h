@@ -36,12 +36,12 @@ struct WaitQueueEntry {
 };
 
 class WaitQueue {
-    Spinlock lock_;
+    Spinlock lock_{"wait_queue"};
     WaitQueueEntry *head_{nullptr};
     WaitQueueEntry *tail_{nullptr};
 
    public:
-    WaitQueue();
+    constexpr WaitQueue() = default;
     // We set wakeup_ns, make sure to set the wakeup_ns after adding into waitqueue
     void add_wait(Unit *u);
     void wake_all();

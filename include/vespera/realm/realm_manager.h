@@ -56,7 +56,6 @@ class RealmManager {
 
    private:
     static Realm* find_realm_locked(RealmId id);
-    static Realm realms_[MAX_REALMS];
     static Spinlock global_lock_;
     static RealmId next_id_;
     static atomic_u8_t seq_;

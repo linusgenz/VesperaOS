@@ -20,7 +20,7 @@ namespace kernel {
      */
     class Mutex {
         atomic_flag_t locked_{};
-        Spinlock lock_;
+        Spinlock lock_{"mutex"};
         IntrusiveQueue<Unit> waiters_;
 
        public:

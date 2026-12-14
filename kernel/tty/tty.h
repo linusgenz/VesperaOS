@@ -43,7 +43,7 @@ namespace kernel::tty {
         static constexpr usize MAX_PARAMS = 16;
 
         core::LineDiscipline ld{};
-        Spinlock output_lock{};
+        Spinlock output_lock;
 
         EscapeState esc_state = EscapeState::NONE;
         int esc_param = 0;

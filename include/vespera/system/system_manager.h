@@ -175,7 +175,7 @@ namespace kernel {
         static bool system_initialized_;
 
         static Spinlock global_lock_;
-        static Mutex stats_mutex_;
+        //static Mutex stats_mutex_;
 
         // Core System Channels
         static Channel* event_channel_;  // Für SystemEvent structs

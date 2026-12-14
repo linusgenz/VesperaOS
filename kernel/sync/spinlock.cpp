@@ -32,22 +32,23 @@
 
 void Spinlock::init(const char* name) {
     locked_ = 0;
-    if (name && name[0]) {
-        usize i = 0;
-        for (; i < sizeof(name_) - 1 && name[i] != '\0'; ++i) {
-            name_[i] = name[i];
-        }
-        name_[i] = '\0';
-    } else {
-        name_[0] = 'u'; name_[1] = 'n'; name_[2] = 'n'; name_[3] = 'a';
-        name_[4] = 'm'; name_[5] = 'e'; name_[6] = 'd'; name_[7] = '\0';
-    }
+    name_ = (name && name[0]) ? name : "unnamed";
 #if DEBUG_SPINLOCK
-    lock_debug_register(this, name);
+    if (__atomic_exchange_n(&debug_registered_, 1, __ATOMIC_ACQ_REL) == 0) {
+        lock_debug_register(this, name_);
+    }
 #endif
 }
 
 void Spinlock::lock() {
+#if DEBUG_SPINLOCK
+    if (__atomic_load_n(&debug_registered_, __ATOMIC_RELAXED) == 0) {
+        if (__atomic_exchange_n(&debug_registered_, 1, __ATOMIC_ACQ_REL) == 0) {
+            lock_debug_register(this, name_);
+        }
+    }
+#endif
+
     if (xchg(&locked_, 1) == 0) {
         return;
     }

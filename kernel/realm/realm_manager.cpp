@@ -43,13 +43,17 @@
 #include "vespera/unit/unit_manager.h"
 #include <uapi/vespera/vbus.h>
 
-Realm RealmManager::realms_[MAX_REALMS];
+alignas(Realm) static u8 realms_storage_[sizeof(Realm) * RealmManager::MAX_REALMS];
+static Realm (&realms())[RealmManager::MAX_REALMS] {
+    return *reinterpret_cast<Realm (*)[RealmManager::MAX_REALMS]>(realms_storage_);
+}
+
 Spinlock RealmManager::global_lock_;
 RealmId RealmManager::next_id_ = 1;
 atomic_u8_t RealmManager::seq_;
 bool RealmManager::initialized_ = false;
 
-phys_addr_t g_trampoline_page;
+static phys_addr_t g_trampoline_page;
 static u8* g_trampoline_virt;
 
 static u8 signal_trampoline[] = {
@@ -88,7 +92,7 @@ void RealmManager::initialize() {
 
     seq_.init(0);
 
-    for (auto& realm : realms_) {
+    for (auto& realm : realms()) {
         realm.active = false;
         realm.id = 0;
         realm.unit_list = nullptr;
@@ -121,7 +125,7 @@ Realm* RealmManager::create(const RealmConfig* cfg) {
 
     Realm* result = nullptr;
 
-    for (auto& realm : realms_) {
+    for (auto& realm : realms()) {
         if (!realm.active) {
             Realm* r = &realm;
             r->id = next_id_++;
@@ -185,7 +189,7 @@ Realm* RealmManager::get(const RealmId id) {
 
         Realm* result = nullptr;
 
-        for (auto& realm : realms_) {
+        for (auto& realm : realms()) {
             if (realm.active && realm.id == id) {
                 result = &realm;
                 break;
@@ -198,14 +202,14 @@ Realm* RealmManager::get(const RealmId id) {
 
 Realm* RealmManager::get_slot(const usize slot_idx) {
     if (slot_idx >= MAX_REALMS) return nullptr;
-    return &realms_[slot_idx];
+    return &realms()[slot_idx];
 }
 
 usize RealmManager::slot_of(const Realm* realm) {
-    if (!realm || realm < realms_ || realm >= realms_ + MAX_REALMS) {
+    if (!realm || realm < realms() || realm >= realms() + MAX_REALMS) {
         return MAX_REALMS;
     }
-    return static_cast<usize>(realm - realms_);
+    return static_cast<usize>(realm - realms());
 }
 
 Realm* RealmManager::find_realm_locked(const RealmId id) {
@@ -214,7 +218,7 @@ Realm* RealmManager::find_realm_locked(const RealmId id) {
 
 void RealmManager::abort(const RealmId id) {
     SpinlockGuard g(global_lock_);
-    for (auto& realm : realms_) {
+    for (auto& realm : realms()) {
         if (!realm.active || realm.id != id) continue;
         kernel::time::itimer::cancel_all(&realm);
         realm.detach_controlling_tty();
@@ -234,7 +238,7 @@ void RealmManager::abort(const RealmId id) {
 bool RealmManager::destroy(const RealmId id, int exit_code) {
     SpinlockGuard g(global_lock_);
 
-    for (auto& realm : realms_) {
+    for (auto& realm : realms()) {
         if (!realm.active || realm.id != id) continue;
 
         kernel::time::itimer::cancel_all(&realm);
@@ -250,7 +254,7 @@ bool RealmManager::destroy(const RealmId id, int exit_code) {
         RealmFs::unregister_realm(realm.id);
 
         if (id != kernel::realm::INIT_REALM_ID) {
-            for (auto& child : realms_) {
+            for (auto& child : realms()) {
                 if (!child.active || child.parent_id != id) continue;
 
                 if (child.exited) {
@@ -306,7 +310,7 @@ bool RealmManager::destroy(const RealmId id, int exit_code) {
 
 void RealmManager::mark_teardown_complete(const RealmId id) {
     SpinlockGuard g(global_lock_);
-    for (auto& realm : realms_) {
+    for (auto& realm : realms()) {
         if (!realm.active || realm.id != id) continue;
         realm.teardown_complete = true;
         if (realm.wait_consumed) {
@@ -328,7 +332,7 @@ void RealmManager::finalize_locked(Realm& realm) {
 void RealmManager::reap(const RealmId id) {
     SpinlockGuard g(global_lock_);
 
-    for (auto& realm : realms_) {
+    for (auto& realm : realms()) {
         if (!realm.active || realm.id != id) continue;
 
         realm.wait_consumed = true;
@@ -346,7 +350,7 @@ void RealmManager::signal_pgid(const RealmId pgid, const Signal sig) {
         const u8 begin = seq_.load();
         if (begin & 1) continue;
 
-        for (auto& realm : realms_) {
+        for (auto& realm : realms()) {
             if (!realm.active || realm.pgid != pgid) continue;
             signal_send_realm(&realm, sig);
         }
@@ -361,7 +365,7 @@ void RealmManager::detach_controlling_tty(const TtyDevice* tty) {
         const u8 begin = seq_.load();
         if (begin & 1) continue;
 
-        for (auto& realm : realms_) {
+        for (auto& realm : realms()) {
             if (!realm.active) continue;
             realm.detach_controlling_tty_if(tty);
         }
@@ -398,7 +402,7 @@ void RealmManager::list() {
         if (begin & 1) // Writer aktiv
             continue;
 
-        for (const auto& realm : realms_) {
+        for (const auto& realm : realms()) {
             if (realm.active) {
                 Log::print_ln(
                     "Realm %u: name=%s, units=%llu/%llu",
@@ -421,7 +425,7 @@ usize RealmManager::get_active_count() {
             continue;
 
         usize count = 0;
-        for (const auto& realm : realms_) {
+        for (const auto& realm : realms()) {
             if (realm.active) {
                 count++;
             }

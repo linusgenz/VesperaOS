@@ -55,8 +55,12 @@ class TlbShootdownBatch {
 
 class PageTableManager {
    public:
-    PageTableManager(PageTable* pml4_address);
-    PageTable* pml4;
+    constexpr PageTableManager() = default;
+
+    constexpr explicit PageTableManager(PageTable* pml4_address)
+        : pml4(pml4_address), spinlock_("page_table_manager") {}
+
+    PageTable* pml4{nullptr};
     /**
      * @brief Maps a single 4K page.
      *

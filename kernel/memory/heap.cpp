@@ -4,10 +4,10 @@
 #include <vespera/mm/memory.h>
 #include <klib/string.h>
 
-virt_addr_t heap_start = make_virt(nullptr);
-virt_addr_t heap_end = make_virt(nullptr);
-HeapSegHdr* last_hdr = nullptr;
-bool heap_initialized = false;
+static virt_addr_t heap_start{};
+static virt_addr_t heap_end{};
+static HeapSegHdr* last_hdr{nullptr};
+bool heap_initialized{false};
 
 // Statistics
 usize total_allocated = 0;

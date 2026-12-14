@@ -38,7 +38,7 @@ namespace kernel {
     bool SystemManager::system_initialized_ = false;
     Spinlock SystemManager::global_lock_;
 
-    Mutex SystemManager::stats_mutex_;
+   // Mutex SystemManager::stats_mutex_;
 
     Terminal *SystemManager::system_terminal_;
 

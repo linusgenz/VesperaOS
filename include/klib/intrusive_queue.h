@@ -39,8 +39,7 @@ class IntrusiveQueue {
     usize size_ = 0;
 
 public:
-    IntrusiveQueue() : head_(nullptr), tail_(nullptr) {}
-
+    constexpr IntrusiveQueue() = default;
 
     IntrusiveQueue(const IntrusiveQueue &) = delete;
 

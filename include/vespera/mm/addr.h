@@ -31,25 +31,25 @@
 
 typedef struct { u64 raw; } phys_addr_t;
 
-inline phys_addr_t make_phys(u64 raw)       { return {raw}; }
-inline u64    phys_raw (phys_addr_t a)       { return a.raw; }
+constexpr phys_addr_t make_phys(u64 raw)       { return {raw}; }
+constexpr u64    phys_raw (phys_addr_t a)       { return a.raw; }
 
-inline phys_addr_t phys_add (phys_addr_t a, u64 offset) { return {a.raw + offset}; }
-inline phys_addr_t phys_sub (phys_addr_t a, u64 offset) { return {a.raw - offset}; }
-inline u64    phys_diff(phys_addr_t a, phys_addr_t b)   { return a.raw - b.raw;    }
+constexpr phys_addr_t phys_add (phys_addr_t a, u64 offset) { return {a.raw + offset}; }
+constexpr phys_addr_t phys_sub (phys_addr_t a, u64 offset) { return {a.raw - offset}; }
+constexpr u64    phys_diff(phys_addr_t a, phys_addr_t b)   { return a.raw - b.raw;    }
 
-inline bool phys_eq (phys_addr_t a, phys_addr_t b) { return a.raw == b.raw; }
-inline bool phys_lt (phys_addr_t a, phys_addr_t b) { return a.raw <  b.raw; }
-inline bool phys_gt (phys_addr_t a, phys_addr_t b) { return a.raw >  b.raw; }
-inline bool phys_null(phys_addr_t a)                { return a.raw == 0;     }
+constexpr bool phys_eq (phys_addr_t a, phys_addr_t b) { return a.raw == b.raw; }
+constexpr bool phys_lt (phys_addr_t a, phys_addr_t b) { return a.raw <  b.raw; }
+constexpr bool phys_gt (phys_addr_t a, phys_addr_t b) { return a.raw >  b.raw; }
+constexpr bool phys_null(phys_addr_t a)                { return a.raw == 0;     }
 
-inline bool phys_is_aligned(phys_addr_t a, u64 align) {
+constexpr bool phys_is_aligned(phys_addr_t a, u64 align) {
     return (a.raw & (align - 1)) == 0;
 }
-inline phys_addr_t phys_align_up(phys_addr_t a, u64 align) {
+constexpr phys_addr_t phys_align_up(phys_addr_t a, u64 align) {
     return {(a.raw + align - 1) & ~(align - 1)};
 }
-inline phys_addr_t phys_align_down(phys_addr_t a, u64 align) {
+constexpr phys_addr_t phys_align_down(phys_addr_t a, u64 align) {
     return {a.raw & ~(align - 1)};
 }
 
@@ -59,39 +59,39 @@ inline phys_addr_t phys_align_down(phys_addr_t a, u64 align) {
 
 typedef struct { void* ptr; } virt_addr_t;
 
-inline virt_addr_t make_virt(void* ptr)      { return {ptr}; }
+constexpr virt_addr_t make_virt(void* ptr)      { return {ptr}; }
 constexpr virt_addr_t virt_from_raw(u64 r) {
     return {__builtin_bit_cast(void*, r)};
 }
 inline u64    virt_raw(virt_addr_t a)   { return reinterpret_cast<u64>(a.ptr); }
-inline void*       virt_ptr(virt_addr_t a)   { return a.ptr; }
+constexpr void*       virt_ptr(virt_addr_t a)   { return a.ptr; }
 
 template<typename T>
 T* virt_as(virt_addr_t a) {
     return static_cast<T*>(a.ptr);
 }
 
-inline virt_addr_t virt_add(virt_addr_t a, u64 offset) {
+constexpr virt_addr_t virt_add(virt_addr_t a, u64 offset) {
     return {static_cast<u8*>(a.ptr) + offset};
 }
-inline virt_addr_t virt_sub(virt_addr_t a, u64 offset) {
+constexpr virt_addr_t virt_sub(virt_addr_t a, u64 offset) {
     return {static_cast<u8*>(a.ptr) - offset};
 }
-inline u64 virt_diff(virt_addr_t a, virt_addr_t b) {
+constexpr u64 virt_diff(virt_addr_t a, virt_addr_t b) {
     return static_cast<u8*>(a.ptr) - static_cast<u8*>(b.ptr);
 }
 
-inline bool virt_eq  (virt_addr_t a, virt_addr_t b) { return a.ptr == b.ptr; }
-inline bool virt_lt  (virt_addr_t a, virt_addr_t b) { return a.ptr <  b.ptr; }
-inline bool virt_null(virt_addr_t a)                 { return a.ptr == nullptr; }
+constexpr bool virt_eq  (virt_addr_t a, virt_addr_t b) { return a.ptr == b.ptr; }
+constexpr bool virt_lt  (virt_addr_t a, virt_addr_t b) { return a.ptr <  b.ptr; }
+constexpr bool virt_null(virt_addr_t a)                 { return a.ptr == nullptr; }
 
-inline bool virt_is_aligned(virt_addr_t a, u64 align) {
+constexpr bool virt_is_aligned(virt_addr_t a, u64 align) {
     return (virt_raw(a) & (align - 1)) == 0;
 }
-inline virt_addr_t virt_align_up(virt_addr_t a, u64 align) {
+constexpr virt_addr_t virt_align_up(virt_addr_t a, u64 align) {
     return virt_from_raw((virt_raw(a) + align - 1) & ~(align - 1));
 }
-inline virt_addr_t virt_align_down(virt_addr_t a, u64 align) {
+constexpr virt_addr_t virt_align_down(virt_addr_t a, u64 align) {
     return virt_from_raw(virt_raw(a) & ~(align - 1));
 }
 
@@ -101,23 +101,23 @@ inline virt_addr_t virt_align_down(virt_addr_t a, u64 align) {
 
 typedef struct { u64 raw; } gfx_addr_t;
 
-inline gfx_addr_t make_gfx(u64 raw)      { return {raw}; }
-inline u64   gfx_raw  (gfx_addr_t a)     { return a.raw; }
+constexpr gfx_addr_t make_gfx(u64 raw)      { return {raw}; }
+constexpr u64   gfx_raw  (gfx_addr_t a)     { return a.raw; }
 
-inline gfx_addr_t gfx_add (gfx_addr_t a, u64 offset) { return {a.raw + offset}; }
-inline gfx_addr_t gfx_sub (gfx_addr_t a, u64 offset) { return {a.raw - offset}; }
-inline u64   gfx_diff(gfx_addr_t a, gfx_addr_t b)    { return a.raw - b.raw;    }
+constexpr gfx_addr_t gfx_add (gfx_addr_t a, u64 offset) { return {a.raw + offset}; }
+constexpr gfx_addr_t gfx_sub (gfx_addr_t a, u64 offset) { return {a.raw - offset}; }
+constexpr u64   gfx_diff(gfx_addr_t a, gfx_addr_t b)    { return a.raw - b.raw;    }
 
-inline bool gfx_eq  (gfx_addr_t a, gfx_addr_t b) { return a.raw == b.raw; }
-inline bool gfx_null(gfx_addr_t a)                { return a.raw == 0;     }
+constexpr bool gfx_eq  (gfx_addr_t a, gfx_addr_t b) { return a.raw == b.raw; }
+constexpr bool gfx_null(gfx_addr_t a)                { return a.raw == 0;     }
 
-inline bool gfx_is_aligned(gfx_addr_t a, u64 align) {
+constexpr bool gfx_is_aligned(gfx_addr_t a, u64 align) {
     return (a.raw & (align - 1)) == 0;
 }
-inline gfx_addr_t gfx_align_up(gfx_addr_t a, u64 align) {
+constexpr gfx_addr_t gfx_align_up(gfx_addr_t a, u64 align) {
     return {(a.raw + align - 1) & ~(align - 1)};
 }
-inline gfx_addr_t gfx_align_down(gfx_addr_t a, u64 align) {
+constexpr gfx_addr_t gfx_align_down(gfx_addr_t a, u64 align) {
     return {a.raw & ~(align - 1)};
 }
 

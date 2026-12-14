@@ -104,11 +104,6 @@ void TlbShootdownBatch::flush() {
     }
 }
 
-PageTableManager::PageTableManager(PageTable* pml4_address)
-    : pml4(pml4_address) {
-    spinlock_.init("page_table_manager");
-}
-
 void PageTableManager::map_range(
     const virt_addr_t virt_start,
     const phys_addr_t phys_start,

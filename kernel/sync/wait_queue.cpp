@@ -26,10 +26,6 @@
 #include <vespera/scheduling.h>
 #include <units/unit.h>
 
-WaitQueue::WaitQueue() {
-    lock_.init();
-}
-
 void WaitQueue::add_wait(Unit *u) {
     auto *entry = new WaitQueueEntry();
     entry->unit = u;

@@ -45,7 +45,11 @@
 #include "unit.h"
 #include "exec/elf.h"
 
-Unit UnitManager::units_[MAX_UNITS];
+alignas(Unit) static u8 units_storage_[sizeof(Unit) * UnitManager::MAX_UNITS];
+static Unit (&units())[UnitManager::MAX_UNITS] {
+    return *reinterpret_cast<Unit (*)[UnitManager::MAX_UNITS]>(units_storage_);
+}
+
 Spinlock UnitManager::global_lock_;
 UnitId UnitManager::next_id_ = 1;
 bool UnitManager::initialized_ = false;
@@ -61,7 +65,7 @@ static constexpr u64 INITIAL_RFLAGS = 0x202ULL;
 void UnitManager::initialize() {
     global_lock_.init("unit_manager_lock");
 
-    for (auto& u : units_) {
+    for (auto& u : units()) {
         u.active = false;
         u.id = 0;
         u.rid = 0;
@@ -81,7 +85,7 @@ UnitId UnitManager::allocate_id() {
 
 Unit* UnitManager::get(const UnitId id) {
     SpinlockGuard g(global_lock_);
-    for (auto& u : units_) {
+    for (auto& u : units()) {
         if (u.active && u.id == id) return &u;
     }
     return nullptr;
@@ -89,7 +93,7 @@ Unit* UnitManager::get(const UnitId id) {
 
 void UnitManager::list() {
     SpinlockGuard g(global_lock_);
-    for (const auto& u : units_) {
+    for (const auto& u : units()) {
         if (u.active) Log::print_ln("Unit %u (Realm %u): name=%s", u.id, u.rid, u.name);
     }
 }
@@ -146,7 +150,7 @@ void UnitManager::dump_units_serial() {
                      global_lock_.is_locked() ? 1u : 0u);
     if (h > 0) serial::write(buf, static_cast<usize>(h));
 
-    for (const auto& u : units_) {
+    for (const auto& u : units()) {
         if (!__atomic_load_n(&u.active, __ATOMIC_RELAXED) || u.is_idle) {
             continue;
         }
@@ -191,7 +195,7 @@ void UnitManager::dump_units_serial() {
 }
 
 void UnitManager::profiler_snapshot_units() {
-    for (auto& u : units_) {
+    for (auto& u : units()) {
         if (!__atomic_load_n(&u.active, __ATOMIC_RELAXED)) continue;
         u.prof_start_cpu_ns = __atomic_load_n(&u.cpu_time_ns, __ATOMIC_RELAXED);
         u.prof_ctx_switches = 0;
@@ -214,7 +218,7 @@ void UnitManager::profiler_dump_top_units(const u64 window_ns) {
     usize row_count = 0;
 
     for (usize i = 0; i < MAX_UNITS; ++i) {
-        const Unit& u = units_[i];
+        const Unit& u = units()[i];
         if (!__atomic_load_n(&u.active, __ATOMIC_RELAXED) || u.is_idle) continue;
         const u64 cur_cpu = __atomic_load_n(&u.cpu_time_ns, __ATOMIC_RELAXED);
         const u64 delta = (cur_cpu > u.prof_start_cpu_ns) ? (cur_cpu - u.prof_start_cpu_ns) : 0;
@@ -242,7 +246,7 @@ void UnitManager::profiler_dump_top_units(const u64 window_ns) {
             rows[best] = tmp;
         }
         const UnitProfRow& r = rows[i];
-        const Unit& u = units_[r.slot];
+        const Unit& u = units()[r.slot];
         const char* rname = (u.parent && u.parent->name[0]) ? u.parent->name : "?";
         const char* uname = u.name ? u.name : "?";
         const u64 pct_x10 = (window_ns > 0) ? ((r.delta_ns * 1000ULL) / window_ns) : 0;
@@ -297,7 +301,7 @@ Result<usize> UnitManager::get_info(const UnitId id, const RealmId caller_rid, v
 
     SpinlockGuard g(global_lock_);
 
-    for (auto& u : units_) {
+    for (auto& u : units()) {
         if (!u.active || u.id != id) {
             continue;
         }
@@ -347,7 +351,7 @@ Unit* UnitManager::create(const RealmId realm_id, const unit_entry_t entry, void
 Unit* UnitManager::alloc_slot(
     Realm* realm, const char* name, const unit_entry_t entry, void* arg, const UnitConfig* cfg
 ) {
-    for (auto& slot : units_) {
+    for (auto& slot : units()) {
         if (slot.active) continue;
 
         Unit* u = &slot;
@@ -633,7 +637,7 @@ namespace syscalls::internal {
 bool UnitManager::destroy(const UnitId id) {
     SpinlockGuard g(global_lock_);
 
-    for (auto& slot : units_) {
+    for (auto& slot : units()) {
         if (!slot.active || slot.id != id) continue;
 
         Unit* u = &slot;
@@ -946,7 +950,7 @@ Result<int> UnitManager::join(const UnitId id) {
         SpinlockGuard g(global_lock_);
 
         Unit* target = nullptr;
-        for (auto& slot : units_) {
+        for (auto& slot : units()) {
             if (slot.active && slot.id == id) {
                 target = &slot;
                 break;
@@ -981,7 +985,7 @@ Result<int> UnitManager::join(const UnitId id) {
 
         SpinlockGuard g(global_lock_);
 
-        for (auto& slot : units_) {
+        for (auto& slot : units()) {
             if (slot.active && slot.id == id && slot.state == UnitState::Zombie) {
                 const int exit_code = slot.exit_code;
                 reap(&slot);
