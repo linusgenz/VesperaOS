@@ -24,7 +24,7 @@ add_custom_command(
 )
 
 # --- 3. Target: libGLESv2 ---------------------------------------------------
-add_library(GLESv2 STATIC
+add_library(GLESv2 SHARED
         $<TARGET_OBJECTS:dso_handle_stub>
         ${ES2API_ROOT}/libgles2_public.c
         ${ES2_GLAPI_MAPI_TMP_H}
@@ -33,8 +33,8 @@ add_library(GLESv2 STATIC
 # Properties: SOVERSION, VERSION, Output-Name & Symbol-Visibility
 set_target_properties(GLESv2 PROPERTIES
         OUTPUT_NAME "GLESv2${GLES_LIB_SUFFIX}"
-        VERSION "2.0.0"
-        SOVERSION "2"
+        #VERSION "2.0.0"
+        #SOVERSION "2"
         C_VISIBILITY_PRESET hidden
         VISIBILITY_INLINES_HIDDEN ON
 )
@@ -64,6 +64,8 @@ target_link_options(GLESv2 PRIVATE
         ${MESA_COMMON_CXX_FLAGS}
         -nostdlib
         -nodefaultlibs
+        -Wl,-z,defs
+        -Wl,-z,noexecstack
         -Wl,-dynamic-linker,/lib/ld-vespera.so
 )
 
@@ -79,15 +81,15 @@ install(FILES       $<TARGET_FILE:GLESv2>
 # --- 4. Target: libGL (Desktop OpenGL) --------------------------------------
 set(GLAPI_GEN_DIR ${MESA_BUILD_ROOT}/src/mesa/glapi/glapi/gen)
 
-add_library(GL STATIC
+add_library(GL SHARED
         $<TARGET_OBJECTS:dso_handle_stub>
         ${ES2API_ROOT}/../glapi/libgl_public.c
 )
 
 set_target_properties(GL PROPERTIES
         OUTPUT_NAME "GL"
-        VERSION "1.2.0"
-        SOVERSION "1"
+        #VERSION "1.2.0"
+        #SOVERSION "1"
         C_VISIBILITY_PRESET hidden
         VISIBILITY_INLINES_HIDDEN ON
 )
@@ -116,16 +118,20 @@ target_compile_options(GL PRIVATE ${MESA_COMMON_C_FLAGS})
 
 target_link_options(GL PRIVATE
         ${MESA_COMMON_C_FLAGS}
+        -shared
         -nostdlib
         -nodefaultlibs
-        -Wl,-dynamic-linker,/lib/ld-vespera.so
+        -Wl,-z,noexecstack
+        -Wl,-z,defs
+        -Wl,--exclude-libs,ALL
+        -Wl,-Bsymbolic
 )
 
 if(LD_ARGS_GC_SECTIONS)
     target_link_options(GL PRIVATE ${LD_ARGS_GC_SECTIONS})
 endif()
 
-install(FILES       $<TARGET_FILE:GL>
-        DESTINATION "${VESPERA_SYSROOT}/usr/lib"
-        COMPONENT   runtime
+install(TARGETS GLESv2 GL
+        LIBRARY DESTINATION "${VESPERA_SYSROOT}/usr/lib"
+        COMPONENT runtime
 )

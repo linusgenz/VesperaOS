@@ -83,7 +83,8 @@ add_custom_command(
 # ────────────────────────────────────────────────────────────────
 # libEGL
 # ────────────────────────────────────────────────────────────────
-add_library(egl STATIC
+add_library(egl SHARED
+        $<TARGET_OBJECTS:dso_handle_stub>
         ${EGL_MAIN_SOURCES}
         ${EGL_DRI2_SOURCES}
 )
@@ -132,10 +133,26 @@ target_compile_options(egl PRIVATE
 
 # with_ld_version_script (egl.sym), kein glvnd-Symbolfile
 target_link_options(egl PRIVATE
+        -shared
+        -nostdlib
+        -nodefaultlibs
+        -Wl,-z,noexecstack
+        -Wl,-z,defs
+        -Wl,--exclude-libs,ALL
+        -Wl,-Bsymbolic
         -Wl,--version-script,${EGL_DIR}/egl.sym
         -Wl,--gc-sections
 )
-set_target_properties(egl PROPERTIES LINK_DEPENDS ${EGL_DIR}/egl.sym)
+
+set_target_properties(egl PROPERTIES
+        OUTPUT_NAME "EGL"
+        # VERSION "1.0.0" TODO activate this, when symlinks are supported
+        # SOVERSION "1"
+        POSITION_INDEPENDENT_CODE ON
+        CXX_VISIBILITY_PRESET hidden
+        C_VISIBILITY_PRESET hidden
+        VISIBILITY_INLINES_HIDDEN ON
+)
 
 target_link_libraries(egl PRIVATE
         mesa_dri_frontend
@@ -157,7 +174,7 @@ target_link_libraries(egl PRIVATE
 add_custom_target(mesa_egl_dispatch_gen DEPENDS ${EGL_DISPATCH_C} ${EGL_DISPATCH_H})
 add_dependencies(egl mesa_egl_dispatch_gen GLESv2)
 
-install(FILES       $<TARGET_FILE:egl>
-        DESTINATION "${VESPERA_SYSROOT}/usr/lib"
-        COMPONENT   runtime
+install(TARGETS egl
+        LIBRARY DESTINATION "${VESPERA_SYSROOT}/usr/lib"
+        COMPONENT runtime
 )

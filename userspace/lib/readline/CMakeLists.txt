@@ -11,7 +11,7 @@ set_target_properties(libreadline PROPERTIES
 
 target_include_directories(libreadline PUBLIC
         ${CMAKE_CURRENT_SOURCE_DIR}/include
-        ${CMAKE_SOURCE_DIR}/userspace/lib/include
+        ${CMAKE_CURRENT_SOURCE_DIR}/../include
         ${VESPERA_UAPI_INCLUDE_DIR}
 )
 

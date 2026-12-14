@@ -8,7 +8,7 @@ set(LD_COMMON_C_FLAGS
         "-isystem${VESPERA_SYSROOT}/usr/include"
 )
 
-add_executable(ld_vespera
+add_library(ld_vespera SHARED
         ${CMAKE_CURRENT_SOURCE_DIR}/ld_start.asm
         ${CMAKE_CURRENT_SOURCE_DIR}/ld_selfreloc.c
         ${CMAKE_CURRENT_SOURCE_DIR}/ld_main.c
@@ -20,21 +20,19 @@ target_compile_options(ld_vespera PRIVATE $<$<COMPILE_LANGUAGE:C>:${LD_COMMON_C_
 
 target_include_directories(ld_vespera PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}
+        ${CMAKE_CURRENT_SOURCE_DIR}/../include
         "${VESPERA_SYSROOT}/usr/include"
 )
 
-set(LD_LINK_FLAGS
-        "-nostdlib -target x86_64-unknown-linux-gnu -fno-stack-protector \
-     -shared -fPIC -Wl,-Bsymbolic -Wl,-z,now \
-     --sysroot=${VESPERA_SYSROOT}"
-)
+set(LD_LINK_FLAGS "-Wl,-Bsymbolic -Wl,-z,now")
 
 set_target_properties(ld_vespera PROPERTIES
+        PREFIX      ""
         OUTPUT_NAME "ld-vespera"
         SUFFIX      ".so"
         LINK_FLAGS  "${LD_LINK_FLAGS}"
 )
 
 install(TARGETS ld_vespera
-        DESTINATION "${VESPERA_SYSROOT}/lib"
+        LIBRARY DESTINATION "${VESPERA_SYSROOT}/lib"
         COMPONENT runtime)

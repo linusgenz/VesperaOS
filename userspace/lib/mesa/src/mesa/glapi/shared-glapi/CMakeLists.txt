@@ -33,7 +33,8 @@ if(CMAKE_C_COMPILER_ID STREQUAL "GNU")
 endif()
 
 # --- 4. Target: libglapi ----------------------------------------------------
-add_library(glapi STATIC
+add_library(glapi SHARED
+        $<TARGET_OBJECTS:dso_handle_stub>
         ${SHARED_GLAPI_ROOT}/core.c
         ${SHARED_GLAPI_MAPI_TMP_H}
 )
@@ -50,7 +51,7 @@ target_compile_options(glapi PRIVATE
 
 # gnu_symbol_visibility : 'hidden'
 set_target_properties(glapi PROPERTIES
-        C_VISIBILITY_PRESET hidden
+        OUTPUT_NAME "glapi"
         VISIBILITY_INLINES_HIDDEN ON
 )
 
@@ -69,10 +70,27 @@ endif()
 target_link_libraries(glapi PRIVATE
         ${DEP_THREAD}
         ${IDEP_MESAUTIL}
+        mesa_util_c11
+        vesplib
+)
+
+target_link_options(glapi PRIVATE
+        ${MESA_COMMON_C_FLAGS}
+        -shared
+        -nostdlib
+        -nodefaultlibs
+        -Wl,-z,noexecstack
+        -Wl,-z,defs
+        -Wl,-soname,libglapi.so
 )
 
 if(LD_ARGS_GC_SECTIONS)
     target_link_options(glapi PRIVATE ${LD_ARGS_GC_SECTIONS})
 endif()
+
+install(TARGETS glapi
+        LIBRARY DESTINATION "${VESPERA_SYSROOT}/usr/lib"
+        COMPONENT runtime
+)
 
 set(LIBGLAPI_BUILD_DIR ${SHARED_GLAPI_OUT_DIR} PARENT_SCOPE)

@@ -134,6 +134,31 @@ set(WP_ALL_PROTOCOLS
         ${WP_EXPERIMENTAL_PROTOCOLS}
 )
 
+set(WP_EXTRA_PROTOCOL_XMLS "")
+if(DEFINED WLR_PROTOCOLS_DIR AND EXISTS "${WLR_PROTOCOLS_DIR}/unstable")
+    set(WLR_UNSTABLE_PROTOCOLS
+            unstable/wlr-data-control-unstable-v1.xml
+            unstable/wlr-export-dmabuf-unstable-v1.xml
+            unstable/wlr-foreign-toplevel-management-unstable-v1.xml
+            unstable/wlr-gamma-control-unstable-v1.xml
+            unstable/wlr-input-inhibitor-unstable-v1.xml
+            unstable/wlr-layer-shell-unstable-v1.xml
+            unstable/wlr-output-management-unstable-v1.xml
+            unstable/wlr-output-power-management-unstable-v1.xml
+            unstable/wlr-screencopy-unstable-v1.xml
+            unstable/wlr-virtual-pointer-unstable-v1.xml
+    )
+    foreach(_wlr_proto ${WLR_UNSTABLE_PROTOCOLS})
+        set(_wlr_xml "${WLR_PROTOCOLS_DIR}/${_wlr_proto}")
+        if(EXISTS "${_wlr_xml}")
+            list(APPEND WP_EXTRA_PROTOCOL_XMLS "${_wlr_xml}")
+        else()
+            message(WARNING "wlr-protocols: missing ${_wlr_xml}")
+        endif()
+    endforeach()
+    message(STATUS "wayland-protocols: wlr-protocols enabled (${WLR_PROTOCOLS_DIR})")
+endif()
+
 # =============================================================================
 # README-Check (Analog zum foreach/fs.is_file()-Check in meson.build)
 # =============================================================================

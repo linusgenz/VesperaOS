@@ -74,7 +74,7 @@ add_custom_command(
         -I${MESA_ROOT}/src
         -I${MESA_ROOT}/src/intel/compiler
         -I${INTEL_BLORP_ROOT}
-        DEPENDS ${BLORP_SHADERS_CL} ${MESA_CLC_EXECUTABLE}
+        DEPENDS ${BLORP_SHADERS_CL} ${MESA_CLC_EXECUTABLE} host-tools
         COMMENT "Generating intel/blorp/blorp_shaders.spv (mesa_clc)"
         VERBATIM
 )
@@ -88,7 +88,7 @@ set(BLORP_SHADERS_H ${INTEL_BLORP_GEN_DIR}/blorp_shaders.h)
 add_custom_command(
         OUTPUT ${BLORP_SHADERS_CPP} ${BLORP_SHADERS_H}
         COMMAND ${VTN_BINDGEN2_EXECUTABLE} ${BLORP_SHADERS_SPV} ${BLORP_SHADERS_CPP} ${BLORP_SHADERS_H}
-        DEPENDS ${BLORP_SHADERS_SPV} ${VTN_BINDGEN2_EXECUTABLE}
+        DEPENDS ${BLORP_SHADERS_SPV} ${VTN_BINDGEN2_EXECUTABLE} host-tools
         COMMENT "Generating intel/blorp/blorp_shaders.[cpp|h] (vtn_bindgen2)"
         VERBATIM
 )

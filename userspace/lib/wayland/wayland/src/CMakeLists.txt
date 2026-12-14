@@ -254,13 +254,19 @@ if(WAYLAND_BUILD_LIBRARIES)
         target_link_libraries(wayland-private PUBLIC ${RT_LIB})
     endif()
 
-    add_library(wayland-server STATIC
+    add_library(wayland-server SHARED
             wayland-server.c
             wayland-shm.c
             event-loop.c
             ${WAYLAND_PROTOCOL_C}
             ${WAYLAND_SERVER_PROTOCOL_H}
             ${WAYLAND_SERVER_PROTOCOL_CORE_H}
+    )
+
+    set_target_properties(wayland-server PROPERTIES
+            OUTPUT_NAME "wayland-server"
+            C_VISIBILITY_PRESET hidden
+            POSITION_INDEPENDENT_CODE ON
     )
 
     target_include_directories(wayland-server PUBLIC
@@ -272,11 +278,31 @@ if(WAYLAND_BUILD_LIBRARIES)
     target_compile_definitions(wayland-server PRIVATE
             _POSIX_C_SOURCE=200809L
     )
-    target_compile_options(wayland-server PRIVATE -nostdlib -nostdinc -O2 -fPIC -isystem ${VESPERA_SYSROOT}/usr/include)
+    target_compile_options(wayland-server PRIVATE
+            -nostdlib
+            -nostdinc
+            -O2
+            -fPIC
+            -ftls-model=initial-exec
+            -isystem ${VESPERA_SYSROOT}/usr/include
+    )
 
-    target_link_libraries(wayland-server PUBLIC
+    target_link_options(wayland-server PRIVATE
+            -shared
+            -nostdlib
+            -nodefaultlibs
+            -Wl,-z,noexecstack
+            -Wl,-z,defs
+            -Wl,-soname,libwayland-server.so
+            -Wl,--exclude-libs,libwayland-private.a
+            -Wl,-Bsymbolic
+    )
+
+    target_link_libraries(wayland-server PRIVATE
             wayland-util
             wayland-private
+            ffi
+            vesplib
     )
 
     if(WAYLAND_SCANNER_TARGET)
@@ -284,11 +310,17 @@ if(WAYLAND_BUILD_LIBRARIES)
     endif()
 
     if(WAYLAND_BUILD_CLIENT)
-        add_library(wayland-client STATIC
+        add_library(wayland-client SHARED
                 wayland-client.c
                 ${WAYLAND_PROTOCOL_C}
                 ${WAYLAND_CLIENT_PROTOCOL_H}
                 ${WAYLAND_CLIENT_PROTOCOL_CORE_H}
+        )
+
+        set_target_properties(wayland-client PROPERTIES
+                OUTPUT_NAME "wayland-client"
+                C_VISIBILITY_PRESET hidden
+                POSITION_INDEPENDENT_CODE ON
         )
 
         target_include_directories(wayland-client PUBLIC
@@ -301,9 +333,22 @@ if(WAYLAND_BUILD_LIBRARIES)
         )
         target_compile_options(wayland-client PRIVATE -nostdlib -nostdinc -O2 -fPIC -ftls-model=initial-exec -isystem ${VESPERA_SYSROOT}/usr/include)
 
-        target_link_libraries(wayland-client PUBLIC
+        target_link_options(wayland-client PRIVATE
+                -shared
+                -nostdlib
+                -nodefaultlibs
+                -Wl,-z,noexecstack
+                -Wl,-soname,libwayland-client.so
+                -Wl,--exclude-libs,libwayland-private.a
+                -Wl,-Bsymbolic
+                -Wl,-z,defs
+        )
+
+        target_link_libraries(wayland-client PRIVATE
                 wayland-util
                 wayland-private
+                ffi
+                vesplib
         )
 
         if(WAYLAND_SCANNER_TARGET)

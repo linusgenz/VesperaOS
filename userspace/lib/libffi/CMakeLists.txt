@@ -32,10 +32,12 @@ set(LIBFFI_ASM_SOURCES
 # CMAKE_ASM_NASM_COMPILER. Sprache dafür explizit auf ASM setzen.
 set_source_files_properties(${LIBFFI_ASM_SOURCES} PROPERTIES LANGUAGE ASM)
 
-add_library(libffi STATIC
+add_library(libffi SHARED
         ${LIBFFI_SOURCES}
         ${LIBFFI_ASM_SOURCES}
 )
+
+target_link_libraries(libffi PRIVATE vesplib)
 
 target_include_directories(libffi
         PUBLIC
@@ -59,6 +61,11 @@ target_compile_options(libffi PRIVATE
         $<$<COMPILE_LANGUAGE:C>:-fexceptions>
         $<$<COMPILE_LANGUAGE:ASM>:-fPIC>
         $<$<COMPILE_LANGUAGE:ASM>:-Wa,--noexecstack>
+)
+
+target_link_options(libffi PRIVATE
+        -shared
+        -Wl,-z,noexecstack
 )
 
 set_target_properties(libffi PROPERTIES

@@ -101,7 +101,7 @@ foreach(gfx_verx10 ${INTEL_SHADER_GFX_VERX10_LIST})
             -I${MESA_ROOT}/src/intel/genxml
             ${GENXML_INCLUDE_FLAGS}
 
-            DEPENDS ${INTEL_SHADER_SOURCES} ${MESA_CLC_EXECUTABLE} mesa_genxml mesa_intel_dev
+            DEPENDS ${INTEL_SHADER_SOURCES} ${MESA_CLC_EXECUTABLE} host-tools mesa_genxml mesa_intel_dev
             COMMENT "Generating intel/shaders/intel_gfx${gfx_verx10}_shaders.spv (mesa_clc)"
             VERBATIM
     )
@@ -111,7 +111,7 @@ foreach(gfx_verx10 ${INTEL_SHADER_GFX_VERX10_LIST})
     add_custom_command(
             OUTPUT ${shader_cpp} ${shader_h}
             COMMAND ${VTN_BINDGEN2_EXECUTABLE} ${shader_spv} ${shader_cpp} ${shader_h}
-            DEPENDS ${shader_spv} ${VTN_BINDGEN2_EXECUTABLE}
+            DEPENDS ${shader_spv} ${VTN_BINDGEN2_EXECUTABLE} host-tools
             COMMENT "Generating intel/shaders/intel_gfx${gfx_verx10}_shaders_binding.[cpp|h] (vtn_bindgen2)"
             VERBATIM
     )

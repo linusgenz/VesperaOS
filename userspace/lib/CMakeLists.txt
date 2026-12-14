@@ -22,8 +22,6 @@ set(NASM_INCLUDE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/libjpeg/simd/nasm")
 set(SIMD_X86_DIR "${CMAKE_CURRENT_SOURCE_DIR}/libjpeg/simd/x86_64")
 set(VESPERA_UAPI_INCLUDE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../include/uapi/")
 
-set(CMAKE_SYSTEM_NAME Generic)
-
 string(TIMESTAMP BUILD_DATE "%Y%m%d")
 add_compile_definitions(BUILD_DEF="${BUILD_DATE}")
 
@@ -35,7 +33,7 @@ if(NOT DEFINED VESPERA_SYSROOT)
     if(DEFINED ENV{VESPERA_SYSROOT})
         set(VESPERA_SYSROOT "$ENV{VESPERA_SYSROOT}")
     else()
-        set(VESPERA_SYSROOT "${CMAKE_SOURCE_DIR}/../VesperaSysroot")
+        set(VESPERA_SYSROOT "${CMAKE_CURRENT_SOURCE_DIR}/../../../VesperaSysroot")
     endif()
 endif()
 get_filename_component(VESPERA_SYSROOT "${VESPERA_SYSROOT}" ABSOLUTE)
@@ -43,6 +41,43 @@ set(ENV{VESPERA_SYSROOT} "${VESPERA_SYSROOT}")
 
 message(STATUS "vesplib – sysroot: ${VESPERA_SYSROOT}")
 set(CMAKE_SYSROOT ${VESPERA_SYSROOT})
+
+set(CMAKE_C_FLAGS   "")
+set(CMAKE_CXX_FLAGS "")
+set(CMAKE_ASM_FLAGS "")
+
+execute_process(
+        COMMAND ${CMAKE_C_COMPILER} -print-resource-dir
+        OUTPUT_VARIABLE COMPILER_RESOURCE_DIR
+        OUTPUT_STRIP_TRAILING_WHITESPACE
+)
+set(COMPILER_BUILTIN_INCLUDE "${COMPILER_RESOURCE_DIR}/include")
+
+set(VESPERA_USERSPACE_CFG "${CMAKE_CURRENT_BINARY_DIR}/vespera-userspace.cfg")
+file(WRITE "${VESPERA_USERSPACE_CFG}"
+    "--target=x86_64-unknown-none-elf
+    -fuse-ld=lld
+    -Qunused-arguments
+    -D__vespera__
+    -D__VESPERA__
+    -nostdinc
+    -nostdlib
+    -fno-stack-protector
+    -mcmodel=small
+    --sysroot=${VESPERA_SYSROOT}
+    -isystem ${VESPERA_SYSROOT}/usr/include
+    -idirafter ${COMPILER_BUILTIN_INCLUDE}
+    -L${VESPERA_SYSROOT}/lib
+    -L${VESPERA_SYSROOT}/usr/lib"
+)
+
+add_compile_options(
+        $<$<COMPILE_LANGUAGE:C,CXX,ASM>:--config=${VESPERA_USERSPACE_CFG}>
+)
+add_link_options(--config=${VESPERA_USERSPACE_CFG})
+
+set(CMAKE_SHARED_LINKER_FLAGS "-Wl,-shared -Wl,--hash-style=gnu")
+set(CMAKE_EXE_LINKER_FLAGS    "-Wl,-pie -Wl,--hash-style=gnu -Wl,-dynamic-linker=/lib/ld-vespera.so")
 
 file(MAKE_DIRECTORY
         ${VESPERA_SYSROOT}/usr/include
@@ -81,7 +116,7 @@ install(FILES
 )
 
 add_custom_target(sysroot_headers
-        COMMAND ${CMAKE_COMMAND} --install ${CMAKE_BINARY_DIR} --component headers
+        COMMAND ${CMAKE_COMMAND} --install ${CMAKE_CURRENT_BINARY_DIR} --component headers
         COMMENT "Installing headers into sysroot"
 )
 
@@ -91,6 +126,7 @@ add_subdirectory(zlib)
 set(WAYLAND_BUILD_SCANNER ON)
 set(WAYLAND_BUILD_LIBRARIES ON)
 set(WAYLAND_PROTOCOLS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/wayland/wayland-protocols" CACHE PATH "Path to wayland-protocols")
+set(WLR_PROTOCOLS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/wayland/wlr-protocols" CACHE PATH "Path to wlr-protocols")
 add_subdirectory(wayland/wayland)
 add_subdirectory(wayland/wayland-protocols)
 
@@ -128,13 +164,7 @@ foreach(_src ${MATH_SOURCES})
         set_source_files_properties(${_src} PROPERTIES COMPILE_FLAGS "")
     else()
         set_source_files_properties(${_src} PROPERTIES
-                COMPILE_FLAGS
-                "-nostdinc -fno-stack-protector -O2 \
-                 -I${MATH_DIR} \
-                 -include ${MATH_DIR}/features.h \
-                 --sysroot=${VESPERA_SYSROOT} \
-                 -isystem ${VESPERA_SYSROOT}/usr/include \
-                 -idirafter ${COMPILER_BUILTIN_INCLUDE}"
+                COMPILE_FLAGS "-O2 -I${MATH_DIR} -include ${MATH_DIR}/features.h"
         )
     endif()
 endforeach()
@@ -303,7 +333,7 @@ foreach(_asm IN LISTS SIMD_ASM_SOURCES)
             PROPERTIES
             LANGUAGE     ASM_NASM
             COMPILE_FLAGS
-            "-f elf64 -I${NASM_INCLUDE_DIR} -I${SIMD_X86_DIR} -D__x86_64__"
+            "-f elf64 -DPIC -I${NASM_INCLUDE_DIR} -I${SIMD_X86_DIR} -D__x86_64__"
             OBJECT_DEPENDS
             "${NASM_INCLUDE_DIR}/jsimdcfg.inc;${NASM_INCLUDE_DIR}/jsimdext.inc"
     )
@@ -311,7 +341,7 @@ endforeach()
 
 set(ASM_SOURCES src/setjmp.asm)
 
-add_library(vesplib STATIC
+add_library(vesplib SHARED
         ${SIMD_ASM_SOURCES}
         ${LIB_SOURCES}
         ${ASM_SOURCES}
@@ -333,7 +363,8 @@ set_source_files_properties(
 
 set_target_properties(vesplib PROPERTIES
         POSITION_INDEPENDENT_CODE ON
-        OUTPUT_NAME "vesplib"
+        OUTPUT_NAME "vesp"
+        LINK_FLAGS "-Wl,-soname,libvesp.so"
 )
 
 target_include_directories(vesplib PUBLIC
@@ -392,13 +423,7 @@ add_library(dso_handle_stub OBJECT ${CMAKE_CURRENT_SOURCE_DIR}/src/c++/dso_handl
 # ────────────────────────────────────────────────────────────────
 #   interpreter binary (system-level; higher-level apps in VesperaApps)
 # ────────────────────────────────────────────────────────────────
-set(COMMON_C_FLAGS
-        -nostdlib -nostdinc
-        -fno-stack-protector -fPIE -g -O2 -Wall
-        --sysroot=${VESPERA_SYSROOT}
-        "-isystem${VESPERA_SYSROOT}/usr/include"
-        "-idirafter ${COMPILER_BUILTIN_INCLUDE}"
-)
+set(COMMON_C_FLAGS -fPIE -g -O2 -Wall)
 
 add_executable(lua_bin
         $<TARGET_OBJECTS:crt0_obj>
@@ -415,21 +440,22 @@ target_include_directories(lua_bin PRIVATE
 target_link_libraries(lua_bin PRIVATE lua lvespera readline vesplib)
 
 set(USER_LD_FLAGS
-        "-nostdlib -fno-stack-protector -pie -Wl,--no-dynamic-linker \
-     --sysroot=${VESPERA_SYSROOT} -L${VESPERA_SYSROOT}/usr/lib"
+        "-nostdlib -fno-stack-protector -fPIE -Wl,-pie -Wl,--hash-style=gnu \
+     -Wl,-dynamic-linker=/lib/ld-vespera.so \
+     --sysroot=${VESPERA_SYSROOT} -L${VESPERA_SYSROOT}/lib -L${VESPERA_SYSROOT}/usr/lib"
 )
 
 set_target_properties(lua_bin PROPERTIES
         OUTPUT_NAME "lua"
-        LINK_FLAGS  "${USER_LD_FLAGS}"
 )
 
 install(TARGETS lua_bin RUNTIME DESTINATION "${VESPERA_SYSROOT}/bin" COMPONENT runtime)
 
-# Libraries — copy-if-different semantics via cmake --install
+# Shared C runtime library — runtime image lives in /lib/libvesp.so,
+# and /usr/lib/libvesp.so symlinks to it so -L.../usr/lib -lvesp also works.
 install(FILES       $<TARGET_FILE:vesplib>
-        DESTINATION "${VESPERA_SYSROOT}/usr/lib"
-        RENAME      "libvesp.a"
+        DESTINATION "${VESPERA_SYSROOT}/lib"
+        RENAME      "libvesp.so"
         COMPONENT   runtime
 )
 
@@ -449,6 +475,7 @@ add_dependencies(lua_bin sysroot_headers)
 add_dependencies(libreadline sysroot_headers)
 add_dependencies(lvespera sysroot_headers)
 add_dependencies(vesplib sysroot_headers)
+add_dependencies(ld_vespera sysroot_headers)
 add_dependencies(libffi sysroot_headers)
 add_dependencies(wayland-server sysroot_headers)
 add_dependencies(wayland-client sysroot_headers)
@@ -464,18 +491,26 @@ add_custom_target(sysroot_install
         libffi wayland/wayland-server wayland/wayland-client wayland/wayland-protocols
         wayland-protocols-code
 
-        # Link crt0 into a staging file first, then copy_if_different so downstream
-        # targets are not invalidated when the content has not actually changed.
-        COMMAND ld -r
-        ${CMAKE_CURRENT_BINARY_DIR}/CMakeFiles/crt0_obj.dir/src/crt0.asm.o
-        ${CMAKE_CURRENT_BINARY_DIR}/CMakeFiles/crt0_obj.dir/src/entry.c.o
+        COMMAND ${CMAKE_LINKER} -r
+        $<TARGET_OBJECTS:crt0_obj>
         -o ${CMAKE_CURRENT_BINARY_DIR}/crt0_linked.o
         COMMAND ${CMAKE_COMMAND} -E copy_if_different
         ${CMAKE_CURRENT_BINARY_DIR}/crt0_linked.o
         ${VESPERA_SYSROOT}/usr/lib/crt0.o
 
+        COMMAND ${CMAKE_COMMAND} --install ${CMAKE_CURRENT_BINARY_DIR} --component runtime
+        COMMAND ${CMAKE_COMMAND} -E rm -f ${VESPERA_SYSROOT}/usr/lib/libvesp.a
+        COMMAND ${CMAKE_COMMAND} -E create_symlink ../../lib/libvesp.so ${VESPERA_SYSROOT}/usr/lib/libvesp.so
 
-        COMMAND ${CMAKE_COMMAND} --install ${CMAKE_BINARY_DIR} --component runtime
+        BYPRODUCTS
+        ${VESPERA_SYSROOT}/usr/lib/crt0.o
+        ${VESPERA_SYSROOT}/lib/libvesp.so
+        ${VESPERA_SYSROOT}/usr/lib/libvesp.so
+        ${VESPERA_SYSROOT}/usr/lib/libreadline.a
+        ${VESPERA_SYSROOT}/usr/lib/liblua.a
+        ${VESPERA_SYSROOT}/usr/lib/liblvespera.a
 
+        COMMAND_EXPAND_LISTS
+        VERBATIM
         COMMENT "Populating sysroot with libraries and headers"
 )
