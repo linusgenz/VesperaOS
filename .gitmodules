@@ -4,3 +4,6 @@
 [submodule "userspace/lib/mimalloc"]
 	path = userspace/lib/mimalloc
 	url = https://github.com/microsoft/mimalloc.git
+[submodule "userspace/lib/wayland/wlr-protocols"]
+	path = userspace/lib/wayland/wlr-protocols
+	url = https://gitlab.freedesktop.org/wlroots/wlr-protocols.git
