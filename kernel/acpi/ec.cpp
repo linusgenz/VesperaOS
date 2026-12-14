@@ -25,7 +25,7 @@
 #include <vespera/realm/realm_types.h>
 
 extern "C" {
-#include "acpica/include/acpi.h"
+#include <acpi.h>
 }
 
 #include <klib/string.h>

@@ -99,7 +99,7 @@ namespace gpu::intel::core {
         /// Returns true if this was the last reference (pages already
         /// freed and *this already destroyed by the time this returns --
         /// never touch the object again after a call that returns true).
-        [[nodiscard]] bool dec_ref();
+        bool dec_ref();
     };
 } // namespace gpu::intel::core
 

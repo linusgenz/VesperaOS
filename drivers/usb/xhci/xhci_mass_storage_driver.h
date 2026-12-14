@@ -65,7 +65,6 @@ class XhciMassStorageDriver final : public XhciUsbDeviceDriver, public BlockDevi
 
     u32 sector_size_{512};
     u64 total_sectors_{0};
-    u32 max_lun_{0};  // Logical Unit Number
 
     // SCSI Command structures
     struct CBW {

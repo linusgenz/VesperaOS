@@ -502,7 +502,7 @@ namespace gpu::intel::core {
         /// Actually writes ctx into a specific HW slot (0 or 1) and performs
         /// the lrc_submit()/dispatch bookkeeping. Must be called with
         /// submit_lock_ already held. Does not block.
-        [[nodiscard]] bool do_dispatch_locked(PendingSubmission& sub, u32 slot);
+        void do_dispatch_locked(PendingSubmission& sub, u32 slot);
 
         /// Writes one (MMIO-offset, value) pair into `ctx`'s Ring Context at the given LRC DWord offset
         void lrc_write_ring_field(const EngineContext& ctx, usize dword_offset, u32 engine_relative_mmio_off,

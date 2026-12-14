@@ -38,20 +38,18 @@ static void* scalar_memmove(void* dst, const void* src, usize len) {
 }
 
 FramebufferDriver::FramebufferDriver(Framebuffer* fb, PsfFont* font)
-    : fb_(fb)
-    , font_(font) {
-
+    : fb_(fb) {
     char name[10];
     DeviceManager::alloc_unique_device_name("uefi_gop", name, sizeof(name));
     kd_ = DeviceManager::register_device(
         DeviceDescriptor{}
-            .set_name(name)
-            .set_type(DeviceType::Gpu)
-            .set_class(DeviceClass::Graphics)
-            .set_bus(BusType::VIRTUAL)
-            .set_controller(ControllerType::UefiGop)
-            .with_gpu(this)
-            .with_info(this)
+        .set_name(name)
+        .set_type(DeviceType::Gpu)
+        .set_class(DeviceClass::Graphics)
+        .set_bus(BusType::VIRTUAL)
+        .set_controller(ControllerType::UefiGop)
+        .with_gpu(this)
+        .with_info(this)
     );
     DevFs::register_device(kd_);
     init_simd();
@@ -61,14 +59,14 @@ void FramebufferDriver::init_simd() noexcept {
     const auto& f = simd::features();
     if (f.avx512f) {
         using_avx = true;
-        fn_memcpy_  = fb_memcpy_avx512;
+        fn_memcpy_ = fb_memcpy_avx512;
         fn_fill_rect_ = fb_fill_rect_sse2;
         fn_memmove_ = fb_memmove_avx512;
     } else if (f.avx2) {
         using_avx = true;
         fn_memcpy_ = fb_memcpy_avx2;
-        fn_fill_rect_ = fb_fill_rect_sse2;  // there is an issue with fb_fill_rect_avx2 and interrupt handlers, so we
-                                            // use sse2 for now
+        fn_fill_rect_ = fb_fill_rect_sse2; // there is an issue with fb_fill_rect_avx2 and interrupt handlers, so we
+        // use sse2 for now
         fn_memmove_ = fb_memmove_avx2;
     } else if (f.sse2) {
         using_sse = true;
@@ -98,8 +96,10 @@ bool FramebufferDriver::enable_double_buffering() {
 void FramebufferDriver::mark_dirty(u32 x, u32 y, u32 w, u32 h) {
     if (!back_ || w == 0 || h == 0) return;
     if (!dirty_) {
-        dirty_x0_ = x;     dirty_y0_ = y;
-        dirty_x1_ = x + w; dirty_y1_ = y + h;
+        dirty_x0_ = x;
+        dirty_y0_ = y;
+        dirty_x1_ = x + w;
+        dirty_y1_ = y + h;
         dirty_ = true;
         return;
     }
@@ -111,7 +111,7 @@ void FramebufferDriver::mark_dirty(u32 x, u32 y, u32 w, u32 h) {
 
 bool FramebufferDriver::fill_rect(const u32 px, const u32 py, const u32 w, const u32 h, const u32 colour) {
     if (px > fb_->width || py > fb_->height) return false;
-    if (w > fb_->width - px || h > fb_->height - py) return false;  // überlaufsicher
+    if (w > fb_->width - px || h > fb_->height - py) return false; // überlaufsicher
     fn_fill_rect_(draw_base(), fb_->pixels_per_scanline, px, py, w, h, colour);
     mark_dirty(px, py, w, h);
     return true;
@@ -128,7 +128,7 @@ bool FramebufferDriver::blit_region(
     if (!pixels) return false;
     if (dst_x >= fb_->width || dst_y >= fb_->height) return false;
 
-    const u32 max_w = (dst_x + w > fb_->width)  ? fb_->width  - dst_x : w;
+    const u32 max_w = (dst_x + w > fb_->width) ? fb_->width - dst_x : w;
     const u32 max_h = (dst_y + h > fb_->height) ? fb_->height - dst_y : h;
 
     auto* dst = static_cast<u32*>(draw_base());
@@ -136,13 +136,13 @@ bool FramebufferDriver::blit_region(
         src_stride == fb_->pixels_per_scanline &&
         max_w == fb_->pixels_per_scanline) {
         const u32* src_base = pixels + static_cast<usize>(src_y) * src_stride;
-        u32*       dst_base = dst    + static_cast<usize>(dst_y) * fb_->pixels_per_scanline;
+        u32* dst_base = dst + static_cast<usize>(dst_y) * fb_->pixels_per_scanline;
         fn_memcpy_(dst_base, src_base, static_cast<usize>(max_h) * max_w * sizeof(u32));
     } else {
         const usize row_bytes = static_cast<usize>(max_w) * sizeof(u32);
         for (u32 y = 0; y < max_h; y++) {
             const u32* src_row = pixels + static_cast<usize>(src_y + y) * src_stride + src_x;
-            u32*       dst_row = dst + static_cast<usize>(dst_y + y) * fb_->pixels_per_scanline + dst_x;
+            u32* dst_row = dst + static_cast<usize>(dst_y + y) * fb_->pixels_per_scanline + dst_x;
             fn_memcpy_(dst_row, src_row, row_bytes);
         }
     }
@@ -157,7 +157,7 @@ int FramebufferDriver::blit_direct(
     if (!pixels) return -EINVAL;
     if (dst_x >= fb_->width || dst_y >= fb_->height) return -EINVAL;
 
-    const u32 max_w = (dst_x + w > fb_->width)  ? fb_->width  - dst_x : w;
+    const u32 max_w = (dst_x + w > fb_->width) ? fb_->width - dst_x : w;
     const u32 max_h = (dst_y + h > fb_->height) ? fb_->height - dst_y : h;
 
     if (back_ && dirty_) {
@@ -173,13 +173,13 @@ int FramebufferDriver::blit_direct(
         src_stride == fb_->pixels_per_scanline &&
         max_w == fb_->pixels_per_scanline) {
         const u32* src_base = pixels + static_cast<usize>(src_y) * src_stride;
-        u32*       dst_base = front  + static_cast<usize>(dst_y) * fb_->pixels_per_scanline;
+        u32* dst_base = front + static_cast<usize>(dst_y) * fb_->pixels_per_scanline;
         fn_memcpy_(dst_base, src_base, static_cast<usize>(max_h) * max_w * sizeof(u32));
     } else {
         const usize row_bytes = static_cast<usize>(max_w) * sizeof(u32);
         for (u32 y = 0; y < max_h; y++) {
             const u32* src_row = pixels + static_cast<usize>(src_y + y) * src_stride + src_x;
-            u32*       dst_row = front  + static_cast<usize>(dst_y + y) * fb_->pixels_per_scanline + dst_x;
+            u32* dst_row = front + static_cast<usize>(dst_y + y) * fb_->pixels_per_scanline + dst_x;
             fn_memcpy_(dst_row, src_row, row_bytes);
         }
     }
@@ -210,9 +210,11 @@ void FramebufferDriver::present() {
 u32 FramebufferDriver::screen_width_px() const {
     return fb_->width;
 }
+
 u32 FramebufferDriver::screen_height_px() const {
     return fb_->height;
 }
+
 u32 FramebufferDriver::bytes_per_scanline() const {
     return fb_->pixels_per_scanline * 4;
 }

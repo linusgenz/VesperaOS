@@ -69,7 +69,7 @@ void XhciMassStorageDriver::on_startup(usb::XhciDriver* hcd, XhciDevice* dev) {
             .with_usb_info(device_info_)
         );
         DevFs::register_device(kd_);
-        Log::ok("USB Mass Storage initialized: %u sectors, %u bytes/sector", total_sectors_, sector_size_);
+        Log::ok("USB Mass Storage initialized: %llu sectors, %u bytes/sector", total_sectors_, sector_size_);
     } else {
         Log::error("Mass storage initialization failed");
     }
@@ -495,6 +495,7 @@ isize XhciMassStorageDriver::write(
 }
 
 // TODO später scheduler FIFO queue beachten falls schon gelesen wird etc.
+// implement GET_MAX_LUN
 
 void XhciMassStorageDriver::detach() {
     if (kd_) {

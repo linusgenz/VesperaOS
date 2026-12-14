@@ -23,7 +23,7 @@
 #include <acpi/acpi.h>
 
 extern "C" {
-#include "acpica/include/acpi.h"
+#include <acpi.h>
 }
 
 #include <klib/string.h>
@@ -198,7 +198,7 @@ namespace kernel::acpi {
 
     bool battery_present(acpi_handle_t battery) {
         ACPI_BUFFER buf = {ACPI_ALLOCATE_BUFFER, nullptr};
-        if (ACPI_FAILURE(AcpiEvaluateObject(to_handle(battery), "_STA", nullptr, &buf)) || !buf.Pointer) {
+        if (ACPI_FAILURE(AcpiEvaluateObject(to_handle(battery), const_cast<ACPI_STRING>("_STA"), nullptr, &buf)) || !buf.Pointer) {
             return true; // Assume present if _STA unavailable
         }
         const auto* obj = static_cast<ACPI_OBJECT*>(buf.Pointer);
@@ -211,7 +211,7 @@ namespace kernel::acpi {
 
     bool query_bst(acpi_handle_t battery, bst_data& out) {
         ACPI_BUFFER result = {ACPI_ALLOCATE_BUFFER, nullptr};
-        const ACPI_STATUS st = AcpiEvaluateObject(to_handle(battery), "_BST", nullptr, &result);
+        const ACPI_STATUS st = AcpiEvaluateObject(to_handle(battery), const_cast<ACPI_STRING>("_BST"), nullptr, &result);
         if (ACPI_FAILURE(st) || !result.Pointer) {
             return false;
         }
@@ -233,11 +233,11 @@ namespace kernel::acpi {
 
     bool query_bif(acpi_handle_t battery, bif_data& out) {
         ACPI_BUFFER result = {ACPI_ALLOCATE_BUFFER, nullptr};
-        bool use_bix = ACPI_SUCCESS(AcpiEvaluateObject(to_handle(battery), "_BIX", nullptr, &result))
+        bool use_bix = ACPI_SUCCESS(AcpiEvaluateObject(to_handle(battery), const_cast<ACPI_STRING>("_BIX"), nullptr, &result))
             && result.Pointer;
         if (!use_bix) {
             result = {ACPI_ALLOCATE_BUFFER, nullptr};
-            if (ACPI_FAILURE(AcpiEvaluateObject(to_handle(battery), "_BIF", nullptr, &result)) || !result.Pointer) {
+            if (ACPI_FAILURE(AcpiEvaluateObject(to_handle(battery), const_cast<ACPI_STRING>("_BIF"), nullptr, &result)) || !result.Pointer) {
                 return false;
             }
         }

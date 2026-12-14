@@ -784,7 +784,7 @@ namespace gpu::intel::core {
         }
     }
 
-    bool IntelEngine::do_dispatch_locked(PendingSubmission& sub, const u32 slot) {
+    void IntelEngine::do_dispatch_locked(PendingSubmission& sub, const u32 slot) {
         // Caller (submit_or_wait() or on_gt_context_switch()) already holds
         // submit_lock_ and has already decided `slot` is free.
         const EngineContext* sibling = active_slot_[1 - slot];
@@ -795,8 +795,6 @@ namespace gpu::intel::core {
         if (ok) {
             active_slot_[slot] = sub.ctx;
         }
-
-        return ok;
     }
 
     void IntelEngine::on_gt_context_switch() {
@@ -878,10 +876,10 @@ namespace gpu::intel::core {
             return true;
         }
 
-        const bool ok = do_dispatch_locked(sub, target_slot);
+        do_dispatch_locked(sub, target_slot);
         submit_lock_.unlock_irqrestore(flags);
 
-        if (!ok) {
+        if (!sub.dispatch_ok) {
             return false;
         }
         *out_seqno = sub.out_seqno;

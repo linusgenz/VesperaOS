@@ -26,7 +26,6 @@
 #include <klib/intrusive_queue.h>
 #include <vespera/sync/semaphore.h>
 #include <vespera/sync/spinlock.h>
-#include <vespera/sync/atomic.h>
 #include <vespera/types.h>
 
 #include "vespera/mm/addr.h"

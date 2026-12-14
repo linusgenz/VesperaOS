@@ -60,16 +60,17 @@ namespace ps2::i8042 {
         u8 version; // MUX firmware revision nibble
         u8 num_ports; // Supported active ports (usually 4)
     };
+    constexpr MuxInfo NO_MUX{.present = false, .version = 0, .num_ports = 0};
 
     /**
      * Poll until the i8042 has data available in the output buffer.
      */
-    bool wait_read(u64 timeout_us = 1000);
+    [[nodiscard]] bool wait_read(u64 timeout_us = 1000);
 
     /**
      * Poll until the i8042 input buffer is empty and ready for writes.
      */
-    bool wait_write(u64 timeout_us = 1000);
+    [[nodiscard]] bool wait_write(u64 timeout_us = 1000);
 
     /**
      * Clear out any stale bytes from the output buffer.

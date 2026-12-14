@@ -113,7 +113,6 @@ class XhciTransferRing {
     Spinlock lock_{};
 
     usize max_trb_count_;  // Number of valid TRBs in the ring including the LINK_TRB
-    usize dequeue_ptr_;    // Transfer ring consumer dequeue pointer
     usize enqueue_ptr_;    // Transfer ring producer enqueue pointer
     xhci_trb_t* trbs_;      // Base address of the ring buffer
     uptr physical_base_;

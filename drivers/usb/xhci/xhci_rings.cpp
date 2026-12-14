@@ -163,7 +163,6 @@ XhciTransferRing* XhciTransferRing::allocate(const u8 slot_id) {
 
 XhciTransferRing::XhciTransferRing(const usize max_trbs, const u8 doorbell_id)
     : max_trb_count_(max_trbs)
-    , dequeue_ptr_(0)
     , enqueue_ptr_(0)
     , rcs_bit_(1)
     , doorbell_id_(doorbell_id) {

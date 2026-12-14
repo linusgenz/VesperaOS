@@ -11,7 +11,7 @@
 #include "vespera/unit_config.h"
 
 extern "C" {
-#include "acpica/include/acpi.h"
+#include <acpi.h>
 }
 
 #include <vespera/cpu/io.h>

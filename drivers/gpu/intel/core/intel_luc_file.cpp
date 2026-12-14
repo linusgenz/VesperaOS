@@ -453,7 +453,9 @@ namespace gpu::intel::core {
 
         for (u32 i = 0; i < args.num_syncs; ++i) {
             if (syncs[i].flags & LUCIFER_SYNC_FLAG_SIGNAL) {
-                syncobj_bind_fence(syncs[i].handle, args.engine, seqno);
+                if (!syncobj_bind_fence(syncs[i].handle, args.engine, seqno)) {
+                    Log::log_dbc("intel-gpu: EXEC failed to bind fence to sync handle=%u", syncs[i].handle);
+                }
             }
         }
 

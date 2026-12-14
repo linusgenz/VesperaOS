@@ -8,7 +8,6 @@
 #include <vespera/interrupts.h>
 #include <vespera/kerrno.h>
 #include <vespera/log.h>
-#include <vespera/realm/realm_manager.h>
 #include <vespera/sched/sched_hooks.h>
 #include <vespera/scheduling.h>
 #include <vespera/system/system_manager.h>
@@ -17,30 +16,14 @@
 #include "apic.h"
 #include "idt.h"
 #include "interrupts_internal.h"
-#include "pic.h"
-#include "vespera/mm/addr.h"
-#include "vespera/mm/memory.h"
 #include "../kernel/units/unit.h"
 #include "../kernel/realm/realm.h"
 #include "vespera/mm/vm.h"
 #include "x86_64/tlb/tlb_shootdown.h"
 
-using kernel::debug::FaultContext;
 using kernel::debug::FaultType;
 
-static FaultContext make_fault_context(const TrapFrame* frame) {
-    FaultContext ctx{};
-    ctx.rip = frame->rip;
-    ctx.cs = frame->cs;
-    ctx.rsp = frame->rsp;
-    ctx.rbp = frame->rbp;
-    ctx.rflags = frame->rflags;
-    ctx.error_code = frame->error_code;
-    return ctx;
-}
-
 void double_fault_handler(const TrapFrame* frame) {
-    const FaultContext ctx = make_fault_context(frame);
     kernel::debug::log_fault(FaultType::DoubleFault, frame, "Double fault detected");
     kernel::SystemManager::system_panic("Double fault detected", -KEDOUBLEFAULT);
 }
@@ -71,8 +54,7 @@ void page_fault_handler(TrapFrame* frame) {
     }
 
     // Kernel-seitiger Page Fault
-    FaultContext ctx = make_fault_context(frame);
-    kernel::debug::log_page_fault_detail(fault_addr, ctx.error_code, frame);
+    kernel::debug::log_page_fault_detail(fault_addr, frame->error_code, frame);
     kernel::SystemManager::system_panic("Page fault detected", -KEPAGEFAULT);
 }
 
@@ -81,7 +63,6 @@ void gp_fault_handler(TrapFrame* frame) {
         return;
     }
 
-    const FaultContext ctx = make_fault_context(frame);
     kernel::debug::log_fault(FaultType::GeneralProtection, frame, "General protection fault detected");
 
     if (frame->error_code & 0x1) {
@@ -108,7 +89,6 @@ extern "C" void invalid_opcode_handler(TrapFrame* frame) {
         return;
     }
 
-    const FaultContext ctx = make_fault_context(frame);
     kernel::debug::log_invalid_opcode_bytes(frame->rip, frame);
     kernel::SystemManager::system_panic("Invalid opcode detected", -KEINVOP);
 }
@@ -118,7 +98,6 @@ void stack_fault_handler(TrapFrame* frame) {
         return;
     }
 
-    const FaultContext ctx = make_fault_context(frame);
     kernel::debug::log_fault(FaultType::StackFault, frame, "Stack fault detected");
     const u16 selector = (frame->error_code >> 3) & 0x1FFF;
     Log::error("  Stack selector: 0x%x", selector);
@@ -130,7 +109,6 @@ void segment_not_present_handler(TrapFrame* frame) {
         return;
     }
 
-    const FaultContext ctx = make_fault_context(frame);
     kernel::debug::log_fault(FaultType::SegmentNotPresent, frame, "Segment not present");
     const u16 selector = (frame->error_code >> 3) & 0x1FFF;
     Log::error("  Missing segment selector: 0x%x", selector);
@@ -151,14 +129,12 @@ void divide_error_handler(TrapFrame* frame) {
         return;
     }
 
-    const FaultContext ctx = make_fault_context(frame);
     kernel::debug::log_fault(FaultType::DivideByZero, frame, "Divide by zero");
     kernel::SystemManager::system_panic("Divide by zero", -KEDIVZERO);
 }
 
 // Machine Check Exception (Vector 18)
 void machine_check_handler(const TrapFrame* frame) {
-    const FaultContext ctx = make_fault_context(frame);
     kernel::debug::log_fault(FaultType::MachineCheck, frame, "Machine check exception");
 
     kernel::SystemManager::system_panic("Machine check exception", -KEMACHCHECK);
@@ -166,7 +142,6 @@ void machine_check_handler(const TrapFrame* frame) {
 
 // Generic unhandled interrupt handler
 void unhandled_interrupt_handler(const TrapFrame* frame) {
-    const FaultContext ctx = make_fault_context(frame);
     kernel::debug::log_fault(FaultType::UnhandledInterrupt, frame, "Unhandled interrupt");
 
     kernel::SystemManager::system_panic("Unhandled interrupt", -KEUNHANDLED);

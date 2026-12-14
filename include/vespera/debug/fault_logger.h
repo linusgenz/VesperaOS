@@ -31,15 +31,6 @@ namespace kernel::debug {
         Unknown
     };
 
-    struct FaultContext {
-        u64 rip;
-        u64 cs;
-        u64 rsp;
-        u64 rflags;
-        u64 rbp;
-        u64 error_code;
-    };
-
     void log_fault(FaultType type, const TrapFrame* ctx, const char* extra_msg = nullptr);
 
     void log_page_fault_detail(u64 fault_addr, u64 error_code, const TrapFrame* ctx);

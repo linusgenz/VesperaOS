@@ -164,12 +164,14 @@ namespace power {
     }
 
     static bool on_lid_found(kernel::acpi::acpi_handle_t device, void* /*context*/) {
-        kernel::acpi::install_notify(device, kernel::acpi::notify_type::all, lid_notify, nullptr);
+        if (!kernel::acpi::install_notify(device, kernel::acpi::notify_type::all, lid_notify, nullptr)) {
+            Log::warning("power: lid notify install failed");
+        }
         return true;
     }
 
     void init() {
-        battery_enum_ctx bat_ctx{.index = 0};
+        battery_enum_ctx bat_ctx{};
         kernel::acpi::enumerate_devices("PNP0C0A", on_battery_found, &bat_ctx);
         s_battery_count = bat_ctx.index;
 

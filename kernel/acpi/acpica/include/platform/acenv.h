@@ -152,8 +152,6 @@
 #ifndef __ACENV_H__
 #define __ACENV_H__
 
-#define __VESPERA_OS__
-
 /*
  * Environment configuration. The purpose of this file is to interface ACPICA
  * to the local environment. This includes compiler-specific, OS-specific,

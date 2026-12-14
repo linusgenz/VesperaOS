@@ -629,9 +629,7 @@ namespace usb {
             const u8 cc = static_cast<u8>(te->completion_code);
 
             if (cc != XHCI_TRB_COMPLETION_CODE_SUCCESS && cc != XHCI_TRB_COMPLETION_CODE_SHORT_PACKET) {
-                Log::print_ln("xhci_dbc: write transfer error: ");
-                Log::print_ln(trb_completion_code_to_string(cc));
-                Log::print_ln("\n");
+                Log::print_ln("xhci_dbc: write transfer error: %s\n", trb_completion_code_to_string(cc));
                 return -1;
             }
 
@@ -680,9 +678,7 @@ namespace usb {
         const u8 cc = static_cast<u8>(te->completion_code);
 
         if (cc != XHCI_TRB_COMPLETION_CODE_SUCCESS && cc != XHCI_TRB_COMPLETION_CODE_SHORT_PACKET) {
-            Log::print_ln("xhci_dbc: read transfer error: ");
-            Log::print_ln(trb_completion_code_to_string(cc));
-            Log::print_ln("\n");
+            Log::print_ln("xhci_dbc: read transfer error: %s\n", trb_completion_code_to_string(cc));
             return -1;
         }
 

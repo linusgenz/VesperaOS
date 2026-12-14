@@ -122,9 +122,10 @@ namespace gpu::intel::core {
 
         Log::debug("intel-gpu: GT current freq: %u Mhz", current_gt_freq_mhz());
 
-        const u32 target_freq = (gt_freq_limits_.valid && gt_freq_limits_.effective_max_mhz > 0)
+        // TODO, adjust it if we have a system that adjusts the frequency based on the current rendering load.
+        /* const u32 target_freq = (gt_freq_limits_.valid && gt_freq_limits_.effective_max_mhz > 0)
                                     ? gt_freq_limits_.effective_max_mhz
-                                    : 500u;
+                                    : 500u; */
         request_gt_frequency(500);
         kernel::time::sleep_ms(10);
         Log::debug("intel-gpu: GT current freq: %u Mhz (updated)", current_gt_freq_mhz());
@@ -560,9 +561,6 @@ namespace gpu::intel::core {
 
         return handled ? IRQ_HANDLED : IRQ_NONE;
     }
-
-    constexpr u32 PAT_INDEX_L = 0x40E0;
-    constexpr u32 PAT_INDEX_H = 0x40E4;
 
     bool IntelGpuDevice::init_private_pat() const {
         if (!force_wake_enable(RENDER_FORCEWAKE_DOMAIN)) return false;

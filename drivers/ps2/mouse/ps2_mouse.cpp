@@ -33,8 +33,8 @@
 namespace {
     // Query the mouse device ID.  Returns the ID byte, or 0xFF on timeout.
     u8 query_device_id() {
-        ps2::i8042::aux_send(ps2::CMD_GET_DEVICE_ID);
-        ps2::i8042::wait_read();
+        if (!ps2::i8042::aux_send(ps2::CMD_GET_DEVICE_ID)) return 0xFF;
+        if (!ps2::i8042::wait_read()) return 0xFF;
         return inb(ps2::DATA_PORT);
     }
 } // namespace
@@ -55,17 +55,29 @@ namespace ps2::mouse {
     void Ps2Mouse::init() {
         outb(CMD_PORT, CMD_ENABLE_AUX_PORT);
 
-        i8042::wait_write();
+        if (!i8042::wait_write()) {
+            Log::error("ps2: i8042 timeout before CMD_READ_CONFIG_BYTE");
+            return;
+        }
         outb(CMD_PORT, CMD_READ_CONFIG_BYTE);
-        i8042::wait_read();
 
+        if (!i8042::wait_read()) {
+            Log::error("ps2: i8042 timeout reading config byte");
+            return;
+        }
         u8 status = inb(DATA_PORT);
         status |= 0b10;
 
-        i8042::wait_write();
+        if (!i8042::wait_write()) {
+            Log::error("ps2: i8042 timeout before CMD_WRITE_CONFIG_BYTE");
+            return;
+        }
         outb(CMD_PORT, CMD_WRITE_CONFIG_BYTE);
 
-        i8042::wait_write();
+        if (!i8042::wait_write()) {
+            Log::error("ps2: i8042 timeout writing config byte");
+            return;
+        }
         outb(DATA_PORT, status);
 
         // IntelliMouse activation sequence: 200 → 100 → 80

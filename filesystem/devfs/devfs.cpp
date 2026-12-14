@@ -118,7 +118,6 @@ int DevFs::register_device(KernelDevice* kd) {
         *last_slash = '\0';
         dev_basename = last_slash + 1;
 
-        char* saveptr = nullptr;
         char* token = strtok(path_buf, '/');
         while (token) {
             current_dir = ensure_subdirectory(strdup(token), current_dir);

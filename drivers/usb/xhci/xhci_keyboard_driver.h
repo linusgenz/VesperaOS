@@ -54,16 +54,6 @@ public:
     void detach() override;
 
 private:
-    struct InputDataLayout
-    {
-        u16 buttons_offset;
-        u16 buttons_size;
-        u16 x_axis_offset;
-        u16 x_axis_size;
-        u16 y_axis_offset;
-        u16 y_axis_size;
-    } input_layout_;
-
     /*void initialize_input_field(
         hid::hid_report_layout& layout,
         u16 usage_page, u16 usage,

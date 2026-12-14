@@ -27,7 +27,7 @@
 #include <vespera/time.h>
 
 namespace ps2::i8042 {
-    [[nodiscard]] bool wait_read(u64 timeout_us) {
+    bool wait_read(u64 timeout_us) {
         const u64 deadline = kernel::time::get_uptime_us() + timeout_us;
         while (kernel::time::get_uptime_us() < deadline) {
             if (inb(STATUS_PORT) & STATUS_OUTPUT_FULL) return true;
@@ -35,7 +35,7 @@ namespace ps2::i8042 {
         return false;
     }
 
-    [[nodiscard]] bool wait_write(u64 timeout_us) {
+    bool wait_write(u64 timeout_us) {
         const u64 deadline = kernel::time::get_uptime_us() + timeout_us;
         while (kernel::time::get_uptime_us() < deadline) {
             if ((inb(STATUS_PORT) & STATUS_INPUT_FULL) == 0) return true;
@@ -52,12 +52,12 @@ namespace ps2::i8042 {
 
     bool aux_send(const u8 byte) {
         for (int retry = 0; retry < 3; ++retry) {
-            wait_write();
+            if (!wait_write()) return false;
             outb(CMD_PORT, CMD_WRITE_AUX);
-            wait_write();
+            if (!wait_write()) return false;
             outb(DATA_PORT, byte);
 
-            wait_read();
+            if (!wait_read()) continue;
             const u8 resp = inb(DATA_PORT);
             if (resp == RESP_ACK) return true;
             if (resp != RESP_RESEND) break;
@@ -84,21 +84,21 @@ namespace ps2::i8042 {
 
         drain();
 
-        wait_write();
+        if (!wait_write()) return NO_MUX;
         outb(CMD_PORT, CMD_WRITE_AUX3);
-        wait_write();
+        if (!wait_write()) return NO_MUX;
         outb(DATA_PORT, PROBE_BYTE);
 
-        wait_read();
+        if (!wait_read()) return NO_MUX;
         const u8 echo = inb(DATA_PORT);
 
         drain();
 
         if (echo == PROBE_BYTE) {
             // MUX exists; retrieve version code using CMD_MUX_VERSION
-            wait_write();
-            outb(CMD_PORT, 0xA7);
-            wait_read();
+            if (!wait_write()) return NO_MUX;
+            outb(CMD_PORT, CMD_MUX_VERSION);
+            if (!wait_read()) return NO_MUX;
             const u8 ver = inb(DATA_PORT);
 
             return MuxInfo{

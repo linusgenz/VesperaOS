@@ -43,7 +43,6 @@ namespace gpu::intel::core {
         constexpr Entry kPte{0x30, 0x30};
         constexpr Entry kUncached{0x09, 0x10};
         constexpr Entry kWbLlcEllc{0x3B, 0x30};
-        constexpr Entry kWbLlc{0x37, 0x30};
 
         constexpr Entry entry_for(const u32 idx) {
             switch (idx) {

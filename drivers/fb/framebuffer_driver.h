@@ -55,7 +55,6 @@ class FramebufferDriver final : public IRenderDriver, public IDeviceInfo {
 
    private:
     Framebuffer* fb_;
-    PsfFont* font_;
 
     void* (*fn_memcpy_)(void*, const void*, usize) = nullptr;
     void (*fn_fill_rect_)(void*, u32, u32, u32, u32, u32, u32) = nullptr;

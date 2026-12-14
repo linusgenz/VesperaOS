@@ -454,7 +454,7 @@ namespace ahci {
         }
 
         for (usize i = 0; i < count; i++) {
-            Log::debug("[FAT32] TRIM range %u: lba=%llu sectors=%u", i, ranges[i].lba, ranges[i].sector_count);
+            Log::debug("[FAT32] TRIM range %lu: lba=%llu sectors=%u", i, ranges[i].lba, ranges[i].sector_count);
         }
         return true;
     }

@@ -21,7 +21,7 @@
 // along with VesperaOS. If not, see <https://www.gnu.org/licenses/>.
 
 extern "C" {
-#include "acpica/include/acpi.h"
+#include <acpi.h>
 }
 
 #include <acpi/acpi.h>
