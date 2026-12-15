@@ -49,22 +49,62 @@ namespace kernel::debug {
 
     void log_fault(FaultType type, const TrapFrame* ctx, const char* extra_msg) {
         const char* type_str = fault_type_to_string(type);
+        if (!type_str) {
+            type_str = "UNKNOWN_FAULT";
+        }
 
-        if (extra_msg && *extra_msg) {
-            auto u = scheduling::get_current_unit();
-            Log::error(
-                "%s: %s on CPU#%u on Unit#%llu in Realm#%llu (%s) (%s) (RIP=0x%llx)",
-                type_str,
-                extra_msg,
-                kernel::cpu::get_current_cpu_id(),
-                u->id,
-                u->rid,
-                u->name,
-                u->parent->name,
-                ctx->rip
-            );
+        const uint64_t rip = ctx ? ctx->rip : 0;
+        const uint32_t cpu_id = kernel::cpu::get_current_cpu_id();
+        const bool has_extra = (extra_msg && *extra_msg);
+
+        auto u = scheduling::get_current_unit();
+        if (!u) {
+            if (has_extra) {
+                Log::error(
+                    "%s: %s on CPU#%u [No Active Unit] (RIP=0x%llx)",
+                    type_str,
+                    extra_msg,
+                    cpu_id,
+                    rip
+                );
+            } else {
+                Log::error(
+                    "%s on CPU#%u [No Active Unit] (RIP=0x%llx)",
+                    type_str,
+                    cpu_id,
+                    rip
+                );
+            }
         } else {
-            Log::error("%s", type_str);
+            const char* unit_name = u->name ? u->name : "<unnamed>";
+            const char* parent_name = !u->parent
+                                          ? "<no-parent>"
+                                          : (u->parent->name[0] != '\0' ? u->parent->name : "<unnamed>");
+
+            if (has_extra) {
+                Log::error(
+                    "%s: %s on CPU#%u on Unit#%llu in Realm#%llu (%s) (%s) (RIP=0x%llx)",
+                    type_str,
+                    extra_msg,
+                    cpu_id,
+                    u->id,
+                    u->rid,
+                    unit_name,
+                    parent_name,
+                    rip
+                );
+            } else {
+                Log::error(
+                    "%s on CPU#%u on Unit#%llu in Realm#%llu (%s) (%s) (RIP=0x%llx)",
+                    type_str,
+                    cpu_id,
+                    u->id,
+                    u->rid,
+                    unit_name,
+                    parent_name,
+                    rip
+                );
+            }
         }
 
         Log::error("  RIP=0x%llx CS=0x%llx RSP=0x%llx RFLAGS=0x%llx", ctx->rip, ctx->cs, ctx->rsp, ctx->rflags);
@@ -102,7 +142,8 @@ namespace kernel::debug {
         const Realm* r = u->parent;
 
         Log::error(
-            "pml4 kernel: 0x%lx current unit pml4: 0x%llx", memory::get_pagetable_address(), phys_raw(r->address_space->pml4_phys())
+            "pml4 kernel: 0x%lx current unit pml4: 0x%llx", memory::get_pagetable_address(),
+            phys_raw(r->address_space->pml4_phys())
         );
         Log::error("  CR2=0x%llx ERROR=0x%llx", fault_addr, error_code);
         Log::error(
@@ -122,4 +163,4 @@ namespace kernel::debug {
         const auto opcode_ptr = reinterpret_cast<const u8*>(rip);
         Log::error("  Opcode bytes: %02x %02x %02x %02x", opcode_ptr[0], opcode_ptr[1], opcode_ptr[2], opcode_ptr[3]);
     }
-}  // namespace kernel::debug
+} // namespace kernel::debug

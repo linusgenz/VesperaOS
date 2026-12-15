@@ -1,7 +1,7 @@
 #include "gdt.h"
 
 #include <klib/string.h>
-
+#include <vespera/mm/memory.h>
 #include <vespera/cpu/cpu.h>
 #include "vespera/log.h"
 
@@ -28,6 +28,22 @@ void setup_cpu_tss(u32 cpu_id) {
     if (!cpu_info) return;
     const uptr kernel_stack = cpu_info->kernel_stack_top;
     tss[cpu_id].rsp0 = kernel_stack;
+
+    constexpr usize STACK_PAGES = 2;
+    constexpr usize STACK_BYTES = STACK_PAGES * kernel::memory::PAGE_SIZE;
+
+    virt_addr_t ist1_page = kernel::memory::request_pages(STACK_PAGES);
+    virt_addr_t ist2_page = kernel::memory::request_pages(STACK_PAGES);
+    virt_addr_t ist3_page = kernel::memory::request_pages(STACK_PAGES);
+
+    memset(ist1_page, 0, STACK_BYTES);
+    memset(ist2_page, 0, STACK_BYTES);
+    memset(ist3_page, 0, STACK_BYTES);
+
+    tss[cpu_id].ist1 = virt_raw(ist1_page) + STACK_BYTES;
+    tss[cpu_id].ist2 = virt_raw(ist2_page) + STACK_BYTES;
+    tss[cpu_id].ist3 = virt_raw(ist3_page) + STACK_BYTES;
+
     tss[cpu_id].iomap_base = sizeof(TSS);
 
     // Index: 5 + (cpu_id * 2) weil TSS 16 bytes = 2 GDT entries braucht
