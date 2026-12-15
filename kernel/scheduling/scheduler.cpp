@@ -14,7 +14,7 @@
 #include <vespera/time.h>
 #include <vespera/time/itimer.h>
 
-#include "cpu/cpu_manager.h"
+#include <vespera/cpu/cpu.h>
 #include "cpu_scheduler.h"
 #include "scheduler_types.h"
 #include "vespera/unit/unit_manager.h"
@@ -55,13 +55,7 @@ namespace kernel::scheduling {
             if (!__atomic_load_n(&cpu.scheduler_enabled, __ATOMIC_ACQUIRE)) {
                 continue;
             }
-            const auto* ci = cpu_manager::get_cpu_info_by_index(i);
-            if (!ci) {
-                continue;
-            }
-            cpu_manager::CpuState st{};
-            __atomic_load(&ci->state, &st, __ATOMIC_ACQUIRE);
-            if (st != cpu_manager::CpuState::Online) {
+            if (!kernel::cpu::is_online(i)) {
                 continue;
             }
 
@@ -86,13 +80,7 @@ namespace kernel::scheduling {
 
         for (u32 offset = 0; offset < n; ++offset) {
             const u32 i = (start + offset) % n;
-            const auto* ci = cpu_manager::get_cpu_info_by_index(i);
-            if (!ci) {
-                continue;
-            }
-            cpu_manager::CpuState st{};
-            __atomic_load(&ci->state, &st, __ATOMIC_ACQUIRE);
-            if (st != cpu_manager::CpuState::Online) {
+            if (!kernel::cpu::is_online(i)) {
                 continue;
             }
             const u32 assigned = __atomic_load_n(&global_scheduler.cpus[i].assigned_units, __ATOMIC_RELAXED);
@@ -173,7 +161,7 @@ namespace kernel::scheduling {
     }
 
     bool is_curent_cpu_enabled() {
-        const u8 cpu_id = cpu_manager::get_current_cpu_id();
+        const u8 cpu_id = kernel::cpu::get_current_cpu_id();
         return cpu_scheduler::is_cpu_enabled(cpu_id);
     }
 
@@ -198,7 +186,7 @@ namespace kernel::scheduling {
     }
 
     Unit* get_current_unit() {
-        const u32 cpu_id = cpu_manager::get_current_cpu_id();
+        const u32 cpu_id = kernel::cpu::get_current_cpu_id();
         if (!global_scheduler.cpus[cpu_id].scheduler_enabled) return nullptr;
         return cpu_scheduler::get_current_unit_on_cpu(cpu_id);
     }
@@ -378,7 +366,7 @@ namespace kernel::scheduling {
         };
 
         const u64 uptime_ms = time::get_uptime_ms();
-        const u8 self_cpu = cpu_manager::get_current_cpu_id();
+        const u8 self_cpu = kernel::cpu::get_current_cpu_id();
         char buf[256];
 
         int h = snprintf(
@@ -393,11 +381,7 @@ namespace kernel::scheduling {
         const u32 n = global_scheduler.num_cpus;
         for (u32 i = 0; i < n; ++i) {
             const auto& cpu = global_scheduler.cpus[i];
-            const auto* ci = cpu_manager::get_cpu_info_by_index(i);
-            cpu_manager::CpuState st = cpu_manager::CpuState::Offline;
-            if (ci) {
-                __atomic_load(&ci->state, &st, __ATOMIC_ACQUIRE);
-            }
+            const bool online = kernel::cpu::is_online(i);
 
             const Unit* cur = __atomic_load_n(&cpu.current_unit, __ATOMIC_RELAXED);
             const u64 ticks = arch::x86_64::interrupts::apic::get_ticks(static_cast<u8>(i));
@@ -409,7 +393,7 @@ namespace kernel::scheduling {
                 buf, sizeof(buf),
                 "  CPU %u: on=%u sched=%u lock=%u resched=%u ticks=%-7llu asgn=%-2u rdy=%zu[",
                 i,
-                (st == cpu_manager::CpuState::Online) ? 1u : 0u,
+                online ? 1u : 0u,
                 __atomic_load_n(&cpu.scheduler_enabled, __ATOMIC_RELAXED) ? 1u : 0u,
                 cpu.lock.is_locked() ? 1u : 0u,
                 __atomic_load_n(&cpu.need_resched, __ATOMIC_RELAXED) ? 1u : 0u,

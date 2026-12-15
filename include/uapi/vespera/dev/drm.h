@@ -22,6 +22,7 @@
 #ifndef _VESPERA_DRM_H_
 #define _VESPERA_DRM_H_
 
+#include <vespera/types.h>
 #include <vespera/ioctl.h>
 #include "../fcntl.h"
 

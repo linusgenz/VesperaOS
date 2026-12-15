@@ -6,7 +6,7 @@
 //
 #include <realm/realm.h> // TODO TEMP
 
-#include "../cpu/cpu_manager.h"
+#include <vespera/cpu/cpu.h>
 #include "../realm/address_space.h"
 #include "../utils/panic.h"
 #if DEBUG_FAULT
@@ -56,7 +56,7 @@ namespace kernel::debug {
                 "%s: %s on CPU#%u on Unit#%llu in Realm#%llu (%s) (%s) (RIP=0x%llx)",
                 type_str,
                 extra_msg,
-                cpu_manager::get_current_cpu_id(),
+                kernel::cpu::get_current_cpu_id(),
                 u->id,
                 u->rid,
                 u->name,

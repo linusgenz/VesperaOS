@@ -25,7 +25,7 @@
 #include <time/clock_manager.h>
 #include <vespera/log.h>
 #include <klib/string.h>
-#include "vespera/cpu/cpu_manager.h"
+#include <vespera/cpu/cpu.h>
 
 bool flag = false;
 namespace kernel::chronos {
@@ -129,7 +129,7 @@ namespace kernel::chronos {
         write_event(slot,
                     eff_phase, label,
                     ts - s_boot_start, delta,
-                    cpu_manager::get_current_cpu_id(), 0u,
+                    kernel::cpu::get_current_cpu_id(), 0u,
                     ::chronos::EventSource::Kernel);
     }
 
@@ -149,7 +149,7 @@ namespace kernel::chronos {
         write_event(slot,
                     cp.phase, cp.label,
                     ts - s_boot_start, delta,
-                    cpu_manager::get_current_cpu_id(), realm_id,
+                    kernel::cpu::get_current_cpu_id(), realm_id,
                     ::chronos::EventSource::User);
     }
 

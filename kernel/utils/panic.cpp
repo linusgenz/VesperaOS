@@ -5,7 +5,7 @@
 #include <vespera/cpu/intrinsics.h>
 #include <vespera/kernel_utils.h>
 
-#include "../cpu/cpu_manager.h"
+#include <vespera/cpu/cpu.h>
 
 static const u8 SIMPLE_FONT[27][16] = {
     // Space (ASCII 32)
@@ -109,7 +109,7 @@ void put_string(const Framebuffer* fb, const char* str, const u32 x, const u32 y
     auto fb = target_framebuffer;
 
     u32 apic_id = arch::x86_64::interrupts::apic::get_id();
-    cpu_manager::halt_cpu(apic_id);
+    kernel::cpu::halt_cpu(apic_id);
 
     arch::x86_64::interrupts::apic::halt_cpus();
 

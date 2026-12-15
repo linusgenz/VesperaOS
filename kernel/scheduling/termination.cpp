@@ -23,7 +23,7 @@
 #include "termination.h"
 
 #include <arch/x86_64/apic.h>
-#include <cpu/cpu_manager.h>
+#include <vespera/cpu/cpu.h>
 #include <realm/realm.h>
 #include <scheduling/scheduler_types.h>
 #include <units/unit.h>
@@ -85,7 +85,7 @@ static void finish_terminate_unit(Unit* unit, i32 exit_code, u8 self_cpu_id) {
     }
 
     if (send_ipi) {
-        const u32 target_apic_id = cpu_manager::get_apic_id(target_cpu_id);
+        const u32 target_apic_id = kernel::cpu::get_apic_id(target_cpu_id);
         arch::x86_64::interrupts::apic::send_ipi(target_apic_id, IRQ_YIELD);
     }
 }
@@ -154,7 +154,7 @@ namespace kernel::scheduling {
         }
 
         kernel::cpu::disable_interrupts();
-        const u8 self_cpu_id = cpu_manager::get_current_cpu_id();
+        const u8 self_cpu_id = kernel::cpu::get_current_cpu_id();
         Unit* self = cpu_scheduler::get_cpu_data(self_cpu_id)->current_unit;
 
         finalize_realm_exit(realm, static_cast<i32>(sig) & 0x7f);
@@ -180,7 +180,7 @@ namespace kernel::scheduling {
     [[noreturn]] void kill_current_realm(Signal sig, const char* reason) {
         kernel::cpu::disable_interrupts();
 
-        const u8 cpu_id = cpu_manager::get_current_cpu_id();
+        const u8 cpu_id = kernel::cpu::get_current_cpu_id();
         auto* cpu = cpu_scheduler::get_cpu_data(cpu_id);
 
         Unit* current = cpu->current_unit;
@@ -196,7 +196,7 @@ namespace kernel::scheduling {
 
     [[noreturn]] void exit_current_realm(i32 status) {
         kernel::cpu::disable_interrupts();
-        const u8 self_cpu_id = cpu_manager::get_current_cpu_id();
+        const u8 self_cpu_id = kernel::cpu::get_current_cpu_id();
         auto* cpu = cpu_scheduler::get_cpu_data(self_cpu_id);
 
         Unit* current = cpu->current_unit;
@@ -225,7 +225,7 @@ namespace kernel::scheduling {
     i64 kill_realm(Realm* realm, Signal sig) {
         if (!realm) return -ESRCH;
 
-        const u8 self_cpu_id = cpu_manager::get_current_cpu_id();
+        const u8 self_cpu_id = kernel::cpu::get_current_cpu_id();
         auto* cpu = cpu_scheduler::get_cpu_data(self_cpu_id);
 
         Unit* current = cpu->current_unit;
@@ -249,7 +249,7 @@ namespace kernel::scheduling {
     void exit_current(const int exit_code) {
         kernel::cpu::disable_interrupts();
 
-        const u8 self_cpu_id = cpu_manager::get_current_cpu_id();
+        const u8 self_cpu_id = kernel::cpu::get_current_cpu_id();
         cpu_scheduler::CpuScheduler* cpu = cpu_scheduler::get_cpu_data(self_cpu_id);
 
         Unit* current = cpu->current_unit;

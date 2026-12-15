@@ -20,10 +20,10 @@
 // You should have received a copy of the GNU General Public License
 // along with VesperaOS. If not, see <https://www.gnu.org/licenses/>.
 
-#include <acpi/madt.h>
 #include <vespera/time.h>
 #include <vespera/time/callback_timer.h>
 #include <arch/x86_64/apic.h>
+#include <vespera/cpu/cpu.h>
 
 namespace kernel::time::sleep_timer {
     namespace {
@@ -38,7 +38,7 @@ namespace kernel::time::sleep_timer {
             u64 armed_deadline_ns = 0;
         };
 
-        CpuTimerState g_state[kernel::acpi::madt::MAX_CPU_CORES];
+        CpuTimerState g_state[kernel::cpu::MAX_CORES];
     } // namespace
 
     void start(const u8 cpu_id) {

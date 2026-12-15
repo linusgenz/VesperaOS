@@ -5,8 +5,7 @@
 #ifndef GDT_H
 #define GDT_H
 #include <vespera/types.h>
-
-#include <acpi/madt.h>
+#include <vespera/cpu/cpu.h>
 
 struct __attribute__((packed)) GDT_ENTRY {
     u16 limit_low;   // Limit bits 0-15
@@ -29,7 +28,7 @@ struct __attribute__((packed)) TSS_DESCRIPTOR {
     u32 reserved;    // Must be zero
 };
 
-struct __attribute__((packed)) TSS {
+struct alignas(128) __attribute__((packed)) TSS {
     u32 reserved0;
     u64 rsp0;
     u64 rsp1;
@@ -55,9 +54,9 @@ struct __attribute__((packed)) GDT_PTR {
 
 // GDT Entries
 #define GDT_ENTRIES 7
-extern GDT_ENTRY gdt[GDT_ENTRIES + (kernel::acpi::madt::MAX_CPU_CORES * 2)];
+extern GDT_ENTRY gdt[GDT_ENTRIES + (kernel::cpu::MAX_CORES * 2)];
 extern TSS_DESCRIPTOR tss_desc;
-extern TSS tss[kernel::acpi::madt::MAX_CPU_CORES];
+extern TSS tss[kernel::cpu::MAX_CORES];
 extern GDT_PTR gdt_ptr;
 
 extern "C" void load_gdt(GDT_PTR *);

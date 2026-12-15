@@ -22,6 +22,7 @@
 
 #include <acpi/madt.h>
 
+#include <vespera/cpu/cpu.h>
 #include <vespera/log.h>
 #include <vespera/mm/memory.h>
 
@@ -31,10 +32,6 @@ extern volatile u8* g_local_apic_addr;
 
 namespace kernel::acpi::madt {
     namespace {
-        CpuCore g_cpu_cores[MAX_CPU_CORES];
-        u32 g_cpu_count = 0;
-        u32 g_bsp_apic_id = 0;
-
         IoApic g_ioapics[MAX_IOAPICS];
         u32 g_ioapic_count = 0;
 
@@ -58,6 +55,7 @@ namespace kernel::acpi::madt {
 
         auto* entry_ptr = reinterpret_cast<u8*>(madt) + sizeof(MADT_HEADER);
         const auto* end = reinterpret_cast<u8*>(madt) + madt->header.length;
+        u32 discovered_cpus = 0;
 
         while (entry_ptr < end) {
             auto* entry_hdr = reinterpret_cast<MADT_ENTRY_HEADER*>(entry_ptr);
@@ -71,46 +69,27 @@ namespace kernel::acpi::madt {
                 case MADT_ENTRY_TYPE::LOCAL_APIC: {
                     auto* e = reinterpret_cast<LOCAL_APIC_ENTRY*>(entry_ptr);
                     if ((e->flags & 0x1) || (e->flags & 0x2)) {
-                        if (g_cpu_count < MAX_CPU_CORES) {
-                            CpuCore& core = g_cpu_cores[g_cpu_count];
-                            core.apic_id = e->apic_id;
-                            core.acpi_processor_id = e->acpi_processor_id;
-                            core.is_bsp = (g_cpu_count == 0);
-                            core.is_online = (e->flags & 0x1) != 0;
-                            core.is_enabled = true;
-
-                            if (core.is_bsp) {
-                                g_bsp_apic_id = e->apic_id;
-                            }
-                            g_cpu_count++;
-                        }
+                        const bool is_bsp = (discovered_cpus == 0);
+                        kernel::cpu::register_cpu(e->apic_id, is_bsp);
+                        discovered_cpus++;
                     }
                     break;
                 }
                 case MADT_ENTRY_TYPE::X2_APIC: {
                     auto* e = reinterpret_cast<X2APIC_ENTRY*>(entry_ptr);
                     if ((e->flags & 0x1) || (e->flags & 0x2)) {
-                        if (g_cpu_count < MAX_CPU_CORES) {
-                            CpuCore& core = g_cpu_cores[g_cpu_count];
-                            core.apic_id = e->x2_apic_id;
-                            core.acpi_processor_id = e->acpi_id;
-                            core.is_bsp = (g_cpu_count == 0);
-                            core.is_online = (e->flags & 0x1) != 0;
-                            core.is_enabled = true;
+                        const bool is_bsp = (discovered_cpus == 0);
+                        const bool is_online = (e->flags & 0x1) != 0;
+                        kernel::cpu::register_cpu(e->x2_apic_id, is_bsp);
 
-                            if (core.is_bsp) {
-                                g_bsp_apic_id = e->x2_apic_id;
-                            }
-
-                            Log::info(
-                                "MADT: X2APIC CPU %u — APIC ID %u, %s, %s",
-                                g_cpu_count,
-                                e->x2_apic_id,
-                                core.is_bsp ? "BSP" : "AP",
-                                core.is_online ? "online" : "offline"
-                            );
-                            g_cpu_count++;
-                        }
+                        Log::info(
+                            "MADT: X2APIC CPU %u — APIC ID %u, %s, %s",
+                            discovered_cpus,
+                            e->x2_apic_id,
+                            is_bsp ? "BSP" : "AP",
+                            is_online ? "online" : "offline"
+                        );
+                        discovered_cpus++;
                     }
                     break;
                 }
@@ -146,19 +125,7 @@ namespace kernel::acpi::madt {
             entry_ptr += entry_hdr->length;
         }
 
-        Log::info("MADT: %u CPU cores, %u IOAPICs, %u IRQ overrides", g_cpu_count, g_ioapic_count, g_override_count);
-    }
-
-    u32 cpu_count() {
-        return g_cpu_count;
-    }
-
-    CpuCore* cpu_cores() {
-        return g_cpu_cores;
-    }
-
-    u32 bsp_apic_id() {
-        return g_bsp_apic_id;
+        Log::info("MADT: %u CPU cores, %u IOAPICs, %u IRQ overrides", discovered_cpus, g_ioapic_count, g_override_count);
     }
 
     IoApic* ioapics() {

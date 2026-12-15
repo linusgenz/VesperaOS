@@ -11,17 +11,8 @@
 
 namespace kernel::acpi::madt {
 
-    constexpr u32 MAX_CPU_CORES = 64;
     constexpr u32 MAX_IOAPICS = 4;
     constexpr u32 MAX_OVERRIDES = 32;
-
-    struct CpuCore {
-        u32 apic_id;
-        u32 acpi_processor_id;
-        bool is_bsp;
-        bool is_online;
-        bool is_enabled;
-    };
 
     struct IoApic {
         u8 id;
@@ -38,9 +29,6 @@ namespace kernel::acpi::madt {
 
     void parse(MADT_HEADER* madt);
 
-    [[nodiscard]] u32 cpu_count();
-    [[nodiscard]] CpuCore* cpu_cores();
-    [[nodiscard]] u32 bsp_apic_id();
     [[nodiscard]] IoApic* ioapics();
     [[nodiscard]] u32 ioapic_count();
     [[nodiscard]] InterruptOverride* overrides();

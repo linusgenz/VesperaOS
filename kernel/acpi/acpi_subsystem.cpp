@@ -27,6 +27,7 @@ extern "C" {
 #include <acpi/madt.h>
 #include <drivers/power/power_driver.h>
 #include <klib/string.h>
+#include <vespera/cpu/cpu.h>
 #include <vespera/log.h>
 #include <vespera/mm/memory.h>
 
@@ -91,7 +92,7 @@ namespace kernel::acpi {
         }
 
         madt::parse(madt);
-        Log::ok("ACPI early_init: MADT parsed (%u CPUs, %u IOAPICs)", madt::cpu_count(), madt::ioapic_count());
+        Log::ok("ACPI early_init: MADT parsed (%u CPUs, %u IOAPICs)", kernel::cpu::get_total_cpu_count(), madt::ioapic_count());
     }
 
     void init() {

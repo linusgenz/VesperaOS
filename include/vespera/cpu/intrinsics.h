@@ -151,6 +151,34 @@ namespace kernel::cpu {
         asm volatile("invlpg (%0)" :: "r"(va) : "memory");
     }
 
+    struct CpuidResult {
+        u32 eax;
+        u32 ebx;
+        u32 ecx;
+        u32 edx;
+    };
+
+    [[nodiscard]] inline CpuidResult cpuid(const u32 leaf, const u32 subleaf = 0) noexcept {
+        CpuidResult r{};
+        asm volatile("cpuid"
+            : "=a"(r.eax), "=b"(r.ebx), "=c"(r.ecx), "=d"(r.edx)
+            : "a"(leaf), "c"(subleaf));
+        return r;
+    }
+
+    [[nodiscard]] inline u64 rdtsc() noexcept {
+        u32 lo = 0;
+        u32 hi = 0;
+        asm volatile(
+            "lfence\n\t"
+            "rdtsc"
+            : "=a"(lo), "=d"(hi)
+            :
+            : "memory"
+        );
+        return (static_cast<u64>(hi) << 32) | static_cast<u64>(lo);
+    }
+
 }  // namespace kernel::cpu
 
 #endif  // VESPERAOS_CPU_INTRINSICS_H

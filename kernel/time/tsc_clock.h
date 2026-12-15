@@ -72,7 +72,6 @@ namespace kernel::time {
         // Checks CPUID leaf 0x80000007, EDX bit 8.
         [[nodiscard]] static bool has_invariant_tsc();
 
-        [[nodiscard]] static u64 rdtsc();
         [[nodiscard]] u64 measure_freq_once() const;
 
         IClockSource* ref_clock_ = nullptr;

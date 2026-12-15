@@ -7,7 +7,7 @@
 #include <units/unit.h>
 #include <vespera/time.h>
 
-#include "../cpu/cpu_manager.h"
+#include <vespera/cpu/cpu.h>
 #include "clock_manager.h"
 #include "vespera/time/callback_timer.h"
 
@@ -53,7 +53,7 @@ namespace kernel::time {
                 return true;
             }
 
-            const u32 cpu_id = cpu_manager::get_current_cpu_id();
+            const u32 cpu_id = kernel::cpu::get_current_cpu_id();
 
             Unit* current = kernel::scheduling::get_current_unit();
             if (!current || current->is_idle) return true;
@@ -120,7 +120,7 @@ namespace kernel::time {
 
     callback_timer::CallbackHandle schedule_callback(u64 deadline_ns, callback_timer::CallbackFn fn, void* arg) {
         const u64 flags = kernel::cpu::save_and_disable_interrupts();
-        const u8 cpu_id = static_cast<u8>(cpu_manager::get_current_cpu_id());
+        const u8 cpu_id = static_cast<u8>(kernel::cpu::get_current_cpu_id());
         const auto handle = callback_timer::schedule(cpu_id, deadline_ns, fn, arg);
         if (handle.valid()) {
             sleep_timer::notify_callback(cpu_id, deadline_ns);

@@ -1,7 +1,7 @@
 #ifndef VESPERAOS_KERNEL_SCHEDULING_TYPES_H
 #define VESPERAOS_KERNEL_SCHEDULING_TYPES_H
 
-#include <acpi/madt.h>
+#include <vespera/cpu/cpu.h>
 #include <vespera/sync/spinlock.h>
 #include <vespera/types.h>
 
@@ -26,7 +26,7 @@ namespace kernel::scheduling::cpu_scheduler {
 
 namespace kernel::scheduling {
     struct GlobalScheduler {
-        cpu_scheduler::CpuScheduler cpus[acpi::madt::MAX_CPU_CORES]{};
+        cpu_scheduler::CpuScheduler cpus[kernel::cpu::MAX_CORES]{};
         u32 num_cpus;
         u32 rr_cursor;
         bool initialized;

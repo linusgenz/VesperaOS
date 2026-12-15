@@ -22,7 +22,7 @@
 
 #include "cpustat.h"
 #include <uapi/vespera/dev/cpustat.h>
-#include <cpu/cpu_manager.h>
+#include <vespera/cpu/cpu.h>
 #include <klib/string.h>
 
 CpuStatDevice::CpuStatDevice()
@@ -34,18 +34,21 @@ int CpuStatDevice::release(CharFile*) { return 0; }
 isize CpuStatDevice::read(CharFile*, void* buffer, const usize count, usize) {
     if (!buffer || count < sizeof(cpu_usage_info)) return -EINVAL;
 
-    cpu_usage_info info{};
-    info.cpu_count = cpu_manager::get_online_cpu_count();
+    static_assert(MAX_CPU_CORES == kernel::cpu::MAX_CORES, "UAPI MAX_CPU_CORES must match kernel::cpu::MAX_CORES");
 
-    for (u32 i = 0; i < info.cpu_count && i < 64; i++) {
-        const auto& ci = cpu_manager::cpu_infos[i];
+    cpu_usage_info info{};
+    info.cpu_count = kernel::cpu::get_online_cpu_count();
+
+    for (u32 i = 0; i < info.cpu_count && i < MAX_CPU_CORES; i++) {
+        const auto* ci = kernel::cpu::get_cpu_info(i);
+        if (!ci) continue;
         auto& stat = info.cpus[i];
 
-        stat.cpu_id        = ci.cpu_id;
-        stat.total_cycles  = ci.accounting.total_cycles;
-        stat.idle_cycles   = ci.accounting.idle_cycles;
+        stat.cpu_id        = ci->cpu_id;
+        stat.total_cycles  = ci->accounting.total_cycles;
+        stat.idle_cycles   = ci->accounting.idle_cycles;
         stat.usage_percent = static_cast<u32>(
-            cpu_manager::get_cpu_usage_percent(i)
+            kernel::cpu::get_cpu_usage_percent(i)
         );
     }
 

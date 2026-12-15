@@ -87,13 +87,13 @@
 #include <vespera/log.h>
 #include <vespera/unit/unit_manager.h>
 
-#include "../cpu/cpu_manager.h"
+#include <vespera/cpu/cpu.h>
 #include "cpu_scheduler.h"
 #include "vespera/scheduling.h"
 
 [[noreturn]] void reaper_unit(void* arg) {
     while (true) {
-        const u8 cpu_id = cpu_manager::get_current_cpu_id();
+        const u8 cpu_id = kernel::cpu::get_current_cpu_id();
         auto* cpu = kernel::scheduling::cpu_scheduler::get_cpu_data(cpu_id);
 
         cpu->reaper.wait_for_work();

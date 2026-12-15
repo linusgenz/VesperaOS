@@ -4,7 +4,7 @@
 #include <arch/x86_64/cpu/msr.h>
 #include <arch/x86_64/gdt.h>
 #include <arch/x86_64/tlb.h>
-#include <cpu/cpu_manager.h>
+#include <vespera/cpu/cpu.h>
 #include <vespera/cpu/intrinsics.h>
 #include <vespera/debug/profiler.h>
 #include <klib/string.h>
@@ -21,7 +21,7 @@
 #include "vespera/mm/memory.h"
 #include "../arch/x86_64/interrupts/interrupts_internal.h"
 
-GsData g_per_cpu[kernel::acpi::madt::MAX_CPU_CORES];
+GsData g_per_cpu[kernel::cpu::MAX_CORES];
 
 extern "C" [[noreturn]] void idle_unit_func(void* /*arg*/) {
     while (true) {
@@ -35,7 +35,7 @@ extern "C" [[noreturn]] void idle_unit_func(void* /*arg*/) {
 [[noreturn]] static void terminate_current_unit() {
     kernel::cpu::disable_interrupts();
 
-    const u8 cpu_id = cpu_manager::get_current_cpu_id();
+    const u8 cpu_id = kernel::cpu::get_current_cpu_id();
     kernel::scheduling::cpu_scheduler::CpuScheduler* cpu = kernel::scheduling::cpu_scheduler::get_cpu_data(cpu_id);
     Unit* u = cpu->current_unit;
 
@@ -74,7 +74,7 @@ extern "C" [[noreturn]] void idle_unit_func(void* /*arg*/) {
 /// Reads the unit's entry/arg from its ExecutionContext and calls through.
 /// When the entry function returns, the unit is terminated cleanly.
 extern "C" [[noreturn]] void unit_trampoline() {
-    const u8 cpu_id = cpu_manager::get_current_cpu_id();
+    const u8 cpu_id = kernel::cpu::get_current_cpu_id();
     const Unit* u = kernel::scheduling::cpu_scheduler::get_current_unit_on_cpu(cpu_id);
 
     if (u && u->context.entry) {
@@ -341,13 +341,13 @@ namespace kernel::scheduling::cpu_scheduler {
         bool need_ipi = false;
         if (cpu->scheduler_enabled && cpu->current_unit == cpu->idle_unit) {
             cpu->need_resched = true;
-            need_ipi = (cpu_id != cpu_manager::get_current_cpu_id());
+            need_ipi = (cpu_id != kernel::cpu::get_current_cpu_id());
         }
 
         cpu->lock.unlock_irqrestore(flags);
 
         if (need_ipi) {
-            const u32 target_apic_id = cpu_manager::get_apic_id(cpu_id);
+            const u32 target_apic_id = kernel::cpu::get_apic_id(cpu_id);
             arch::x86_64::interrupts::apic::send_ipi(target_apic_id, IRQ_YIELD);
         }
     }
@@ -439,12 +439,12 @@ namespace kernel::scheduling::cpu_scheduler {
             bool need_ipi = false;
             if (dst_cpu->scheduler_enabled && dst_cpu->current_unit == dst_cpu->idle_unit) {
                 dst_cpu->need_resched = true;
-                need_ipi = (dst_id != cpu_manager::get_current_cpu_id());
+                need_ipi = (dst_id != kernel::cpu::get_current_cpu_id());
             }
             dst_cpu->lock.unlock_irqrestore(dst_flags);
 
             if (need_ipi) {
-                const u32 target_apic_id = cpu_manager::get_apic_id(dst_id);
+                const u32 target_apic_id = kernel::cpu::get_apic_id(dst_id);
                 arch::x86_64::interrupts::apic::send_ipi(target_apic_id, IRQ_YIELD);
             }
             return;
@@ -462,12 +462,12 @@ namespace kernel::scheduling::cpu_scheduler {
         bool need_ipi = false;
         if (old_cpu->scheduler_enabled && old_cpu->current_unit == old_cpu->idle_unit) {
             old_cpu->need_resched = true;
-            need_ipi = (old_cpu_id != cpu_manager::get_current_cpu_id());
+            need_ipi = (old_cpu_id != kernel::cpu::get_current_cpu_id());
         }
         old_cpu->lock.unlock_irqrestore(flags);
 
         if (need_ipi) {
-            const u32 target_apic_id = cpu_manager::get_apic_id(old_cpu_id);
+            const u32 target_apic_id = kernel::cpu::get_apic_id(old_cpu_id);
             arch::x86_64::interrupts::apic::send_ipi(target_apic_id, IRQ_YIELD);
         }
     }
@@ -702,12 +702,12 @@ namespace kernel::scheduling::cpu_scheduler {
 
             if (any_woken && cpu->scheduler_enabled && cpu->current_unit == cpu->idle_unit) {
                 cpu->need_resched = true;
-                need_ipi = (cpu_id != cpu_manager::get_current_cpu_id());
+                need_ipi = (cpu_id != kernel::cpu::get_current_cpu_id());
             }
         }
 
         if (need_ipi) {
-            const u32 target_apic_id = cpu_manager::get_apic_id(cpu_id);
+            const u32 target_apic_id = kernel::cpu::get_apic_id(cpu_id);
             arch::x86_64::interrupts::apic::send_ipi(target_apic_id, IRQ_YIELD);
         }
 

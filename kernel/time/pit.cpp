@@ -22,13 +22,13 @@
 
 #include "pit.h"
 
+#include <vespera/cpu/cpu.h>
 #include <vespera/cpu/intrinsics.h>
 #include <vespera/cpu/io.h>
 #include <vespera/interrupts.h>
 #include <vespera/log.h>
 
 #include <arch/x86_64/ioapic.h>
-#include "acpi/madt.h"
 
 namespace kernel::time {
 
@@ -52,7 +52,7 @@ namespace kernel::time {
         outb(PIT_PORT_CHANNEL0, PIT_DIVISOR & 0xFF);
         outb(PIT_PORT_CHANNEL0, PIT_DIVISOR >> 8 & 0xFF);
 
-        const u8 bsp = static_cast<u8>(acpi::madt::bsp_apic_id());
+        const u8 bsp = static_cast<u8>(kernel::cpu::get_bsp_apic_id());
 
         const u8 vector = interrupts::get_free_vector();
         if (vector == 0xFF) {

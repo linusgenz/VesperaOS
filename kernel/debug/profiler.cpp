@@ -20,7 +20,7 @@
 
 #include <vespera/debug/profiler.h>
 
-#include <cpu/cpu_manager.h>
+#include <vespera/cpu/cpu.h>
 #include <drivers/serial/serial.h>
 #include <klib/string.h>
 #include <units/unit.h>
@@ -41,7 +41,7 @@ namespace kernel::debug::profiler {
 
     namespace {
 
-        constexpr usize PROF_MAX_CPUS      = 32;
+        constexpr usize PROF_MAX_CPUS      = kernel::cpu::MAX_CORES;
         constexpr usize PROF_MAX_SYSCALLS  = 512;
         constexpr usize PROF_RIP_RING_SIZE = 256;
         constexpr usize PROF_LOCK_SLOTS    = 32;
@@ -155,12 +155,11 @@ namespace kernel::debug::profiler {
 
             // 1. Per-CPU Summary
             sputs("--- Per-CPU Utilization & Scheduling Latency ---\n");
-            const u32 total_cpus = cpu_manager::total_cpus;
+            const u32 total_cpus = kernel::cpu::get_total_cpu_count();
             u64 sum_pf = 0, sum_pf_ns = 0, max_pf_ns = 0;
 
             for (u32 c = 0; c < total_cpus && c < PROF_MAX_CPUS; ++c) {
-                const auto* ci = cpu_manager::get_cpu_info_by_index(c);
-                if (!ci || ci->state != cpu_manager::CpuState::Online) continue;
+                if (!kernel::cpu::is_online(c)) continue;
                 const CpuProfData& d = g_cpu[c];
                 const u64 ticks = d.ticks_total ? d.ticks_total : 1;
                 const u64 pct_user = (d.ticks_user * 100ULL) / ticks;
@@ -577,7 +576,7 @@ namespace kernel::debug::profiler {
         if (!is_enabled()) return;
 
         const u64 flags = kernel::cpu::save_and_disable_interrupts();
-        const u8 cpu_id = cpu_manager::get_current_cpu_id();
+        const u8 cpu_id = kernel::cpu::get_current_cpu_id();
         if (cpu_id < PROF_MAX_CPUS) {
             CpuLockTable& tbl = g_locks[cpu_id];
             const char* key = (name && name[0]) ? name : "unnamed";

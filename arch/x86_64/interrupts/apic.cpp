@@ -7,8 +7,7 @@
 #include <kernel/debug/deadlock_detector.h>
 #endif
 
-#include <acpi/madt.h>
-#include <vespera/cpu/cpu_manager.h>
+#include <vespera/cpu/cpu.h>
 #include <vespera/cpu/io.h>
 #include <vespera/kerrno.h>
 #include <vespera/scheduling.h>
@@ -20,9 +19,9 @@
 
 namespace arch::x86_64::interrupts::apic {
 
-    static u32 g_apic_cal[kernel::acpi::madt::MAX_CPU_CORES] = {};
+    static u32 g_apic_cal[kernel::cpu::MAX_CORES] = {};
 
-    static u64 apic_ticks[kernel::acpi::madt::MAX_CPU_CORES] = {};
+    static u64 apic_ticks[kernel::cpu::MAX_CORES] = {};
 
     u32 read(const u32 offset) {
         volatile auto *reg = reinterpret_cast<volatile u32 *>(g_local_apic_addr + offset);
@@ -58,7 +57,7 @@ namespace arch::x86_64::interrupts::apic {
     void arm_oneshot_ns(u64 ns) {
         if (ns < APIC_MIN_DELAY_NS) ns = APIC_MIN_DELAY_NS;
 
-        const u8 cpu_id = static_cast<u8>(cpu_manager::get_current_cpu_id());
+        const u8 cpu_id = static_cast<u8>(kernel::cpu::get_current_cpu_id());
         const u32 counts = ns_to_counts(cpu_id, ns);
 
         // One-shot mode: LAPIC_TIMER_ONESHOT (= 0) – no periodic bit.
@@ -92,7 +91,7 @@ namespace arch::x86_64::interrupts::apic {
     }
 
     void init_bsp() {
-        memset(apic_ticks, 0, kernel::acpi::madt::MAX_CPU_CORES * sizeof(u64));
+        memset(apic_ticks, 0, kernel::cpu::MAX_CORES * sizeof(u64));
 
         init(0);
     }
@@ -115,7 +114,7 @@ namespace arch::x86_64::interrupts::apic {
     void broadcast_ipi(const u8 vector) {
         const u32 self_apic_id = get_id();
 
-        cpu_manager::for_each_online_cpu([&](const cpu_manager::CpuInfo &cpu) {
+        kernel::cpu::for_each_online_cpu([&](const kernel::cpu::CpuInfo &cpu) {
             if (cpu.apic_id != self_apic_id) {
                 send_ipi(cpu.apic_id, vector);
             }
@@ -143,12 +142,12 @@ namespace arch::x86_64::interrupts::apic {
     }
 
     void timer_accounting() {
-        const u32 cpu = cpu_manager::get_current_cpu_id();
+        const u32 cpu = kernel::cpu::get_current_cpu_id();
         apic_ticks[cpu]++;
     }
 
     u64 get_ticks(const u8 cpu_id) {
-        if (cpu_id >= kernel::acpi::madt::MAX_CPU_CORES) return 0;
+        if (cpu_id >= kernel::cpu::MAX_CORES) return 0;
         return __atomic_load_n(&apic_ticks[cpu_id], __ATOMIC_RELAXED);
     }
 
@@ -162,9 +161,9 @@ namespace arch::x86_64::interrupts::apic {
             return;
         }
 
-        const u32 cpu = cpu_manager::get_current_cpu_id();
+        const u32 cpu = kernel::cpu::get_current_cpu_id();
 
-        cpu_manager::accounting_tick(cpu, kernel::scheduling::is_current_unit_idle());
+        kernel::cpu::accounting_tick(cpu, kernel::scheduling::is_current_unit_idle());
 
         // 1. Wake any units whose deadline has passed.
         kernel::scheduling::wake_sleeping_units(cpu);
@@ -181,7 +180,7 @@ namespace arch::x86_64::interrupts::apic {
 
     void sleep(u64 ms) {
         u64 ticks_to_wait = (ms + 9) / 10;
-        u32 cpu = cpu_manager::get_current_cpu_id();
+        u32 cpu = kernel::cpu::get_current_cpu_id();
         u64 target = apic_ticks[cpu] + ticks_to_wait;
 
         while (apic_ticks[cpu] < target) {

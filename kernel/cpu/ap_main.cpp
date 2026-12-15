@@ -9,15 +9,15 @@
 #include <vespera/system/system_manager.h>
 
 #include "../scheduling/per_cpu.h"
-#include "cpu_manager.h"
-#include "vespera/cpu/simd.h"
-#include "vespera/mm/memory.h"
+#include <vespera/cpu/cpu.h>
+#include <vespera/cpu/simd.h>
+#include <vespera/mm/memory.h>
 
 extern "C" void ap_main() {
     simd::enable_on_current_core();
     kernel::memory::initialize_pat();
 
-    const u32 cpu_id = cpu_manager::get_current_cpu_id();
+    const u32 cpu_id = kernel::cpu::get_current_cpu_id();
 
     if (!cpu_id) {
         kernel::SystemManager::system_panic("Failed to find CPU ID", -KENOCPUID);
@@ -33,7 +33,7 @@ extern "C" void ap_main() {
 
     arch::x86_64::interrupts::apic::init(cpu_id);
 
-    cpu_manager::mark_cpu_online(cpu_id);
+    kernel::cpu::mark_cpu_online(cpu_id);
 
     kernel::scheduling::enable_on_cpu(cpu_id);
 

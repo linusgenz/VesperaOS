@@ -26,6 +26,7 @@
 #include <arch/x86_64/cpu/msr.h>
 #include <klib/string.h>
 #include <uapi/vespera/dev/thermal.h>
+#include <vespera/cpu/intrinsics.h>
 
 // Reference: Volume 3B: System Programming Guide, Part 2 (14.8)
 
@@ -40,9 +41,7 @@ namespace {
     // Returns true if the CPU advertises package thermal MSR support via
     // CPUID.06H:EAX[6].
     bool cpu_has_package_thermal() {
-        u32 eax = 0;
-        asm volatile("cpuid" : "=a"(eax) : "a"(0x06u) : "ebx", "ecx", "edx");
-        return (eax & (1u << 6)) != 0;
+        return (kernel::cpu::cpuid(0x06u).eax & (1u << 6)) != 0;
     }
 
     u32 read_tjmax_celsius() {

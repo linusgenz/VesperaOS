@@ -23,7 +23,7 @@
 #include <vespera_errno.h>
 #include <vespera/types.h>
 #include "../user_copy.h"
-#include "cpu/cpu_manager.h"
+#include <vespera/cpu/cpu.h>
 #include "uapi/vespera/sched.h"
 
 namespace syscalls::internal {
@@ -41,7 +41,7 @@ namespace syscalls::internal {
         // no pinning currently supported, every realm can be executed on every cpu
         if (pid < 0) return -EINVAL;
 
-        const u32 cpu_count = cpu_manager::get_online_cpu_count();
+        const u32 cpu_count = kernel::cpu::get_online_cpu_count();
         for (u32 i = 0; i < cpu_count && i < CPU_SETSIZE; ++i) {
             kmask.__bits[__CPU_WORD(i)] |= __CPU_MASK(i);
         }

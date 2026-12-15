@@ -22,7 +22,6 @@
 #ifndef VESPERAOS_PER_CPU_H
 #define VESPERAOS_PER_CPU_H
 
-#include <acpi/madt.h>
 #include <arch/x86_64/cpu/msr.h>
 #include <vespera/types.h>
 
@@ -44,7 +43,7 @@ static_assert(__builtin_offsetof(GsData, deferred_on_cpu) == 0x18);
 static_assert(__builtin_offsetof(GsData, iret_frame_ptr)  == 0x20);
 static_assert(__builtin_offsetof(GsData, iret_frame)      == 0x28);
 
-extern GsData g_per_cpu[kernel::acpi::madt::MAX_CPU_CORES];
+extern GsData g_per_cpu[kernel::cpu::MAX_CORES];
 
 inline void per_cpu_init(u8 cpu_id) {
     g_per_cpu[cpu_id].cpu_id = cpu_id;

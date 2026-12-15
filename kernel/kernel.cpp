@@ -24,6 +24,7 @@
 #include <realm/handle_table.h>
 #include <realm/realm.h>
 #include <vespera/boot/boot.h>
+#include <vespera/cpu/cpu.h>
 #include <vespera/devices/block.h>
 #include <vespera/devices/device_manager.h>
 #include <vespera/kernel_utils.h>
@@ -35,7 +36,6 @@
 #include <vespera/unit_config.h>
 
 #include "../include/vespera/unit/unit_manager.h"
-#include "./cpu/cpu.h"
 #include "exec/elf.h"
 #include "kversion.h"
 #include "realm/address_space.h"
@@ -149,10 +149,10 @@ extern "C" [[noreturn]] void kernel_main(BootInfo* boot_info) {
     Log::disable_debug();
     initialize_kernel(boot_info);
     char vendor[13];
-    get_cpu_vendor(vendor);
+    kernel::cpu::get_vendor(vendor);
     Log::info("CPU Vendor: %s", vendor);
     char brand[49];
-    get_cpu_brand(brand);
+    kernel::cpu::get_brand(brand);
     Log::info("CPU Brand: %s", brand);
     Log::ok("Kernel initialized successfully");
     Log::info("Kernel version: %s", get_kernel_version());

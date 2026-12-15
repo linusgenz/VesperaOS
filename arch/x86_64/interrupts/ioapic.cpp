@@ -23,6 +23,7 @@
 
 #include "ioapic.h"
 
+#include <vespera/cpu/cpu.h>
 #include <vespera/log.h>
 #include <vespera/mm/memory.h>
 
@@ -171,7 +172,7 @@ namespace arch::x86_64::interrupts::ioapic {
 
         // All legacy irqs are masked by default
         // Subsystems call configure_irq() to activate what they need.
-        const u8 bsp = static_cast<u8>(kernel::acpi::madt::bsp_apic_id());
+        const u8 bsp = static_cast<u8>(kernel::cpu::get_bsp_apic_id());
         for (u8 irq = 0; irq < 16; ++irq) {
             const u32 gsi = resolve_irq_to_gsi(irq);
             const kernel::acpi::madt::IoApic* ioapic = find_ioapic_for_gsi(gsi);

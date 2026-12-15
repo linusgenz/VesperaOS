@@ -23,8 +23,7 @@
 #include <vespera/time/callback_timer.h>
 #include <vespera/time.h>
 #include <vespera/sync/spinlock.h>
-
-#include "acpi/madt.h"
+#include <vespera/cpu/cpu.h>
 
 namespace kernel::time::callback_timer {
 
@@ -45,7 +44,7 @@ namespace kernel::time::callback_timer {
             Slot     slots[MAX_CALLBACK_TIMERS];
         };
 
-        CpuTimerTable g_tables[acpi::madt::MAX_CPU_CORES];
+        CpuTimerTable g_tables[kernel::cpu::MAX_CORES];
 
         i32 find_free_slot_locked(const CpuTimerTable& t) {
             for (u16 i = 0; i < MAX_CALLBACK_TIMERS; ++i) {

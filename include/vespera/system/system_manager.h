@@ -27,9 +27,8 @@
 #include <vespera/sync/spinlock.h>
 #include <vespera/terminal.h>
 #include <uapi/vespera/limits.h>
+#include <vespera/cpu/cpu.h>
 #include <vespera/types.h>
-
-#include "acpi/madt.h"
 
 namespace kernel {
 
@@ -97,7 +96,7 @@ namespace kernel {
         u32 total_realms;
         u32 total_devices;
         u32 total_interrupts;
-        u8 cpu_usage[acpi::madt::MAX_CPU_CORES];
+        u8 cpu_usage[kernel::cpu::MAX_CORES];
         u64 last_update_timestamp;
     };
 

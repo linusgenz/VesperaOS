@@ -20,9 +20,8 @@
 
 #include "tlb_shootdown.h"
 
-#include <acpi/madt.h>
 #include <arch/x86_64/apic.h>
-#include <vespera/cpu/cpu_manager.h>
+#include <vespera/cpu/cpu.h>
 #include <vespera/cpu/intrinsics.h>
 #include <vespera/mm/memory.h>
 #include <vespera/sync/atomic.h>
@@ -55,12 +54,12 @@ namespace arch::x86_64::tlb {
 
         // Lock-free MPSC per-CPU mailbox: senders push stack-allocated nodes via
         // CAS, and the target CPU atomically drains the entire list via exchange.
-        PerCpuTlbQueue g_queues[kernel::acpi::madt::MAX_CPU_CORES]{};
+        PerCpuTlbQueue g_queues[kernel::cpu::MAX_CORES]{};
 
         struct alignas(64) ActiveCr3Slot {
             volatile u64 cr3{0};
         };
-        ActiveCr3Slot g_active_cr3[kernel::acpi::madt::MAX_CPU_CORES]{};
+        ActiveCr3Slot g_active_cr3[kernel::cpu::MAX_CORES]{};
 
         inline bool are_irqs_enabled() {
             return (kernel::cpu::read_rflags() & RFLAGS_IF) != 0;
@@ -98,7 +97,7 @@ namespace arch::x86_64::tlb {
         }
 
         void drain_local_queue(const u32 cpu_id) {
-            if (cpu_id >= kernel::acpi::madt::MAX_CPU_CORES) {
+            if (cpu_id >= kernel::cpu::MAX_CORES) {
                 return;
             }
 
@@ -128,7 +127,7 @@ namespace arch::x86_64::tlb {
     }  // namespace
 
     void set_cpu_active_cr3(const u8 cpu_id, const u64 cr3_phys) {
-        if (cpu_id < kernel::acpi::madt::MAX_CPU_CORES) {
+        if (cpu_id < kernel::cpu::MAX_CORES) {
             __atomic_store_n(&g_active_cr3[cpu_id].cr3, cr3_phys & CR3_ADDR_MASK, __ATOMIC_SEQ_CST);
         }
     }
@@ -138,8 +137,8 @@ namespace arch::x86_64::tlb {
         const u64 target_cr3 = phys_raw(pml4_phys) & CR3_ADDR_MASK;
         const bool all_spaces = (target_cr3 == 0) || (target_cr3 == kernel_cr3);
 
-        // Early boot (before APIC / cpu_manager init) or single-core: local flush only.
-        if (cpu_manager::get_online_cpu_count() <= 1) {
+        // Early boot (before APIC / CPU subsystem init) or single-core: local flush only.
+        if (kernel::cpu::get_online_cpu_count() <= 1) {
             if (all_spaces || (kernel::cpu::read_cr3() & CR3_ADDR_MASK) == target_cr3) {
                 flush_local_range(start_va, page_count, all_spaces);
             }
@@ -152,16 +151,16 @@ namespace arch::x86_64::tlb {
         const u32 self_apic_id = arch::x86_64::interrupts::apic::get_id();
         u32 self_cpu_id = 0;
 
-        u32 target_apic_ids[kernel::acpi::madt::MAX_CPU_CORES];
-        u32 target_cpu_ids[kernel::acpi::madt::MAX_CPU_CORES];
+        u32 target_apic_ids[kernel::cpu::MAX_CORES];
+        u32 target_cpu_ids[kernel::cpu::MAX_CORES];
         u32 target_count = 0;
 
-        cpu_manager::for_each_online_cpu([&](const cpu_manager::CpuInfo& cpu) {
+        kernel::cpu::for_each_online_cpu([&](const kernel::cpu::CpuInfo& cpu) {
             if (cpu.apic_id == self_apic_id) {
                 self_cpu_id = cpu.cpu_id;
                 return;
             }
-            if (cpu.cpu_id < kernel::acpi::madt::MAX_CPU_CORES && target_count < kernel::acpi::madt::MAX_CPU_CORES) {
+            if (cpu.cpu_id < kernel::cpu::MAX_CORES && target_count < kernel::cpu::MAX_CORES) {
                 if (!all_spaces) {
                     const u64 remote_cr3 = __atomic_load_n(&g_active_cr3[cpu.cpu_id].cr3, __ATOMIC_SEQ_CST);
                     if (remote_cr3 != 0 && remote_cr3 != target_cr3) {
@@ -188,7 +187,7 @@ namespace arch::x86_64::tlb {
         req.all_spaces = all_spaces;
         req.pending_cpus.init(target_count);
 
-        ShootdownNode nodes[kernel::acpi::madt::MAX_CPU_CORES];
+        ShootdownNode nodes[kernel::cpu::MAX_CORES];
         for (u32 i = 0; i < target_count; ++i) {
             nodes[i].next = nullptr;
             nodes[i].req = &req;
@@ -216,7 +215,7 @@ namespace arch::x86_64::tlb {
     }
 
     void handle_shootdown_ipi() {
-        const u32 cpu_id = cpu_manager::get_current_cpu_id();
+        const u32 cpu_id = kernel::cpu::get_current_cpu_id();
         drain_local_queue(cpu_id);
     }
 }  // namespace arch::x86_64::tlb

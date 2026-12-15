@@ -30,7 +30,7 @@
 #include <vespera/system/system_manager.h>
 #include <vespera/time.h>
 
-#include "../cpu/cpu_manager.h"
+#include <vespera/cpu/cpu.h>
 #include "../utils/panic.h"
 
 namespace kernel {
@@ -281,7 +281,7 @@ namespace kernel {
         SystemEvent shutdown_event = {};
         shutdown_event.type = SystemEventType::SYSTEM_SHUTDOWN;
         shutdown_event.timestamp = get_current_timestamp();
-        shutdown_event.cpu_id = cpu_manager::get_current_cpu_id();
+        shutdown_event.cpu_id = kernel::cpu::get_current_cpu_id();
 
         if (reason) {
             strncpy(shutdown_event.data.log_event.message, reason, sizeof(shutdown_event.data.log_event.message) - 1);
@@ -313,7 +313,7 @@ namespace kernel {
         SystemEvent panic_event = {};
         panic_event.type = SystemEventType::SYSTEM_PANIC;
         panic_event.timestamp = get_current_timestamp();
-        panic_event.cpu_id = cpu_manager::get_current_cpu_id();
+        panic_event.cpu_id = kernel::cpu::get_current_cpu_id();
 
         if (message) {
             strncpy(panic_event.data.log_event.message, message, sizeof(panic_event.data.log_event.message) - 1);
@@ -383,7 +383,7 @@ namespace kernel {
         SystemEvent event = {};
         event.type = created ? SystemEventType::UNIT_CREATED : SystemEventType::UNIT_DESTROYED;
         event.timestamp = get_current_timestamp();
-        event.cpu_id = cpu_manager::get_current_cpu_id();
+        event.cpu_id = kernel::cpu::get_current_cpu_id();
         event.data.unit_event.unit_id = unit_id;
         event.data.unit_event.realm_id = realm_id;
 
@@ -396,7 +396,7 @@ namespace kernel {
         SystemEvent event = {};
         event.type = created ? SystemEventType::REALM_CREATED : SystemEventType::REALM_DESTROYED;
         event.timestamp = get_current_timestamp();
-        event.cpu_id = cpu_manager::get_current_cpu_id();
+        event.cpu_id = kernel::cpu::get_current_cpu_id();
         event.data.realm_event.realm_id = realm_id;
 
         if (name) {
@@ -413,7 +413,7 @@ namespace kernel {
         SystemEvent event = {};
         event.type = registered ? SystemEventType::DEVICE_REGISTERED : SystemEventType::DEVICE_REMOVED;
         event.timestamp = get_current_timestamp();
-        event.cpu_id = cpu_manager::get_current_cpu_id();
+        event.cpu_id = kernel::cpu::get_current_cpu_id();
         event.data.device_event.device_id = device_id;
 
         if (device_name) {
@@ -430,7 +430,7 @@ namespace kernel {
         SystemEvent event = {};
         event.type = SystemEventType::MEMORY_LOW;
         event.timestamp = get_current_timestamp();
-        event.cpu_id = cpu_manager::get_current_cpu_id();
+        event.cpu_id = kernel::cpu::get_current_cpu_id();
         event.data.memory_event.available_bytes = available_bytes;
         event.data.memory_event.threshold_bytes = MEMORY_LOW_BYTES_THRESHOLD;
 
@@ -443,7 +443,7 @@ namespace kernel {
         SystemEvent event = {};
         event.type = mounted ? SystemEventType::FILESYSTEM_MOUNT : SystemEventType::FILESYSTEM_UNMOUNT;
         event.timestamp = get_current_timestamp();
-        event.cpu_id = cpu_manager::get_current_cpu_id();
+        event.cpu_id = kernel::cpu::get_current_cpu_id();
 
         if (path) {
             strncpy(event.data.fs_event.fs_path, path, sizeof(event.data.fs_event.fs_path) - 1);

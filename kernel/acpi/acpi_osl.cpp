@@ -1,6 +1,6 @@
 #include <acpi/acpi_subsystem.h>
-#include <acpi/madt.h>
 #include <arch/x86_64/ioapic.h>
+#include <vespera/cpu/cpu.h>
 #include <vespera/cpu/intrinsics.h>
 #include <vespera/realm/realm_types.h>
 
@@ -223,7 +223,7 @@ ACPI_STATUS AcpiOsInstallInterruptHandler(UINT32 irq, ACPI_OSD_HANDLER handler, 
 
     kernel::interrupts::allocate_vector(vector, sci_irq_shim, &g_sci);
 
-    const u8 bsp_apic_id = static_cast<u8>(kernel::acpi::madt::bsp_apic_id());
+    const u8 bsp_apic_id = static_cast<u8>(kernel::cpu::get_bsp_apic_id());
     arch::x86_64::interrupts::ioapic::configure_irq(static_cast<u8>(irq), vector, bsp_apic_id);
 
     return AE_OK;

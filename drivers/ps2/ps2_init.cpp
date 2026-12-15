@@ -24,6 +24,7 @@
 
 #include <arch/x86_64/ioapic.h>
 #include <drivers/ps2/mouse.h>
+#include <vespera/cpu/cpu.h>
 
 #include "keyboard/keyboard_device.h"
 #include "keyboard/ps2_keyboard.h"
@@ -43,7 +44,7 @@ void ps2_init() {
     ps2::keyboard::init();
     ps2::mouse::Ps2Mouse::init();
 
-    const u8 bsp = static_cast<u8>(kernel::acpi::madt::bsp_apic_id());
+    const u8 bsp = static_cast<u8>(kernel::cpu::get_bsp_apic_id());
 
     // PS/2 Keyboard: IRQ1 → vector 0x21
     arch::x86_64::interrupts::ioapic::configure_irq(1, 0x21, bsp);

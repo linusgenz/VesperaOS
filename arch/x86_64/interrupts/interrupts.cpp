@@ -1,6 +1,6 @@
 #include <drivers/ps2/keyboard.h>
 #include <drivers/ps2/mouse.h>
-#include <vespera/cpu/cpu_manager.h>
+#include <vespera/cpu/cpu.h>
 #include <vespera/cpu/intrinsics.h>
 #include <vespera/cpu/io.h>
 #include <vespera/debug/fault_logger.h>
@@ -37,7 +37,7 @@ void page_fault_handler(TrapFrame* frame) {
     if (u && u->is_user && kernel::vm::handle_page_fault(u, fault_addr, frame->error_code)) {
         if (prof) {
             kernel::debug::profiler::record_page_fault(
-                cpu_manager::get_current_cpu_id(),
+                kernel::cpu::get_current_cpu_id(),
                 kernel::time::get_uptime_ns() - prof_t0
             );
         }
@@ -181,7 +181,7 @@ void spurious_int_handler(TrapFrame*) {
 
 [[noreturn]] void panic_ipi_handler(TrapFrame*) {
     u32 apic_id = arch::x86_64::interrupts::apic::get_id();
-    cpu_manager::halt_cpu(apic_id);
+    kernel::cpu::halt_cpu(apic_id);
     kernel::cpu::halt_forever();
 }
 
@@ -240,7 +240,7 @@ extern "C" volatile bool* vespera_trap_handler(TrapFrame* tf) {
             apic_timer_int_handler(tf);
             if (kernel::scheduling::is_initialized()) {
                 return kernel::scheduling::take_deferred_on_cpu(
-                    static_cast<u8>(cpu_manager::get_current_cpu_id())
+                    static_cast<u8>(kernel::cpu::get_current_cpu_id())
                 );
             }
             return nullptr;
@@ -252,7 +252,7 @@ extern "C" volatile bool* vespera_trap_handler(TrapFrame* tf) {
             panic_ipi_handler(tf);
 
         case IRQ_YIELD: {
-            const u8 cpu_id = cpu_manager::get_current_cpu_id();
+            const u8 cpu_id = kernel::cpu::get_current_cpu_id();
             kernel::scheduling::yield_cpu(cpu_id, tf);
             arch::x86_64::interrupts::apic::send_eoi();
             return kernel::scheduling::take_deferred_on_cpu(cpu_id);

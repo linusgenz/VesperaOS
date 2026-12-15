@@ -22,9 +22,9 @@
 // along with VesperaOS. If not, see <https://www.gnu.org/licenses/>.
 
 #include "lock_debug.h"
-#include "../cpu/cpu.h"
 
 #include <klib/string.h>
+#include <vespera/cpu/intrinsics.h>
 #include <vespera/log.h>
 
 #define LOCK_HELD_TIMEOUT_CYCLES (100ULL * 1000ULL * 1000ULL * 1000ULL)
@@ -96,7 +96,7 @@ void lock_debug_after_acquire(const void* lockptr, const u32 current_unit) {
     if (!lockptr) return;
     if (auto* e = lock_debug_find(lockptr)) {
         e->owner_unit = current_unit;
-        e->acquired_tsc = rdtsc();
+        e->acquired_tsc = kernel::cpu::rdtsc();
         // remove current_unit from waiters (if present)
         for (u8 i = 0; i < e->waiter_count; ++i) {
             if (e->waiters[i] == current_unit) {
@@ -211,5 +211,5 @@ void lock_debug_report_deadlock(LockDebugInfo* l, const u32 start_unit) {
     }
 
     // Optional: wie lange Lock gehalten wird
-    if (l->acquired_tsc) Log::print_ln("Lock held for: %llu cycles", rdtsc() - l->acquired_tsc);
+    if (l->acquired_tsc) Log::print_ln("Lock held for: %llu cycles", kernel::cpu::rdtsc() - l->acquired_tsc);
 }

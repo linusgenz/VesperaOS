@@ -20,48 +20,362 @@
 // You should have received a copy of the GNU General Public License
 // along with VesperaOS. If not, see <https://www.gnu.org/licenses/>.
 
-#include "cpu.h"
+#include <arch/x86_64/apic.h>
 #include <klib/string.h>
+#include <vespera/cpu/cpu.h>
+#include <vespera/cpu/intrinsics.h>
+#include <vespera/log.h>
+#include <vespera/mm/memory.h>
+#include <vespera/time.h>
 
-bool running_in_qemu = false;
+namespace kernel::cpu {
 
-static void cpuid(u32 leaf, u32& eax, u32& ebx,
-                  u32& ecx, u32& edx) {
-    asm volatile("cpuid"
-        : "=a"(eax), "=b"(ebx), "=c"(ecx), "=d"(edx)
-        : "a"(leaf), "c"(0));
-}
+    namespace {
 
-static bool check_hypervisor_vendor() {
-    u32 eax = 0, ebx = 0, ecx = 0, edx = 0;
+        constexpr uptr KERNEL_STACK_BASE = 0x20000;
+        constexpr usize KERNEL_STACK_SIZE = 0x1000;
+        constexpr u8 SIPI_VECTOR = 0x8;
+        constexpr uptr CPU_STARTUP_REPORTS_ADDR = 0x7000;
 
-    cpuid(0x1, eax, ebx, ecx, edx);
-    if (!(ecx & (1u << 31)))
-        return false;
+        // Shared layout with ap_trampoline.asm (REPORT_BASE = 0x7000, stride = 24 bytes).
+        struct __attribute__((packed)) CpuStartupReport {
+            u32 apic_id;
+            [[maybe_unused]] u32 rsv0;
+            u64 stack_pointer;
+            bool ready;
+            bool go;
+            [[maybe_unused]] u8 rsv1[6];
+        };
 
-    cpuid(0x40000000, eax, ebx, ecx, edx);
+        static_assert(sizeof(CpuStartupReport) == 24);
+        static_assert(offsetof(CpuStartupReport, stack_pointer) == 8);
+        static_assert(offsetof(CpuStartupReport, ready) == 16);
+        static_assert(offsetof(CpuStartupReport, go) == 17);
 
-    char vendor[13] = {};
-    memcpy(vendor + 0, &ebx, 4);
-    memcpy(vendor + 4, &ecx, 4);
-    memcpy(vendor + 8, &edx, 4);
+        CpuInfo g_cpu_infos[kernel::cpu::MAX_CORES]{};
+        u8 g_total_cpus = 0;
+        u8 g_online_cpus = 0;
+        u32 g_bsp_apic_id = 0;
+        bool g_initialized = false;
+        bool g_running_in_qemu = false;
 
-    // QEMU without KVM:  "TCGTCGTCGTCG"
-    // QEMU with KVM:   "KVMKVMKVM\0\0\0"
-    return (memcmp(vendor, "TCGTCGTCGTCG", 12) == 0 ||
-            memcmp(vendor, "KVMKVMKVM",    9) == 0);
-}
+        [[nodiscard]] volatile CpuStartupReport* startup_report_for(const u32 apic_id) {
+            return reinterpret_cast<volatile CpuStartupReport*>(CPU_STARTUP_REPORTS_ADDR) + apic_id;
+        }
 
-void detect_qemu() {
-    running_in_qemu = check_hypervisor_vendor();
-}
+        void send_startup_ipis(const CpuInfo& cpu) {
+            arch::x86_64::interrupts::apic::send_init_ipi(cpu.apic_id);
+            arch::x86_64::interrupts::apic::send_sipi(cpu.apic_id, SIPI_VECTOR);
+        }
 
-bool in_qemu() {
-    return running_in_qemu;
-}
+        [[nodiscard]] CpuInfo* find_cpu_by_apic_id_mut(const u32 apic_id) {
+            for (u32 i = 0; i < g_total_cpus; ++i) {
+                if (g_cpu_infos[i].apic_id == apic_id) {
+                    return &g_cpu_infos[i];
+                }
+            }
+            return nullptr;
+        }
 
-u64 rdtsc() {
-    u32 lo = 0, hi = 0;
-    asm volatile("rdtsc" : "=a"(lo), "=d"(hi));
-    return (static_cast<u64>(hi) << 32) | lo;
-}
+        [[nodiscard]] bool check_hypervisor_vendor() {
+            const CpuidResult leaf1 = cpuid(0x1u);
+            if (!(leaf1.ecx & (1u << 31))) {
+                return false;
+            }
+
+            const CpuidResult hv = cpuid(0x40000000u);
+
+            char vendor[13] = {};
+            memcpy(vendor + 0, &hv.ebx, 4);
+            memcpy(vendor + 4, &hv.ecx, 4);
+            memcpy(vendor + 8, &hv.edx, 4);
+
+            // QEMU without KVM: "TCGTCGTCGTCG"
+            // QEMU with KVM:    "KVMKVMKVM\0\0\0"
+            return (memcmp(vendor, "TCGTCGTCGTCG", 12) == 0 || memcmp(vendor, "KVMKVMKVM", 9) == 0);
+        }
+
+    }  // namespace
+
+    void register_cpu(const u32 apic_id, const bool is_bsp) {
+        if (g_total_cpus >= MAX_CORES) {
+            Log::warning("CPU limit reached (%u), ignoring APIC %u", MAX_CORES, apic_id);
+            return;
+        }
+
+        CpuInfo& info = g_cpu_infos[g_total_cpus];
+        info.apic_id = apic_id;
+        info.cpu_id = g_total_cpus;
+        info.state = CpuState::Offline;
+        info.kernel_stack = 0;
+        info.kernel_stack_top = 0;
+        info.accounting.last_tick_tsc = rdtsc();
+        info.accounting.total_cycles = 0;
+        info.accounting.idle_cycles = 0;
+        info.is_bsp = is_bsp;
+
+        if (is_bsp) {
+            info.state = CpuState::Online;
+            info.kernel_stack = KERNEL_STACK_BASE;
+            info.kernel_stack_top = KERNEL_STACK_BASE + KERNEL_STACK_SIZE;
+            g_bsp_apic_id = apic_id;
+            __atomic_fetch_add(&g_online_cpus, 1, __ATOMIC_RELEASE);
+        }
+
+        g_total_cpus++;
+    }
+
+    void initialize() {
+        if (g_initialized) {
+            return;
+        }
+
+        if (g_total_cpus == 0) {
+            Log::error("No CPUs registered during topology discovery");
+            return;
+        }
+
+        g_initialized = true;
+        Log::ok("CPU subsystem initialized - %u CPUs detected, %u online", g_total_cpus, g_online_cpus);
+    }
+
+    void smp_init() {
+        for (u32 i = 0; i < g_total_cpus; ++i) {
+            if (g_cpu_infos[i].is_bsp) {
+                continue;
+            }
+
+            const u32 apic_id = g_cpu_infos[i].apic_id;
+
+            const virt_addr_t stack_virt = kernel::memory::request_pages(KERNEL_STACK_SIZE / kernel::memory::PAGE_SIZE);
+            const uptr stack_top = virt_raw(stack_virt) + KERNEL_STACK_SIZE;
+
+            memset(stack_virt.ptr, 0, KERNEL_STACK_SIZE);
+
+            volatile CpuStartupReport* report = startup_report_for(apic_id);
+            report->apic_id = apic_id;
+            report->stack_pointer = stack_top;
+            report->ready = false;
+            report->go = false;
+
+            g_cpu_infos[i].kernel_stack = virt_raw(stack_virt);
+            g_cpu_infos[i].kernel_stack_top = stack_top;
+
+            memory_fence();
+        }
+
+        for (u32 i = 0; i < g_total_cpus; ++i) {
+            if (g_cpu_infos[i].is_bsp) {
+                continue;
+            }
+            send_startup_ipis(g_cpu_infos[i]);
+        }
+
+        for (u32 i = 0; i < g_total_cpus; ++i) {
+            if (g_cpu_infos[i].is_bsp) {
+                continue;
+            }
+
+            const u32 apic_id = g_cpu_infos[i].apic_id;
+            volatile CpuStartupReport* report = startup_report_for(apic_id);
+
+            int timeout = 0;
+            while (!report->ready && timeout++ < 100) {
+                kernel::time::sleep_ms(10);
+            }
+
+            if (timeout >= 100) {
+                Log::warning("CPU %u (APIC %u) timed out", i, apic_id);
+                continue;
+            }
+
+            CpuState starting = CpuState::Starting;
+            __atomic_store(&g_cpu_infos[i].state, &starting, __ATOMIC_RELEASE);
+            report->go = true;
+
+            memory_fence();
+        }
+
+        // Wait until all started APs have enabled their LAPIC and marked themselves Online
+        // so that subsequent SMP operations (e.g. TLB shootdowns) never target an unready AP.
+        for (u32 i = 0; i < g_total_cpus; ++i) {
+            if (g_cpu_infos[i].is_bsp) {
+                continue;
+            }
+
+            CpuState st{};
+            __atomic_load(&g_cpu_infos[i].state, &st, __ATOMIC_ACQUIRE);
+            if (st != CpuState::Starting) {
+                continue;
+            }
+
+            int timeout = 0;
+            while (st != CpuState::Online && timeout++ < 100) {
+                kernel::time::sleep_ms(10);
+                __atomic_load(&g_cpu_infos[i].state, &st, __ATOMIC_ACQUIRE);
+            }
+
+            if (st != CpuState::Online) {
+                Log::warning("CPU %u (APIC %u) did not finish ap_main initialization", i, g_cpu_infos[i].apic_id);
+            }
+        }
+    }
+
+    void mark_cpu_online(const u32 cpu_id) {
+        if (cpu_id >= g_total_cpus) {
+            return;
+        }
+        CpuState online = CpuState::Online;
+        __atomic_store(&g_cpu_infos[cpu_id].state, &online, __ATOMIC_RELEASE);
+        __atomic_fetch_add(&g_online_cpus, 1, __ATOMIC_RELEASE);
+    }
+
+    void halt_cpu(const u32 apic_id) {
+        if (CpuInfo* cpu_info = find_cpu_by_apic_id_mut(apic_id)) {
+            CpuState halted = CpuState::Halted;
+            __atomic_store(&cpu_info->state, &halted, __ATOMIC_RELEASE);
+        }
+    }
+
+    bool is_initialized() {
+        return g_initialized;
+    }
+
+    u8 get_current_cpu_id() {
+        if (!g_initialized) {
+            return 0;
+        }
+
+        const u32 current_apic_id = arch::x86_64::interrupts::apic::get_id();
+
+        for (u8 i = 0; i < g_total_cpus; ++i) {
+            if (g_cpu_infos[i].apic_id == current_apic_id) {
+                return static_cast<u8>(g_cpu_infos[i].cpu_id);
+            }
+        }
+
+        return 0;  // Default BSP
+    }
+
+    u8 get_apic_id(const u8 cpu_id) {
+        if (cpu_id >= g_total_cpus) {
+            return 0;
+        }
+        return static_cast<u8>(g_cpu_infos[cpu_id].apic_id);
+    }
+
+    u32 get_bsp_apic_id() {
+        return g_bsp_apic_id;
+    }
+
+    u8 get_online_cpu_count() {
+        return __atomic_load_n(&g_online_cpus, __ATOMIC_ACQUIRE);
+    }
+
+    u8 get_total_cpu_count() {
+        return g_total_cpus;
+    }
+
+    bool is_online(const u32 cpu_id) {
+        if (cpu_id >= g_total_cpus) {
+            return false;
+        }
+        CpuState st{};
+        __atomic_load(&g_cpu_infos[cpu_id].state, &st, __ATOMIC_ACQUIRE);
+        return st == CpuState::Online;
+    }
+
+    const CpuInfo* get_cpu_info(const u32 cpu_id) {
+        if (cpu_id >= g_total_cpus) {
+            return nullptr;
+        }
+        return &g_cpu_infos[cpu_id];
+    }
+
+    const CpuInfo* get_cpu_info_by_apic_id(const u32 apic_id) {
+        return find_cpu_by_apic_id_mut(apic_id);
+    }
+
+    void accounting_tick(const u32 cpu_id, const bool is_idle) {
+        if (cpu_id >= g_total_cpus) {
+            return;
+        }
+        auto& [last_tick_tsc, total_cycles, idle_cycles] = g_cpu_infos[cpu_id].accounting;
+
+        const u64 now = rdtsc();
+        const u64 delta = now - last_tick_tsc;
+        last_tick_tsc = now;
+
+        total_cycles += delta;
+        if (is_idle) {
+            idle_cycles += delta;
+        }
+    }
+
+    int get_cpu_usage_percent(const u32 cpu_id) {
+        if (cpu_id >= g_total_cpus) {
+            return 0;
+        }
+        const CpuAccounting& acc = g_cpu_infos[cpu_id].accounting;
+        if (acc.total_cycles == 0) {
+            return 0;
+        }
+
+        const u64 active = acc.total_cycles - acc.idle_cycles;
+        return static_cast<int>((active * 100) / acc.total_cycles);
+    }
+
+    void detect_qemu() {
+        g_running_in_qemu = check_hypervisor_vendor();
+    }
+
+    bool in_qemu() {
+        return g_running_in_qemu;
+    }
+
+    void get_vendor(char buf[13]) {
+        if (!buf) {
+            return;
+        }
+        const CpuidResult res = cpuid(0);
+        memcpy(buf + 0, &res.ebx, 4);
+        memcpy(buf + 4, &res.edx, 4);
+        memcpy(buf + 8, &res.ecx, 4);
+        buf[12] = '\0';
+    }
+
+    void get_brand(char buf[49]) {
+        if (!buf) {
+            return;
+        }
+        const u32 max_ext = cpuid(0x80000000u).eax;
+        if (max_ext < 0x80000004u) {
+            memset(buf, 0, 49);
+            return;
+        }
+        for (u32 i = 0; i < 3; ++i) {
+            const CpuidResult res = cpuid(0x80000002u + i);
+            const usize offset = static_cast<usize>(i) * 16;
+            memcpy(buf + offset + 0, &res.eax, 4);
+            memcpy(buf + offset + 4, &res.ebx, 4);
+            memcpy(buf + offset + 8, &res.ecx, 4);
+            memcpy(buf + offset + 12, &res.edx, 4);
+        }
+        buf[48] = '\0';
+    }
+
+    u64 get_features() {
+        const CpuidResult res = cpuid(1);
+        u64 flags = 0;
+        if (res.edx & (1u << 25)) flags |= feature_bits::SSE;
+        if (res.edx & (1u << 26)) flags |= feature_bits::SSE2;
+        if (res.ecx & (1u << 28)) flags |= feature_bits::AVX;
+        if (res.ecx & (1u << 0)) flags |= feature_bits::SSE3;
+        if (res.ecx & (1u << 9)) flags |= feature_bits::SSSE3;
+        if (res.ecx & (1u << 19)) flags |= feature_bits::SSE4_1;
+        if (res.ecx & (1u << 20)) flags |= feature_bits::SSE4_2;
+        if (res.edx & (1u << 28)) flags |= feature_bits::HTT;
+        return flags;
+    }
+
+}  // namespace kernel::cpu

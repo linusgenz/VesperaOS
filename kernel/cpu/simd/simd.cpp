@@ -44,9 +44,8 @@ extern "C" FpuAbiConfig g_vespera_fpu_config{
 };
 
 namespace {
-    struct CpuidResult {
-        u32 eax, ebx, ecx, edx;
-    };
+    using kernel::cpu::cpuid;
+    using kernel::cpu::CpuidResult;
 
     constexpr u64 XCR0_X87 = 1ULL << 0;
     constexpr u64 XCR0_SSE = 1ULL << 1;
@@ -71,14 +70,6 @@ namespace {
 
     [[nodiscard]] constexpr bool has_bit(u32 reg, u32 bit) noexcept {
         return ((reg >> bit) & 1u) != 0;
-    }
-
-    [[nodiscard]] CpuidResult cpuid(u32 leaf, u32 subleaf = 0) noexcept {
-        CpuidResult r{};
-        asm volatile("cpuid"
-            : "=a"(r.eax), "=b"(r.ebx), "=c"(r.ecx), "=d"(r.edx)
-            : "a"(leaf), "c"(subleaf));
-        return r;
     }
 
     [[nodiscard]] u64 xgetbv(u32 xcr) noexcept {

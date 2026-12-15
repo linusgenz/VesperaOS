@@ -37,7 +37,6 @@
 #include "../include/filesystem/realmfs.h"
 #include "../include/vespera/graphics/display_manager.h"
 #include "../include/vespera/unit/unit_manager.h"
-#include "cpu/cpu_manager.h"
 #include "devices/init.h"
 #include "graphics/framebuffer_device.h"
 #include "sys/syscall_interface.h"
@@ -58,7 +57,7 @@ static void initialize_early_boot(const BootInfo* boot_info) {
     target_framebuffer = boot_info->framebuffer;
     memset(target_framebuffer->base_address, 0, target_framebuffer->buffer_size);
 
-    detect_qemu();
+    kernel::cpu::detect_qemu();
 
     Log::enable_debug();
     gdt_install();
@@ -128,7 +127,7 @@ static void initialize_acpi_and_interrupts(BootInfo* boot_info) {
 
 static void initialize_cpu_and_realms() {
     kernel::SystemManager::initialize();
-    cpu_manager::initialize();
+    kernel::cpu::initialize();
     setup_cpu_tss(0);
     RealmManager::initialize();
 
@@ -151,10 +150,10 @@ static void initialize_cpu_and_realms() {
 
 static void initialize_scheduling_and_smp() {
     UnitManager::initialize();
-    kernel::scheduling::init(cpu_manager::total_cpus);
+    kernel::scheduling::init(kernel::cpu::get_total_cpu_count());
 
     arch::x86_64::smp::prepare_ap_trampoline();
-    cpu_manager::smp_init();
+    kernel::cpu::smp_init();
 
     Log::init();
 

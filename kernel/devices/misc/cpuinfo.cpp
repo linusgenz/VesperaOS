@@ -24,10 +24,8 @@
 #include "cpuinfo.h"
 #include "uapi/vespera/dev/cpuinfo.h"
 
-#include <cpu/cpu.h>
 #include <klib/string.h>
-
-#include "cpu/cpu_manager.h"
+#include <vespera/cpu/cpu.h>
 
 CpuInfoDevice::CpuInfoDevice()
     : CharDevice(BusType::VIRTUAL) {
@@ -45,11 +43,11 @@ isize CpuInfoDevice::read(CharFile*, void* buffer, const usize count, usize) {
     if (!buffer || count < sizeof(cpu_info)) return -EINVAL;
 
     cpu_info info{};
-    get_cpu_vendor(info.vendor);
-    get_cpu_brand(info.brand);
-    info.features = check_cpu_features();
-    info.cores = cpu_manager::get_online_cpu_count();
-    info.total_cores = cpu_manager::get_total_cpu_count();
+    kernel::cpu::get_vendor(info.vendor);
+    kernel::cpu::get_brand(info.brand);
+    info.features = kernel::cpu::get_features();
+    info.cores = kernel::cpu::get_online_cpu_count();
+    info.total_cores = kernel::cpu::get_total_cpu_count();
 
     // trim white space
     usize len = strlen(info.brand);
