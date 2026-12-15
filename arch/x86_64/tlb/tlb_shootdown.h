@@ -21,8 +21,6 @@
 #ifndef VESPERAOS_TLB_SHOOTDOWN_H
 #define VESPERAOS_TLB_SHOOTDOWN_H
 
-#include <arch/x86_64/tlb.h>
-
 namespace arch::x86_64::tlb {
     void handle_shootdown_ipi();
 }  // namespace arch::x86_64::tlb

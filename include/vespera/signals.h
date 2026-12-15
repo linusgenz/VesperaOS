@@ -24,10 +24,10 @@
 
 #include <vespera/types.h>
 
-#include "interrupts.h"
 #include "uapi/vespera/signal.h"
 
 struct sigaction;
+struct TrapFrame;
 class Unit;
 class Realm;
 

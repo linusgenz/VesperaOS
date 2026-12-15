@@ -14,6 +14,7 @@
 #include "../pci/pci.h"
 #include "nvme_defs.h"
 #include "vespera/devices/device_info.h"
+#include "vespera/sync/mutex.h"
 
 namespace nvme {
     class NvmeQueue {

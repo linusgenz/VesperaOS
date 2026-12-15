@@ -5,7 +5,6 @@
 #include <vespera/mm/memory.h>
 
 #include "pci_device.h"
-#include "vespera/time.h"
 
 namespace pci {
     namespace {

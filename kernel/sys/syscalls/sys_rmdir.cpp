@@ -21,9 +21,7 @@
 // You should have received a copy of the GNU General Public License
 // along with VesperaOS. If not, see <https://www.gnu.org/licenses/>.
 
-#include <klib/string.h>
 #include <filesystem/vfs.h>
-#include <vespera/log.h>
 
 #include "vespera_errno.h"
 

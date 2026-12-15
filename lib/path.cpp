@@ -24,6 +24,8 @@
 #include <klib/string.h>
 #include <vespera/types.h>
 
+#include <uapi/vespera/limits.h>
+
 // "/foo/bar/baz" -> { "foo", "bar", "baz" }
 Result<usize> split_path(const char* path, PathComponent* components, const usize max_components) {
     if (!path || (!components && max_components > 0)) {

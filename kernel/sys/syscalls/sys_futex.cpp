@@ -24,8 +24,6 @@
 #include <uapi/vespera/time.h>
 #include <vespera/types.h>
 #include <vespera/scheduling.h>
-#include <vespera/unit/unit_manager.h>
-#include <time/clock_manager.h>
 #include <vespera/time.h>
 #include <drivers/serial/serial.h>
 #include <klib/string.h>
@@ -34,7 +32,6 @@
 #include "units/unit.h"
 #include "vespera/cpu/intrinsics.h"
 #include "vespera/log.h"
-#include "vespera/cpu/cpu_manager.h"
 
 namespace syscalls::internal {
 

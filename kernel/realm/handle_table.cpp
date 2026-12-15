@@ -25,7 +25,6 @@
 #include <filesystem/vfs_handle.h>
 #include <klib/string.h>
 #include <vespera/ipc/channel.h>
-#include <vespera/scheduling.h>
 #include <vespera/sync/spinlock.h>
 #include "uapi/vespera/handles.h"
 

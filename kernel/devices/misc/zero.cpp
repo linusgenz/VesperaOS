@@ -24,7 +24,8 @@
 #include "zero.h"
 
 #include <vespera/devices/char_device.h>
-#include <vespera/mm/memory.h>
+#include <klib/string.h>
+
 
 ZeroDevice::ZeroDevice()
     : CharDevice(BusType::VIRTUAL) {

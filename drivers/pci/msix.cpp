@@ -24,7 +24,6 @@
 #include "msix.h"
 
 #include <arch/x86_64/apic.h>
-#include <vespera/interrupts.h>
 #include <vespera/log.h>
 #include <vespera/mm/memory.h>
 

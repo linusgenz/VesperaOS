@@ -25,7 +25,6 @@
 #include "../user_copy.h"
 #include "cpu/cpu_manager.h"
 #include "uapi/vespera/sched.h"
-#include "vespera/log.h"
 
 namespace syscalls::internal {
 

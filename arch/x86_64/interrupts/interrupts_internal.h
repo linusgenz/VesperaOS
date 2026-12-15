@@ -4,7 +4,6 @@
 
 #ifndef INTERRUPTS_INTERNAL_H
 #define INTERRUPTS_INTERNAL_H
-#include <vespera/interrupts.h>
 #include <vespera/types.h>
 
 constexpr u8 DIVIDE_ERROR = 0x00;

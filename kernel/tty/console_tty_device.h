@@ -30,8 +30,6 @@
 #include <vespera/devices/device_manager.h>
 #include <vespera/realm/realm_ops.h>
 #include <vespera/scheduling.h>
-#include <vespera/sync/poll_table.h>
-#include <vespera/terminal.h>
 #include <vespera/tty/tty_device.h>
 
 #include "tty.h"

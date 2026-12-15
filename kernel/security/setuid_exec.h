@@ -24,7 +24,6 @@
 #define VESPERAOS_SECURITY_SETUID_EXEC_H
 
 #include <vespera/security/credentials.h>
-#include <vespera/types.h>
 #include <filesystem/vfs_node.h>
 #include "uapi/vespera/stat.h"
 

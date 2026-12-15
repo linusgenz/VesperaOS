@@ -22,8 +22,6 @@
 #ifndef VESPERAOS_UAPI_SIGNALFD_H
 #define VESPERAOS_UAPI_SIGNALFD_H
 
-#include "types.h"
-
 /* Flags for signalfd.  */
 enum
 {

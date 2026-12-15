@@ -23,7 +23,6 @@
 #include <vespera/log.h>
 #include <units/unit.h>
 #include <vespera/cpu/intrinsics.h>
-#include <vespera/mm/memory.h>
 #include <vespera/scheduling.h>
 #include <vespera/sync/semaphore.h>
 #include <vespera/time.h>

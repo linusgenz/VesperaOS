@@ -32,7 +32,6 @@
 #include <gpu/intel/regs/interrupt_regs.h>
 #include "intel_engine.h"
 #include "intel_luc_file.h"
-#include "intel_ppgtt.h"
 #include "drivers/mmio_post_write.h"
 #include "filesystem/devfs.h"
 #include "gpu/intel/regs/fuse_regs.h"

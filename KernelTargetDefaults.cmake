@@ -77,6 +77,7 @@ if(NOT TARGET vespera_kernel_flags)
             $<$<COMPILE_LANGUAGE:CXX>:-g>
             $<$<COMPILE_LANGUAGE:CXX>:-fno-inline>
             $<$<COMPILE_LANGUAGE:CXX>:-Werror>
+            $<$<COMPILE_LANGUAGE:CXX>:-Werror=global-constructors>
             $<$<COMPILE_LANGUAGE:C,CXX>:-O2>
     )
 endif()

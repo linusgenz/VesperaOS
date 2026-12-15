@@ -26,8 +26,6 @@
 #include <klib/result.h>
 #include <vespera/types.h>
 
-#include <uapi/vespera/wait.h>
-
 class TtyDevice;
 enum class Signal : u32;
 

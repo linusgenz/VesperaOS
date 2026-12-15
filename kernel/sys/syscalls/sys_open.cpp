@@ -32,7 +32,6 @@
 #include <units/unit.h>
 #include "filesystem/vfs_handle.h"
 #include "sys/handle_resolution.h"
-#include "vespera/log.h"
 
 namespace syscalls::internal {
     namespace {

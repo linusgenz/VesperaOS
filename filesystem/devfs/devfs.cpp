@@ -27,7 +27,6 @@
 #include <uapi/vespera/dev/ioctl_devinfo.h>
 #include <uapi/vespera/dev/ioctl_smart.h>
 #include <uapi/vespera/poll.h>
-#include <vespera/cpu/io.h>
 #include <vespera/devices/char_device.h>
 #include <vespera/devices/device_info.h>
 #include <vespera/graphics/display_manager.h>

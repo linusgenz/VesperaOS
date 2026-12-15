@@ -85,7 +85,6 @@
 #include <units/unit.h>
 #include <vespera/cpu/intrinsics.h>
 #include <vespera/log.h>
-#include <vespera/time.h>
 #include <vespera/unit/unit_manager.h>
 
 #include "../cpu/cpu_manager.h"

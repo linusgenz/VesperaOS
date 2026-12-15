@@ -26,8 +26,6 @@
 #include <klib/path.h>
 #include <klib/string.h>
 #include <uapi/vespera/limits.h>
-#include <vespera/log.h>
-#include <vespera/realm/realm_manager.h>
 #include <vespera/scheduling.h>
 
 #include "../kernel/realm/realm.h"

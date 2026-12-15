@@ -23,8 +23,6 @@
 #ifndef VESPERAOS_DRIVERS_PCI_PCI_DRIVER_H
 #define VESPERAOS_DRIVERS_PCI_PCI_DRIVER_H
 
-#include <vespera/types.h>
-
 #include "../../../drivers/pci/pci_device.h"
 #include "../../../drivers/pci/pci_id.h"
 

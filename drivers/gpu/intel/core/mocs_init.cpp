@@ -24,9 +24,7 @@
 
 #include <vespera/log.h>
 
-#include "intel_gpu_device.h"
 #include "mocs_regs.h"
-#include "ggtt_allocator.h"
 
 namespace gpu::intel::core {
     namespace {

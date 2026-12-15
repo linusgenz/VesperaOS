@@ -22,13 +22,10 @@
 
 #include <filesystem/vfs.h>
 #include <filesystem/vfs_node.h>
-#include <security/permission.h>
 #include <uapi/vespera/fcntl.h>
 #include <uapi/vespera/handles.h>
 #include <vespera/realm/handles.h>
-#include <vespera/realm/realm_manager.h>
 #include <vespera/scheduling.h>
-#include <klib/string.h>
 #include "filesystem/vfs_handle.h"
 
 // NOTE: S_IFMT/S_IFIFO/S_IFREG/S_IFDIR/S_IFCHR/S_IFBLK are assumed to live in

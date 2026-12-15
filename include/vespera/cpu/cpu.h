@@ -22,8 +22,6 @@
 #ifndef VESPERAOS_CPU_H
 #define VESPERAOS_CPU_H
 
-#include <vespera/types.h>
-
 void detect_qemu();
 bool in_qemu();
 

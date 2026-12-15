@@ -23,7 +23,6 @@
 
 #include "log_device.h"
 
-#include <uapi/vespera/poll.h>
 #include <vespera/cpu/intrinsics.h>
 #include <vespera_errno.h>
 

@@ -31,10 +31,7 @@
 #include "../vfs/fs_registry.h"
 #include "fat32.h"
 #include "fat32_lfn.h"
-#include "fat32_time.h"
-#include "vespera/devices/device_manager.h"
 #include "vespera/devices/kernel_device.h"
-#include "vespera_errno.h"
 
 using namespace fat32;
 

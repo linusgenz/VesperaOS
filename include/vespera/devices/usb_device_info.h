@@ -23,7 +23,6 @@
 #define VESPERAOS_I_USB_DEVICE_INFO_H
 
 #include <uapi/vespera/dev/ioctl_usb_device.h>
-#include <vespera/devices/device_info.h>
 
 class IUsbDeviceInfo {
 public:

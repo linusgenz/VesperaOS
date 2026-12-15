@@ -30,7 +30,6 @@
 #include <vespera/sync/mutex.h>
 
 #include "klib/result.h"
-#include "uapi/vespera/stat.h"
 
 #ifndef EXT4_INODE_CACHE_SIZE
 #define EXT4_INODE_CACHE_SIZE 32768

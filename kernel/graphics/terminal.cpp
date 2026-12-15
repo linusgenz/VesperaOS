@@ -23,7 +23,6 @@
  */
 
 #include <vespera/graphics/display_manager.h>
-#include <vespera/log.h>
 #include <vespera/mm/memory.h>
 #include <vespera/terminal.h>
 

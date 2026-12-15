@@ -24,7 +24,6 @@
 #define VESPERAOS_KLIB_PATH_H
 
 #include <klib/result.h>
-#include <uapi/vespera/limits.h>
 #include <vespera/types.h>
 
 struct PathComponent {

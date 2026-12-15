@@ -23,7 +23,6 @@
 #ifndef VESPERAOS_INTEL_LUC_FILE_H
 #define VESPERAOS_INTEL_LUC_FILE_H
 
-#include <vespera/mm/addr.h>
 #include <vespera/mm/vm_backing.h>
 #include <vespera/sync/spinlock.h>
 #include <vespera/types.h>

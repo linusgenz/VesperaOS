@@ -23,8 +23,6 @@
 #ifndef _UAPI_VESPERA_SCHED_H
 #define _UAPI_VESPERA_SCHED_H
 
-#include <vespera/types.h>
-
 #ifndef CPU_SETSIZE
 #define CPU_SETSIZE 1024
 #endif

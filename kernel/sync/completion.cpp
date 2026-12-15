@@ -23,7 +23,6 @@
 
 #include <vespera/sync/completion.h>
 
-#include <vespera/sync/spinlock.h>
 #include <vespera/time.h>
 
 void Completion::init() {

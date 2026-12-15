@@ -5,8 +5,6 @@
 #include <vespera/devices/device_manager.h>
 #include <vespera/terminal.h>
 
-#include "vespera/cpu/simd.h"
-
 class FramebufferDriver final : public IRenderDriver, public IDeviceInfo {
    public:
     FramebufferDriver(Framebuffer* fb, PsfFont* font);

@@ -38,7 +38,6 @@
 
 #include "../arch/x86_64/interrupts/interrupts_internal.h"
 #include "cpu_scheduler.h"
-#include "drivers/serial/serial.h"
 
 static void finish_terminate_unit(Unit* unit, i32 exit_code, u8 self_cpu_id) {
     if (unit->run_start_ns != 0) {

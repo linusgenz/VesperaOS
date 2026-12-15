@@ -27,7 +27,6 @@
 #include <kversion.h>
 #include <sys/user_copy.h>
 #include <uapi/vespera/dev/version.h>
-#include <vespera/mm/memory.h>
 
 namespace {
     constexpr version_info_t VERSION_INFO{

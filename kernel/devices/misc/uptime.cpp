@@ -23,7 +23,7 @@
 
 #include "uptime.h"
 
-#include <vespera/mm/memory.h>
+#include <klib/string.h>
 #include <vespera/time.h>
 
 UptimeDevice::UptimeDevice()

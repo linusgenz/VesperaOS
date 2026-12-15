@@ -24,7 +24,6 @@
 #define VESPERAOS_SYSTEM_MANAGER_H
 
 #include <vespera/ipc/channel.h>
-#include <vespera/sync/mutex.h>
 #include <vespera/sync/spinlock.h>
 #include <vespera/terminal.h>
 #include <uapi/vespera/limits.h>

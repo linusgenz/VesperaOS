@@ -76,16 +76,28 @@ namespace cpu_manager {
      * @note  Safe to call from interrupt context.
      */
     template <typename F>
-    void for_each_cpu(F&& fn);
+    void for_each_cpu(F&& fn) {
+        const u8 count = get_total_cpu_count();
+        for (u32 i = 0; i < count; i++) {
+            CpuInfo* info = get_cpu_info_by_index(i);
+            if (info) fn(*info);
+        }
+    }
 
     /**
      * @brief Calls @p fn only for CPUs in CpuState::Online.
      */
     template <typename F>
-    void for_each_online_cpu(F&& fn);
+    void for_each_online_cpu(F&& fn) {
+        for_each_cpu([&](CpuInfo& cpu) {
+            CpuState st{};
+            __atomic_load(&cpu.state, &st, __ATOMIC_ACQUIRE);
+            if (st == CpuState::Online) {
+                fn(cpu);
+            }
+        });
+    }
 
 }  // namespace cpu_manager
-
-#include <vespera/cpu/cpu_manager_impl.h>
 
 #endif  // VESPERAOS_VESPERA_CPU_CPU_MANAGER_H

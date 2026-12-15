@@ -24,8 +24,6 @@
 
 #include "fat32_lfn.h"
 
-#include <vespera/mm/memory.h>
-
 namespace fat32 {
     u8 chk_sum(const char* short_name) {
         u8 sum = 0;

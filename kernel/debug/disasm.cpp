@@ -23,7 +23,6 @@
 
 #include "disasm.h"
 
-#include <vespera/mm/memory.h>
 #include "symbols.h"
 #include <klib/string.h>
 #include <vespera/log.h>

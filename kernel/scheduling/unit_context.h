@@ -24,6 +24,7 @@
 
 #include <vespera/types.h>
 
+#include "vespera/interrupts.h"
 #include "vespera/cpu/simd.h"
 
 struct UnitCpuContext {

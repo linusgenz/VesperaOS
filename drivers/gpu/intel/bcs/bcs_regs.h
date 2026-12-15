@@ -24,6 +24,7 @@
 #define VESPERAOS_BCS_REGS_H
 
 #include "../regs/ring_regs.h"
+#include "gpu/intel/regs/error_regs.h"
 
 constexpr u32 BCS_RING_BASE = 0x22000;
 

@@ -22,8 +22,7 @@
 // along with VesperaOS. If not, see <https://www.gnu.org/licenses/>.
 
 #include "rtc.h"
-
-#include <vespera/mm/memory.h>
+#include <klib/string.h>
 #include <vespera/time.h>
 
 RtcDevice::RtcDevice()

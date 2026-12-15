@@ -23,6 +23,7 @@
 #include "cpustat.h"
 #include <uapi/vespera/dev/cpustat.h>
 #include <cpu/cpu_manager.h>
+#include <klib/string.h>
 
 CpuStatDevice::CpuStatDevice()
     : CharDevice(BusType::VIRTUAL) {}

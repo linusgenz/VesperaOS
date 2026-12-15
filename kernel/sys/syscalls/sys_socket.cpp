@@ -20,7 +20,6 @@
 // You should have received a copy of the GNU General Public License
 // along with VesperaOS. If not, see <https://www.gnu.org/licenses/>.
 
-#include <realm/handle_table.h>
 #include <uapi/vespera/handles.h>
 #include <uapi/vespera/socket.h>
 #include <vespera/ipc/socket_handle.h>

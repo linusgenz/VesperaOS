@@ -2,8 +2,6 @@
 #include <klib/string.h>
 #include <vespera/cpu/intrinsics.h>
 
-#include "idt.h"
-#include "vespera/log.h"
 #include "vespera/time.h"
 #if DEBUG_SPINLOCK
 #include <kernel/debug/deadlock_detector.h>

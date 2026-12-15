@@ -26,7 +26,6 @@
 #include <pci/pci.h>
 #include <vespera/graphics/display_manager.h>
 #include <vespera/log.h>
-#include <vespera/time.h>
 
 #include "bcs/intel_bcs.h"
 #include "core/intel_gpu_device.h"

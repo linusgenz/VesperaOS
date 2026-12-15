@@ -22,8 +22,6 @@
 
 #include <filesystem/vfs.h>
 #include <filesystem/vfs_node.h>
-#include <klib/path.h>
-#include <klib/string.h>
 #include <vespera/scheduling.h>
 #include <vespera/types.h>
 

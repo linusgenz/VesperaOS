@@ -23,7 +23,6 @@
 #include <klib/string.h>
 #include <realm/handle_table.h>
 #include <realm/realm.h>
-#include <vespera/log.h>
 #include <uapi/vespera/fcntl.h>
 #include <uapi/vespera/memfd.h>
 #include <vespera/mm/memory.h>

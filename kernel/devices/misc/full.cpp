@@ -24,8 +24,7 @@
 #include "full.h"
 
 #include <vespera_errno.h>
-
-#include <vespera/mm/memory.h>
+#include <klib/string.h>
 
 FullDevice::FullDevice()
     : CharDevice(BusType::VIRTUAL) {

@@ -21,6 +21,7 @@
 // along with VesperaOS. If not, see <https://www.gnu.org/licenses/>.
 #ifndef VESPERAOS_USB_DEVICE_INFO_H
 #define VESPERAOS_USB_DEVICE_INFO_H
+#include "klib/string.h"
 #include "vespera/devices/char_device.h"
 #include "vespera/devices/device_info.h"
 #include "vespera/devices/usb_device_info.h"

@@ -23,7 +23,7 @@
 
 #include "meminfo.h"
 
-#include <vespera/mm/memory.h>
+#include <klib/string.h>
 #include <vespera/system/system_manager.h>
 
 MemInfoDevice::MemInfoDevice()

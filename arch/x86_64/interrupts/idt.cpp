@@ -1,6 +1,5 @@
 #include "idt.h"
 
-#include "apic.h"
 #include "interrupts_internal.h"
 #include <vespera/cpu/intrinsics.h>
 #include <vespera/mm/memory.h>

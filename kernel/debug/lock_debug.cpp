@@ -26,7 +26,6 @@
 
 #include <klib/string.h>
 #include <vespera/log.h>
-#include <vespera/mm/memory.h>
 
 #define LOCK_HELD_TIMEOUT_CYCLES (100ULL * 1000ULL * 1000ULL * 1000ULL)
 

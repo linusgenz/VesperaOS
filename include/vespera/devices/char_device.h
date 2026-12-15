@@ -24,7 +24,6 @@
 #ifndef VESPERAOS_CHAR_DEVICE_BASE_H
 #define VESPERAOS_CHAR_DEVICE_BASE_H
 
-#include <klib/string.h>
 #include <vespera/mm/vm_backing.h>
 #include <vespera_errno.h>
 

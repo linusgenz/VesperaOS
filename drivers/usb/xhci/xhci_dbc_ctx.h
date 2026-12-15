@@ -25,7 +25,6 @@
 
 #include <vespera/types.h>
 
-#include "../usb_descriptors.h"
 #include "xhci_device_ctx.h"
 
 // xHCI Debug Capability (DbC) context data structures.

@@ -21,7 +21,6 @@
 // along with VesperaOS. If not, see <https://www.gnu.org/licenses/>.
 #ifndef VESPERAOS_SPAWN_H
 #define VESPERAOS_SPAWN_H
-#include <vespera/types.h>
 
 /**
  * Optional configuration for sys_spawn.

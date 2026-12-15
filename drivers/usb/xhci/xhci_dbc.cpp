@@ -35,6 +35,7 @@
 #include "xhci_rings.h"
 #include "xhci_trb.h"
 #include "drivers/mmio_post_write.h"
+#include "usb/usb_descriptors.h"
 
 namespace usb {
 

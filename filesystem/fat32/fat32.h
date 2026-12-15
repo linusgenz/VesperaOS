@@ -7,7 +7,6 @@
 
 #include <klib/string.h>
 #include <vespera/devices/block.h>
-#include <vespera/mm/memory.h>
 #include <vespera/types.h>
 
 #include "klib/result.h"

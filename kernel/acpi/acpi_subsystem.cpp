@@ -24,7 +24,6 @@ extern "C" {
 #include <acpi.h>
 }
 
-#include <acpi/acpi.h>
 #include <acpi/madt.h>
 #include <drivers/power/power_driver.h>
 #include <klib/string.h>

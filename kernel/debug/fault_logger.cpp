@@ -16,7 +16,6 @@
 #include <vespera/cpu/intrinsics.h>
 #include <vespera/debug/fault_logger.h>
 #include <vespera/log.h>
-#include <vespera/realm/realm_manager.h>
 #include <vespera/scheduling.h>
 
 #include "trace.h"

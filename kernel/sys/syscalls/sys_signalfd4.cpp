@@ -25,7 +25,6 @@
 #include <vespera_errno.h>
 
 #include <uapi/vespera/signalfd.h>
-#include <uapi/vespera/signal.h>
 
 #include "realm/realm.h"
 #include "sys/handle_resolution.h"

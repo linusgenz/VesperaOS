@@ -21,7 +21,6 @@
 // along with VesperaOS. If not, see <https://www.gnu.org/licenses/>.
 #ifndef VESPERAOS_RING_REGS_H
 #define VESPERAOS_RING_REGS_H
-#include "error_regs.h"
 #include "interrupt_regs.h"
 
 

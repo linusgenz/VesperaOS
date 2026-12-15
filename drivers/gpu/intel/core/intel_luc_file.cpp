@@ -34,7 +34,6 @@
 #include "intel_gem_backing.h"
 #include "intel_gpu_device.h"
 #include "../kernel/units/unit.h"
-#include "../regs/lrc_layout.h"
 #include "vespera/debug/chronos.h"
 #include "vespera/realm/handles.h"
 

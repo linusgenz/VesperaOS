@@ -29,6 +29,7 @@
 #include "vespera/sync/semaphore.h"
 #include "xhci_endpoint.h"
 #include "xhci_usb_device_driver.h"
+#include "vespera/sync/mutex.h"
 
 class XhciMassStorageDriver final : public XhciUsbDeviceDriver, public BlockDevice {
    public:

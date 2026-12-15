@@ -5,7 +5,6 @@
  * SPDX-License-Identifier: MIT
  */
 
-#include <klib/math/float.h>
 #include <klib/math/libm.h>
 #include <klib/math/math.h>
 

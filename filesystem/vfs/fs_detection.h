@@ -24,7 +24,6 @@
 #ifndef ENHANCED_FS_DETECTION_H
 #define ENHANCED_FS_DETECTION_H
 
-#include <klib/vector.h>
 #include <vespera/devices/block.h>
 #include <vespera/devices/kernel_device.h>
 

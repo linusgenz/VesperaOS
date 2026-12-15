@@ -23,7 +23,6 @@
 #include "intel_rcs.h"
 #include <gpu/intel/regs/gt_interrupt_regs.h>
 #include <vespera/log.h>
-#include <vespera/graphics/display_types.h>
 #include "gfx_pipeline_stats_regs.h"
 #include "commands/cmd_pipe_control.h"
 #include "drivers/mmio_post_write.h"

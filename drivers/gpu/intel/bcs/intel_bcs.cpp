@@ -28,7 +28,6 @@
 #include <klib/string.h>
 #include <pci/pci.h>
 #include <vespera/cpu/intrinsics.h>
-#include <vespera/devices/device_manager.h>
 #include <vespera/log.h>
 #include <vespera/mm/memory.h>
 #include <vespera/realm/realm_types.h>
@@ -42,7 +41,6 @@
 #include <gpu/intel/regs/display_regs.h>
 #include <gpu/intel/regs/error_regs.h>
 #include <gpu/intel/regs/interrupt_regs.h>
-#include <gpu/intel/regs/pci_config_regs.h>
 #include <vespera/graphics/display_types.h>
 
 namespace gpu::intel::bcs {

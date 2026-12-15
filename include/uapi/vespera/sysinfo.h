@@ -22,8 +22,6 @@
 #ifndef VESPERAWORKSPACE_SYSINFO_H
 #define VESPERAWORKSPACE_SYSINFO_H
 
-#include <vespera/types.h>
-
 struct sysinfo {
     int32_t uptime;
     uint64_t loads[3]; // TODO has to be implemented

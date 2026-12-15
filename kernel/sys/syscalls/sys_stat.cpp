@@ -24,7 +24,6 @@
 #include <filesystem/vfs_node.h>
 #include <klib/string.h>
 #include <uapi/vespera/stat.h>
-#include <vespera/scheduling.h>
 #include <vespera_errno.h>
 
 namespace syscalls::internal {
