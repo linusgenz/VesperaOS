@@ -106,3 +106,5 @@ ld_raw_arch_prctl:
     mov rax, SYS_ARCH_PRCTL
     syscall
     ret
+
+section .note.GNU-stack noalloc noexec nowrite progbits

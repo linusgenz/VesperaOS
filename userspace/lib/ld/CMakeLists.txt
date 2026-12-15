@@ -24,7 +24,7 @@ target_include_directories(ld_vespera PRIVATE
         "${VESPERA_SYSROOT}/usr/include"
 )
 
-set(LD_LINK_FLAGS "-Wl,-Bsymbolic -Wl,-z,now")
+set(LD_LINK_FLAGS "-Wl,-Bsymbolic -Wl,-z,now -Wl,-z,noexecstack")
 
 set_target_properties(ld_vespera PROPERTIES
         PREFIX      ""

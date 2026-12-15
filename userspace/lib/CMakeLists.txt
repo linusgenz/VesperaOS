@@ -73,11 +73,15 @@ file(WRITE "${VESPERA_USERSPACE_CFG}"
 
 add_compile_options(
         $<$<COMPILE_LANGUAGE:C,CXX,ASM>:--config=${VESPERA_USERSPACE_CFG}>
+        $<$<COMPILE_LANGUAGE:C,CXX,ASM>:-Wa,--noexecstack>
 )
-add_link_options(--config=${VESPERA_USERSPACE_CFG})
+add_link_options(
+        --config=${VESPERA_USERSPACE_CFG}
+        -Wl,-z,noexecstack
+)
 
-set(CMAKE_SHARED_LINKER_FLAGS "-Wl,-shared -Wl,--hash-style=gnu")
-set(CMAKE_EXE_LINKER_FLAGS    "-Wl,-pie -Wl,--hash-style=gnu -Wl,-dynamic-linker=/lib/ld-vespera.so")
+set(CMAKE_SHARED_LINKER_FLAGS "-Wl,-shared -Wl,--hash-style=gnu -Wl,-z,noexecstack")
+set(CMAKE_EXE_LINKER_FLAGS    "-Wl,-pie -Wl,--hash-style=gnu -Wl,-z,noexecstack -Wl,-dynamic-linker=/lib/ld-vespera.so")
 
 file(MAKE_DIRECTORY
         ${VESPERA_SYSROOT}/usr/include
@@ -333,7 +337,7 @@ foreach(_asm IN LISTS SIMD_ASM_SOURCES)
             PROPERTIES
             LANGUAGE     ASM_NASM
             COMPILE_FLAGS
-            "-f elf64 -DPIC -I${NASM_INCLUDE_DIR} -I${SIMD_X86_DIR} -D__x86_64__"
+            "-f elf64 -DELF -DPIC -I${NASM_INCLUDE_DIR} -I${SIMD_X86_DIR} -D__x86_64__"
             OBJECT_DEPENDS
             "${NASM_INCLUDE_DIR}/jsimdcfg.inc;${NASM_INCLUDE_DIR}/jsimdext.inc"
     )
@@ -440,7 +444,7 @@ target_include_directories(lua_bin PRIVATE
 target_link_libraries(lua_bin PRIVATE lua lvespera readline vesplib)
 
 set(USER_LD_FLAGS
-        "-nostdlib -fno-stack-protector -fPIE -Wl,-pie -Wl,--hash-style=gnu \
+        "-nostdlib -fno-stack-protector -fPIE -Wl,-pie -Wl,--hash-style=gnu -Wl,-z,noexecstack \
      -Wl,-dynamic-linker=/lib/ld-vespera.so \
      --sysroot=${VESPERA_SYSROOT} -L${VESPERA_SYSROOT}/lib -L${VESPERA_SYSROOT}/usr/lib"
 )

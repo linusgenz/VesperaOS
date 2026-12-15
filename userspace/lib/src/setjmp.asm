@@ -62,3 +62,5 @@ longjmp:
 .return:
     ; Jump to saved return address
     jmp qword [rdi + 56]       ; Jump to saved RIP
+
+section .note.GNU-stack noalloc noexec nowrite progbits

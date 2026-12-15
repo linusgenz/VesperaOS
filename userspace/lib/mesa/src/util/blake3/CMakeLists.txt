@@ -57,6 +57,7 @@ set_target_properties(mesa_blake3 PROPERTIES
 target_compile_options(mesa_blake3 PRIVATE
         $<$<COMPILE_LANGUAGE:C>:${MESA_COMMON_C_FLAGS}>
         $<$<COMPILE_LANGUAGE:CXX>:${MESA_COMMON_CXX_FLAGS}>
+        $<$<COMPILE_LANGUAGE:ASM>:-Wa,--noexecstack>
 )
 
 add_dependencies(mesa_blake3 sysroot_headers)

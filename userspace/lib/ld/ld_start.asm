@@ -36,3 +36,5 @@ _start:
     mov rdi, 127
     syscall
     hlt
+
+section .note.GNU-stack noalloc noexec nowrite progbits
