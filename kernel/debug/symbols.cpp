@@ -23,9 +23,10 @@
 
 #include "symbols.h"
 
-#include <kernel_symbols.h>
-
 #include <klib/string.h>
+
+extern const unsigned char kernel_map[];
+extern const unsigned int kernel_map_len;
 
 static bool parse_hex_u64(const char* s, u64* out) {
     u64 v = 0;

@@ -104,77 +104,12 @@ add_custom_target(embedded_font DEPENDS ${VesperaOS_BINARY_DIR}/font.o)
 # ── AP trampoline (separate flat binary → embedded header) ────────
 find_program(NASM_EXECUTABLE nasm REQUIRED)
 
-# ── Kernel symbol table (only when ENABLE_DEBUG_FAULT) ───────────
-if (ENABLE_DEBUG_FAULT)
-
-    # Bootstrap boilerplate so Stage 1 can compile even before the
-    # real symbol header is generated.
-    set(BOILERPLATE_HEADER "${VesperaOS_BINARY_DIR}/kernel_symbols.h")
-    if (NOT EXISTS ${BOILERPLATE_HEADER})
-        file(WRITE ${BOILERPLATE_HEADER}
-                "unsigned char kernel_map[] = {};\nunsigned int kernel_map_len = 0;\n")
-    endif ()
-
-    # ── Stage 1 kernel (used only to extract symbols) ─────────────
-    add_executable(kernel_stage1
-            ${KERNEL_CPP_SOURCES}
-            ${KERNEL_ASM_SOURCES}
-            ${VesperaOS_BINARY_DIR}/font.o
-            $<TARGET_OBJECTS:acpica>
-            $<TARGET_OBJECTS:acpi_kernel>
-            $<TARGET_OBJECTS:libmath>
-            $<TARGET_OBJECTS:arch_lib>
-            $<TARGET_OBJECTS:drivers_lib>
-            $<TARGET_OBJECTS:filesystem_lib>
-    )
-    set_target_properties(kernel_stage1 PROPERTIES
-            OUTPUT_NAME "kernel_stage1"
-            LINK_FLAGS "-T ${CMAKE_CURRENT_SOURCE_DIR}/../linker.ld -nostdlib -static -mcmodel=kernel"
-    )
-    apply_kernel_compile_options(kernel_stage1)
-    kernel_module_includes(kernel_stage1 ${CMAKE_CURRENT_SOURCE_DIR})
-    #target_include_directories(kernel_stage1 PRIVATE ${CMAKE_SOURCE_DIR})
-
-    add_dependencies(kernel_stage1 embedded_font)
-
-    # Generate kernel.map from stage-1 symbols
-    add_custom_command(
-            OUTPUT ${VesperaOS_BINARY_DIR}/kernel.map
-            COMMAND ${CMAKE_NM} -n $<TARGET_FILE:kernel_stage1> > ${VesperaOS_BINARY_DIR}/kernel.map
-            DEPENDS kernel_stage1
-            COMMENT "Generating kernel.map"
-    )
-    add_custom_target(kernel_map DEPENDS ${VesperaOS_BINARY_DIR}/kernel.map)
-
-    # Embed kernel.map into kernel_symbols.h
-    add_custom_command(
-            OUTPUT ${VesperaOS_BINARY_DIR}/kernel_symbols.h
-            COMMAND xxd -i ${VesperaOS_BINARY_DIR}/kernel.map
-            | sed 's/unsigned char .*\\[/inline unsigned char kernel_map[/'
-            | sed 's/unsigned int .*_len/inline unsigned int kernel_map_len/'
-            > ${VesperaOS_BINARY_DIR}/kernel_symbols.h
-            DEPENDS ${VesperaOS_BINARY_DIR}/kernel.map
-            COMMENT "Embedding kernel.map → kernel_symbols.h"
-    )
-    add_custom_target(kernel_symbols_header
-            DEPENDS ${VesperaOS_BINARY_DIR}/kernel_symbols.h
-    )
-
-endif ()
-
 # ─────────────────────────────────────────────────────────────────
 # kernel_core_lib  –  kernel internals as OBJECT library
 # ─────────────────────────────────────────────────────────────────
-if (ENABLE_DEBUG_FAULT)
-    set(KERNEL_EXTRA ${VesperaOS_BINARY_DIR}/kernel_symbols.h)
-else ()
-    set(KERNEL_EXTRA "")
-endif ()
-
 add_library(kernel_core_lib OBJECT
         ${KERNEL_CPP_SOURCES}
         ${KERNEL_ASM_SOURCES}
-        ${KERNEL_EXTRA}           # empty string is ignored by CMake
 )
 
 apply_kernel_compile_options(kernel_core_lib)
@@ -186,8 +121,66 @@ target_include_directories(kernel_core_lib PRIVATE
 )
 
 add_dependencies(kernel_core_lib ap_trampoline embedded_font version)
+
+# ── Kernel symbol table (only when ENABLE_DEBUG_FAULT) ───────────
 if (ENABLE_DEBUG_FAULT)
-    add_dependencies(kernel_core_lib kernel_symbols_header)
+
+    # Empty stub linked into Stage 1 so kernel_core_lib only compiles once
+    # and has no dependency on the generated symbol table.
+    set(KERNEL_SYMBOLS_STUB_CPP "${CMAKE_CURRENT_BINARY_DIR}/kernel_symbols_stub.cpp")
+    if (NOT EXISTS ${KERNEL_SYMBOLS_STUB_CPP})
+        file(WRITE ${KERNEL_SYMBOLS_STUB_CPP}
+                "extern const unsigned char kernel_map[] = {0};\n"
+                "extern const unsigned int kernel_map_len = 0;\n")
+    endif ()
+
+    # ── Stage 1 kernel (used only to extract symbols) ─────────────
+    add_executable(kernel_stage1
+            ${KERNEL_SYMBOLS_STUB_CPP}
+            ${VesperaOS_BINARY_DIR}/font.o
+            $<TARGET_OBJECTS:kernel_core_lib>
+            $<TARGET_OBJECTS:arch_lib>
+            $<TARGET_OBJECTS:drivers_lib>
+            $<TARGET_OBJECTS:filesystem_lib>
+            $<TARGET_OBJECTS:acpica>
+            $<TARGET_OBJECTS:acpi_kernel>
+            $<TARGET_OBJECTS:libmath>
+    )
+    set_target_properties(kernel_stage1 PROPERTIES
+            OUTPUT_NAME "kernel_stage1"
+            LINK_FLAGS "-T ${CMAKE_CURRENT_SOURCE_DIR}/../linker.ld -nostdlib -static -mcmodel=kernel"
+    )
+    apply_kernel_compile_options(kernel_stage1)
+
+    add_dependencies(kernel_stage1 embedded_font ap_trampoline version)
+
+    # Generate kernel.map from stage-1 symbols
+    add_custom_command(
+            OUTPUT ${VesperaOS_BINARY_DIR}/kernel.map
+            COMMAND ${CMAKE_NM} -n $<TARGET_FILE:kernel_stage1> > ${VesperaOS_BINARY_DIR}/kernel.map
+            DEPENDS kernel_stage1
+            COMMENT "Generating kernel.map"
+    )
+    add_custom_target(kernel_map DEPENDS ${VesperaOS_BINARY_DIR}/kernel.map)
+
+    # Embed kernel.map into kernel_symbols.cpp
+    set(KERNEL_SYMBOLS_CPP "${VesperaOS_BINARY_DIR}/kernel_symbols.cpp")
+    add_custom_command(
+            OUTPUT ${KERNEL_SYMBOLS_CPP}
+            COMMAND xxd -i ${VesperaOS_BINARY_DIR}/kernel.map
+            | sed 's/unsigned char .*\\[/extern const unsigned char kernel_map[/'
+            | sed 's/unsigned int .*_len/extern const unsigned int kernel_map_len/'
+            > ${KERNEL_SYMBOLS_CPP}
+            DEPENDS ${VesperaOS_BINARY_DIR}/kernel.map
+            COMMENT "Embedding kernel.map → kernel_symbols.cpp"
+    )
+    add_custom_target(kernel_symbols_source
+            DEPENDS ${KERNEL_SYMBOLS_CPP}
+    )
+
+    set(KERNEL_EXTRA ${KERNEL_SYMBOLS_CPP})
+else ()
+    set(KERNEL_EXTRA "")
 endif ()
 
 # ─────────────────────────────────────────────────────────────────
@@ -198,6 +191,7 @@ endif ()
 # via the PUBLIC include dirs of each OBJECT library.
 # ─────────────────────────────────────────────────────────────────
 add_executable(kernel.elf
+        ${KERNEL_EXTRA}
         ${VesperaOS_BINARY_DIR}/font.o
         $<TARGET_OBJECTS:kernel_core_lib>
         $<TARGET_OBJECTS:arch_lib>
@@ -212,12 +206,6 @@ set_target_properties(kernel.elf PROPERTIES
         OUTPUT_NAME "kernel.elf"
         LINK_FLAGS "-T ${CMAKE_CURRENT_SOURCE_DIR}/../linker.ld -nostdlib -static -mcmodel=kernel"
 )
-
-# kernel.elf itself needs no include dirs – it has no source files,
-# only OBJECT inputs whose include paths were already resolved.
-# The PUBLIC dirs from each OBJECT lib are not needed at link time.
+apply_kernel_compile_options(kernel.elf)
 
 add_dependencies(kernel.elf embedded_font ap_trampoline version)
-if (ENABLE_DEBUG_FAULT)
-    add_dependencies(kernel.elf kernel_symbols_header)
-endif ()
