@@ -83,7 +83,7 @@ void DevFs::init() {
     ops_.find = find;
     ops_.close_session = close_session;
     ops_.open_session = open;
-    ops_.close = nullptr;
+    ops_.close = close_node;
     ops_.opendir = open_dir;
     ops_.readdir = read_dir;
     ops_.closedir = close_dir;
@@ -120,29 +120,34 @@ int DevFs::register_device(KernelDevice* kd) {
 
         char* token = strtok(path_buf, '/');
         while (token) {
-            current_dir = ensure_subdirectory(strdup(token), current_dir);
+            current_dir = ensure_subdirectory(token, current_dir);
             if (!current_dir) return -ENOMEM;
             token = strtok(nullptr, '/');
         }
-
-        dev_basename = strdup(dev_basename);
     }
 
     if (lookup_device(current_dir, dev_basename)) return -EEXIST;
 
-    auto* node = static_cast<VfsNode*>(kernel::memory::malloc(sizeof(VfsNode)));
+    auto* node = new VfsNode();
     if (!node) return -ENOMEM;
 
-    node->name = dev_basename;
+    char* name_copy = strdup(dev_basename);
+    if (!name_copy) {
+        delete node;
+        return -ENOMEM;
+    }
+
+    node->name = name_copy;
     node->type = map_device_type(kd->type);
     node->mount = nullptr;
     node->ops = &ops_;
     node->permanent = false;
     node->seekable = (kd->type == DeviceType::Block);
 
-    auto* entry = static_cast<DevfsEntry*>(kernel::memory::malloc(sizeof(DevfsEntry)));
+    auto* entry = new DevfsEntry();
     if (!entry) {
-        kernel::memory::free(node);
+        kernel::memory::free(name_copy);
+        delete node;
         return -ENOMEM;
     }
 
@@ -168,14 +173,13 @@ int DevFs::register_device(KernelDevice* kd) {
 
     auto* dir_data = static_cast<DirData*>(current_dir->internal_data);
     if (!dir_data) {
-        dir_data = static_cast<DirData*>(kernel::memory::malloc(sizeof(DirData)));
+        dir_data = new DirData();
         if (!dir_data) {
-            kernel::memory::free(entry);
-            kernel::memory::free(node);
+            delete entry;
+            kernel::memory::free(name_copy);
+            delete node;
             return -ENOMEM;
         }
-        dir_data->subdirs = Vector<VfsNode*>();
-        dir_data->files = Vector<VfsNode*>();
         current_dir->internal_data = dir_data;
     }
 
@@ -184,56 +188,75 @@ int DevFs::register_device(KernelDevice* kd) {
     return SUCCESS_CODE;
 }
 
+Result<VfsNode*> DevFs::find(VfsNode* dir, const char* name) {
+    SpinlockGuard guard(lock_);
+    auto res = VirtualFilesystem::find(dir, name);
+    if (res.is_ok()) {
+        VfsNode* found = res.unwrap();
+        if (found && !found->permanent) {
+            ref_node(found);
+        }
+    }
+    return res;
+}
+
+void DevFs::close_node(VfsNode* node) {
+    if (!node) return;
+
+    if (auto* entry = static_cast<DevfsEntry*>(node->internal_data)) {
+        delete entry;
+        node->internal_data = nullptr;
+    }
+
+    if (node->name) {
+        kernel::memory::free(const_cast<char*>(node->name));
+        node->name = nullptr;
+    }
+
+    delete node;
+}
+
 int DevFs::unregister_device(KernelDevice* kd) {
     if (!kd) return -EINVAL;
 
-    SpinlockGuard guard(lock_);
-
-    VfsNode* parent_dir = kd->vfs_node_parent ? kd->vfs_node_parent : root_;
-    if (!parent_dir) return -ENOENT;
-
-    auto* dir_data = static_cast<DirData*>(parent_dir->internal_data);
-    if (!dir_data) return -ENOENT;
-
     VfsNode* target_node = nullptr;
-    usize target_idx = 0;
+    {
+        SpinlockGuard guard(lock_);
 
-    for (usize i = 0; i < dir_data->files.size(); ++i) {
-        VfsNode* file_node = dir_data->files[i];
-        if (!file_node) continue;
+        VfsNode* parent_dir = kd->vfs_node_parent ? kd->vfs_node_parent : root_;
+        if (!parent_dir) return -ENOENT;
 
-        auto* e = static_cast<DevfsEntry*>(file_node->internal_data);
-        if (e && e->device == kd) {
-            target_node = file_node;
-            target_idx = i;
-            break;
+        auto* dir_data = static_cast<DirData*>(parent_dir->internal_data);
+        if (!dir_data) return -ENOENT;
+
+        usize target_idx = 0;
+
+        for (usize i = 0; i < dir_data->files.size(); ++i) {
+            VfsNode* file_node = dir_data->files[i];
+            if (!file_node) continue;
+
+            auto* e = static_cast<DevfsEntry*>(file_node->internal_data);
+            if (e && e->device == kd) {
+                target_node = file_node;
+                target_idx = i;
+                break;
+            }
         }
+
+        if (!target_node) return -ENOENT;
+
+        dir_data->files.erase(target_idx);
+
+        if (auto* entry = static_cast<DevfsEntry*>(target_node->internal_data)) {
+            // Detach the KernelDevice pointer so any still-open VfsHandles see
+            // the device as gone instead of dereferencing a freed KernelDevice*.
+            entry->device = nullptr;
+        }
+
+        kd->vfs_node_parent = nullptr;
     }
 
-    if (!target_node) return -ENOENT;
-
-    dir_data->files.erase(target_idx);
-
-    if (auto* entry = static_cast<DevfsEntry*>(target_node->internal_data)) {
-        // NOTE: no more entry->cf to release here -- CharFile* now lives
-        // per-session on each open()'s VfsHandleContext, not on this
-        // entry, so there's no single handle here to close.
-        // TODO(lucifer): this means unregister_device() no longer forces
-        // any still-open session's CharFile* closed on hot-unplug. Every
-        // open VfsHandle for this node keeps its own CharFile* alive
-        // until that handle's own close() runs; unregister_device() today
-        // only removes the node from the directory listing and frees this
-        // entry, so a session opened before unregister_device() can still
-        // call through kd->chardev afterward. Needs a real "device gone"
-        // signal (e.g. kd itself outliving this until refcounted to zero,
-        // or every open ioctl/read/write failing once kd is torn down)
-        // before real hot-unplug is safe -- out of scope for the
-        // multi-process-GPU-context fix this is part of.
-        kernel::memory::free(entry);
-    }
-
-    kernel::memory::free(target_node);
-    kd->vfs_node_parent = nullptr;
+    VFS::close(target_node);
 
     return SUCCESS_CODE;
 }
@@ -242,9 +265,16 @@ VoidResult DevFs::open(VfsNode* node, VfsHandleContext* ctx) {
     if (!node || !ctx) return Error::Inval;
 
     auto* entry = static_cast<DevfsEntry*>(node->internal_data);
-    if (!entry || !entry->device) return Error::Inval;
+    if (!entry) return Error::Inval;
 
-    if (const KernelDevice* kd = entry->device; kd->chardev) {
+    const KernelDevice* kd = nullptr;
+    {
+        SpinlockGuard guard(lock_);
+        kd = entry->device;
+    }
+    if (!kd) return Error::NoDev;
+
+    if (kd->chardev) {
         auto* cf = new CharFile();
         cf->node = kd;
         if (const int ret = kd->chardev->open(&cf); ret != 0) {
@@ -263,13 +293,14 @@ Result<usize> DevFs::read(const VfsNode* node, const usize offset, const usize s
     if (!node) return Error::Inval;
 
     const auto* entry = static_cast<DevfsEntry*>(node->internal_data);
-    if (!entry || !entry->device) return Error::Inval;
+    if (!entry) return Error::Inval;
 
     const KernelDevice* kd = nullptr;
     {
         SpinlockGuard guard(lock_);
         kd = entry->device;
     }
+    if (!kd) return Error::NoDev;
 
     if (kd->chardev) {
         if (!ctx || !ctx->type_specific_data) return Error::Inval;
@@ -295,13 +326,14 @@ Result<usize> DevFs::write(VfsNode* node, const usize offset, const usize size, 
     if (!node) return Error::Inval;
 
     const auto* entry = static_cast<DevfsEntry*>(node->internal_data);
-    if (!entry || !entry->device) return Error::Inval;
+    if (!entry) return Error::Inval;
 
     const KernelDevice* kd = nullptr;
     {
         SpinlockGuard guard(lock_);
         kd = entry->device;
     }
+    if (!kd) return Error::NoDev;
 
     // CharDevice
     if (kd->chardev) {
@@ -330,11 +362,12 @@ isize DevFs::ioctl(const VfsNode* node, const u32 cmd, void* arg, VfsHandleConte
     if (!node) return -EINVAL;
 
     const auto* entry = static_cast<DevfsEntry*>(node->internal_data);
-    if (!entry || !entry->device) return -EINVAL;
+    if (!entry) return -EINVAL;
 
     SpinlockGuard guard(lock_);
 
     const KernelDevice* kd = entry->device;
+    if (!kd) return -ENODEV;
 
     if (IOC_GET_TYPE(cmd) == 'D') {
         IDeviceInfo* info = kd->info;
@@ -467,7 +500,7 @@ void DevFs::close_session(VfsNode* node, VfsHandleContext* ctx) {
     if (!node || !ctx) return;
 
     auto* entry = static_cast<DevfsEntry*>(node->internal_data);
-    if (!entry || !entry->device || !ctx->type_specific_data) return;
+    if (!entry || !ctx->type_specific_data) return;
 
     const KernelDevice* kd = nullptr;
     {
@@ -502,11 +535,16 @@ VoidResult DevFs::stat(const VfsNode* node, struct stat* out) {
     if (!node || !out) return VoidResult::err(Error::Inval);
 
     const auto* entry = static_cast<DevfsEntry*>(node->internal_data);
-    if (!entry || !entry->device) return VoidResult::err(Error::Inval);
+    if (!entry) return VoidResult::err(Error::Inval);
+
+    const KernelDevice* kd = nullptr;
+    {
+        SpinlockGuard guard(lock_);
+        kd = entry->device;
+    }
+    if (!kd) return VoidResult::err(Error::NoDev);
 
     memset(out, 0, sizeof(struct stat));
-
-    const KernelDevice* kd = entry->device;
 
     out->st_dev = 0;
     out->st_ino = 0;
@@ -534,9 +572,14 @@ int DevFs::poll(const VfsNode* node, VfsHandleContext* ctx, PollTable* pt) {
     if (!node) return POLLERR;
 
     const auto* entry = static_cast<DevfsEntry*>(node->internal_data);
-    if (!entry || !entry->device) return POLLHUP;
+    if (!entry) return POLLHUP;
 
-    const KernelDevice* kd = entry->device;
+    const KernelDevice* kd = nullptr;
+    {
+        SpinlockGuard guard(lock_);
+        kd = entry->device;
+    }
+    if (!kd) return POLLHUP;
 
     if (kd->chardev) {
         if (!ctx || !ctx->type_specific_data) return POLLERR;

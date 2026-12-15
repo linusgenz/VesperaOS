@@ -89,7 +89,7 @@ class VirtualFilesystem {
         }
 
         auto* dir = new VfsNode();
-        dir->name = name;
+        dir->name = strdup(name);
         dir->mount = nullptr;
         dir->type = VfsNodeType::Directory;
         dir->ops = &ops_;
@@ -105,13 +105,13 @@ class VirtualFilesystem {
 
     // Create a node for a device entry
     static EntryType* create_entry_node(const char* name, VfsNode* parent, DeviceType* dev, VfsNodeType type) {
-        auto* n = static_cast<VfsNode*>(kernel::memory::malloc(sizeof(VfsNode)));
+        auto* n = new VfsNode();
         n->name = name;
         n->type = type;
         n->ops = &ops_;
         n->permanent = false;
 
-        auto* e = static_cast<EntryType*>(kernel::memory::malloc(sizeof(EntryType)));
+        auto* e = new EntryType();
         memset(e, 0, sizeof(EntryType));
         e->device = dev;
         e->node = n;
@@ -165,7 +165,7 @@ class VirtualFilesystem {
     static void init(const char* mount_point, const char* name) {
         lock_.init("vfs_lock");
 
-        root_ = static_cast<VfsNode*>(kernel::memory::malloc(sizeof(VfsNode)));
+        root_ = new VfsNode();
         root_->name = strdup(name);
         root_->type = VfsNodeType::Directory;
         root_->mount = nullptr;

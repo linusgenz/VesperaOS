@@ -250,6 +250,7 @@ namespace filesystem {
             if (len == 0 || len >= DENTRY_MAX_NAME) {
                 // Empty component (e.g. "//") or component too long to have
                 // ever been cached: treat the whole lookup as a miss.
+                if (result) cache_unref(result);
                 SpinlockGuard g(lock_);
                 ++miss_count_;
                 return nullptr;
@@ -263,7 +264,7 @@ namespace filesystem {
             result = lookup_component(parent, component, &matched);
 
             if (prev_result && prev_result != result) {
-                __atomic_fetch_sub(&prev_result->ref_count, 1, __ATOMIC_RELAXED);
+                cache_unref(prev_result);
             }
 
             if (!matched)

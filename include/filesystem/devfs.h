@@ -50,6 +50,9 @@ class DevFs : public VirtualFilesystem<KernelDevice, DevfsEntry> {
     static int register_device(KernelDevice* kd);
     static int unregister_device(KernelDevice* kd);
 
+    static Result<VfsNode*> find(VfsNode* dir, const char* name);
+    static void close_node(VfsNode* node);
+
     static VoidResult open(VfsNode* node, VfsHandleContext* ctx);
     // VFS operations
     static Result<usize> read(const VfsNode* node, usize offset, usize size, void* buffer, VfsHandleContext* ctx);

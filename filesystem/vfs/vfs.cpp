@@ -91,16 +91,6 @@ void unref_node(VfsNode* node) {
 Result<VfsNode*> VFS::open(const char* path) {
     if (!path || !*path) return Error::Inval;
 
-    // Look in cache first
-    if (VfsNode* cached = filesystem::g_dentry_cache.lookup(path)) {
-        if (cached->type == VfsNodeType::Fifo && !cached->fifo_channel) {
-            cached->fifo_channel = Channel::create(VFS_FIFO_DEFAULT_CAPACITY);
-            if (!cached->fifo_channel) return Error::NoMem;
-        }
-        return Result<VfsNode*>::ok(cached);
-    }
-
-
     const MountPoint* best_match = nullptr;
     usize best_len = 0;
 
@@ -118,6 +108,24 @@ Result<VfsNode*> VFS::open(const char* path) {
 
     if (!best_match) return Error::NoEnt;
 
+    // Only cache entries for the root non-virtual mount. Virtual filesystems
+    // (/dev, /realms) live in memory and register/unregister nodes dynamically,
+    // and non-root sub-paths must not be inserted directly under '/' in the cache.
+    const bool use_dentry_cache = !best_match->is_virtual && strcmp(best_match->path, "/") == 0;
+
+    if (use_dentry_cache) {
+        if (VfsNode* cached = filesystem::g_dentry_cache.lookup(path)) {
+            if (cached->type == VfsNodeType::Fifo && !cached->fifo_channel) {
+                cached->fifo_channel = Channel::create(VFS_FIFO_DEFAULT_CAPACITY);
+                if (!cached->fifo_channel) {
+                    close(cached);
+                    return Error::NoMem;
+                }
+            }
+            return Result<VfsNode*>::ok(cached);
+        }
+    }
+
     const char* sub_path = path + best_len;
     if (*sub_path == '/') sub_path++;
 
@@ -125,33 +133,52 @@ Result<VfsNode*> VFS::open(const char* path) {
 
     VfsNode* current = best_match->root;
     current->mount = best_match;
+    bool owns_current = false;
 
     PathComponent components[VFS_MAX_PATH_COMPONENTS];
     const usize count = TRY(split_path(sub_path, components, VFS_MAX_PATH_COMPONENTS));
 
     filesystem::dentry* current_dentry = nullptr;
+    bool cache_walk = use_dentry_cache;
     char comp_name[VFS_NAME_BUF_SIZE];
 
     for (usize i = 0; i < count; i++) {
         memcpy(comp_name, components[i].data, components[i].len);
         comp_name[components[i].len] = '\0';
 
-        filesystem::dentry* next_dentry = nullptr;
+        VfsNode* next_node = nullptr;
 
-        VfsNode* cached_node = filesystem::g_dentry_cache.lookup_component(current_dentry, comp_name, &next_dentry);
-
-        if (cached_node) {
-            current = cached_node;
-            current_dentry = next_dentry;
+        if (cache_walk) {
+            filesystem::dentry* next_dentry = nullptr;
+            VfsNode* cached_node = filesystem::g_dentry_cache.lookup_component(current_dentry, comp_name, &next_dentry);
+            if (cached_node) {
+                next_node = cached_node;
+                current_dentry = next_dentry;
+            } else {
+                auto found = current->ops->find(current, comp_name);
+                if (found.is_err()) {
+                    if (owns_current) close(current);
+                    return found.error();
+                }
+                next_node = found.unwrap();
+                current_dentry = filesystem::g_dentry_cache.insert_component(current_dentry, comp_name, next_node);
+                if (!current_dentry) cache_walk = false;
+            }
         } else {
-            VfsNode* parent_node = current;
-            current = TRY(parent_node->ops->find(parent_node, comp_name));
-
-            current_dentry = filesystem::g_dentry_cache.insert_component(current_dentry, comp_name, current);
+            auto found = current->ops->find(current, comp_name);
+            if (found.is_err()) {
+                if (owns_current) close(current);
+                return found.error();
+            }
+            next_node = found.unwrap();
         }
-    }
 
-    filesystem::g_dentry_cache.insert(path, current);
+        if (owns_current) {
+            close(current);
+        }
+        current = next_node;
+        owns_current = true;
+    }
 
     if (current->type == VfsNodeType::Fifo && !current->fifo_channel) {
         // Lazily create the runtime pipe object the first time anyone opens
@@ -161,7 +188,10 @@ Result<VfsNode*> VFS::open(const char* path) {
         // writer_count drop back to zero (see Channel::remove_reader /
         // remove_writer).
         current->fifo_channel = Channel::create(VFS_FIFO_DEFAULT_CAPACITY);
-        if (!current->fifo_channel) return Error::NoMem;
+        if (!current->fifo_channel) {
+            if (owns_current) close(current);
+            return Error::NoMem;
+        }
     }
 
     return Result<VfsNode*>::ok(current);

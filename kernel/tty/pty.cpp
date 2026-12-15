@@ -49,6 +49,7 @@ namespace kernel::tty {
 
             u32 id{0u};
             bool allocated{false};
+            bool reclaiming{false};
             bool master_open{false};
             bool slave_was_opened{false};
             u32 slave_open_count = 0;
@@ -67,6 +68,7 @@ namespace kernel::tty {
             void reset(const u32 slot_id) {
                 id = slot_id;
                 allocated = true;
+                reclaiming = false;
                 master_open = true;
                 slave_was_opened = false;
                 slave_open_count = 0;
@@ -104,12 +106,12 @@ namespace kernel::tty {
             {
                 SpinlockGuard pool_guard(pty_pool_lock_);
                 SpinlockGuard pair_guard(pair.state_lock);
-                if (!pair.allocated || pair.master_open || pair.slave_open_count > 0) {
+                if (!pair.allocated || pair.reclaiming || pair.master_open || pair.slave_open_count > 0) {
                     return;
                 }
+                pair.reclaiming = true;
                 kd_to_remove = pair.slave_kd;
                 pair.slave_kd = nullptr;
-                pair.allocated = false;
             }
 
             if (kd_to_remove != nullptr) {
@@ -117,6 +119,13 @@ namespace kernel::tty {
                 core::set_fg_pgid(pair.ld, 0);
                 DevFs::unregister_device(kd_to_remove);
                 DeviceManager::unregister_device(kd_to_remove);
+            }
+
+            {
+                SpinlockGuard pool_guard(pty_pool_lock_);
+                SpinlockGuard pair_guard(pair.state_lock);
+                pair.reclaiming = false;
+                pair.allocated = false;
             }
         }
 
