@@ -28,6 +28,7 @@
 #include <klib/vector.h>
 #include <vespera/devices/block.h>
 #include <vespera/sync/mutex.h>
+#include <uapi/vespera/stat.h>
 
 #include "klib/result.h"
 

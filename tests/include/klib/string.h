@@ -4,6 +4,7 @@
 #include <stdint.h>
 #include <stddef.h>
 #include <string.h>
+#include <stdio.h>
 
 // Kernel-eigene Extras
 constexpr size_t hex_buffer_size(const size_t bytes) { return bytes * 2 + 1; }
