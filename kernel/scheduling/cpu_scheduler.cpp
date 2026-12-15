@@ -81,7 +81,7 @@ extern "C" [[noreturn]] void unit_trampoline() {
         u->context.entry(u->context.arg);
     }
 
-    Log::debug("unit_trampoline: unit %u finished", u ? u->id : 0u);
+    Log::debug("unit_trampoline: unit %llu finished", u ? u->id : 0u);
     terminate_current_unit();
 }
 
@@ -93,8 +93,6 @@ Unit* setup_idle_unit(const u8 cpu_id) {
         .cpu_id               = cpu_id,
         .priority             = PRIORITY_NONE,
         .stack_size           = 0x4000,
-        .initial_handles      = nullptr,
-        .initial_handle_count = 0,
         .is_idle              = true,
         .is_user              = false,
         .user_stack_size      = 0,
@@ -293,8 +291,6 @@ namespace kernel::scheduling::cpu_scheduler {
             .cpu_id               = cpu_id,
             .priority             = 5,
             .stack_size           = DEFAULT_UNIT_KERNEL_STACK_SIZE,
-            .initial_handles      = nullptr,
-            .initial_handle_count = 0,
             .is_idle              = false,
             .is_user              = false,
             .user_stack_size      = 0,

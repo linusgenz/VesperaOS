@@ -53,7 +53,6 @@ private:
     VfsNode* node_{nullptr};
     usize size_{0u};
 
-    const MountPoint* mount_{nullptr};
     u64 inode_id_{0u};
 
 

@@ -54,7 +54,7 @@ namespace kernel::debug {
         if (extra_msg && *extra_msg) {
             auto u = scheduling::get_current_unit();
             Log::error(
-                "%s: %s on CPU#%u on Unit#%u in Realm#%u (%s) (%s) (RIP=0x%llx)",
+                "%s: %s on CPU#%u on Unit#%llu in Realm#%llu (%s) (%s) (RIP=0x%llx)",
                 type_str,
                 extra_msg,
                 cpu_manager::get_current_cpu_id(),
@@ -70,7 +70,7 @@ namespace kernel::debug {
 
         Log::error("  RIP=0x%llx CS=0x%llx RSP=0x%llx RFLAGS=0x%llx", ctx->rip, ctx->cs, ctx->rsp, ctx->rflags);
         const u64 fault_addr = kernel::cpu::read_cr2();
-        Log::error("pml4 kernel: %p", memory::get_pagetable_address());
+        Log::error("pml4 kernel: %lx", memory::get_pagetable_address());
         Log::error("  CR2=0x%llx ERROR=0x%llx", fault_addr, ctx->error_code);
         Log::error(
             "rax: 0x%llx rbx: 0x%llx rcx: 0x%llx, rdx: 0x%llx rsi: 0x%llx, rdi: 0x%llx rbp: 0x%llx r8: 0x%llx",
@@ -103,7 +103,7 @@ namespace kernel::debug {
         const Realm* r = u->parent;
 
         Log::error(
-            "pml4 kernel: %p current unit pml4: %p", memory::get_pagetable_address(), r->address_space->pml4_phys()
+            "pml4 kernel: 0x%lx current unit pml4: 0x%llx", memory::get_pagetable_address(), phys_raw(r->address_space->pml4_phys())
         );
         Log::error("  CR2=0x%llx ERROR=0x%llx", fault_addr, error_code);
         Log::error(

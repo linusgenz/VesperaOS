@@ -28,10 +28,7 @@
 #include <vespera/signals.h>
 
 #include "execution_context.h"
-#include "unit_handle_set.h"
 #include "vespera/sync/wait_queue.h"
-
-#define MAX_UNIT_HANDLE_SLOTS 64
 
 class Realm;
 /**
@@ -75,8 +72,7 @@ struct FutexWaiter {
 // Ownership model:
 //   - UnitManager owns the static Unit array and is the sole allocator.
 //   - The parent Realm holds a non-owning pointer to the Unit via unit_list.
-//   - unit_handle_set_ tracks which handles this unit holds; the Realm-level
-//     HandleTable owns the actual resources and reference counts.
+//   - Handles are owned at the Realm level via Realm::handle_table.
 //   - vm_areas_ owns its VmArea chain and frees it on destroy.
 //
 // Struct layout:
@@ -84,8 +80,7 @@ struct FutexWaiter {
 //   [2] Scheduling & classification
 //   [3] Execution context
 //   [4] Virtual memory areas
-//   [5] Handle set
-//   [6] Signal state
+//   [5] Signal state
 // ---------------------------------------------------------------------------
 class Unit {
    public:
@@ -151,31 +146,10 @@ class Unit {
 
     uptr pending_signal_frame_addr{0};
 
-    Unit() {
-        handle_set_.init();
-    }
+    Unit() = default;
 
     Unit(const Unit&) = delete;
     Unit& operator=(const Unit&) = delete;
-
-    [[nodiscard]] i64 attach_handle(HandleId h) {
-        return handle_set_.attach(h);
-    }
-    [[nodiscard]] i64 detach_handle(HandleId h) {
-        return handle_set_.detach(h);
-    }
-    void detach_all_handles() {
-        handle_set_.detach_all();
-    }
-    [[nodiscard]] u32 find_handle_slot(HandleId h) const {
-        return handle_set_.find_slot(h);
-    }
-    [[nodiscard]] u64 handle_count() const {
-        return handle_set_.count();
-    }
-
-   private:
-    kernel::units::UnitHandleSet handle_set_;
 };
 
 #endif  // VESPERAOS_UNIT_H

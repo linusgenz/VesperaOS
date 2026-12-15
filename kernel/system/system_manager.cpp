@@ -132,7 +132,7 @@ namespace kernel {
                     break;
                 case SystemEventType::MEMORY_LOW:
                     Log::warning(
-                        "SystemManager: Low memory - %lu bytes available", event.data.memory_event.available_bytes
+                        "SystemManager: Low memory - %llu bytes available", event.data.memory_event.available_bytes
                     );
                     break;
                 case SystemEventType::CPU_HIGH_USAGE:
@@ -338,12 +338,12 @@ namespace kernel {
 
         global_lock_.lock();
 
-        Log::info("SystemManager: Active system channels (%u/%u):", channel_count_, MAX_SYSTEM_CHANNELS);
+        Log::info("SystemManager: Active system channels (%lu/%lu):", channel_count_, MAX_SYSTEM_CHANNELS);
 
         for (usize i = 0; i < channel_count_; i++) {
             SystemChannel *chan = &system_channels_[i];
             Log::info(
-                "  [%zu] %s (created: % ms ago)", i, chan->name, get_current_timestamp() - chan->created_timestamp
+                "  [%zu] %s (created: %llu ms ago)", i, chan->name, get_current_timestamp() - chan->created_timestamp
             );
         }
 
@@ -357,9 +357,9 @@ namespace kernel {
         const SystemStats stats = get_system_stats();
 
         Log::info("=== System Statistics ===");
-        Log::info("Uptime: %lu ms", stats.uptime_ms);
+        Log::info("Uptime: %llu ms", stats.uptime_ms);
         Log::info(
-            "Memory: %lu MB total, %lu MB used, %lu MB free",
+            "Memory: %llu MB total, %llu MB used, %llu MB free",
             stats.total_memory / 1024 / 1024,
             stats.used_memory / 1024 / 1024,
             stats.free_memory / 1024 / 1024
@@ -368,7 +368,7 @@ namespace kernel {
         Log::info("Realms: %u total", stats.total_realms);
         Log::info("Devices: %u total", stats.total_devices);
         Log::info("Interrupts: %u total", stats.total_interrupts);
-        Log::info("Last updated: %lu ms ago", get_current_timestamp() - stats.last_update_timestamp);
+        Log::info("Last updated: %llu ms ago", get_current_timestamp() - stats.last_update_timestamp);
     }
 
     void SystemManager::enable_event_logging(const bool enabled) {

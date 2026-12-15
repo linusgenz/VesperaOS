@@ -285,6 +285,8 @@ namespace ext4 {
             return 1024u << superblock_.s_log_block_size;
         }
 
+        void mark_device_lost() { device_lost_ = true; }
+
         /**
          * Returns a heap-allocated array of up to EXT4_MAX_DIR_ENTRIES entries.
          * The caller is responsible for freeing the array with kernel::memory::free().
@@ -310,6 +312,7 @@ namespace ext4 {
         Ext4Superblock superblock_{};
         u32 sector_size_;
         bool valid_;
+        bool device_lost_{false};
 
         mutable InodeCacheEntry* inode_cache_{nullptr};
         mutable BlockCacheEntry* block_cache_{nullptr};
@@ -347,11 +350,13 @@ namespace ext4 {
         bool write_inode_raw(u32 inode_no, const Inode& inode) const;
         bool read_inode(u32 inode_no, Inode& out_inode) const;
         [[nodiscard]] bool write_inode(u32 inode_no, const Inode& inode) const;
-        u32 alloc_inode(u32 preferred_group);
-        bool init_inode(u32 inode_no, u16 mode) const;
-        bool free_inode(u32 inode_no);
-        bool dir_add_entry(u32 dir_inode_no, const char* name, u32 child_inode, DirEntryType type);
-        bool dir_remove_entry(u32 dir_inode_no, const char* name) const;
+        Result<u32> alloc_inode(u32 preferred_group);
+        VoidResult init_inode(u32 inode_no, u16 mode) const;
+        VoidResult free_inode(u32 inode_no);
+        // Cleanup helpers for error paths: log a warning instead of reporting failure.
+        void free_inode_best_effort(u32 inode_no);
+        VoidResult dir_add_entry(u32 dir_inode_no, const char* name, u32 child_inode, DirEntryType type);
+        VoidResult dir_remove_entry(u32 dir_inode_no, const char* name) const;
         u32 dir_find_entry(u32 dir_inode_no, const char* name) const;
         [[nodiscard]] bool dir_is_empty(u32 inode_no) const;
         bool parse_extents_raw(const Inode& inode, Vector<ExtentMap>& out_extents) const;
@@ -359,12 +364,13 @@ namespace ext4 {
 
         bool parse_extents(const Inode& inode, Vector<ExtentMap>& out_extents) const;
         bool map_logical_to_physical(const Inode& inode, u32 lblock, u64& out_pblock) const;
-        u64 alloc_block(u64 near_block);
-        bool free_block(u64 phys_block);
-        bool free_blocks_for_inode(const Inode& inode);
-        bool extent_leaf_append(u64 leaf_phys, u32 logical_block, u64 phys_block);
-        u64 extent_alloc_leaf(u64 near_block);
-        bool extent_tree_append(Inode& inode, u32 logical_block, u64 phys_block);
+        Result<u64> alloc_block(u64 near_block);
+        VoidResult free_block(u64 phys_block);
+        void free_block_best_effort(u64 phys_block);
+        VoidResult free_blocks_for_inode(const Inode& inode);
+        VoidResult extent_leaf_append(u64 leaf_phys, u32 logical_block, u64 phys_block);
+        Result<u64> extent_alloc_leaf(u64 near_block);
+        VoidResult extent_tree_append(Inode& inode, u32 logical_block, u64 phys_block);
 
         bool collect_metadata_blocks(const Inode& inode, Vector<u64>& out_blocks) const;
         bool collect_metadata_blocks_node(u64 phys_block, u16 depth, Vector<u64>& out_blocks) const;

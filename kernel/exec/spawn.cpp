@@ -26,6 +26,7 @@
 #include <realm/handle_table.h>
 #include <realm/realm.h>
 #include <vespera/tty/tty_device.h>
+#include <uapi/vespera/handles.h>
 #include <uapi/vespera/mount.h>
 #include <units/unit.h>
 #include <vespera/cpu/intrinsics.h>
@@ -70,7 +71,7 @@ namespace kernel::exec {
         base = base ? base + 1 : path;
         const char* rname = (cfg && cfg->realm_name) ? cfg->realm_name : base;
 
-        const RealmConfig rcfg = {
+        const RealmConfig rcfg {
             .name = rname,
             .capabilities = CAP_RW | CAP_DEVICE_ACCESS,
             .is_user = true,

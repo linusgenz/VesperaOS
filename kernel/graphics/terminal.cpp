@@ -149,8 +149,9 @@ void Terminal::commit_dirty() {
 
     //Log::log_dbc("[terminal] commit_dirty: region=(%u,%u)+%ux%u pixels=%u", dirty_x0_, dirty_y0_, w, h, w * h);
 
-    drv_->blit_region(screen_buf_, screen_w_, dirty_x0_, dirty_y0_, w, h, dirty_x0_, dirty_y0_);
-    drv_->present();
+    if (drv_->blit_region(screen_buf_, screen_w_, dirty_x0_, dirty_y0_, w, h, dirty_x0_, dirty_y0_)) {
+        drv_->present();
+    }
 
     has_dirty_ = false;
 }

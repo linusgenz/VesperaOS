@@ -119,7 +119,7 @@ static void print_device_tree(KernelDevice* dev, int depth = 0) {
     // extra info
     if (dev->block && dev->type == DeviceType::Block) {
         print_indent(depth + 1);
-        Log::print_ln("BlockDevice: sector=%u", dev->block->get_sector_size());
+        Log::print_ln("BlockDevice: sector=%lu", dev->block->get_sector_size());
     }
 
     // recursively print children
@@ -197,8 +197,6 @@ extern "C" [[noreturn]] void kernel_main(BootInfo* boot_info) {
         .cpu_id               = CPU_ANY,
         .priority             = 10,
         .stack_size           = DEFAULT_UNIT_KERNEL_STACK_SIZE,
-        .initial_handles      = nullptr,
-        .initial_handle_count = 0,
         .is_idle              = false,
         .is_user              = true,
         .is_main_unit         = true,

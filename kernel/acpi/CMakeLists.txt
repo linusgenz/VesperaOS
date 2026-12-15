@@ -1,4 +1,8 @@
-cmake_minimum_required(VERSION 3.20)
+# kernel/acpi/CMakeLists.txt
+#
+# Builds:
+#   acpica       – third-party ACPICA C library (OBJECT)
+#   acpi_kernel  – VesperaOS ACPI OSL & subsystem integration (OBJECT)
 
 set(ACPICA_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/acpica")
 set(ACPICA_COMPONENTS "${ACPICA_ROOT}/components")
@@ -21,12 +25,10 @@ list(FILTER ACPICA_SOURCES EXCLUDE REGEX ".*/decompiler/.*")
 
 message(STATUS "ACPICA: ${CMAKE_CURRENT_SOURCE_DIR}")
 
-# ─── acpica: raw C library, no VesperaOS headers ─────────────────────────────
-
+# ─── acpica: raw C library, no VesperaOS C++ headers ─────────────────────────
 add_library(acpica OBJECT ${ACPICA_SOURCES})
 
 set_target_properties(acpica PROPERTIES LINKER_LANGUAGE C)
-
 set_source_files_properties(${ACPICA_SOURCES} PROPERTIES LANGUAGE C)
 
 target_link_libraries(acpica PRIVATE vespera_kernel_flags)
@@ -39,15 +41,14 @@ target_compile_definitions(acpica PRIVATE
         ACPI_USE_BUILTIN_STDARG=1
 )
 
-target_include_directories(acpica PUBLIC
+target_include_directories(acpica
+        SYSTEM PUBLIC
         "${ACPICA_ROOT}/include"
+        PRIVATE
+        "${VesperaOS_SOURCE_DIR}/include"
 )
 
-target_include_directories(acpica PRIVATE
-        "${CMAKE_CURRENT_SOURCE_DIR}/../../include"
-)
-
-
+# ─── acpi_kernel: VesperaOS ACPI OSL & kernel integration ────────────────────
 set(ACPI_KERNEL_SOURCES
         "${CMAKE_CURRENT_SOURCE_DIR}/acpi_osl.cpp"
         "${CMAKE_CURRENT_SOURCE_DIR}/acpi.cpp"
@@ -58,8 +59,7 @@ set(ACPI_KERNEL_SOURCES
 
 add_library(acpi_kernel OBJECT ${ACPI_KERNEL_SOURCES})
 
-target_link_libraries(acpi_kernel PRIVATE vespera_kernel_flags)
-target_compile_options(acpi_kernel PRIVATE -Wall)
+apply_kernel_compile_options(acpi_kernel)
 
 target_compile_definitions(acpi_kernel PRIVATE
         __VESPERA_OS__
@@ -67,8 +67,7 @@ target_compile_definitions(acpi_kernel PRIVATE
 )
 
 target_include_directories(acpi_kernel PRIVATE
-        "${CMAKE_CURRENT_SOURCE_DIR}/../../include"
-        "${ACPICA_ROOT}/include"
+        "${VesperaOS_SOURCE_DIR}/include"
         "${VesperaOS_BINARY_DIR}"
 )
 

@@ -117,7 +117,7 @@ namespace kernel::debug::profiler {
         void sputs(const char* s) {
             if (s) {
                 serial::write(s, strlen(s));
-                Log::log_dbc(s);
+                Log::log_dbc("%s", s);
             }
         }
 

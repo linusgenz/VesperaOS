@@ -391,9 +391,26 @@ static bool ext4_unmount(VfsNode* root) {
     return true;
 }
 
+static bool ext4_force_unmount(VfsNode* root) {
+    if (!root) return false;
+
+    auto* extnode = static_cast<Ext4Node*>(root->internal_data);
+    if (!extnode) return false;
+
+    FileSystem* fs = extnode->fs;
+    if (!fs) return false;
+
+    fs->mark_device_lost();
+    delete fs;
+    delete extnode;
+    delete root;
+    return true;
+}
+
 FileSystemDriver ext4_driver = {
     .name    = "ext4",
     .probe   = ext4_probe,
     .mount   = ext4_mount,
     .unmount = ext4_unmount,
+    .force_unmount = ext4_force_unmount,
 };

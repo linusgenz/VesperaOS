@@ -291,8 +291,6 @@ namespace kernel::acpi::ec {
             .cpu_id = CPU_ANY,
             .priority = 5,
             .stack_size = 0x4000,
-            .initial_handles = nullptr,
-            .initial_handle_count = 0,
             .is_idle = false,
             .is_user = false,
             .user_stack_size = 0,

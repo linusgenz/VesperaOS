@@ -405,7 +405,7 @@ void RealmManager::list() {
         for (const auto& realm : realms()) {
             if (realm.active) {
                 Log::print_ln(
-                    "Realm %u: name=%s, units=%llu/%llu",
+                    "Realm %llu: name=%s, units=%llu/%llu",
                     realm.id,
                     realm.name,
                     static_cast<u64>(realm.unit_count),

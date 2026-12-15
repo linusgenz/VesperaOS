@@ -26,6 +26,7 @@
 #include <vespera_errno.h>
 
 #include "uapi/vespera/poll.h"
+#include "uapi/vespera/time.h"
 #include "vespera/sync/poll_table.h"
 
 Timerfd::Timerfd(const int clockid, const bool nonblock)
@@ -117,12 +118,24 @@ void Timerfd::arm_locked(const u64 value_ns, const u64 interval_ns, const bool a
     interval_ns_ = interval_ns;
 
     if (value_ns == 0) {
-        // disarm
         next_deadline_ns_ = 0;
         return;
     }
 
-    next_deadline_ns_ = abstime ? value_ns : kernel::time::get_uptime_ns() + value_ns;
+    const u64 now_mono = kernel::time::get_uptime_ns();
+
+    if (abstime) {
+        if (clockid_ == CLOCK_REALTIME) {
+            const u64 now_rt = kernel::time::get_realtime_ns();
+            const u64 delta = (value_ns > now_rt) ? (value_ns - now_rt) : 0ULL;
+            next_deadline_ns_ = now_mono + delta;
+        } else {
+            next_deadline_ns_ = value_ns;
+        }
+    } else {
+        next_deadline_ns_ = now_mono + value_ns;
+    }
+
     timer_handle_ = kernel::time::schedule_callback(next_deadline_ns_, on_timer_fire, this);
 }
 

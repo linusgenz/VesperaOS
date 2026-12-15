@@ -25,11 +25,11 @@
 #include <uapi/vespera/capabilities.h>
 
 struct RealmConfig {
-    const char *name;
-    u64 memory_limit;
-    capability_set capabilities;
-    u64 max_units;
-    bool is_user;
+    const char* name{nullptr};
+    u64 memory_limit{0ull};
+    capability_set capabilities{0ull};
+    u64 max_units{0ull};
+    bool is_user{false};
 };
 
 #endif  // VESPERAOS_REALM_CONFIG_H

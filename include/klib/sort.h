@@ -31,7 +31,7 @@
 
 namespace klib
 {
-    constexpr usize INSERTION_SORT_THRESHOLD = 16;
+    constexpr isize INSERTION_SORT_THRESHOLD = 16;
 
 constexpr usize log2_floor(usize n) {
     usize log = 0;

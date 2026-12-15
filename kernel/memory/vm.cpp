@@ -27,6 +27,7 @@
 #include <realm/address_space.h>
 #include <realm/handle_table.h>
 #include <realm/realm.h>
+#include <uapi/vespera/handles.h>
 #include <units/unit.h>
 #include <vespera/devices/char_device.h>
 #include <vespera/mm/file_backing.h>

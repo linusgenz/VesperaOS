@@ -102,7 +102,7 @@ bool FilesystemDetector::unmount(MountPoint* mp) {
     if (!mp->is_virtual && mp->root && mp->device && mp->device->fs_info.mounted) {
         if (const FileSystemDriver* driver = find_fs_driver(mp->device->fs_info.type_name); driver && driver->unmount) {
             if (!driver->unmount(mp->root)) {
-                Log::error("[FS] Failed to unmount %s using driver %s", mp->device, driver->name);
+                Log::error("[FS] Failed to unmount %p using driver %s", mp->device, driver->name);
                 return false;
             }
         }

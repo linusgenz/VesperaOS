@@ -70,10 +70,8 @@ namespace kernel::time {
     }
 
     u64 PitClock::read_ticks() {
-        const u64 coarse = irq_ticks_ * static_cast<u64>(PIT_DIVISOR);
+        const u64 coarse = __atomic_load_n(&irq_ticks_, __ATOMIC_RELAXED) * static_cast<u64>(PIT_DIVISOR);
         const u16 hw = latch_read();
-        // hw counts down from PIT_DIVISOR; clamp to divisor in case of a race
-        // between the latch read and the coarse increment.
         const u16 fine = (hw < PIT_DIVISOR) ? static_cast<u16>(PIT_DIVISOR - hw) : 0;
         return coarse + static_cast<u64>(fine);
     }
@@ -84,7 +82,7 @@ namespace kernel::time {
     }
 
     void PitClock::on_irq() {
-        irq_ticks_++;
+        __atomic_fetch_add(&irq_ticks_, 1ULL, __ATOMIC_RELAXED);
     }
 
     void PitClock::busy_wait_us(const u32 us) {

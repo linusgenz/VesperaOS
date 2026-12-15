@@ -30,6 +30,7 @@
 #include <uapi/vespera/time.h>
 
 #include "ext4_time.h"
+#include <vespera/log.h>
 #include "klib/result.h"
 #include "uapi/vespera/stat.h"
 
@@ -80,7 +81,9 @@ namespace ext4 {
     }
 
     FileSystem::~FileSystem() {
-        sync();
+        if (!device_lost_) {
+            sync();
+        }
 
         if (block_cache_) {
             constexpr usize block_cache_pages = bytes_to_pages(sizeof(BlockCacheEntry) * EXT4_BLOCK_CACHE_SIZE);
@@ -186,7 +189,11 @@ namespace ext4 {
         const u64 start_byte = block * bsize;
         const u64 start_sector = start_byte / sector_size_;
         const u32 count = (bsize + sector_size_ - 1) / sector_size_;
-        return device_->read(start_sector, count, buf, buf_size);
+        if (!device_->read(start_sector, count, buf, buf_size)) {
+            Log::error("ext4: read of block %llu failed", static_cast<unsigned long long>(block));
+            return false;
+        }
+        return true;
     }
 
     bool FileSystem::write_block_raw(u64 block, const void* buf, u32 buf_size) const {
@@ -194,7 +201,11 @@ namespace ext4 {
         const u64 start_byte = block * bsize;
         const u64 start_sector = start_byte / sector_size_;
         const u32 count = (bsize + sector_size_ - 1) / sector_size_;
-        return device_->write(start_sector, count, buf, buf_size);
+        if (!device_->write(start_sector, count, buf, buf_size)) {
+            Log::error("ext4: write of block %llu failed", static_cast<unsigned long long>(block));
+            return false;
+        }
+        return true;
     }
 
     bool FileSystem::read_block(u64 block, void* buf, u32 buf_size) const {
@@ -547,21 +558,29 @@ namespace ext4 {
         return true;
     }
 
-    u32 FileSystem::alloc_inode(u32 preferred_group) {
+    Result<u32> FileSystem::alloc_inode(u32 preferred_group) {
         const u32 bsize = get_block_size();
         const u32 inodes_per_group = superblock_.s_inodes_per_group;
         const u32 total_groups = (superblock_.s_inodes_count + inodes_per_group - 1) / inodes_per_group;
 
         auto* bitmap = static_cast<u8*>(kernel::memory::malloc(bsize));
-        if (!bitmap) return 0;
+        if (!bitmap) return Result<u32>::err(Error::NoMem);
+
+        bool io_error = false;
 
         for (u32 pass = 0; pass < total_groups; ++pass) {
             const u32 group = (preferred_group + pass) % total_groups;
 
             GroupDesc gd{};
-            if (!read_group_desc(group, gd)) continue;
+            if (!read_group_desc(group, gd)) {
+                io_error = true;
+                continue;
+            }
             if (gd.bg_free_inodes_count_lo == 0) continue;
-            if (!read_block(gd.bg_inode_bitmap_lo, bitmap, bsize)) continue;
+            if (!read_block(gd.bg_inode_bitmap_lo, bitmap, bsize)) {
+                io_error = true;
+                continue;
+            }
 
             const u32 inodes_in_group = (group == total_groups - 1)
                                             ? ((superblock_.s_inodes_count - 1) % inodes_per_group + 1)
@@ -578,27 +597,43 @@ namespace ext4 {
 
                     bitmap[byte] |= (1u << bit);
                     if (!write_block(gd.bg_inode_bitmap_lo, bitmap, bsize)) {
+                        Log::error("ext4: alloc_inode: cannot write inode bitmap of group %u", group);
                         kernel::memory::free(bitmap);
-                        return 0;
+                        return Result<u32>::err(Error::Io);
                     }
 
                     gd.bg_free_inodes_count_lo--;
-                    write_group_desc(group, gd);
+                    if (!write_group_desc(group, gd)) {
+                        Log::error("ext4: alloc_inode: cannot write group descriptor %u, rolling back", group);
+                        bitmap[byte] &= ~(1u << bit);
+                        (void) write_block(gd.bg_inode_bitmap_lo, bitmap, bsize);
+                        kernel::memory::free(bitmap);
+                        return Result<u32>::err(Error::Io);
+                    }
 
                     superblock_.s_free_inodes_count--;
-                    write_superblock();
+                    if (!write_superblock()) {
+                        Log::error("ext4: alloc_inode: cannot write superblock, rolling back");
+                        superblock_.s_free_inodes_count++;
+                        gd.bg_free_inodes_count_lo++;
+                        (void) write_group_desc(group, gd);
+                        bitmap[byte] &= ~(1u << bit);
+                        (void) write_block(gd.bg_inode_bitmap_lo, bitmap, bsize);
+                        kernel::memory::free(bitmap);
+                        return Result<u32>::err(Error::Io);
+                    }
 
                     kernel::memory::free(bitmap);
-                    return inode_no;
+                    return Result<u32>::ok(inode_no);
                 }
             }
         }
 
         kernel::memory::free(bitmap);
-        return 0;
+        return Result<u32>::err(io_error ? Error::Io : Error::NoSpc);
     }
 
-    bool FileSystem::init_inode(u32 inode_no, u16 mode) const {
+    VoidResult FileSystem::init_inode(u32 inode_no, u16 mode) const {
         Inode inode{};
         memset(&inode, 0, sizeof(Inode));
 
@@ -607,7 +642,7 @@ namespace ext4 {
         time::set_creation(inode);
 
         auto cred = kernel::security::current_credentials();
-        if (!cred) return false;
+        if (!cred) return VoidResult::err(Error::Perm);
 
         inode.i_uid = static_cast<u16>(cred->uid);
         inode.i_gid = static_cast<u16>(cred->gid);
@@ -623,11 +658,12 @@ namespace ext4 {
 
         inode.i_flags |= 0x00080000u; // EXT4_EXTENTS_FL
 
-        return write_inode(inode_no, inode);
+        if (!write_inode(inode_no, inode)) return VoidResult::err(Error::Io);
+        return VoidResult::ok();
     }
 
-    bool FileSystem::free_inode(u32 inode_no) {
-        if (inode_no == 0) return false;
+    VoidResult FileSystem::free_inode(u32 inode_no) {
+        if (inode_no == 0) return VoidResult::err(Error::Inval);
 
         // Ungültig machen im Inode-Cache falls vorhanden
         for (u32 i = 0; i < EXT4_INODE_CACHE_SIZE; ++i) {
@@ -644,14 +680,14 @@ namespace ext4 {
         const u32 index = (inode_no - 1) % inodes_per_group;
 
         GroupDesc gd{};
-        if (!read_group_desc(group, gd)) return false;
+        if (!read_group_desc(group, gd)) return VoidResult::err(Error::Io);
 
         auto* bitmap = static_cast<u8*>(kernel::memory::malloc(bsize));
-        if (!bitmap) return false;
+        if (!bitmap) return VoidResult::err(Error::NoMem);
 
         if (!read_block(gd.bg_inode_bitmap_lo, bitmap, bsize)) {
             kernel::memory::free(bitmap);
-            return false;
+            return VoidResult::err(Error::Io);
         }
 
         const u32 byte = index / 8;
@@ -659,39 +695,51 @@ namespace ext4 {
 
         if (!(bitmap[byte] & (1u << bit))) {
             kernel::memory::free(bitmap);
-            return true; // Bereits frei
+            return VoidResult::ok(); // Bereits frei
         }
 
         bitmap[byte] &= ~(1u << bit);
 
         if (!write_block(gd.bg_inode_bitmap_lo, bitmap, bsize)) {
+            Log::error("ext4: free_inode: cannot write inode bitmap of group %u", group);
             kernel::memory::free(bitmap);
-            return false;
+            return VoidResult::err(Error::Io);
         }
 
         kernel::memory::free(bitmap);
 
         gd.bg_free_inodes_count_lo++;
-        write_group_desc(group, gd);
+        if (!write_group_desc(group, gd)) {
+            Log::error("ext4: free_inode: cannot write group descriptor %u", group);
+            return VoidResult::err(Error::Io);
+        }
 
         superblock_.s_free_inodes_count++;
-        write_superblock();
+        if (!write_superblock()) {
+            Log::error("ext4: free_inode: cannot write superblock");
+            return VoidResult::err(Error::Io);
+        }
 
-        return true;
+        return VoidResult::ok();
+    }
+
+    void FileSystem::free_inode_best_effort(u32 inode_no) {
+        const VoidResult r = free_inode(inode_no);
+        if (r.is_err()) Log::warning("ext4: inode %u leaked, cleanup after an earlier error failed", inode_no);
     }
 
     // directory entry insert
 
-    bool FileSystem::dir_add_entry(u32 dir_inode_no, const char* name, u32 child_inode, DirEntryType type) {
+    VoidResult FileSystem::dir_add_entry(u32 dir_inode_no, const char* name, u32 child_inode, DirEntryType type) {
         const u32 bsize = get_block_size();
         const u8 name_len = static_cast<u8>(strlen(name));
         const u16 needed = static_cast<u16>((sizeof(DirEntry) + name_len + 3u) & ~3u);
 
         Inode dir_inode{};
-        if (!read_inode(dir_inode_no, dir_inode)) return false;
+        if (!read_inode(dir_inode_no, dir_inode)) return VoidResult::err(Error::Io);
 
         auto* block_buf = static_cast<u8*>(kernel::memory::malloc(bsize));
-        if (!block_buf) return false;
+        if (!block_buf) return VoidResult::err(Error::NoMem);
 
         const u64 dir_size = inode_get_size(dir_inode);
         const u32 block_count = static_cast<u32>((dir_size + bsize - 1) / bsize);
@@ -717,9 +765,9 @@ namespace ext4 {
                         de->name_len = name_len;
                         memcpy(de->name, name, name_len);
 
-                        bool ok = write_block(pblock, block_buf, bsize);
+                        const bool ok = write_block(pblock, block_buf, bsize);
                         kernel::memory::free(block_buf);
-                        return ok;
+                        return ok ? VoidResult::ok() : VoidResult::err(Error::Io);
                     }
                 } else if (slack >= needed) {
                     const u16 old_rec = de->rec_len;
@@ -732,9 +780,9 @@ namespace ext4 {
                     ne->file_type = static_cast<u8>(type);
                     memcpy(ne->name, name, name_len);
 
-                    bool ok = write_block(pblock, block_buf, bsize);
+                    const bool ok = write_block(pblock, block_buf, bsize);
                     kernel::memory::free(block_buf);
-                    return ok;
+                    return ok ? VoidResult::ok() : VoidResult::err(Error::Io);
                 }
 
                 offset += de->rec_len;
@@ -742,11 +790,12 @@ namespace ext4 {
         }
 
         // Pass 2: Kein Slack-Space gefunden -> neuen Verzeichnis-Block allokieren
-        const u64 new_pblock = alloc_block(0);
-        if (new_pblock == 0) {
+        const Result<u64> new_block = alloc_block(0);
+        if (new_block.is_err()) {
             kernel::memory::free(block_buf);
-            return false;
+            return VoidResult::err(new_block.error());
         }
+        const u64 new_pblock = new_block.unwrap();
 
         memset(block_buf, 0, bsize);
         auto* de = reinterpret_cast<DirEntry*>(block_buf);
@@ -758,15 +807,17 @@ namespace ext4 {
 
         if (!write_block(new_pblock, block_buf, bsize)) {
             kernel::memory::free(block_buf);
-            return false;
+            free_block_best_effort(new_pblock);
+            return VoidResult::err(Error::Io);
         }
 
         kernel::memory::free(block_buf);
 
         const u32 new_lblock = block_count;
-        if (!extent_tree_append(dir_inode, new_lblock, new_pblock)) {
-            free_block(new_pblock);
-            return false;
+        const VoidResult appended = extent_tree_append(dir_inode, new_lblock, new_pblock);
+        if (appended.is_err()) {
+            free_block_best_effort(new_pblock);
+            return appended;
         }
 
         const u64 old_blocks_512 =
@@ -777,7 +828,8 @@ namespace ext4 {
 
         inode_set_size(dir_inode, dir_size + bsize);
 
-        return write_inode(dir_inode_no, dir_inode);
+        if (!write_inode(dir_inode_no, dir_inode)) return VoidResult::err(Error::Io);
+        return VoidResult::ok();
     }
 
     u32 FileSystem::dir_find_entry(const u32 dir_inode_no, const char* name) const {
@@ -815,15 +867,15 @@ namespace ext4 {
         return 0;
     }
 
-    bool FileSystem::dir_remove_entry(u32 dir_inode_no, const char* name) const {
+    VoidResult FileSystem::dir_remove_entry(u32 dir_inode_no, const char* name) const {
         const u32 bsize = get_block_size();
         const u8 name_len = static_cast<u8>(strlen(name));
 
         Inode dir_inode{};
-        if (!read_inode(dir_inode_no, dir_inode)) return false;
+        if (!read_inode(dir_inode_no, dir_inode)) return VoidResult::err(Error::Io);
 
         auto* block_buf = static_cast<u8*>(kernel::memory::malloc(bsize));
-        if (!block_buf) return false;
+        if (!block_buf) return VoidResult::err(Error::NoMem);
 
         const u64 dir_size = inode_get_size(dir_inode);
         const u32 block_count = static_cast<u32>((dir_size + bsize - 1) / bsize);
@@ -847,9 +899,9 @@ namespace ext4 {
                         de->inode = 0;
                     }
 
-                    bool ok = write_block(pblock, block_buf, bsize);
+                    const bool ok = write_block(pblock, block_buf, bsize);
                     kernel::memory::free(block_buf);
-                    return ok;
+                    return ok ? VoidResult::ok() : VoidResult::err(Error::Io);
                 }
 
                 prev = de;
@@ -858,7 +910,7 @@ namespace ext4 {
         }
 
         kernel::memory::free(block_buf);
-        return false;
+        return VoidResult::err(Error::NoEnt);
     }
 
     bool FileSystem::dir_is_empty(u32 inode_no) const {
@@ -1091,7 +1143,9 @@ namespace ext4 {
 
     // block allocation
 
-    u64 FileSystem::alloc_block(u64 near_block) {
+    // Allocates one block, preferably close to `near_block`.
+    // Errors: NoMem, NoSpc (no free block), Io (see alloc_inode()).
+    Result<u64> FileSystem::alloc_block(u64 near_block) {
         const u32 bsize = get_block_size();
         const u32 blocks_per_group = superblock_.s_blocks_per_group;
         const u32 total_groups = (superblock_.s_blocks_count_lo + blocks_per_group - 1) / blocks_per_group;
@@ -1100,16 +1154,24 @@ namespace ext4 {
             (near_block > 0) ? static_cast<u32>((near_block - superblock_.s_first_data_block) / blocks_per_group) : 0;
 
         auto* bitmap = static_cast<u8*>(kernel::memory::malloc(bsize));
-        if (!bitmap) return 0;
+        if (!bitmap) return Result<u64>::err(Error::NoMem);
+
+        bool io_error = false;
 
         for (u32 pass = 0; pass < total_groups; ++pass) {
             const u32 group = (preferred_group + pass) % total_groups;
 
             GroupDesc gd{};
-            if (!read_group_desc(group, gd)) continue;
+            if (!read_group_desc(group, gd)) {
+                io_error = true;
+                continue;
+            }
             if (gd.bg_free_blocks_count_lo == 0) continue;
 
-            if (!read_block(gd.bg_block_bitmap_lo, bitmap, bsize)) continue;
+            if (!read_block(gd.bg_block_bitmap_lo, bitmap, bsize)) {
+                io_error = true;
+                continue;
+            }
 
             for (u32 byte = 0; byte < blocks_per_group / 8; ++byte) {
                 if (bitmap[byte] == 0xFF) continue;
@@ -1119,46 +1181,69 @@ namespace ext4 {
 
                     bitmap[byte] |= (1u << bit);
                     if (!write_block(gd.bg_block_bitmap_lo, bitmap, bsize)) {
+                        Log::error("ext4: alloc_block: cannot write block bitmap of group %u", group);
                         kernel::memory::free(bitmap);
-                        return 0;
+                        return Result<u64>::err(Error::Io);
                     }
 
+                    // See alloc_inode(): roll back on accounting failure.
                     gd.bg_free_blocks_count_lo--;
-                    write_group_desc(group, gd);
+                    if (!write_group_desc(group, gd)) {
+                        Log::error("ext4: alloc_block: cannot write group descriptor %u, rolling back", group);
+                        bitmap[byte] &= ~(1u << bit);
+                        (void) write_block(gd.bg_block_bitmap_lo, bitmap, bsize);
+                        kernel::memory::free(bitmap);
+                        return Result<u64>::err(Error::Io);
+                    }
 
                     superblock_.s_free_blocks_count_lo--;
-                    write_superblock();
+                    if (!write_superblock()) {
+                        Log::error("ext4: alloc_block: cannot write superblock, rolling back");
+                        superblock_.s_free_blocks_count_lo++;
+                        gd.bg_free_blocks_count_lo++;
+                        (void) write_group_desc(group, gd);
+                        bitmap[byte] &= ~(1u << bit);
+                        (void) write_block(gd.bg_block_bitmap_lo, bitmap, bsize);
+                        kernel::memory::free(bitmap);
+                        return Result<u64>::err(Error::Io);
+                    }
 
                     const u64 phys_block = static_cast<u64>(superblock_.s_first_data_block) +
                         static_cast<u64>(group) * blocks_per_group + byte * 8 + bit;
 
                     kernel::memory::free(bitmap);
-                    return phys_block;
+                    return Result<u64>::ok(phys_block);
                 }
             }
         }
 
         kernel::memory::free(bitmap);
-        return 0;
+        return Result<u64>::err(io_error ? Error::Io : Error::NoSpc);
     }
 
-    bool FileSystem::free_block(u64 phys_block) {
+    VoidResult FileSystem::free_block(u64 phys_block) {
         const u32 bsize = get_block_size();
         const u32 blocks_per_group = superblock_.s_blocks_per_group;
+
+        if (phys_block < superblock_.s_first_data_block) {
+            Log::error("ext4: free_block: block %llu is below the first data block",
+                       static_cast<unsigned long long>(phys_block));
+            return VoidResult::err(Error::Inval);
+        }
 
         const u64 relative = phys_block - superblock_.s_first_data_block;
         const u32 group = static_cast<u32>(relative / blocks_per_group);
         const u32 index = static_cast<u32>(relative % blocks_per_group);
 
         GroupDesc gd{};
-        if (!read_group_desc(group, gd)) return false;
+        if (!read_group_desc(group, gd)) return VoidResult::err(Error::Io);
 
         auto* bitmap = static_cast<u8*>(kernel::memory::malloc(bsize));
-        if (!bitmap) return false;
+        if (!bitmap) return VoidResult::err(Error::NoMem);
 
         if (!read_block(gd.bg_block_bitmap_lo, bitmap, bsize)) {
             kernel::memory::free(bitmap);
-            return false;
+            return VoidResult::err(Error::Io);
         }
 
         const u32 byte = index / 8;
@@ -1166,72 +1251,109 @@ namespace ext4 {
 
         if (!(bitmap[byte] & (1u << bit))) {
             kernel::memory::free(bitmap);
-            return true;
+            return VoidResult::ok();
         }
 
         bitmap[byte] &= ~(1u << bit);
 
         if (!write_block(gd.bg_block_bitmap_lo, bitmap, bsize)) {
+            Log::error("ext4: free_block: cannot write block bitmap of group %u", group);
             kernel::memory::free(bitmap);
-            return false;
+            return VoidResult::err(Error::Io);
         }
 
         kernel::memory::free(bitmap);
 
         gd.bg_free_blocks_count_lo++;
-        write_group_desc(group, gd);
+        if (!write_group_desc(group, gd)) {
+            Log::error("ext4: free_block: cannot write group descriptor %u", group);
+            return VoidResult::err(Error::Io);
+        }
 
         superblock_.s_free_blocks_count_lo++;
-        write_superblock();
+        if (!write_superblock()) {
+            Log::error("ext4: free_block: cannot write superblock");
+            return VoidResult::err(Error::Io);
+        }
 
-        return true;
+        return VoidResult::ok();
     }
 
-    bool FileSystem::free_blocks_for_inode(const Inode& inode) {
+    void FileSystem::free_block_best_effort(u64 phys_block) {
+        const VoidResult r = free_block(phys_block);
+        if (r.is_err()) {
+            Log::warning("ext4: block %llu leaked, cleanup after an earlier error failed",
+                         static_cast<unsigned long long>(phys_block));
+        }
+    }
+
+    // Frees all data and extent-tree blocks of an inode. Keeps going if a single
+    // block cannot be freed (the remaining blocks would leak otherwise) and
+    // returns the first error afterwards; leaked blocks are logged here, so
+    // callers that can no longer roll back may treat the result as non-fatal.
+    VoidResult FileSystem::free_blocks_for_inode(const Inode& inode) {
+        Error first_err = Error::Ok;
+        u32 failed = 0;
+        auto release = [&](u64 block) {
+            const VoidResult r = free_block(block);
+            if (r.is_err()) {
+                if (first_err == Error::Ok) first_err = r.error();
+                ++failed;
+            }
+        };
+
         Vector<ExtentMap> extents;
         if (!parse_extents_raw(inode, extents)) {
             for (u32 i = 0; i < 12; ++i) {
-                if (inode.i_block[i] != 0) free_block(inode.i_block[i]);
+                if (inode.i_block[i] != 0) release(inode.i_block[i]);
             }
-            return true;
+        } else {
+            for (const ExtentMap& em : extents) {
+                for (u32 i = 0; i < em.length; ++i) release(em.phys_start + i);
+            }
+
+            // The extent tree's own leaf/index blocks (allocated by
+            // extent_alloc_leaf() once the 4 inline slots are exhausted) are
+            // metadata, not file data, so parse_extents_raw() above never
+            // touches them - without this they'd stay marked "allocated" in the
+            // block bitmap forever after the inode is freed.
+            Vector<u64> meta_blocks;
+            if (collect_metadata_blocks(inode, meta_blocks)) {
+                for (u64 b : meta_blocks) release(b);
+            }
         }
 
-        for (const ExtentMap& em : extents) {
-            for (u32 i = 0; i < em.length; ++i) free_block(em.phys_start + i);
+        if (failed > 0) {
+            Log::error("ext4: free_blocks_for_inode: %u block(s) could not be freed and are leaked", failed);
+            return VoidResult::err(first_err);
         }
-
-        // The extent tree's own leaf/index blocks (allocated by
-        // extent_alloc_leaf() once the 4 inline slots are exhausted) are
-        // metadata, not file data, so parse_extents_raw() above never
-        // touches them - without this they'd stay marked "allocated" in the
-        // block bitmap forever after the inode is freed.
-        Vector<u64> meta_blocks;
-        if (collect_metadata_blocks(inode, meta_blocks)) {
-            for (u64 b : meta_blocks) free_block(b);
-        }
-        return true;
+        return VoidResult::ok();
     }
 
     // append new leaf extent
 
     // Appends one Extent entry into a leaf block's ExtentHeader/Extent array,
-    // merging with the last entry if it's contiguous. Returns false if the
-    // leaf is full and a new entry can't be added.
-    bool FileSystem::extent_leaf_append(u64 leaf_phys, u32 logical_block, u64 phys_block) {
+    // merging with the last entry if it's contiguous.
+    // Errors: NoSpc if the leaf is full (callers use this to allocate a new
+    // leaf), NoMem, Io (device error or corrupt leaf).
+    VoidResult FileSystem::extent_leaf_append(u64 leaf_phys, u32 logical_block, u64 phys_block) {
         const u32 bsize = get_block_size();
         auto* buf = static_cast<u8*>(kernel::memory::malloc(bsize));
-        if (!buf) return false;
+        if (!buf) return VoidResult::err(Error::NoMem);
 
         if (!read_block(leaf_phys, buf, bsize)) {
             kernel::memory::free(buf);
-            return false;
+            return VoidResult::err(Error::Io);
         }
 
         auto* eh = reinterpret_cast<ExtentHeader*>(buf);
 
         if (eh->eh_magic != EXT4_EXTENT_MAGIC || eh->eh_depth != 0) {
+            Log::error("ext4: extent leaf %llu is corrupt (magic 0x%x, depth %u)",
+                       static_cast<unsigned long long>(leaf_phys), static_cast<unsigned>(eh->eh_magic),
+                       static_cast<unsigned>(eh->eh_depth));
             kernel::memory::free(buf);
-            return false;
+            return VoidResult::err(Error::Io);
         }
 
         if (eh->eh_entries > 0) {
@@ -1247,13 +1369,13 @@ namespace ext4 {
                 last->ee_len++;
                 const bool ok = write_block(leaf_phys, buf, bsize);
                 kernel::memory::free(buf);
-                return ok;
+                return ok ? VoidResult::ok() : VoidResult::err(Error::Io);
             }
         }
 
         if (eh->eh_entries >= eh->eh_max) {
             kernel::memory::free(buf);
-            return false;
+            return VoidResult::err(Error::NoSpc);
         }
 
         auto* ex = reinterpret_cast<Extent*>(buf + sizeof(ExtentHeader) + eh->eh_entries * sizeof(Extent));
@@ -1265,20 +1387,21 @@ namespace ext4 {
 
         const bool ok = write_block(leaf_phys, buf, bsize);
         kernel::memory::free(buf);
-        return ok;
+        return ok ? VoidResult::ok() : VoidResult::err(Error::Io);
     }
 
     // Allocates a fresh leaf block, formats it as an empty depth-0 extent
-    // node sized for this block size, and writes it out. Returns 0 on failure.
-    u64 FileSystem::extent_alloc_leaf(u64 near_block) {
+    // node sized for this block size, and writes it out.
+    Result<u64> FileSystem::extent_alloc_leaf(u64 near_block) {
         const u32 bsize = get_block_size();
-        const u64 leaf_phys = alloc_block(near_block);
-        if (leaf_phys == 0) return 0;
+        const Result<u64> leaf = alloc_block(near_block);
+        if (leaf.is_err()) return leaf;
+        const u64 leaf_phys = leaf.unwrap();
 
         auto* buf = static_cast<u8*>(kernel::memory::malloc(bsize));
         if (!buf) {
-            free_block(leaf_phys);
-            return 0;
+            free_block_best_effort(leaf_phys);
+            return Result<u64>::err(Error::NoMem);
         }
         memset(buf, 0, bsize);
 
@@ -1293,13 +1416,15 @@ namespace ext4 {
         kernel::memory::free(buf);
 
         if (!ok) {
-            free_block(leaf_phys);
-            return 0;
+            free_block_best_effort(leaf_phys);
+            return Result<u64>::err(Error::Io);
         }
-        return leaf_phys;
+        return Result<u64>::ok(leaf_phys);
     }
 
-    bool FileSystem::extent_tree_append(Inode& inode, u32 logical_block, u64 phys_block) {
+    // Errors: whatever alloc_block()/extent_leaf_append() report, FBig if the
+    // extent tree has reached the (currently supported) maximum size.
+    VoidResult FileSystem::extent_tree_append(Inode& inode, u32 logical_block, u64 phys_block) {
         auto* eh = reinterpret_cast<ExtentHeader*>(&inode.i_block[0]);
 
         if (eh->eh_magic != EXT4_EXTENT_MAGIC) {
@@ -1327,7 +1452,7 @@ namespace ext4 {
                 if (last_log_end == logical_block && last_phys_end == phys_block && !last_unwritten &&
                     last_len < 32768) {
                     last->ee_len++;
-                    return true;
+                    return VoidResult::ok();
                 }
             }
 
@@ -1341,11 +1466,12 @@ namespace ext4 {
                 ex->ee_start_hi = static_cast<u16>(phys_block >> 32);
                 ex->ee_start_lo = static_cast<u32>(phys_block & 0xFFFFFFFFu);
                 eh->eh_entries++;
-                return true;
+                return VoidResult::ok();
             }
 
-            const u64 leaf_phys = extent_alloc_leaf(phys_block);
-            if (leaf_phys == 0) return false;
+            const Result<u64> leaf = extent_alloc_leaf(phys_block);
+            if (leaf.is_err()) return VoidResult::err(leaf.error());
+            const u64 leaf_phys = leaf.unwrap();
 
             const u16 old_entries = eh->eh_entries;
             const auto* old_extents = reinterpret_cast<const Extent*>(reinterpret_cast<u8*>(eh) + sizeof(ExtentHeader));
@@ -1357,9 +1483,10 @@ namespace ext4 {
                 // Re-insert one block at a time via extent_leaf_append so
                 // that contiguous runs merge back into single leaf entries.
                 for (u32 b = 0; b < len; ++b) {
-                    if (!extent_leaf_append(leaf_phys, old_extents[i].ee_block + b, pstart + b)) {
-                        free_block(leaf_phys);
-                        return false;
+                    const VoidResult r = extent_leaf_append(leaf_phys, old_extents[i].ee_block + b, pstart + b);
+                    if (r.is_err()) {
+                        free_block_best_effort(leaf_phys);
+                        return r;
                     }
                 }
             }
@@ -1388,19 +1515,27 @@ namespace ext4 {
                     reinterpret_cast<u8*>(eh) + sizeof(ExtentHeader) + (eh->eh_entries - 1) * sizeof(ExtentIdx)
                 );
                 const u64 leaf_phys = (static_cast<u64>(last_idx->ei_leaf_hi) << 32) | last_idx->ei_leaf_lo;
-                if (extent_leaf_append(leaf_phys, logical_block, phys_block)) return true;
+                const VoidResult r = extent_leaf_append(leaf_phys, logical_block, phys_block);
+                // Only "leaf full" means: allocate another leaf. Any other
+                // error is real and must not be papered over.
+                if (r.is_ok() || r.error() != Error::NoSpc) return r;
             }
 
             // Last leaf is full (or there were no entries yet): allocate a
             // new leaf and, if there's room, add another ExtentIdx slot.
-            if (eh->eh_entries >= eh->eh_max) return false;
+            if (eh->eh_entries >= eh->eh_max) {
+                Log::warning("ext4: extent tree is full (%u index entries)", static_cast<unsigned>(eh->eh_entries));
+                return VoidResult::err(Error::FBig);
+            }
 
-            const u64 new_leaf_phys = extent_alloc_leaf(phys_block);
-            if (new_leaf_phys == 0) return false;
+            const Result<u64> new_leaf = extent_alloc_leaf(phys_block);
+            if (new_leaf.is_err()) return VoidResult::err(new_leaf.error());
+            const u64 new_leaf_phys = new_leaf.unwrap();
 
-            if (!extent_leaf_append(new_leaf_phys, logical_block, phys_block)) {
-                free_block(new_leaf_phys);
-                return false;
+            const VoidResult r = extent_leaf_append(new_leaf_phys, logical_block, phys_block);
+            if (r.is_err()) {
+                free_block_best_effort(new_leaf_phys);
+                return r;
             }
 
             auto* idx = reinterpret_cast<ExtentIdx*>(
@@ -1412,11 +1547,12 @@ namespace ext4 {
             idx->ei_unused = 0;
             eh->eh_entries++;
 
-            return true;
+            return VoidResult::ok();
         }
 
         // Depth >= 2 TODO, not implemented
-        return false;
+        Log::warning("ext4: extent tree depth %u is not supported", static_cast<unsigned>(eh->eh_depth));
+        return VoidResult::err(Error::FBig);
     }
 
     // fs ops
@@ -1543,14 +1679,16 @@ namespace ext4 {
             kernel::memory::free(block_buf);
             if (update_atime) {
                 time::update_access(inode);
-                write_inode(inode_number, inode);
+                // A failed atime update must not turn a successful read() into an
+                // error (POSIX/Linux: atime is best effort).
+                if (!write_inode(inode_number, inode)) {
+                    Log::warning("ext4: atime update of inode %u failed", inode_number);
+                }
             }
             return Result<usize>::ok(bytes_read);
         }
 
         // Batched-Pfad: iteriere über Extents
-        constexpr usize MAX_TRANSFER = 64 * 1024;
-
         auto* tmp = static_cast<u8*>(kernel::memory::malloc(bsize)); // für unaligned Ränder
         if (!tmp) return Result<usize>::err(Error::NoMem);
 
@@ -1647,7 +1785,10 @@ namespace ext4 {
 
         if (update_atime) {
             time::update_access(inode);
-            write_inode(inode_number, inode);
+            // Best effort, see above.
+            if (!write_inode(inode_number, inode)) {
+                Log::warning("ext4: atime update of inode %u failed", inode_number);
+            }
         }
 
         // The whole [offset, offset+size) range was accounted for above:
@@ -1671,6 +1812,7 @@ namespace ext4 {
         usize remaining = size;
         u64 cur_off = offset;
         u64 last_phys = 0;
+        Error stop_err = Error::Ok; // why the loop ended early (NoSpc, FBig, ...)
 
         while (remaining > 0) {
             const u32 lblock = static_cast<u32>(cur_off / bsize);
@@ -1680,14 +1822,12 @@ namespace ext4 {
             u64 pblock = 0;
 
             if (!map_logical_to_physical(inode, lblock, pblock)) {
-                pblock = alloc_block(last_phys);
-                if (pblock == 0) {
-                    kernel::memory::free(block_buf);
-                    const usize written = size - remaining;
-                    if (written == 0) return Result<usize>::err(Error::NoSpc);
-                    write_inode(inode_number, inode);
-                    return Result<usize>::ok(written);
+                const Result<u64> blk = alloc_block(last_phys);
+                if (blk.is_err()) {
+                    stop_err = blk.error();
+                    break;
                 }
+                pblock = blk.unwrap();
 
                 memset(block_buf, 0, bsize);
                 if (!write_block(pblock, block_buf, bsize)) {
@@ -1695,10 +1835,11 @@ namespace ext4 {
                     return Result<usize>::err(Error::Io);
                 }
 
-                if (!extent_tree_append(inode, lblock, pblock)) {
-                    free_block(pblock);
-                    kernel::memory::free(block_buf);
-                    return Result<usize>::err(Error::NoSpc);
+                const VoidResult appended = extent_tree_append(inode, lblock, pblock);
+                if (appended.is_err()) {
+                    free_block_best_effort(pblock);
+                    stop_err = appended.error();
+                    break;
                 }
 
                 const u64 blocks_512 =
@@ -1730,14 +1871,22 @@ namespace ext4 {
 
         kernel::memory::free(block_buf);
 
-        const u64 new_end = offset + size;
+        // POSIX: on ENOSPC a partial write returns the bytes written so far;
+        // the error is only reported if nothing could be written at all.
+        const usize written = size - remaining;
+        if (written == 0 && stop_err != Error::Ok) return Result<usize>::err(stop_err);
+
+        // Size and inode must reflect what was actually written, otherwise the
+        // blocks allocated above would be unreachable. If the inode cannot be
+        // persisted the new blocks are lost, so report EIO.
+        const u64 new_end = offset + written;
         if (new_end > inode_get_size(inode)) inode_set_size(inode, new_end);
 
         time::update_write(inode);
 
         if (!write_inode(inode_number, inode)) return Result<usize>::err(Error::Io);
 
-        return Result<usize>::ok(static_cast<i64>(size));
+        return Result<usize>::ok(written);
     }
 
     namespace {
@@ -1767,18 +1916,23 @@ namespace ext4 {
         if (existing != 0) return Result<u32>::err(Error::Exist);
 
         const u32 parent_group = (dir_inode_no - 1) / superblock_.s_inodes_per_group;
-        const u32 new_inode = alloc_inode(parent_group);
-        if (new_inode == 0) return Result<u32>::err(Error::NoSpc);
+        const u32 new_inode = TRY(alloc_inode(parent_group));
 
         const Ext4NodeKind kind = classify_create_mode(mode);
 
         const u16 perm_bits = static_cast<u16>(mode & 07777u);
         const u16 inode_mode = static_cast<u16>(kind.inode_type) | perm_bits;
-        if (!init_inode(new_inode, inode_mode)) return Result<u32>::err(Error::Io);
 
-        if (!dir_add_entry(dir_inode_no, name, new_inode, kind.dirent_type)) {
-            free_inode(new_inode);
-            return Result<u32>::err(Error::Io);
+        const VoidResult init = init_inode(new_inode, inode_mode);
+        if (init.is_err()) {
+            free_inode_best_effort(new_inode);
+            return Result<u32>::err(init.error());
+        }
+
+        const VoidResult added = dir_add_entry(dir_inode_no, name, new_inode, kind.dirent_type);
+        if (added.is_err()) {
+            free_inode_best_effort(new_inode);
+            return Result<u32>::err(added.error());
         }
 
         return Result<u32>::ok(new_inode);
@@ -1793,19 +1947,36 @@ namespace ext4 {
         if (existing != 0) return Result<u32>::err(Error::Exist);
 
         const u32 parent_group = (dir_inode_no - 1) / superblock_.s_inodes_per_group;
-        const u32 new_inode = alloc_inode(parent_group);
-        if (new_inode == 0) return Result<u32>::err(Error::NoSpc);
+        const u32 new_inode = TRY(alloc_inode(parent_group));
 
         const u16 perm_bits = static_cast<u16>(mode & 07777u);
         const u16 inode_mode = static_cast<u16>(InodeType::Directory) | perm_bits;
-        if (!init_inode(new_inode, inode_mode)) return Result<u32>::err(Error::Io);
+
+        const VoidResult init = init_inode(new_inode, inode_mode);
+        if (init.is_err()) {
+            free_inode_best_effort(new_inode);
+            return Result<u32>::err(init.error());
+        }
 
         const u32 bsize = get_block_size();
-        const u64 new_pblock = alloc_block(0);
-        if (new_pblock == 0) return Result<u32>::err(Error::NoSpc);
+        const Result<u64> blk = alloc_block(0);
+        if (blk.is_err()) {
+            free_inode_best_effort(new_inode);
+            return Result<u32>::err(blk.error());
+        }
+        const u64 new_pblock = blk.unwrap();
+
+        // Undo everything allocated so far if a later step fails.
+        auto rollback = [&] {
+            free_block_best_effort(new_pblock);
+            free_inode_best_effort(new_inode);
+        };
 
         auto* block_buf = static_cast<u8*>(kernel::memory::malloc(bsize));
-        if (!block_buf) return Result<u32>::err(Error::NoMem);
+        if (!block_buf) {
+            rollback();
+            return Result<u32>::err(Error::NoMem);
+        }
         memset(block_buf, 0, bsize);
 
         // "." — zeigt auf neue Inode
@@ -1818,7 +1989,6 @@ namespace ext4 {
         dot->name[0] = '.';
 
         // ".." — zeigt auf Eltern-Inode
-        constexpr u16 dotdot_rec = (sizeof(DirEntry) + 2u + 3u) & ~3u;
         auto* dotdot = reinterpret_cast<DirEntry*>(block_buf + dot_rec);
         dotdot->inode = dir_inode_no;
         dotdot->rec_len = static_cast<u16>(bsize - dot_rec);
@@ -1829,16 +1999,21 @@ namespace ext4 {
 
         if (!write_block(new_pblock, block_buf, bsize)) {
             kernel::memory::free(block_buf);
+            rollback();
             return Result<u32>::err(Error::Io);
         }
         kernel::memory::free(block_buf);
 
         Inode new_dir_inode{};
-        if (!read_inode(new_inode, new_dir_inode)) return Result<u32>::err(Error::Io);
+        if (!read_inode(new_inode, new_dir_inode)) {
+            rollback();
+            return Result<u32>::err(Error::Io);
+        }
 
-        if (!extent_tree_append(new_dir_inode, 0, new_pblock)) {
-            free_block(new_pblock);
-            return Result<u32>::err(Error::NoSpc);
+        const VoidResult appended = extent_tree_append(new_dir_inode, 0, new_pblock);
+        if (appended.is_err()) {
+            rollback();
+            return Result<u32>::err(appended.error());
         }
 
         const u64 blocks_512 = bsize / 512;
@@ -1847,22 +2022,27 @@ namespace ext4 {
         new_dir_inode.i_links_count = 2;
         inode_set_size(new_dir_inode, bsize);
 
-        if (!write_inode(new_inode, new_dir_inode)) return Result<u32>::err(Error::Io);
+        if (!write_inode(new_inode, new_dir_inode)) {
+            rollback();
+            return Result<u32>::err(Error::Io);
+        }
 
-        if (!dir_add_entry(dir_inode_no, name, new_inode, DirEntryType::Directory)) return Result<u32>::err(Error::Io);
+        const VoidResult added = dir_add_entry(dir_inode_no, name, new_inode, DirEntryType::Directory);
+        if (added.is_err()) {
+            rollback();
+            return Result<u32>::err(added.error());
+        }
 
         Inode parent_inode{};
-        if (read_inode(dir_inode_no, parent_inode)) {
-            parent_inode.i_links_count++;
-            write_inode(dir_inode_no, parent_inode);
-        }
+        if (!read_inode(dir_inode_no, parent_inode)) return Result<u32>::err(Error::Io);
+        parent_inode.i_links_count++;
+        if (!write_inode(dir_inode_no, parent_inode)) return Result<u32>::err(Error::Io);
 
         const u32 new_inode_group = (new_inode - 1) / superblock_.s_inodes_per_group;
         GroupDesc gd{};
-        if (read_group_desc(new_inode_group, gd)) {
-            gd.bg_used_dirs_count_lo++;
-            write_group_desc(new_inode_group, gd);
-        }
+        if (!read_group_desc(new_inode_group, gd)) return Result<u32>::err(Error::Io);
+        gd.bg_used_dirs_count_lo++;
+        if (!write_group_desc(new_inode_group, gd)) return Result<u32>::err(Error::Io);
 
         return Result<u32>::ok(new_inode);
     }
@@ -1890,7 +2070,7 @@ namespace ext4 {
 
         if (target_inode == 0) return VoidResult::err(Error::NoEnt);
 
-        if (!dir_remove_entry(dir_inode_no, name)) return VoidResult::err(Error::Io);
+        TRY_VOID(dir_remove_entry(dir_inode_no, name));
 
         Inode inode{};
         if (!read_inode(target_inode, inode)) return VoidResult::err(Error::Io);
@@ -1898,12 +2078,12 @@ namespace ext4 {
         if (inode.i_links_count > 0) inode.i_links_count--;
 
         if (inode.i_links_count == 0) {
-            free_blocks_for_inode(inode);
+            (void) free_blocks_for_inode(inode); // failures are logged inside, the entry is already gone
             inode.i_dtime = 0;
-            write_inode(target_inode, inode);
-            free_inode(target_inode);
+            if (!write_inode(target_inode, inode)) return VoidResult::err(Error::Io);
+            TRY_VOID(free_inode(target_inode));
         } else {
-            write_inode(target_inode, inode);
+            if (!write_inode(target_inode, inode)) return VoidResult::err(Error::Io);
         }
 
         return VoidResult::ok();
@@ -1934,26 +2114,23 @@ namespace ext4 {
 
         if (!dir_is_empty(target_inode)) return VoidResult::err(Error::NotEmpty);
 
-        if (!dir_remove_entry(dir_inode_no, name)) return VoidResult::err(Error::Io);
+        TRY_VOID(dir_remove_entry(dir_inode_no, name));
 
         Inode target{};
-        if (read_inode(target_inode, target)) {
-            free_blocks_for_inode(target);
-            free_inode(target_inode);
-        }
+        if (!read_inode(target_inode, target)) return VoidResult::err(Error::Io);
+        (void) free_blocks_for_inode(target); // failures are logged inside, the entry is already gone
+        TRY_VOID(free_inode(target_inode));
 
         Inode parent{};
-        if (read_inode(dir_inode_no, parent)) {
-            if (parent.i_links_count > 0) parent.i_links_count--;
-            write_inode(dir_inode_no, parent);
-        }
+        if (!read_inode(dir_inode_no, parent)) return VoidResult::err(Error::Io);
+        if (parent.i_links_count > 0) parent.i_links_count--;
+        if (!write_inode(dir_inode_no, parent)) return VoidResult::err(Error::Io);
 
         const u32 group = (target_inode - 1) / superblock_.s_inodes_per_group;
         GroupDesc gd{};
-        if (read_group_desc(group, gd)) {
-            if (gd.bg_used_dirs_count_lo > 0) gd.bg_used_dirs_count_lo--;
-            write_group_desc(group, gd);
-        }
+        if (!read_group_desc(group, gd)) return VoidResult::err(Error::Io);
+        if (gd.bg_used_dirs_count_lo > 0) gd.bg_used_dirs_count_lo--;
+        if (!write_group_desc(group, gd)) return VoidResult::err(Error::Io);
 
         return VoidResult::ok();
     }
@@ -2008,83 +2185,94 @@ namespace ext4 {
         }
 
         if (dst_inode != 0) {
-            if (!dir_remove_entry(new_dir_inode, new_name)) return VoidResult::err(Error::Io);
+            TRY_VOID(dir_remove_entry(new_dir_inode, new_name));
 
             if (dst_is_dir) {
                 Inode dst_inode_data{};
-                if (read_inode(dst_inode, dst_inode_data)) {
-                    free_blocks_for_inode(dst_inode_data);
-                    free_inode(dst_inode);
-                }
+                if (!read_inode(dst_inode, dst_inode_data)) return VoidResult::err(Error::Io);
+                (void) free_blocks_for_inode(dst_inode_data); // failures are logged inside, the entry is already gone
+                TRY_VOID(free_inode(dst_inode));
 
                 Inode new_dir{};
-                if (read_inode(new_dir_inode, new_dir)) {
-                    if (new_dir.i_links_count > 0) new_dir.i_links_count--;
-                    write_inode(new_dir_inode, new_dir);
-                }
+                if (!read_inode(new_dir_inode, new_dir)) return VoidResult::err(Error::Io);
+                if (new_dir.i_links_count > 0) new_dir.i_links_count--;
+                if (!write_inode(new_dir_inode, new_dir)) return VoidResult::err(Error::Io);
 
                 const u32 group = (dst_inode - 1) / superblock_.s_inodes_per_group;
                 GroupDesc gd{};
-                if (read_group_desc(group, gd)) {
-                    if (gd.bg_used_dirs_count_lo > 0) gd.bg_used_dirs_count_lo--;
-                    write_group_desc(group, gd);
-                }
+                if (!read_group_desc(group, gd)) return VoidResult::err(Error::Io);
+                if (gd.bg_used_dirs_count_lo > 0) gd.bg_used_dirs_count_lo--;
+                if (!write_group_desc(group, gd)) return VoidResult::err(Error::Io);
             } else {
                 Inode dst_inode_data{};
-                if (read_inode(dst_inode, dst_inode_data)) {
-                    if (dst_inode_data.i_links_count > 0) dst_inode_data.i_links_count--;
-                    if (dst_inode_data.i_links_count == 0) {
-                        free_blocks_for_inode(dst_inode_data);
-                        write_inode(dst_inode, dst_inode_data);
-                        free_inode(dst_inode);
-                    } else {
-                        write_inode(dst_inode, dst_inode_data);
-                    }
+                if (!read_inode(dst_inode, dst_inode_data)) return VoidResult::err(Error::Io);
+                if (dst_inode_data.i_links_count > 0) dst_inode_data.i_links_count--;
+                if (dst_inode_data.i_links_count == 0) {
+                    (void) free_blocks_for_inode(dst_inode_data); // failures are logged inside, the entry is already gone
+                    if (!write_inode(dst_inode, dst_inode_data)) return VoidResult::err(Error::Io);
+                    TRY_VOID(free_inode(dst_inode));
+                } else {
+                    if (!write_inode(dst_inode, dst_inode_data)) return VoidResult::err(Error::Io);
                 }
             }
         }
 
-        if (!dir_add_entry(new_dir_inode, new_name, src_inode, src_type)) return VoidResult::err(Error::Io);
+        TRY_VOID(dir_add_entry(new_dir_inode, new_name, src_inode, src_type));
 
-        if (!dir_remove_entry(old_dir_inode, old_name)) {
-            dir_remove_entry(new_dir_inode, new_name);
-            return VoidResult::err(Error::Io);
+        const VoidResult removed_old = dir_remove_entry(old_dir_inode, old_name);
+        if (removed_old.is_err()) {
+            // Undo the new entry so the file is not reachable under both names.
+            if (dir_remove_entry(new_dir_inode, new_name).is_err()) {
+                Log::error("ext4: rename: rollback failed, inode %u is linked under both names", src_inode);
+            }
+            return removed_old;
         }
 
         if (src_is_dir && old_dir_inode != new_dir_inode) {
             const u32 bsize = get_block_size();
             auto* block_buf = static_cast<u8*>(kernel::memory::malloc(bsize));
-            if (block_buf) {
-                Inode src_inode_data{};
-                if (read_inode(src_inode, src_inode_data)) {
-                    u64 pblock = 0;
-                    if (map_logical_to_physical(src_inode_data, 0, pblock) && read_block(pblock, block_buf, bsize)) {
-                        auto* dot = reinterpret_cast<DirEntry*>(block_buf);
-                        auto* dotdot = reinterpret_cast<DirEntry*>(block_buf + dot->rec_len);
-                        dotdot->inode = new_dir_inode;
-                        write_block(pblock, block_buf, bsize);
-                    }
-                }
+            if (!block_buf) return VoidResult::err(Error::NoMem);
+
+            Inode src_inode_data{};
+            if (!read_inode(src_inode, src_inode_data)) {
                 kernel::memory::free(block_buf);
+                return VoidResult::err(Error::Io);
             }
+
+            u64 pblock = 0;
+            if (!map_logical_to_physical(src_inode_data, 0, pblock) || !read_block(pblock, block_buf, bsize)) {
+                kernel::memory::free(block_buf);
+                return VoidResult::err(Error::Io);
+            }
+
+            auto* dot = reinterpret_cast<DirEntry*>(block_buf);
+            auto* dotdot = reinterpret_cast<DirEntry*>(block_buf + dot->rec_len);
+            dotdot->inode = new_dir_inode;
+            const bool dotdot_ok = write_block(pblock, block_buf, bsize);
+            kernel::memory::free(block_buf);
+            if (!dotdot_ok) return VoidResult::err(Error::Io);
 
             Inode old_parent{};
-            if (read_inode(old_dir_inode, old_parent)) {
-                if (old_parent.i_links_count > 0) old_parent.i_links_count--;
-                write_inode(old_dir_inode, old_parent);
-            }
+            if (!read_inode(old_dir_inode, old_parent)) return VoidResult::err(Error::Io);
+            if (old_parent.i_links_count > 0) old_parent.i_links_count--;
+            if (!write_inode(old_dir_inode, old_parent)) return VoidResult::err(Error::Io);
 
             Inode new_parent{};
-            if (read_inode(new_dir_inode, new_parent)) {
-                new_parent.i_links_count++;
-                write_inode(new_dir_inode, new_parent);
-            }
+            if (!read_inode(new_dir_inode, new_parent)) return VoidResult::err(Error::Io);
+            new_parent.i_links_count++;
+            if (!write_inode(new_dir_inode, new_parent)) return VoidResult::err(Error::Io);
         }
 
+        // The directory entries have already been switched at this point. The
+        // ctime update is purely cosmetic, so a failure here must not report the
+        // (completed) rename as failed - callers would retry a rename that
+        // already happened.
         Inode src_inode_data{};
         if (read_inode(src_inode, src_inode_data)) {
             time::update_write(src_inode_data);
-            write_inode(src_inode, src_inode_data);
+            if (!write_inode(src_inode, src_inode_data)) {
+                Log::warning("ext4: rename: ctime update of inode %u failed", src_inode);
+            }
         }
 
         return VoidResult::ok();
@@ -2183,13 +2371,15 @@ namespace ext4 {
 
             for (const ExtentMap& em : extents) {
                 for (u32 i = 0; i < em.length; ++i) {
-                    if (new_size == 0 || (em.logical_start + i) > new_last_lblock) free_block(em.phys_start + i);
+                    if (new_size == 0 || (em.logical_start + i) > new_last_lblock) {
+                        free_block_best_effort(em.phys_start + i);
+                    }
                 }
             }
 
             Vector<u64> old_meta_blocks;
             if (collect_metadata_blocks(inode, old_meta_blocks)) {
-                for (u64 b : old_meta_blocks) free_block(b);
+                for (u64 b : old_meta_blocks) free_block_best_effort(b);
             }
 
             auto* eh = reinterpret_cast<ExtentHeader*>(&inode.i_block[0]);
@@ -2204,8 +2394,15 @@ namespace ext4 {
                     u32 surviving = 0;
                     for (u32 i = 0; i < em.length; ++i)
                         if (em.logical_start + i <= new_last_lblock) ++surviving;
-                    for (u32 i = 0; i < surviving; ++i)
-                        extent_tree_append(inode, em.logical_start + i, em.phys_start + i);
+                    for (u32 i = 0; i < surviving; ++i) {
+                        const VoidResult r = extent_tree_append(inode, em.logical_start + i, em.phys_start + i);
+                        if (r.is_err()) {
+                            // The blocks beyond the new size are already freed, so this
+                            // cannot be undone. Do not write a half-built tree.
+                            Log::error("ext4: truncate: inode %u: rebuilding the extent tree failed", inode_no);
+                            return r;
+                        }
+                    }
                 }
             }
 

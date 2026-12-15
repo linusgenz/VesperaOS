@@ -23,7 +23,6 @@
 
 #include <filesystem/realmfs.h>
 #include <realm/address_space.h>
-#include <realm/handle_table.h>
 #include <realm/realm.h>
 #include <uapi/vespera/dev/unit_info.h>
 #include <uapi/vespera/limits.h>
@@ -94,7 +93,7 @@ Unit* UnitManager::get(const UnitId id) {
 void UnitManager::list() {
     SpinlockGuard g(global_lock_);
     for (const auto& u : units()) {
-        if (u.active) Log::print_ln("Unit %u (Realm %u): name=%s", u.id, u.rid, u.name);
+        if (u.active) Log::print_ln("Unit %llu (Realm %llu): name=%s", u.id, u.rid, u.name);
     }
 }
 
@@ -284,7 +283,7 @@ Result<usize> UnitManager::get_status(void* manager_ref, void* buffer, usize siz
     status.priority = u->priority;
     status.cpu_id = u->cpu_id;
     status.exit_code = u->exit_code;
-    status.handle_count = u->handle_count();
+    status.handle_count = 0;
     status.kernel_stack_start = virt_raw(u->context.stack);
     status.kernel_stack_end = virt_raw(u->context.stack_top);
     status.user_stack_start = virt_raw(u->context.user_stack_virt_base);
@@ -340,8 +339,6 @@ Unit* UnitManager::create(const RealmId realm_id, const unit_entry_t entry, void
         memset(u, 0, sizeof(*u));
         return nullptr;
     }
-
-    attach_initial_handles(u, realm, cfg);
 
     register_unit(u, realm, cfg);
 
@@ -423,7 +420,7 @@ bool UnitManager::setup_stacks(Unit* u, Realm* realm, const UnitConfig* cfg) {
         {
             SpinlockGuardIrq guard(realm->address_space->vm_lock());
             if (!realm->address_space->stack_alloc().alloc(slot)) {
-                Log::warning("UnitManager: no user stack slots in realm %u", u->rid);
+                Log::warning("UnitManager: no user stack slots in realm %llu", u->rid);
                 return false;
             }
         }
@@ -595,17 +592,6 @@ bool UnitManager::setup_context(Unit* u, const UnitConfig* cfg) {
         init_kernel_cpu_context(u);
     }
     return true;
-}
-
-void UnitManager::attach_initial_handles(Unit* u, Realm* realm, const UnitConfig* cfg) {
-    if (!cfg->initial_handles || cfg->initial_handle_count == 0) return;
-
-    for (u64 i = 0; i < cfg->initial_handle_count; ++i) {
-        const HandleId h = cfg->initial_handles[i];
-        if (!realm->handle_table->lookup(h)) continue;
-        u->attach_handle(h);
-        realm->handle_table->acquire(h);
-    }
 }
 
 void UnitManager::register_unit(Unit* u, Realm* realm, const UnitConfig* cfg) {
@@ -855,8 +841,6 @@ void UnitManager::release_resources(Unit* u) {
     if (__atomic_exchange_n(&u->cpu_accounted, false, __ATOMIC_ACQ_REL)) {
         kernel::scheduling::on_unit_unassigned(u->cpu_id);
     }
-
-    u->detach_all_handles();
 
     if (!virt_null(u->context.stack)) {
         const usize pages = (u->context.stack_size + kernel::memory::PAGE_MASK) / kernel::memory::PAGE_SIZE;

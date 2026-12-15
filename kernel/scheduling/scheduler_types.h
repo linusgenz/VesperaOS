@@ -26,7 +26,7 @@ namespace kernel::scheduling::cpu_scheduler {
 
 namespace kernel::scheduling {
     struct GlobalScheduler {
-        cpu_scheduler::CpuScheduler cpus[acpi::madt::MAX_CPU_CORES];
+        cpu_scheduler::CpuScheduler cpus[acpi::madt::MAX_CPU_CORES]{};
         u32 num_cpus;
         u32 rr_cursor;
         bool initialized;

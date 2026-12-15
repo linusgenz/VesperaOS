@@ -49,8 +49,6 @@ namespace usb {
             .cpu_id = cpu_id,
             .priority = 3,
             .stack_size = 0x4000,
-            .initial_handles = nullptr,
-            .initial_handle_count = 0,
             .is_idle = false,
             .is_user = false,
             .user_stack_size = 0,

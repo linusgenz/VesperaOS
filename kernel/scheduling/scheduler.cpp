@@ -24,7 +24,7 @@ namespace syscalls::internal {
 }
 
 namespace kernel::scheduling {
-    GlobalScheduler global_scheduler = {{}};
+    GlobalScheduler global_scheduler{};
 
     void init(u32 num_cpus) {
         global_scheduler.num_cpus = num_cpus;

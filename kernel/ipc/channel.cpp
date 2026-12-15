@@ -37,12 +37,12 @@ Channel::Channel(const usize cap)
     : buf_(static_cast<u8*>(kernel::memory::malloc(cap)))
       , head_(0)
       , tail_(0)
-      , used(0)
-      , capacity(cap)
       , reader_count_(0)
       , writer_count_(0)
       , reader_generation_(0)
-      , writer_generation_(0) {
+      , writer_generation_(0)
+      , used(0)
+      , capacity(cap) {
     lock_.init("channel_lock");
 }
 
@@ -348,8 +348,7 @@ isize Channel::recv(void* out, const usize len, const bool blocking) {
                     lock_.unlock();
                     return -EAGAIN;
                 }
-            }
-            else {
+            } else {
                 // Has there ever been a writer since the channel's creation?
                 const bool writer_ever_existed = (writer_generation_ > 0);
 
@@ -453,8 +452,10 @@ void ChannelEndpoint::destroy(void* res) {
 
     delete ep;
 
-    if (r) ch->remove_reader();
-    if (w) ch->remove_writer();
+    if (r && ch->remove_reader())
+        return;
+    if (w)
+        (void)ch->remove_writer();
 }
 
 int ChannelEndpoint::poll(PollTable* pt) {

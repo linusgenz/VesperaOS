@@ -523,10 +523,10 @@ void print_heap_stats() {
     if (!heap_initialized) return;
 
     Log::print_ln("Heap Statistics:");
-    Log::print_ln("Total Allocated: %u bytes", total_allocated);
-    Log::print_ln("Total Freed: %u bytes", total_freed);
-    Log::print_ln("Current Usage: %u bytes", get_heap_usage());
-    Log::print_ln("Peak Usage: %u bytes", peak_usage);
-    Log::print_ln("Free Space: %u bytes", get_free_space());
-    Log::print_ln("Heap Range: %p - %p", heap_start, heap_end);
+    Log::print_ln("Total Allocated: %lu bytes", total_allocated);
+    Log::print_ln("Total Freed: %lu bytes", total_freed);
+    Log::print_ln("Current Usage: %lu bytes", get_heap_usage());
+    Log::print_ln("Peak Usage: %lu bytes", peak_usage);
+    Log::print_ln("Free Space: %lu bytes", get_free_space());
+    Log::print_ln("Heap Range: %p - %p", virt_ptr(heap_start), virt_ptr(heap_end));
 }

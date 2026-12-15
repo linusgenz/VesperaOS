@@ -1,6 +1,24 @@
 cmake_minimum_required(VERSION 3.24)
 
+option(VESPERA_BUILD_TESTS "Build unit tests" OFF)
+
+if(NOT VESPERA_BUILD_TESTS AND NOT DEFINED CMAKE_TOOLCHAIN_FILE)
+    set(CMAKE_TOOLCHAIN_FILE "${CMAKE_CURRENT_SOURCE_DIR}/toolchain.cmake"
+        CACHE FILEPATH "VesperaOS Clang cross-compilation toolchain")
+endif()
+
 project(VesperaOS C CXX ASM)
+
+if(NOT VESPERA_BUILD_TESTS)
+    if(NOT CMAKE_C_COMPILER_ID MATCHES "Clang" OR NOT CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+        message(FATAL_ERROR
+            "VesperaOS requires Clang/Clang++ (got C='${CMAKE_C_COMPILER_ID}' [${CMAKE_C_COMPILER}], "
+            "CXX='${CMAKE_CXX_COMPILER_ID}' [${CMAKE_CXX_COMPILER}]).\n"
+            "Remove the stale build directory (e.g. rm -rf build/cross-debug) and reconfigure with:\n"
+            "  cmake --preset vespera-debug"
+        )
+    endif()
+endif()
 
 add_compile_definitions(__vespera__ __VESPERA__)
 
@@ -41,8 +59,6 @@ message(STATUS "=====================")
 # ────────────────────────────────────────────────────────────────
 # Test build (early return)
 # ────────────────────────────────────────────────────────────────
-option(VESPERA_BUILD_TESTS "Build unit tests" OFF)
-
 if(VESPERA_BUILD_TESTS)
     enable_testing()
     set(CMAKE_CXX_FLAGS "-g -O0 -Wall -Wextra -fno-rtti -fno-exceptions")

@@ -171,7 +171,7 @@ extern "C" i64 syscall_handler(u64 num, u64 arg0, u64 arg1, u64 arg2, u64 arg3, 
             __atomic_store_n(&cur->in_syscall, false, __ATOMIC_RELEASE);
         }
     } else {
-        Log::print_ln("[SYSCALL] Invalid syscall number: %u", num);
+        Log::print_ln("[SYSCALL] Invalid syscall number: %llu", num);
 
         if (cur) {
             signal_send_unit(cur, Signal::SIGSYS);

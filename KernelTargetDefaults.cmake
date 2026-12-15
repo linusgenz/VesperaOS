@@ -76,7 +76,7 @@ if(NOT TARGET vespera_kernel_flags)
             $<$<COMPILE_LANGUAGE:CXX>:-fno-rtti>
             $<$<COMPILE_LANGUAGE:CXX>:-g>
             $<$<COMPILE_LANGUAGE:CXX>:-fno-inline>
-            $<$<COMPILE_LANGUAGE:CXX>:-Werror=global-constructors>
+            $<$<COMPILE_LANGUAGE:CXX>:-Werror>
             $<$<COMPILE_LANGUAGE:C,CXX>:-O2>
     )
 endif()
@@ -93,6 +93,7 @@ function(apply_kernel_compile_options target)
     target_compile_options(${target} PRIVATE
             $<$<COMPILE_LANGUAGE:CXX>:-Wall>
             $<$<COMPILE_LANGUAGE:CXX>:-Wextra>
+            $<$<COMPILE_LANGUAGE:CXX>:-Wno-unused-parameter>
     )
     if(ENABLE_UBSAN)
         target_compile_options(${target} PRIVATE

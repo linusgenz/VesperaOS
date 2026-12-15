@@ -50,8 +50,6 @@ struct UnitConfig {
     u8 cpu_id = CPU_ANY;
     u8 priority = 0;
     u64 stack_size = DEFAULT_UNIT_KERNEL_STACK_SIZE;
-    HandleId* initial_handles = nullptr;
-    u64 initial_handle_count = 0;
     bool is_idle = false;
     bool is_user = false;
     bool is_main_unit = false;

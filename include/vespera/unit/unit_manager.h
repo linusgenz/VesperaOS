@@ -86,10 +86,6 @@ class UnitManager {
     // initialize the cpu_ctx (kernel or user segment selectors, rip, rsp).
     static bool setup_context(Unit* u, const UnitConfig* cfg);
 
-    // Attach initial handles from cfg->initial_handles to the
-    // unit's handle set and increment the realm HandleTable refcount.
-    static void attach_initial_handles(Unit* u, Realm* realm, const UnitConfig* cfg);
-
     // Add the unit to the scheduler run queue, link it into the
     // realm's unit list, and register it with the RealmFs.
     static void register_unit(Unit* u, Realm* realm, const UnitConfig* cfg);

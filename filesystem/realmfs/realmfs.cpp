@@ -173,7 +173,7 @@ isize RealmFs::ioctl(const VfsNode* node, u32 cmd, void* arg, VfsHandleContext* 
     const auto* entry = static_cast<RealmFsEntry*>(node->internal_data);
     if (!entry || !entry->device) return -EINVAL;
 
-    SysObject* obj = entry->device;
+    // SysObject* obj = entry->device;
 
     // ioctl for advanced operations
     /*  if (obj->type == SYS_OBJ_REALM) {

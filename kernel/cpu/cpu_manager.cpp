@@ -4,7 +4,6 @@
 #include <arch/x86_64/apic.h>
 #include <klib/string.h>
 #include <vespera/cpu/intrinsics.h>
-#include <vespera/interrupts.h>
 #include <vespera/log.h>
 #include <vespera/mm/memory.h>
 #include <vespera/time.h>
@@ -16,14 +15,12 @@ namespace cpu_manager {
     u8 total_cpus;
     static u8 online_cpus;
     static bool is_initialized = false;
-    static u32 bsp_apic_id;
 
     void initialize() {
         if (is_initialized) return;
 
         const kernel::acpi::madt::CpuCore* madt_cores = kernel::acpi::madt::cpu_cores();
         const u32 madt_cpu_count = kernel::acpi::madt::cpu_count();
-        bsp_apic_id = kernel::acpi::madt::bsp_apic_id();
 
         if (madt_cpu_count == 0) {
             Log::error("No CPUs found in MADT");
@@ -209,48 +206,6 @@ namespace cpu_manager {
     void halt_cpu(const u32 apic_id) {
         if (CpuInfo* cpu_info = get_cpu_info(apic_id)) {
             cpu_info->state = CpuState::Halted;
-        }
-    }
-
-    // this shit is disabling interrupts idk how but it does
-    void print_cpu_info() {
-        if (!is_initialized) {
-            Log::info("CPU Manager not initialized");
-            return;
-        }
-
-        Log::info("=== CPU Manager Info ===");
-        Log::info("Total CPUs: %u, Online: %u", total_cpus, online_cpus);
-        Log::info("BSP APIC ID: %u", bsp_apic_id);
-
-        for (u32 i = 0; i < total_cpus; i++) {
-            const char* state_str = nullptr;
-            switch (cpu_infos[i].state) {
-                case CpuState::Offline:
-                    state_str = "OFFLINE";
-                    break;
-                case CpuState::Starting:
-                    state_str = "STARTING";
-                    break;
-                case CpuState::Online:
-                    state_str = "ONLINE";
-                    break;
-                case CpuState::Halted:
-                    state_str = "HALTED";
-                    break;
-                default:
-                    state_str = "UNKNOWN";
-                    break;
-            }
-
-            Log::info(
-                "CPU %u: APIC ID %u, %s, %s, Stack: %p",
-                cpu_infos[i].cpu_id,
-                cpu_infos[i].apic_id,
-                cpu_infos[i].is_bsp ? "BSP" : "AP",
-                state_str,
-                cpu_infos[i].kernel_stack
-            );
         }
     }
 

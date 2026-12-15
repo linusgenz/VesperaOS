@@ -80,7 +80,6 @@ FileBackingObject* FileBackingObject::get_or_create(VfsNode* node) {
 FileBackingObject::FileBackingObject(VfsNode* node)
     : node_(ref_node(node))
     , size_(node ? node->size : 0)
-    , mount_(node ? node->mount : nullptr)
     , inode_id_(node ? node->inode_id : 0) {
     lock_.init("file_backing_lock");
 

@@ -56,8 +56,6 @@ namespace syscalls::internal {
             .cpu_id = CPU_ANY,
             .priority = caller->priority,
             .stack_size = DEFAULT_UNIT_KERNEL_STACK_SIZE,
-            .initial_handles = nullptr,
-            .initial_handle_count = 0,
             .is_user = true,
             .is_main_unit = false,
             .user_stack_size = stack_sz,

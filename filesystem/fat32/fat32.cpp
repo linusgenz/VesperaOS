@@ -856,7 +856,6 @@ namespace fat32 {
             const usize run_clusters = run_end - i + 1;
             const usize run_bytes = run_clusters * cluster_bytes;
             const u32 run_lba = cluster_to_sector(cluster_chain[i]);
-            const u32 run_sectors = static_cast<u32>(run_clusters) * bpb.sectors_per_cluster;
             const usize start_pos = (i == cluster_index) ? offset_in_cluster : 0;
             const usize available = run_bytes - start_pos;
             const usize to_copy = (to_read - bytes_read < available) ? (to_read - bytes_read) : available;
@@ -971,28 +970,14 @@ namespace fat32 {
         usize current_offset = offset;
         usize cluster_index = offset / cluster_bytes;
 
-        u8 cluster_buf[cluster_bytes];
-
         while (remaining > 0 && cluster_index < existing_clusters_count) {
             const usize offset_in_cluster = current_offset % cluster_bytes;
             const usize space_in_cluster = cluster_bytes - offset_in_cluster;
             const usize to_write = (remaining < space_in_cluster) ? remaining : space_in_cluster;
 
-            if (offset_in_cluster != 0 || to_write < cluster_bytes) {
-                if (read_cluster(cluster_chain[cluster_index], cluster_buf, cluster_bytes) < 0) {
-                    kernel::memory::free(cluster_chain);
-                    return Error::Io;
-                }
-                memcpy(cluster_buf + offset_in_cluster, src, to_write);
-                if (!write_cluster(cluster_chain[cluster_index], cluster_buf, cluster_bytes)) {
-                    kernel::memory::free(cluster_chain);
-                    return Error::Io;
-                }
-            } else {
-                if (!write_cluster(cluster_chain[cluster_index], src, cluster_bytes)) {
-                    kernel::memory::free(cluster_chain);
-                    return Error::Io;
-                }
+            if (!write_cluster(cluster_chain[cluster_index], src, to_write, offset_in_cluster)) {
+                kernel::memory::free(cluster_chain);
+                return Error::Io;
             }
 
             src += to_write;

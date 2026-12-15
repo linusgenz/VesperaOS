@@ -76,7 +76,7 @@ namespace kernel::time {
     private:
         [[nodiscard]] static u16 latch_read();
 
-        volatile u64 irq_ticks_  = 0; // incremented every PIT_TICK_HZ interrupt
+        u64 irq_ticks_  = 0; // incremented every PIT_TICK_HZ interrupt
         bool         available_  = false;
     };
 

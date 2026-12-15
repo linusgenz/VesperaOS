@@ -387,7 +387,10 @@ namespace filesystem {
             }
 
             dentry* matched = nullptr;
-            lookup_component(parent, component, &matched);
+            {
+                SpinlockGuard g(lock_);
+                matched = find_child(parent, component, hash_name(component));
+            }
             if (!matched)
                 return; // Intermediate not cached: caller should use insert_component() while walking instead.
             parent = matched;
