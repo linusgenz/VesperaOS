@@ -34,8 +34,10 @@ namespace syscalls {
         Realm* realm = kernel::scheduling::get_current_realm();
         if (!realm) return Error::Srch;
 
-        HandleEntry* he = realm->handle_table->lookup_and_acquire(hid);
-        if (!he) return Error::BadH;
+        Result<HandleEntry*> result = realm->handle_table->lookup_and_acquire(hid);
+        if (result.is_err()) return Error::BadH;
+
+        HandleEntry* he = result.unwrap();
 
         if (required_caps != 0 && !(he->capabilities & required_caps)) {
             realm->handle_table->release(hid);

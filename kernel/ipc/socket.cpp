@@ -229,11 +229,13 @@ isize SocketEndpoint::sendmsg(const msghdr* msg, const unsigned flags, const Rea
                     return -ETOOMANYREFS;
                 }
 
-                HandleEntry* entry = self_realm->handle_table->lookup_and_acquire(hids[i]);
-                if (!entry) {
+                auto res = self_realm->handle_table->lookup_and_acquire(hids[i]);
+                if (res.is_err()) {
                     release_rights();
-                    return -EBADH;
+                    return res.to_errno();
                 }
+                HandleEntry* entry = res.unwrap();
+
                 if (!entry->transferable) {
                     self_realm->handle_table->release(hids[i]);
                     release_rights();

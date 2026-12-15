@@ -37,8 +37,10 @@ namespace syscalls::internal {
 
         HandleTable* ht = realm->handle_table;
 
-        const HandleEntry* src = ht->lookup_and_acquire(src_hid);
-        if (!src) return -EBADH;
+        const Result<HandleEntry*> src_result = ht->lookup_and_acquire(src_hid);
+        if (src_result.is_err()) return -EBADH;
+
+        const HandleEntry* src = src_result.unwrap();
 
         if (dst_hid != K_INVALID_HANDLE && dst_hid == src_hid) {
             ht->release(src_hid);

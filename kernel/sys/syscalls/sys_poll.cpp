@@ -59,7 +59,8 @@ namespace syscalls::internal {
                 for (usize i = 0; i < nhdls; ++i) {
                     slots_[i] = {};
                     slots_[i].hid = hdls[i].hdl;
-                    if (HandleEntry* he = table_->lookup_and_acquire(hdls[i].hdl)) {
+                    if (Result<HandleEntry*> result = table_->lookup_and_acquire(hdls[i].hdl); result.is_ok()) {
+                        HandleEntry* he = result.unwrap();
                         slots_[i].pinned = true;
                         slots_[i].pollable = he->resource ? he->resource->as_pollable() : nullptr;
                     }

@@ -77,7 +77,7 @@ public:
 
     VoidResult setup_vbus();
 
-    HandleEntry* lookup_and_acquire(HandleId hid);
+    Result<HandleEntry*> lookup_and_acquire(HandleId hid);
 
     [[nodiscard]] HandleEntry* lookup(HandleId hid);
 
@@ -86,7 +86,7 @@ public:
     [[nodiscard]] HandleEntry* lookup_held(HandleId hid);
 
     void acquire(HandleId hid);
-    bool close(HandleId hid);
+    VoidResult close(HandleId hid);
     void release(HandleId hid);
 
     void clear();

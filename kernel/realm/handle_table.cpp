@@ -185,33 +185,33 @@ void HandleTable::acquire(const HandleId hid) {
     __sync_add_and_fetch(&he.refcount, 1);
 }
 
-HandleEntry* HandleTable::lookup_and_acquire(const HandleId hid) {
+Result<HandleEntry*> HandleTable::lookup_and_acquire(const HandleId hid) {
     const usize slot = hid & HANDLE_ID_MASK;
-    if (slot >= MAX_HANDLES_PER_REALM) return nullptr;
+    if (slot >= MAX_HANDLES_PER_REALM) return Error::BadH;
 
     SpinlockGuard guard(lock_);
-    if (!test_bit(slot)) return nullptr;
+    if (!test_bit(slot)) return Error::BadH;
 
     HandleEntry& he = entries_[slot];
-    if (he.hid != hid || he.closed) return nullptr;
+    if (he.hid != hid || he.closed) return Error::BadH;
 
     __sync_add_and_fetch(&he.refcount, 1);
-    return &he;
+    return Result<HandleEntry*>::ok(&he);
 }
 
-bool HandleTable::close(const HandleId hid) {
+VoidResult HandleTable::close(const HandleId hid) {
     const usize slot = hid & HANDLE_ID_MASK;
-    if (slot >= MAX_HANDLES_PER_REALM) return false;
+    if (slot >= MAX_HANDLES_PER_REALM) return Error::BadH;
 
     void (*destroy_fn)(void*) = nullptr;
     HandleResource* res = nullptr;
 
     {
         SpinlockGuard guard(lock_);
-        if (!test_bit(slot)) return false;
+        if (!test_bit(slot)) return Error::BadH;
 
         HandleEntry& he = entries_[slot];
-        if (he.hid != hid || he.closed) return false;
+        if (he.hid != hid || he.closed) return Error::BadH;
 
         he.closed = true;
         if (__sync_sub_and_fetch(&he.refcount, 1) == 0) {
@@ -225,7 +225,7 @@ bool HandleTable::close(const HandleId hid) {
     if (destroy_fn && res) {
         destroy_fn(res);
     }
-    return true;
+    return VoidResult::ok();
 }
 
 void HandleTable::release(const HandleId hid) {

@@ -64,10 +64,12 @@ TtyDevice* Realm::get_tty_device() const {
         return nullptr;
     }
 
-    const HandleEntry* he = handle_table->lookup_and_acquire(HANDLE_STDIN);
-    if (he == nullptr) {
+    const Result<HandleEntry*> result = handle_table->lookup_and_acquire(HANDLE_STDIN);
+    if (result.is_err()) {
         return nullptr;
     }
+
+    HandleEntry* he = result.unwrap();
 
     TtyDevice* tty = (he->type == HANDLE_TYPE_DEVICE && he->resource != nullptr)
         ? he->resource->as_tty()
@@ -130,6 +132,12 @@ namespace kernel::realm {
         Realm* realm = scheduling::get_current_realm();
         if (!realm) return Error::Srch;
         return add_handle(realm, type, resource, caps, transferable, destroy, acquire);
+    }
+
+    VoidResult release_handle_from_current(const HandleId hid) {
+        Realm* realm = scheduling::get_current_realm();
+        if (!realm) return Error::Srch;
+        return realm->handle_table->close(hid);
     }
 
 } // namespace kernel::realm

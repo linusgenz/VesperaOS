@@ -50,6 +50,7 @@ namespace kernel::realm {
         void         (*destroy)(void*),
         void         (*acquire)(void*) = nullptr);
 
+    VoidResult release_handle_from_current(HandleId hid);
 } // namespace kernel::realm
 
 #endif // VESPERAOS_VESPERA_REALM_HANDLES_H
