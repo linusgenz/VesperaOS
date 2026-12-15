@@ -144,7 +144,7 @@ Macros</h2></td></tr>
       </table>
 </div><div class="memdoc">
 <b>Value:</b><div class="fragment"><div class="line"><a class="code hl_define" href="#aaefa05d667f86e870c62d1c64dedb3e2">CPU_CLR_S</a>((cpu), <span class="keyword">sizeof</span>(<a class="code hl_struct" href="structcpu__set__t.html">cpu_set_t</a>), (set))</div>
-<div class="ttc" id="astructcpu__set__t_html"><div class="ttname"><a href="structcpu__set__t.html">cpu_set_t</a></div><div class="ttdef"><b>Definition</b> sched.h:37</div></div>
+<div class="ttc" id="astructcpu__set__t_html"><div class="ttname"><a href="structcpu__set__t.html">cpu_set_t</a></div><div class="ttdef"><b>Definition</b> sched.h:35</div></div>
 <div class="ttc" id="auserspace_2lib_2include_2bits_2sched_8h_html_aaefa05d667f86e870c62d1c64dedb3e2"><div class="ttname"><a href="#aaefa05d667f86e870c62d1c64dedb3e2">CPU_CLR_S</a></div><div class="ttdeci">#define CPU_CLR_S(cpu, setsize, set)</div><div class="ttdef"><b>Definition</b> sched.h:56</div></div>
 </div><!-- fragment -->
 </div>
@@ -177,8 +177,8 @@ Macros</h2></td></tr>
 <div class="line">        if (__c &lt; (setsize) * 8) (set)-&gt;__bits[<a class="code hl_define" href="include_2uapi_2vespera_2sched_8h.html#a02032111ff544127b07d1d2b696d62b4">__CPU_WORD</a>(__c)] &amp;= <a class="code hl_define" href="include_2uapi_2vespera_2sched_8h.html#a576fb80ca5a3c8293b2a0477d54839a4">~__CPU_MASK</a>(__c); \</div>
 <div class="line">    } <span class="keywordflow">while</span> (0)</div>
 <div class="ttc" id="aalltypes_8h_html_acf18a0d6c4b39d531e021702e9a77984"><div class="ttname"><a href="alltypes_8h.html#acf18a0d6c4b39d531e021702e9a77984">size_t</a></div><div class="ttdeci">unsigned long size_t</div><div class="ttdef"><b>Definition</b> alltypes.h:35</div></div>
-<div class="ttc" id="ainclude_2uapi_2vespera_2sched_8h_html_a02032111ff544127b07d1d2b696d62b4"><div class="ttname"><a href="include_2uapi_2vespera_2sched_8h.html#a02032111ff544127b07d1d2b696d62b4">__CPU_WORD</a></div><div class="ttdeci">#define __CPU_WORD(cpu)</div><div class="ttdef"><b>Definition</b> sched.h:34</div></div>
-<div class="ttc" id="ainclude_2uapi_2vespera_2sched_8h_html_a576fb80ca5a3c8293b2a0477d54839a4"><div class="ttname"><a href="include_2uapi_2vespera_2sched_8h.html#a576fb80ca5a3c8293b2a0477d54839a4">__CPU_MASK</a></div><div class="ttdeci">#define __CPU_MASK(cpu)</div><div class="ttdef"><b>Definition</b> sched.h:35</div></div>
+<div class="ttc" id="ainclude_2uapi_2vespera_2sched_8h_html_a02032111ff544127b07d1d2b696d62b4"><div class="ttname"><a href="include_2uapi_2vespera_2sched_8h.html#a02032111ff544127b07d1d2b696d62b4">__CPU_WORD</a></div><div class="ttdeci">#define __CPU_WORD(cpu)</div><div class="ttdef"><b>Definition</b> sched.h:32</div></div>
+<div class="ttc" id="ainclude_2uapi_2vespera_2sched_8h_html_a576fb80ca5a3c8293b2a0477d54839a4"><div class="ttname"><a href="include_2uapi_2vespera_2sched_8h.html#a576fb80ca5a3c8293b2a0477d54839a4">__CPU_MASK</a></div><div class="ttdeci">#define __CPU_MASK(cpu)</div><div class="ttdef"><b>Definition</b> sched.h:33</div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -226,8 +226,8 @@ Macros</h2></td></tr>
 <div class="line">__count += (<span class="keywordtype">size_t</span>)__builtin_popcountl(__s-&gt;<a class="code hl_variable" href="structcpu__set__t.html#ad2f8c5718dfc87ef9b250508646fe7a6">__bits</a>[__i]); \</div>
 <div class="line">__count; \</div>
 <div class="line">})</div>
-<div class="ttc" id="ainclude_2uapi_2vespera_2sched_8h_html_a5a1bcbed3765442bda923218acdee5d0"><div class="ttname"><a href="include_2uapi_2vespera_2sched_8h.html#a5a1bcbed3765442bda923218acdee5d0">__CPU_WORDS</a></div><div class="ttdeci">#define __CPU_WORDS(setsize)</div><div class="ttdef"><b>Definition</b> sched.h:33</div></div>
-<div class="ttc" id="astructcpu__set__t_html_ad2f8c5718dfc87ef9b250508646fe7a6"><div class="ttname"><a href="structcpu__set__t.html#ad2f8c5718dfc87ef9b250508646fe7a6">cpu_set_t::__bits</a></div><div class="ttdeci">unsigned long __bits[__CPU_WORDS(CPU_SETSIZE)]</div><div class="ttdef"><b>Definition</b> sched.h:38</div></div>
+<div class="ttc" id="ainclude_2uapi_2vespera_2sched_8h_html_a5a1bcbed3765442bda923218acdee5d0"><div class="ttname"><a href="include_2uapi_2vespera_2sched_8h.html#a5a1bcbed3765442bda923218acdee5d0">__CPU_WORDS</a></div><div class="ttdeci">#define __CPU_WORDS(setsize)</div><div class="ttdef"><b>Definition</b> sched.h:31</div></div>
+<div class="ttc" id="astructcpu__set__t_html_ad2f8c5718dfc87ef9b250508646fe7a6"><div class="ttname"><a href="structcpu__set__t.html#ad2f8c5718dfc87ef9b250508646fe7a6">cpu_set_t::__bits</a></div><div class="ttdeci">unsigned long __bits[__CPU_WORDS(CPU_SETSIZE)]</div><div class="ttdef"><b>Definition</b> sched.h:36</div></div>
 </div><!-- fragment -->
 </div>
 </div>
