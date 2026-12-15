@@ -31,18 +31,8 @@
 #include <cstring>
 #include <vector>
 
-extern virt_addr_t heap_start;
-extern virt_addr_t heap_end;
-extern HeapSegHdr* last_hdr;
-
 struct HeapArena {
-    void* saved_heap_start = nullptr;
-    void* saved_heap_end = nullptr;
-    HeapSegHdr* saved_last_hdr = nullptr;
-    bool saved_initialized = false;
-    size_t saved_allocated = 0;
-    size_t saved_freed = 0;
-    size_t saved_peak = 0;
+    HeapTestState saved_state{};
 
     // Arena backing buffer
     uint8_t* arena = nullptr;
@@ -56,33 +46,32 @@ struct HeapArena {
         arena = static_cast<uint8_t*>(raw);
         std::memset(arena, 0, arena_size);
 
-        saved_heap_start = virt_ptr(::heap_start);
-        saved_heap_end = virt_ptr(::heap_end);
-        saved_last_hdr = ::last_hdr;
-        saved_initialized = ::heap_initialized;
-        saved_allocated = ::total_allocated;
-        saved_freed = ::total_freed;
-        saved_peak = ::peak_usage;
+        saved_state = ::heap_test_get_state();
 
-        ::heap_initialized = false;
+        HeapTestState reset_state = saved_state;
+        reset_state.heap_initialized = false;
+        ::heap_test_set_state(reset_state);
+
         install();
     }
 
     ~HeapArena() {
         // Restore globals BEFORE freeing the buffer.
-        ::heap_start = make_virt(saved_heap_start);
-        ::heap_end = make_virt(saved_heap_end);
-        ::last_hdr = saved_last_hdr;
-        ::heap_initialized = saved_initialized;
-        ::total_allocated = saved_allocated;
-        ::total_freed = saved_freed;
-        ::peak_usage = saved_peak;
+        ::heap_test_set_state(saved_state);
 
         std::free(arena);
     }
 
     bool valid() const {
-        return arena != nullptr && ::heap_initialized;
+        return arena != nullptr && ::heap_test_get_state().heap_initialized;
+    }
+
+    HeapTestState state() const {
+        return ::heap_test_get_state();
+    }
+
+    void* heap_start_ptr() const {
+        return virt_ptr(::heap_test_get_state().heap_start);
     }
 
     // -------------------------------------------------------------------------
@@ -131,9 +120,6 @@ struct HeapArena {
         const size_t tail_guard = HEAP_HEADER_SIZE + 16;
         uintptr_t heap_end_addr = buf_end - tail_guard;
 
-        ::heap_start = virt_from_raw(hdr_start);
-        ::heap_end = virt_from_raw(heap_end_addr);
-
         size_t usable = heap_end_addr - hdr_start;
         if (usable <= HEAP_HEADER_SIZE) return;
 
@@ -143,13 +129,18 @@ struct HeapArena {
         hdr->next = nullptr;
         hdr->last = nullptr;
         hdr->free = true;
-        hdr->set_guard_bytes();
 
-        ::last_hdr = hdr;
-        ::heap_initialized = true;
-        ::total_allocated = 0;
-        ::total_freed = 0;
-        ::peak_usage = 0;
+        ::heap_test_set_state(HeapTestState{
+            .heap_start = virt_from_raw(hdr_start),
+            .heap_end = virt_from_raw(heap_end_addr),
+            .last_hdr = hdr,
+            .heap_initialized = true,
+            .total_allocated = 0,
+            .total_freed = 0,
+            .peak_usage = 0,
+        });
+
+        hdr->set_guard_bytes();
     }
 };
 

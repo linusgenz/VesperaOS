@@ -7,12 +7,12 @@
 static virt_addr_t heap_start{};
 static virt_addr_t heap_end{};
 static HeapSegHdr* last_hdr{nullptr};
-bool heap_initialized{false};
+static bool heap_initialized{false};
 
 // Statistics
-usize total_allocated = 0;
-usize total_freed = 0;
-usize peak_usage = 0;
+static usize total_allocated{0};
+static usize total_freed{0};
+static usize peak_usage{0};
 
 static uptr align_up(const uptr x) {
     return (x + MIN_ALIGNMENT - 1) & ~(MIN_ALIGNMENT - 1);
@@ -530,3 +530,27 @@ void print_heap_stats() {
     Log::print_ln("Free Space: %lu bytes", get_free_space());
     Log::print_ln("Heap Range: %p - %p", virt_ptr(heap_start), virt_ptr(heap_end));
 }
+
+#ifdef UNIT_TEST
+HeapTestState heap_test_get_state() {
+    return HeapTestState{
+        .heap_start = heap_start,
+        .heap_end = heap_end,
+        .last_hdr = last_hdr,
+        .heap_initialized = heap_initialized,
+        .total_allocated = total_allocated,
+        .total_freed = total_freed,
+        .peak_usage = peak_usage,
+    };
+}
+
+void heap_test_set_state(const HeapTestState& state) {
+    heap_start = state.heap_start;
+    heap_end = state.heap_end;
+    last_hdr = state.last_hdr;
+    heap_initialized = state.heap_initialized;
+    total_allocated = state.total_allocated;
+    total_freed = state.total_freed;
+    peak_usage = state.peak_usage;
+}
+#endif

@@ -53,7 +53,7 @@ TEST(Heap_Validate, IsValidPtrReturnsFalseForNull, "is_valid_pointer returns fal
 TEST(Heap_Validate, IsValidPtrReturnsFalseForHeapStart, "is_valid_pointer returns false for the raw heap_start pointer") {
     WITH_HEAP(h, 64);
     // heap_start points at a HeapSegHdr, not at user data
-    ASSERT_FALSE(h.is_valid_ptr(virt_ptr(::heap_start)));
+    ASSERT_FALSE(h.is_valid_ptr(h.heap_start_ptr()));
 }
 
 TEST(Heap_Validate, IsValidPtrReturnsFalseForArbitraryAddress, "is_valid_pointer returns false for a stack-local variable") {
@@ -209,7 +209,8 @@ TEST(Heap_Edge, GetHeapUsageIsConsistent, "get_heap_usage equals total_allocated
     WITH_HEAP(h, 64);
     void* p = h.malloc(256);
     ASSERT_NOT_NULL(p);
-    ASSERT_EQ(::total_allocated - ::total_freed, h.usage());
+    const HeapTestState st = h.state();
+    ASSERT_EQ(st.total_allocated - st.total_freed, h.usage());
 }
 
 // =============================================================================

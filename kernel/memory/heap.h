@@ -75,14 +75,6 @@ struct AlignedSegHdr {
     }
 };
 
-// Global heap variables
-extern bool heap_initialized;
-
-// Statistics
-extern usize total_allocated;
-extern usize total_freed;
-extern usize peak_usage;
-
 // Core heap functions
 bool initialize_heap(virt_addr_t heap_address, usize page_count);
 
@@ -115,5 +107,20 @@ bool is_valid_pointer(void *ptr);
 usize get_heap_usage();
 
 usize get_free_space();
+
+#ifdef UNIT_TEST
+struct HeapTestState {
+    virt_addr_t heap_start{};
+    virt_addr_t heap_end{};
+    HeapSegHdr *last_hdr{nullptr};
+    bool heap_initialized{false};
+    usize total_allocated{0};
+    usize total_freed{0};
+    usize peak_usage{0};
+};
+
+HeapTestState heap_test_get_state();
+void heap_test_set_state(const HeapTestState &state);
+#endif
 
 #endif  // HEAP_H
