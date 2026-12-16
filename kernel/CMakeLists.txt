@@ -70,6 +70,16 @@ else ()
     )
 endif ()
 
+# Restrict access to kernel/realm/realm.h (internal Realm struct layout)
+# exclusively to the realm subsystem implementation files.
+set_source_files_properties(
+        ${CMAKE_CURRENT_SOURCE_DIR}/realm/realm_manager.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/realm/realm_ops.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/realm/handles.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/realm/jobctl.cpp
+        PROPERTIES COMPILE_DEFINITIONS "VESPERA_REALM_INTERNAL"
+)
+
 # ── Version header ────────────────────────────────────────────────
 add_custom_command(
         OUTPUT ${CMAKE_CURRENT_SOURCE_DIR}/kversion.h

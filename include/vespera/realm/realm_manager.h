@@ -44,7 +44,6 @@ class RealmManager {
     static usize slot_of(const Realm* realm);
     static bool destroy(RealmId id, int exit_code);
     static void mark_teardown_complete(RealmId id);
-    static void finalize_locked(Realm& realm);
     static void reap(RealmId id);
     static void signal_pgid(RealmId pgid, Signal sig);
     static void detach_controlling_tty(const TtyDevice* tty); // todo, put this in kernel::realm, when at it, refactor the hole static class into a namespace
@@ -55,6 +54,7 @@ class RealmManager {
     static constexpr usize MAX_REALMS = 64;
 
    private:
+    static void finalize_locked(Realm& realm);
     static Realm* find_realm_locked(RealmId id);
     static Spinlock global_lock_;
     static RealmId next_id_;

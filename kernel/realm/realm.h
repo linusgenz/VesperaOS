@@ -24,6 +24,10 @@
 #ifndef VESPERAOS_KERNEL_REALM_H
 #define VESPERAOS_KERNEL_REALM_H
 
+#ifndef VESPERA_REALM_INTERNAL
+#error "kernel/realm/realm.h is internal to kernel/realm/ - use <vespera/realm/realm_ops.h> or <vespera/realm/handles.h>"
+#endif
+
 #include <klib/intrusive_queue.h>
 #include <uapi/vespera/capabilities.h>
 #include <uapi/vespera/limits.h>
