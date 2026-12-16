@@ -21,17 +21,18 @@
 // along with VesperaOS. If not, see <https://www.gnu.org/licenses/>.
 
 #include <filesystem/vfs.h>
+#include <sys/user_copy.h>
 #include <uapi/vespera/handles.h>
 #include <vespera/ipc/channel.h>
 #include <vespera/realm/handles.h>
 #include <vespera/types.h>
+#include <vespera_errno.h>
 
 namespace syscalls::internal {
 
     i64 sys_pipe(u64 arg0, u64, u64, u64, u64, u64) {
-        auto* hdls = reinterpret_cast<i64*>(arg0);
-        if (!hdls) return -EINVAL;
-
+        auto* user_hdls = reinterpret_cast<i64*>(arg0);
+        if (!user_hdls || !is_user_range(arg0, sizeof(i64) * 2)) return -EFAULT;
 
         const Result<PipePair> pair_result = Channel::create_pipe(65536);
         if (pair_result.is_err()) return pair_result.to_errno();
@@ -68,8 +69,16 @@ namespace syscalls::internal {
             return write_result.to_errno();
         }
 
-        hdls[0] = static_cast<i64>(read_result.unwrap());  // read fd
-        hdls[1] = static_cast<i64>(write_result.unwrap()); // write fd
+        const i64 out_hdls[2] = {
+            static_cast<i64>(read_result.unwrap()),
+            static_cast<i64>(write_result.unwrap()),
+        };
+
+        if (!copy_to_user(user_hdls, out_hdls, sizeof(out_hdls))) {
+            kernel::realm::handles::close_in_current(read_result.unwrap());
+            kernel::realm::handles::close_in_current(write_result.unwrap());
+            return -EFAULT;
+        }
 
         return 0;
     }

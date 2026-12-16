@@ -22,6 +22,7 @@
 // along with VesperaOS. If not, see <https://www.gnu.org/licenses/>.
 
 #include <sys/handle_resolution.h>
+#include <sys/user_copy.h>
 #include <uapi/vespera/capabilities.h>
 #include <vespera/ioctlable.h>
 #include <vespera/types.h>
@@ -31,6 +32,9 @@ namespace syscalls::internal {
     i64 sys_ioctl(u64 arg0, u64 arg1, u64 arg2, u64, u64, u64) {
         const HandleId hid = arg0;
         const auto req = static_cast<u32>(arg1);
+
+        if (arg2 > USER_ADDR_MAX) return -EFAULT;
+
         const auto arg = reinterpret_cast<void*>(arg2);
 
         const auto rh = SYSCALL_TRY(resolve_handle(hid, /*type_mask=*/0, CAP_DEVICE_ACCESS));

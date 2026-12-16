@@ -20,6 +20,7 @@
 // You should have received a copy of the GNU General Public License
 // along with VesperaOS. If not, see <https://www.gnu.org/licenses/>.
 
+#include <sys/user_copy.h>
 #include <uapi/vespera/futex.h>
 #include <uapi/vespera/time.h>
 #include <vespera/types.h>
@@ -182,8 +183,8 @@ namespace syscalls::internal {
         const u32 val      = static_cast<u32>(arg2);
         const bool abstime = static_cast<int>(arg1) & FUTEX_ABSTIME;
 
-        if (!uaddr || (reinterpret_cast<uptr>(uaddr) & 3))
-            return -EINVAL;
+        if (!uaddr || (reinterpret_cast<uptr>(uaddr) & 3)) return -EINVAL;
+        if (!is_user_range(reinterpret_cast<uptr>(uaddr), sizeof(u32))) return -EFAULT;
 
         Unit* self = kernel::scheduling::get_current_unit();
         if (!self)
@@ -196,7 +197,9 @@ namespace syscalls::internal {
         case FUTEX_WAIT: {
             // Lock-free fast path: if *uaddr already changed, bail immediately
             // without touching bucket.lock.
-            if (__atomic_load_n(uaddr, __ATOMIC_ACQUIRE) != val) {
+            u32 initial = 0;
+            if (!get_user_u32(&initial, uaddr)) return -EFAULT;
+            if (initial != val) {
                 return -EAGAIN;
             }
 
@@ -204,15 +207,20 @@ namespace syscalls::internal {
 
             u64 timeout_ns = 0;
             if (arg3) {
-                const auto* ts = reinterpret_cast<const timespec_t*>(arg3);
+                timespec_t kts{};
+                if (!copy_from_user(&kts, reinterpret_cast<const void*>(arg3), sizeof(kts))) return -EFAULT;
+                if (kts.tv_sec < 0 || kts.tv_nsec < 0 || kts.tv_nsec >= 1'000'000'000LL) return -EINVAL;
+
                 const u64 now = kernel::time::get_uptime_ns();
                 if (abstime) {
-                    timeout_ns = static_cast<u64>(ts->tv_sec) * 1'000'000'000ULL + ts->tv_nsec;
+                    timeout_ns = static_cast<u64>(kts.tv_sec) * 1'000'000'000ULL + static_cast<u64>(kts.tv_nsec);
                 } else {
-                    timeout_ns = now + static_cast<u64>(ts->tv_sec) * 1'000'000'000ULL + ts->tv_nsec;
+                    timeout_ns = now + static_cast<u64>(kts.tv_sec) * 1'000'000'000ULL + static_cast<u64>(kts.tv_nsec);
                 }
                 if (timeout_ns <= now) {
-                    const u32 current = __atomic_load_n(uaddr, __ATOMIC_SEQ_CST);
+                    kernel::cpu::memory_fence();
+                    u32 current = 0;
+                    if (!get_user_u32(&current, uaddr)) return -EFAULT;
                     if (current != val) {
                         return -EAGAIN;
                     }
@@ -233,11 +241,16 @@ namespace syscalls::internal {
                 SpinlockGuardIrq guard(bucket.lock);
 
                 // Push waiter (which bumps waiter_count with SEQ_CST) BEFORE
-                // re-checking *uaddr with SEQ_CST so FUTEX_WAKE's lock-free
+                // re-checking *uaddr with full barrier so FUTEX_WAKE's lock-free
                 // waiter_count check can never miss us.
                 bucket.push_locked(&waiter);
+                kernel::cpu::memory_fence();
 
-                const u32 current = __atomic_load_n(uaddr, __ATOMIC_SEQ_CST);
+                u32 current = 0;
+                if (!get_user_u32(&current, uaddr)) {
+                    bucket.unlink_locked(&waiter);
+                    return -EFAULT;
+                }
                 if (current != val) {
                     bucket.unlink_locked(&waiter);
                     return -EAGAIN;

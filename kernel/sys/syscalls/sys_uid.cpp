@@ -27,8 +27,9 @@
 #include <vespera/realm/realm_manager.h>
 #include <vespera_errno.h>
 
-#include "../handle_resolution.h"
-#include "uapi/vespera/handles.h"
+#include <sys/handle_resolution.h>
+#include <sys/user_copy.h>
+#include <uapi/vespera/handles.h>
 
 namespace syscalls::internal {
     i64 sys_getuid(u64, u64, u64, u64, u64, u64) {
@@ -89,13 +90,13 @@ namespace syscalls::internal {
         auto* eu = reinterpret_cast<u32*>(b);
         auto* su = reinterpret_cast<u32*>(c);
 
-        if (!ru || !eu || !su) return -EINVAL;
+        if (!ru || !eu || !su) return -EFAULT;
 
         auto cred = SYSCALL_TRY(kernel::security::current_credentials());
 
-        *ru = cred.uid;
-        *eu = cred.euid;
-        *su = cred.suid;
+        if (!copy_to_user(ru, &cred.uid, sizeof(u32))) return -EFAULT;
+        if (!copy_to_user(eu, &cred.euid, sizeof(u32))) return -EFAULT;
+        if (!copy_to_user(su, &cred.suid, sizeof(u32))) return -EFAULT;
 
         return 0;
     }
@@ -207,23 +208,24 @@ namespace syscalls::internal {
         auto* out_egid = reinterpret_cast<u32*>(arg1);
         auto* out_sgid = reinterpret_cast<u32*>(arg2);
 
-        if (!out_rgid || !out_egid || !out_sgid) return -EINVAL;
+        if (!out_rgid || !out_egid || !out_sgid) return -EFAULT;
 
         const auto cred = SYSCALL_TRY(kernel::security::current_credentials());
 
-        *out_rgid = cred.gid;
-        *out_egid = cred.egid;
-        *out_sgid = cred.sgid;
+        if (!copy_to_user(out_rgid, &cred.gid, sizeof(u32))) return -EFAULT;
+        if (!copy_to_user(out_egid, &cred.egid, sizeof(u32))) return -EFAULT;
+        if (!copy_to_user(out_sgid, &cred.sgid, sizeof(u32))) return -EFAULT;
 
         return 0;
     }
 
     i64 sys_chown(u64 arg0, u64 arg1, u64 arg2, u64, u64, u64) {
-        const auto path = reinterpret_cast<const char*>(arg0);
+        char path[PATH_MAX];
+        if (!copy_str_from_user(path, reinterpret_cast<const char*>(arg0), sizeof(path))) return -EFAULT;
         const u32 uid = arg1;
         const u32 gid = arg2;
 
-        if (!path) return -EINVAL;
+        if (path[0] == '\0') return -EINVAL;
 
         const auto cred = SYSCALL_TRY(kernel::security::current_credentials());
 
@@ -264,10 +266,11 @@ namespace syscalls::internal {
     }
 
     i64 sys_chmod(u64 arg0, u64 arg1, u64, u64, u64, u64) {
-        const auto path = reinterpret_cast<const char*>(arg0);
+        char path[PATH_MAX];
+        if (!copy_str_from_user(path, reinterpret_cast<const char*>(arg0), sizeof(path))) return -EFAULT;
         const u16 mode = arg1;
 
-        if (!path) return -EINVAL;
+        if (path[0] == '\0') return -EINVAL;
 
         const auto cred = SYSCALL_TRY(kernel::security::current_credentials());
 

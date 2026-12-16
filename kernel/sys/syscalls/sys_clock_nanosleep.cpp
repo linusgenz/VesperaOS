@@ -20,6 +20,7 @@
 // You should have received a copy of the GNU General Public License
 // along with VesperaOS. If not, see <https://www.gnu.org/licenses/>.
 
+#include <sys/user_copy.h>
 #include <uapi/vespera/time.h>
 #include <vespera/time.h>
 #include <vespera_errno.h>
@@ -28,14 +29,17 @@ namespace syscalls::internal {
     i64 sys_clock_nanosleep(u64 arg0, u64 arg1, u64 arg2, u64 arg3, u64, u64) {
         const auto clk_id = static_cast<clockid_t>(arg0);
         const int flags = static_cast<int>(arg1);
-        const auto* req = reinterpret_cast<const timespec_t*>(arg2);
-        auto* rem = reinterpret_cast<timespec_t*>(arg3);
+        auto* user_rem = reinterpret_cast<timespec_t*>(arg3);
 
         if (clk_id != CLOCK_REALTIME && clk_id != CLOCK_MONOTONIC && clk_id != CLOCK_BOOTTIME) {
             return -EINVAL;
         }
 
-        const u64 req_ns = static_cast<u64>(req->tv_sec) * 1'000'000'000ULL + static_cast<u64>(req->tv_nsec);
+        timespec_t kreq{};
+        if (!copy_from_user(&kreq, reinterpret_cast<const void*>(arg2), sizeof(kreq))) return -EFAULT;
+        if (kreq.tv_sec < 0 || kreq.tv_nsec < 0 || kreq.tv_nsec >= 1'000'000'000LL) return -EINVAL;
+
+        const u64 req_ns = static_cast<u64>(kreq.tv_sec) * 1'000'000'000ULL + static_cast<u64>(kreq.tv_nsec);
 
         u64 sleep_ns = 0;
         u64 deadline_abs = 0;  // absolute uptime deadline
@@ -60,11 +64,13 @@ namespace syscalls::internal {
         }
 
         // TODO signal support here, if interrupted by SIG write remaining here
-        if (rem && !(flags & TIMER_ABSTIME)) {
+        if (user_rem && !(flags & TIMER_ABSTIME)) {
             const u64 now = kernel::time::get_uptime_ns();
             const u64 left = (now < deadline_abs) ? (deadline_abs - now) : 0ULL;
-            rem->tv_sec = static_cast<i64>(left / 1'000'000'000ULL);
-            rem->tv_nsec = static_cast<i64>(left % 1'000'000'000ULL);
+            timespec_t krem{};
+            krem.tv_sec = static_cast<i64>(left / 1'000'000'000ULL);
+            krem.tv_nsec = static_cast<i64>(left % 1'000'000'000ULL);
+            if (!copy_to_user(user_rem, &krem, sizeof(krem))) return -EFAULT;
         }
 
         return 0;

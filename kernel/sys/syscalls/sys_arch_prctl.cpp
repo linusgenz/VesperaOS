@@ -20,6 +20,7 @@
 // You should have received a copy of the GNU General Public License
 // along with VesperaOS. If not, see <https://www.gnu.org/licenses/>.
 
+#include <sys/user_copy.h>
 #include <vespera/scheduling.h>
 #include <vespera_errno.h>
 
@@ -33,15 +34,19 @@ namespace syscalls::internal {
     i64 sys_arch_prctl(u64 code, u64 addr, u64, u64, u64, u64) {
         switch (code) {
             case ARCH_SET_FS:
+                // Reject non-canonical or kernel-space FS bases so wrmsr(MSR_FS_BASE) cannot #GP.
+                if (addr > USER_ADDR_MAX) return -EPERM;
                 // Store in the unit so it survives context switches,
                 // and apply immediately to the hardware MSR.
                 return kernel::scheduling::set_fs_base(addr) ? 0 : -ESRCH;
 
             case ARCH_GET_FS: {
-                // addr is a pointer to u64 in userspace — write the current fs_base into it.
                 auto* out = reinterpret_cast<u64*>(addr);
-                if (!out) return -EINVAL;
-                return kernel::scheduling::get_fs_base(out) ? 0 : -ESRCH;
+                if (!out) return -EFAULT;
+                u64 fs_base = 0;
+                if (!kernel::scheduling::get_fs_base(&fs_base)) return -ESRCH;
+                if (!copy_to_user(out, &fs_base, sizeof(fs_base))) return -EFAULT;
+                return 0;
             }
 
             case ARCH_SET_GS:

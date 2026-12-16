@@ -23,13 +23,15 @@
 
 #include <vespera/types.h>
 
-#include "filesystem/vfs.h"
-#include "filesystem/vfs_node.h"
-#include "sys/handle_resolution.h"
-#include "vespera/ipc/socket_handle.h"
-#include "vespera/ipc/socket_helper.h"
-#include "uapi/vespera/socket.h"
-#include "uapi/vespera/un.h"
+#include <filesystem/vfs.h>
+#include <filesystem/vfs_node.h>
+#include <sys/handle_resolution.h>
+#include <sys/user_copy.h>
+#include <uapi/vespera/socket.h>
+#include <uapi/vespera/un.h>
+#include <vespera/ipc/socket_handle.h>
+#include <vespera/ipc/socket_helper.h>
+#include <vespera_errno.h>
 
 namespace syscalls::internal {
     i64 sys_bind(const u64 arg0, const u64 arg1, const u64 arg2, u64, u64, u64) {
@@ -42,8 +44,13 @@ namespace syscalls::internal {
         if (!handle) return -EBADH;
         if (handle->state != SocketState::UNBOUND) return -EINVAL;
 
+        if (addrlen < sizeof(sa_family_t) || addrlen > sizeof(sockaddr_un)) return -EINVAL;
+
+        sockaddr_un kaddr{};
+        if (!copy_from_user(&kaddr, user_addr, addrlen)) return -EFAULT;
+
         char raw_path[sizeof(sockaddr_un::sun_path)];
-        SYSCALL_TRY_VOID(extract_unix_path(user_addr, addrlen, raw_path, sizeof(raw_path)));
+        SYSCALL_TRY_VOID(extract_unix_path(reinterpret_cast<const sockaddr*>(&kaddr), addrlen, raw_path, sizeof(raw_path)));
 
         char norm[PATH_MAX];
         SYSCALL_TRY_VOID(VFS::resolve_path(raw_path, norm, sizeof(norm)));

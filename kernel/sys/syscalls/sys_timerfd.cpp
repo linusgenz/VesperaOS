@@ -26,10 +26,11 @@
 
 #include <vespera/types.h>
 
-#include "sys/handle_resolution.h"
-#include "uapi/vespera/time.h"
-#include "vespera/scheduling.h"
-#include "vespera/realm/handles.h"
+#include <sys/handle_resolution.h>
+#include <sys/user_copy.h>
+#include <uapi/vespera/time.h>
+#include <vespera/realm/handles.h>
+#include <vespera/scheduling.h>
 
 struct Realm;
 
@@ -62,10 +63,10 @@ namespace syscalls::internal {
     i64 sys_timerfd_settime(u64 arg0, u64 arg1, u64 arg2, u64 arg3, u64, u64) {
         const auto hdl = static_cast<HandleId>(arg0);
         const int flags = static_cast<int>(arg1);
-        const auto* new_value = reinterpret_cast<const itimerspec*>(arg2);
-        auto* old_value = reinterpret_cast<itimerspec*>(arg3);
+        auto* user_old_value = reinterpret_cast<itimerspec*>(arg3);
 
-        if (!new_value) return -EFAULT;
+        itimerspec knew_value{};
+        if (!copy_from_user(&knew_value, reinterpret_cast<const void*>(arg2), sizeof(knew_value))) return -EFAULT;
 
         const Realm* realm = kernel::scheduling::get_current_realm();
         if (!realm) return -ESRCH;
@@ -80,19 +81,21 @@ namespace syscalls::internal {
         if (!tfd) return -EINVAL;
 
         const bool abstime = flags & TFD_TIMER_ABSTIME;
-        const u64 value_ns = new_value->it_value.tv_sec * 1'000'000'000ULL + new_value->it_value.tv_nsec;
-        const u64 interval_ns = new_value->it_interval.tv_sec * 1'000'000'000ULL + new_value->it_interval.tv_nsec;
+        const u64 value_ns = knew_value.it_value.tv_sec * 1'000'000'000ULL + knew_value.it_value.tv_nsec;
+        const u64 interval_ns = knew_value.it_interval.tv_sec * 1'000'000'000ULL + knew_value.it_interval.tv_nsec;
 
         u64 old_value_ns = 0, old_interval_ns = 0;
         const i64 ret = tfd->settime(flags, value_ns, interval_ns, abstime,
-                                     old_value ? &old_value_ns : nullptr,
-                                     old_value ? &old_interval_ns : nullptr);
+                                     user_old_value ? &old_value_ns : nullptr,
+                                     user_old_value ? &old_interval_ns : nullptr);
 
-        if (old_value) {
-            old_value->it_value.tv_sec = static_cast<long>(old_value_ns / 1'000'000'000ULL);
-            old_value->it_value.tv_nsec = static_cast<long>(old_value_ns % 1'000'000'000ULL);
-            old_value->it_interval.tv_sec = static_cast<long>(old_interval_ns / 1'000'000'000ULL);
-            old_value->it_interval.tv_nsec = static_cast<long>(old_interval_ns % 1'000'000'000ULL);
+        if (user_old_value) {
+            itimerspec kold{};
+            kold.it_value.tv_sec = static_cast<long>(old_value_ns / 1'000'000'000ULL);
+            kold.it_value.tv_nsec = static_cast<long>(old_value_ns % 1'000'000'000ULL);
+            kold.it_interval.tv_sec = static_cast<long>(old_interval_ns / 1'000'000'000ULL);
+            kold.it_interval.tv_nsec = static_cast<long>(old_interval_ns % 1'000'000'000ULL);
+            if (!copy_to_user(user_old_value, &kold, sizeof(kold))) return -EFAULT;
         }
 
         return ret;

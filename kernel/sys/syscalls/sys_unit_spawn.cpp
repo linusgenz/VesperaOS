@@ -20,6 +20,7 @@
 // You should have received a copy of the GNU General Public License
 // along with VesperaOS. If not, see <https://www.gnu.org/licenses/>.
 
+#include <sys/user_copy.h>
 #include <units/unit.h>
 #include <vespera/realm/realm_manager.h>
 #include <vespera/scheduling.h>
@@ -37,7 +38,7 @@ namespace syscalls::internal {
 
         // flags, for future use
         if (flags != 0) return -EINVAL;
-        if (entry == 0) return -EINVAL;
+        if (entry == 0 || !is_user_range(entry, 1)) return -EINVAL;
         if ((stack_sz < MIN_STACK_SIZE && stack_sz != 0) || stack_sz > DEFAULT_UNIT_STACK_SIZE) return -EINVAL;
 
         const Unit* caller = kernel::scheduling::get_current_unit();

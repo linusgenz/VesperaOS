@@ -26,10 +26,11 @@
 
 #include <uapi/vespera/signalfd.h>
 
-#include "sys/handle_resolution.h"
-#include "vespera/realm/handles.h"
-#include "vespera/realm/realm_ops.h"
-#include "vespera/scheduling.h"
+#include <sys/handle_resolution.h>
+#include <sys/user_copy.h>
+#include <vespera/realm/handles.h>
+#include <vespera/realm/realm_ops.h>
+#include <vespera/scheduling.h>
 
 struct Realm;
 
@@ -45,7 +46,8 @@ namespace syscalls::internal {
         if (!user_mask) return -EFAULT;
         if (sizemask != sizeof(sigset_t)) return -EINVAL;
 
-        const u64 mask = *reinterpret_cast<const u64*>(user_mask);
+        u64 mask = 0;
+        if (!copy_from_user(&mask, user_mask, sizeof(u64))) return -EFAULT;
 
         Realm* realm = kernel::scheduling::get_current_realm();
         if (!realm) return -ESRCH;

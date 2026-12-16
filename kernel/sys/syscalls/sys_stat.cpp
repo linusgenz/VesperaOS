@@ -23,16 +23,18 @@
 #include <filesystem/vfs.h>
 #include <filesystem/vfs_node.h>
 #include <klib/string.h>
+#include <sys/user_copy.h>
 #include <uapi/vespera/stat.h>
 #include <vespera_errno.h>
 
 namespace syscalls::internal {
 
     i64 sys_stat(u64 arg0, u64 arg1, u64, u64, u64, u64) {
-        const auto path = reinterpret_cast<const char*>(arg0);
+        char path[PATH_MAX];
+        if (!copy_str_from_user(path, reinterpret_cast<const char*>(arg0), sizeof(path))) return -EFAULT;
         auto* out_buf = reinterpret_cast<stat*>(arg1);
 
-        if (!path || !*path || !out_buf) return -EINVAL;
+        if (path[0] == '\0' || !out_buf) return -EINVAL;
 
         char norm[PATH_MAX];
         SYSCALL_TRY_VOID(VFS::resolve_path(path, norm, sizeof(norm)));
@@ -45,7 +47,7 @@ namespace syscalls::internal {
 
         if (res.is_err()) return res.to_errno();
 
-        memcpy(out_buf, &st, sizeof(st));
+        if (!copy_to_user(out_buf, &st, sizeof(st))) return -EFAULT;
         return SUCCESS_CODE;
     }
 

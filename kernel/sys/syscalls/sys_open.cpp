@@ -31,12 +31,13 @@
 #include <vespera/scheduling.h>
 #include <units/unit.h>
 #include "filesystem/vfs_handle.h"
-#include "sys/handle_resolution.h"
+#include <sys/handle_resolution.h>
+#include <sys/user_copy.h>
 
 namespace syscalls::internal {
     namespace {
-        i64 openat_impl(const char* user_path, u32 flags, mode_t mode, const char* base_path) {
-            if (!user_path || user_path[0] == '\0') return -EINVAL;
+        i64 openat_impl(const char* path, u32 flags, mode_t mode, const char* base_path) {
+            if (!path || path[0] == '\0') return -EINVAL;
 
             const Unit* current_unit = kernel::scheduling::get_current_unit();
             if (!current_unit) return -EINVAL;
@@ -46,9 +47,9 @@ namespace syscalls::internal {
 
             char norm[PATH_MAX];
             if (base_path != nullptr) {
-                SYSCALL_TRY_VOID(VFS::resolve_path_at(base_path, user_path, norm, sizeof(norm)));
+                SYSCALL_TRY_VOID(VFS::resolve_path_at(base_path, path, norm, sizeof(norm)));
             } else {
-                SYSCALL_TRY_VOID(VFS::resolve_path(user_path, norm, sizeof(norm)));
+                SYSCALL_TRY_VOID(VFS::resolve_path(path, norm, sizeof(norm)));
             }
 
             auto node_res = VFS::open(norm);
@@ -257,22 +258,24 @@ namespace syscalls::internal {
     } // namespace
 
     i64 sys_open(u64 arg0, u64 arg1, u64 arg2, u64, u64, u64) {
-        const auto user_path = reinterpret_cast<const char*>(arg0);
+        char path[PATH_MAX];
+        if (!copy_str_from_user(path, reinterpret_cast<const char*>(arg0), sizeof(path))) return -EFAULT;
         const auto flags = static_cast<u32>(arg1);
         const auto mode = static_cast<mode_t>(arg2);
 
-        return openat_impl(user_path, flags, mode, nullptr);
+        return openat_impl(path, flags, mode, nullptr);
     }
 
     i64 sys_openat(u64 arg0, u64 arg1, u64 arg2, u64 arg3, u64, u64) {
-        const auto user_path = reinterpret_cast<const char*>(arg1);
+        char path[PATH_MAX];
+        if (!copy_str_from_user(path, reinterpret_cast<const char*>(arg1), sizeof(path))) return -EFAULT;
         const auto flags = static_cast<u32>(arg2);
         const auto mode = static_cast<mode_t>(arg3);
 
-        if (static_cast<i64>(arg0) == AT_FDCWD) return openat_impl(user_path, flags, mode, nullptr);
+        if (static_cast<i64>(arg0) == AT_FDCWD) return openat_impl(path, flags, mode, nullptr);
 
         // Absolute paths ignore dirfd entirely
-        if (user_path && user_path[0] == '/') return openat_impl(user_path, flags, mode, nullptr);
+        if (path[0] == '/') return openat_impl(path, flags, mode, nullptr);
 
         const auto rh = SYSCALL_TRY(resolve_handle(static_cast<HandleId>(arg0), HANDLE_TYPE_DIRECTORY, CAP_READ));
 
@@ -281,6 +284,6 @@ namespace syscalls::internal {
         if (dir_handle->node->type != VfsNodeType::Directory) return -ENOTDIR;
         if (dir_handle->context->path[0] == '\0') return -EBADH;
 
-        return openat_impl(user_path, flags, mode, dir_handle->context->path);
+        return openat_impl(path, flags, mode, dir_handle->context->path);
     }
 } // namespace syscalls::internal

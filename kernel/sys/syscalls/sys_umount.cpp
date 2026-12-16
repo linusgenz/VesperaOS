@@ -21,9 +21,14 @@
 // along with VesperaOS. If not, see <https://www.gnu.org/licenses/>.
 
 #include <filesystem/vfs.h>
+#include <sys/user_copy.h>
+#include <uapi/vespera/limits.h>
+#include <vespera_errno.h>
 
 namespace syscalls::internal {
     i64 sys_umount(u64 arg0, u64, u64, u64, u64, u64) {
-        return VFS::unmount(reinterpret_cast<const char*>(arg0));
+        char target[PATH_MAX];
+        if (!copy_str_from_user(target, reinterpret_cast<const char*>(arg0), sizeof(target))) return -EFAULT;
+        return VFS::unmount(target);
     }
 }  // namespace syscalls::internal

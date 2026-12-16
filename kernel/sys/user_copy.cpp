@@ -26,6 +26,41 @@
 #include <vespera/mm/memory.h>
 #include <vespera/types.h>
 
+#ifndef UNIT_TEST
+#include <arch/x86_64/ex_table.h>
+#else
+namespace {
+    usize arch_copy_user_raw(void* dst, const void* src, const usize len) {
+        memcpy(dst, src, len);
+        return 0;
+    }
+
+    i64 arch_copy_str_from_user_raw(char* dst, const char* src, const usize max_len) {
+        if (max_len == 0) {
+            return -2;
+        }
+        for (usize i = 0; i < max_len; ++i) {
+            dst[i] = src[i];
+            if (dst[i] == '\0') {
+                return static_cast<i64>(i);
+            }
+        }
+        dst[max_len - 1] = '\0';
+        return -2;
+    }
+
+    bool arch_get_user_u32(const u32* src, u32* out) {
+        *out = __atomic_load_n(src, __ATOMIC_RELAXED);
+        return true;
+    }
+
+    bool arch_put_user_u32(u32* dst, const u32 val) {
+        __atomic_store_n(dst, val, __ATOMIC_RELAXED);
+        return true;
+    }
+}  // namespace
+#endif
+
 namespace syscalls {
     UserStringArray::~UserStringArray() {
         reset();
@@ -67,9 +102,11 @@ namespace syscalls {
         if (!is_user_range(reinterpret_cast<uptr>(dst), len)) {
             return false;
         }
+        if (len == 0) {
+            return true;
+        }
 
-        memcpy(dst, src, len);
-        return true;
+        return arch_copy_user_raw(dst, src, len) == 0;
     }
 
     bool copy_from_user(void* dst, const void* src, const usize len) {
@@ -79,8 +116,14 @@ namespace syscalls {
         if (!is_user_range(reinterpret_cast<uptr>(src), len)) {
             return false;
         }
+        if (len == 0) {
+            return true;
+        }
 
-        memcpy(dst, src, len);
+        if (arch_copy_user_raw(dst, src, len) != 0) {
+            memset(dst, 0, len);
+            return false;
+        }
         return true;
     }
 
@@ -88,29 +131,49 @@ namespace syscalls {
         return copy_from_user(dst, src, sizeof(uptr));
     }
 
+    bool get_user_u32(u32* out, const u32* src) {
+        if (!out || !src) {
+            return false;
+        }
+        const uptr addr = reinterpret_cast<uptr>(src);
+        if ((addr & 3u) != 0 || !is_user_range(addr, sizeof(u32))) {
+            return false;
+        }
+        return arch_get_user_u32(src, out);
+    }
+
+    bool put_user_u32(u32* dst, const u32 val) {
+        if (!dst) {
+            return false;
+        }
+        const uptr addr = reinterpret_cast<uptr>(dst);
+        if ((addr & 3u) != 0 || !is_user_range(addr, sizeof(u32))) {
+            return false;
+        }
+        return arch_put_user_u32(dst, val);
+    }
+
     bool copy_str_from_user(char* dst, const char* src, const usize max_len) {
         if (!dst || !src || max_len == 0) {
             return false;
         }
-        if (!is_user_range(reinterpret_cast<uptr>(src), 1)) {
+        const uptr src_addr = reinterpret_cast<uptr>(src);
+        if (!is_user_range(src_addr, 1)) {
             return false;
         }
 
-        for (usize i = 0; i < max_len; ++i) {
-            // Each byte must still be within user range.
-            if (!is_user_range(reinterpret_cast<uptr>(src + i), 1)) {
-                return false;
-            }
+        // Clamp scan length so every byte `src + i` remains strictly inside user space.
+        const usize avail = USER_ADDR_MAX - src_addr;
+        const usize limit = (max_len < avail) ? max_len : avail;
 
-            dst[i] = src[i];
-
-            if (dst[i] == '\0') {
-                return true;
-            }
+        const i64 res = arch_copy_str_from_user_raw(dst, src, limit);
+        if (res >= 0) {
+            return true;
         }
 
-        // String did not terminate within max_len bytes, force-terminate and fail.
-        dst[max_len - 1] = '\0';
+        if (res == -2) {
+            dst[limit - 1] = '\0';
+        }
         return false;
     }
 
@@ -209,7 +272,11 @@ namespace syscalls {
                     blob_cap = new_cap;
                 }
 
-                const char c = user_str[i];
+                char c = '\0';
+                if (!copy_from_user(&c, user_str + i, 1)) {
+                    cleanup();
+                    return VoidResult::err(Error::Fault);
+                }
                 blob[blob_len++] = c;
                 if (c == '\0') {
                     break;

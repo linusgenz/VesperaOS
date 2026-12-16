@@ -1,3 +1,4 @@
+#include <arch/x86_64/ex_table.h>
 #include <drivers/ps2/keyboard.h>
 #include <drivers/ps2/mouse.h>
 #include <vespera/cpu/cpu.h>
@@ -50,6 +51,9 @@ void page_fault_handler(TrapFrame* frame) {
                 reinterpret_cast<void*>(fault_addr), si_code)) {
             return;
         }
+    } else if (const uptr fixup = arch::x86_64::ex_table::lookup(frame->rip); fixup != 0) {
+        frame->rip = fixup;
+        return;
     }
 
     // Kernel-seitiger Page Fault

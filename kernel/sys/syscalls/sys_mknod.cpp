@@ -33,12 +33,13 @@
 // the include/values below if your actual header differs.
 #include <uapi/vespera/stat.h>
 
-#include "sys/handle_resolution.h"
+#include <sys/handle_resolution.h>
+#include <sys/user_copy.h>
 
 namespace syscalls::internal {
     namespace {
-        i64 mknod_impl(const char* user_path, mode_t mode, u64 dev, const char* base_path) {
-            if (!user_path || user_path[0] == '\0') return -EINVAL;
+        i64 mknod_impl(const char* path, mode_t mode, u64 dev, const char* base_path) {
+            if (!path || path[0] == '\0') return -EINVAL;
 
             const Unit* current_unit = kernel::scheduling::get_current_unit();
             if (!current_unit) return -EINVAL;
@@ -48,9 +49,9 @@ namespace syscalls::internal {
 
             char norm[PATH_MAX];
             if (base_path != nullptr) {
-                SYSCALL_TRY_VOID(VFS::resolve_path_at(base_path, user_path, norm, sizeof(norm)));
+                SYSCALL_TRY_VOID(VFS::resolve_path_at(base_path, path, norm, sizeof(norm)));
             } else {
-                SYSCALL_TRY_VOID(VFS::resolve_path(user_path, norm, sizeof(norm)));
+                SYSCALL_TRY_VOID(VFS::resolve_path(path, norm, sizeof(norm)));
             }
 
 
@@ -83,21 +84,23 @@ namespace syscalls::internal {
     }  // namespace
 
     i64 sys_mknod(u64 arg0, u64 arg1, u64 arg2, u64, u64, u64) {
-        const auto user_path = reinterpret_cast<const char*>(arg0);
+        char path[PATH_MAX];
+        if (!copy_str_from_user(path, reinterpret_cast<const char*>(arg0), sizeof(path))) return -EFAULT;
         const auto mode = static_cast<mode_t>(arg1);
         const auto dev = arg2;
 
-        return mknod_impl(user_path, mode, dev, nullptr);
+        return mknod_impl(path, mode, dev, nullptr);
     }
 
     i64 sys_mknodat(u64 arg0, u64 arg1, u64 arg2, u64 arg3, u64, u64) {
         const HandleId dirhid = arg0;
-        const auto user_path = reinterpret_cast<const char*>(arg1);
+        char path[PATH_MAX];
+        if (!copy_str_from_user(path, reinterpret_cast<const char*>(arg1), sizeof(path))) return -EFAULT;
         const auto mode = static_cast<mode_t>(arg2);
         const auto dev = arg3;
 
-        if (dirhid == static_cast<u64>(AT_FDCWD)) return mknod_impl(user_path, mode, dev, nullptr);
-        if (user_path && user_path[0] == '/') return mknod_impl(user_path, mode, dev, nullptr);
+        if (dirhid == static_cast<u64>(AT_FDCWD)) return mknod_impl(path, mode, dev, nullptr);
+        if (path[0] == '/') return mknod_impl(path, mode, dev, nullptr);
 
         const auto rh = SYSCALL_TRY(resolve_handle(dirhid, HANDLE_TYPE_DIRECTORY, CAP_WRITE));
 
@@ -106,6 +109,6 @@ namespace syscalls::internal {
         if (dir_handle->node->type != VfsNodeType::Directory) return -ENOTDIR;
         if (dir_handle->context->path[0] == '\0') return -EBADH;
 
-        return mknod_impl(user_path, mode, dev, dir_handle->context->path);
+        return mknod_impl(path, mode, dev, dir_handle->context->path);
     }
 }  // namespace syscalls::internal

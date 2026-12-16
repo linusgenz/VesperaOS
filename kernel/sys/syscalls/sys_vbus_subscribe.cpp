@@ -20,6 +20,8 @@
 // You should have received a copy of the GNU General Public License
 // along with VesperaOS. If not, see <https://www.gnu.org/licenses/>.
 
+#include <sys/handle_resolution.h>
+#include <sys/user_copy.h>
 #include <uapi/vespera/handles.h>
 #include <uapi/vespera/vbus.h>
 #include <vespera/ipc/channel.h>
@@ -27,14 +29,13 @@
 #include <vespera/scheduling.h>
 #include <vespera_errno.h>
 
-#include "../handle_resolution.h"
-
 namespace syscalls::internal {
 
     i64 sys_vbus_subscribe(u64 arg0, u64, u64, u64, u64, u64) {
-        const auto* args = reinterpret_cast<const vbus_subscribe_args_t*>(arg0);
-
-        if (!args) return -EINVAL;
+        vbus_subscribe_args_t kargs{};
+        if (!copy_from_user(&kargs, reinterpret_cast<const void*>(arg0), sizeof(kargs))) return -EFAULT;
+        kargs.interface[sizeof(kargs.interface) - 1] = '\0';
+        kargs.member[sizeof(kargs.member) - 1] = '\0';
 
         const auto rh = SYSCALL_TRY(resolve_handle(HANDLE_VBUS, HANDLE_TYPE_CHANNEL));
 
@@ -45,7 +46,7 @@ namespace syscalls::internal {
 
         if (caller_id == 0) return -ESRCH;
 
-        return VBusManager::subscribe(caller_id, ep, args->interface, args->member);
+        return VBusManager::subscribe(caller_id, ep, kargs.interface, kargs.member);
     }
 
     i64 sys_vbus_unsubscribe(u64, u64, u64, u64, u64, u64) {
@@ -59,12 +60,24 @@ namespace syscalls::internal {
     }
 
     i64 sys_vbus_emit(u64 hdr_uptr, u64 payload_uptr, u64 payload_len, u64, u64, u64) {
-        if (!hdr_uptr) return -EINVAL;
+        if (!hdr_uptr) return -EFAULT;
         if (payload_len > VBUS_MAX_PAYLOAD_SIZE) return -EINVAL;
 
-        vbus_header_t hdr = *reinterpret_cast<vbus_header_t*>(hdr_uptr);
+        vbus_header_t hdr{};
+        if (!copy_from_user(&hdr, reinterpret_cast<const void*>(hdr_uptr), sizeof(hdr))) return -EFAULT;
+        hdr.interface[sizeof(hdr.interface) - 1] = '\0';
+        hdr.member[sizeof(hdr.member) - 1] = '\0';
 
         if (hdr.magic != VBUS_MAGIC) return -EINVAL;
+
+        u8 payload_buf[VBUS_MAX_PAYLOAD_SIZE];
+        void* payload_ptr = nullptr;
+        if (payload_len > 0) {
+            if (!copy_from_user(payload_buf, reinterpret_cast<const void*>(payload_uptr), payload_len)) {
+                return -EFAULT;
+            }
+            payload_ptr = payload_buf;
+        }
 
         const auto rh = SYSCALL_TRY(resolve_handle(HANDLE_VBUS, HANDLE_TYPE_CHANNEL));
 
@@ -72,7 +85,7 @@ namespace syscalls::internal {
         if (!ep) return -ENOENT;
 
         const RealmId rid = kernel::scheduling::get_current_realm_id();
-        return VBusManager::emit_from_realm(rid, ep, &hdr, reinterpret_cast<void*>(payload_uptr), payload_len);
+        return VBusManager::emit_from_realm(rid, ep, &hdr, payload_ptr, payload_len);
     }
 
 }  // namespace syscalls::internal

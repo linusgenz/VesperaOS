@@ -20,6 +20,7 @@
 // You should have received a copy of the GNU General Public License
 // along with VesperaOS. If not, see <https://www.gnu.org/licenses/>.
 
+#include <sys/user_copy.h>
 #include <uapi/vespera/poll.h>
 #include <vespera/mm/memory.h>
 #include <vespera/pollable.h>
@@ -121,38 +122,83 @@ namespace syscalls::internal {
     }  // namespace
 
     i64 sys_poll(u64 arg0, u64 arg1, u64 arg2, u64, u64, u64) {
-        auto* hdls = reinterpret_cast<pollhdl*>(arg0);
+        auto* user_hdls = reinterpret_cast<pollhdl*>(arg0);
         const usize nhdls = arg1;
         const i32 timeout_ms = static_cast<i32>(arg2);
 
-        if (!hdls && nhdls > 0) return -EINVAL;
+        constexpr usize MAX_POLL_HANDLES = 4096;
+        if (nhdls > MAX_POLL_HANDLES) return -EINVAL;
+        if (!user_hdls && nhdls > 0) return -EFAULT;
 
         Unit* cur = kernel::scheduling::get_current_unit();
         Realm* realm = cur ? cur->parent : nullptr;
         if (!cur || !realm) return -ESRCH;
 
+        pollhdl inline_hdls[16]{};
+        pollhdl* heap_hdls = nullptr;
+        pollhdl* hdls = inline_hdls;
+
+        if (nhdls > 16) {
+            heap_hdls = static_cast<pollhdl*>(kernel::memory::malloc(nhdls * sizeof(pollhdl)));
+            if (!heap_hdls) return -ENOMEM;
+            hdls = heap_hdls;
+        }
+
+        if (nhdls > 0 && !copy_from_user(hdls, user_hdls, nhdls * sizeof(pollhdl))) {
+            if (heap_hdls) kernel::memory::free(heap_hdls);
+            return -EFAULT;
+        }
+
         const u64 deadline_ns = (timeout_ms >= 0)
                                     ? kernel::time::get_uptime_ns() + static_cast<u64>(timeout_ms) * 1'000'000ULL
                                     : U64_MAX;
 
-        PinnedHandles pinned(realm, hdls, nhdls);
-        if (!pinned.ok()) return -ENOMEM;
+        i64 ret = 0;
+        {
+            PinnedHandles pinned(realm, hdls, nhdls);
+            if (!pinned.ok()) {
+                if (heap_hdls) kernel::memory::free(heap_hdls);
+                return -ENOMEM;
+            }
 
-        PollTable pt(cur);
+            PollTable pt(cur);
 
-        while (true) {
-            int ready = check_all(pinned, hdls, nhdls, nullptr);
-            if (ready > 0) return ready;
-            if (timeout_ms == 0) return 0;
-            if (deadline_ns != U64_MAX && kernel::time::get_uptime_ns() >= deadline_ns) return 0;
+            while (true) {
+                int ready = check_all(pinned, hdls, nhdls, nullptr);
+                if (ready > 0) {
+                    ret = ready;
+                    break;
+                }
+                if (timeout_ms == 0) {
+                    ret = 0;
+                    break;
+                }
+                if (deadline_ns != U64_MAX && kernel::time::get_uptime_ns() >= deadline_ns) {
+                    ret = 0;
+                    break;
+                }
 
-            pt.reset();
-            ready = check_all(pinned, hdls, nhdls, &pt);
-            if (ready > 0) return ready;
-            if (deadline_ns != U64_MAX && kernel::time::get_uptime_ns() >= deadline_ns) return 0;
+                pt.reset();
+                ready = check_all(pinned, hdls, nhdls, &pt);
+                if (ready > 0) {
+                    ret = ready;
+                    break;
+                }
+                if (deadline_ns != U64_MAX && kernel::time::get_uptime_ns() >= deadline_ns) {
+                    ret = 0;
+                    break;
+                }
 
-            pt.sleep(deadline_ns);
-            pt.unregister_all();
+                pt.sleep(deadline_ns);
+                pt.unregister_all();
+            }
         }
+
+        if (nhdls > 0 && !copy_to_user(user_hdls, hdls, nhdls * sizeof(pollhdl))) {
+            ret = -EFAULT;
+        }
+
+        if (heap_hdls) kernel::memory::free(heap_hdls);
+        return ret;
     }
 }  // namespace syscalls::internal

@@ -22,6 +22,7 @@
 
 #include <klib/string.h>
 #include <sys/handle_resolution.h>
+#include <sys/user_copy.h>
 #include <uapi/vespera/capabilities.h>
 #include <uapi/vespera/stat.h>
 #include <vespera/statable.h>
@@ -32,9 +33,7 @@ namespace syscalls::internal {
         const auto hid = static_cast<HandleId>(arg0);
         auto* out_buf = reinterpret_cast<struct stat*>(arg1);
 
-        if (!out_buf) {
-            return -EINVAL;
-        }
+        if (!out_buf) return -EFAULT;
 
         const auto rh = SYSCALL_TRY(resolve_handle(hid, /*type_mask=*/0, CAP_NONE));
 
@@ -46,7 +45,7 @@ namespace syscalls::internal {
         struct stat st{};
         SYSCALL_TRY_VOID(statable->stat(&st));
 
-        memcpy(out_buf, &st, sizeof(st));
+        if (!copy_to_user(out_buf, &st, sizeof(st))) return -EFAULT;
         return SUCCESS_CODE;
     }
 }

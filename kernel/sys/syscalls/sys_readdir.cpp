@@ -22,18 +22,19 @@
 // along with VesperaOS. If not, see <https://www.gnu.org/licenses/>.
 
 #include <filesystem/vfs_handle.h>
+#include <sys/handle_resolution.h>
+#include <sys/user_copy.h>
 #include <uapi/vespera/dirent.h>
 #include <uapi/vespera/handles.h>
 #include <vespera/types.h>
-
-#include "../handle_resolution.h"
+#include <vespera_errno.h>
 
 namespace syscalls::internal {
     i64 sys_readdir(u64 arg0, u64 arg1, u64, u64, u64, u64) {
         const HandleId hid = arg0;
-        auto* ent = reinterpret_cast<dirent_t*>(arg1);
+        auto* user_ent = reinterpret_cast<dirent_t*>(arg1);
 
-        if (!ent) return -EINVAL;
+        if (!user_ent) return -EFAULT;
 
         const auto rh = SYSCALL_TRY(resolve_handle(hid, HANDLE_TYPE_DIRECTORY, CAP_READ));
 
@@ -42,7 +43,11 @@ namespace syscalls::internal {
 
         const VfsDir* dir = static_cast<VfsDir*>(vh->context->type_specific_data);
 
-        const bool has_entry = SYSCALL_TRY(VFS::readdir(dir, ent));
+        dirent_t kent{};
+        const bool has_entry = SYSCALL_TRY(VFS::readdir(dir, &kent));
+        if (has_entry) {
+            if (!copy_to_user(user_ent, &kent, sizeof(kent))) return -EFAULT;
+        }
         return has_entry ? 1 : 0;
     }
 }  // namespace syscalls::internal

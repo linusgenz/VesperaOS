@@ -21,6 +21,7 @@
 // along with VesperaOS. If not, see <https://www.gnu.org/licenses/>.
 
 #include <klib/string.h>
+#include <sys/user_copy.h>
 #include <vespera/scheduling.h>
 #include <vespera_errno.h>
 
@@ -29,19 +30,16 @@ namespace syscalls::internal {
         const auto buf = reinterpret_cast<char*>(arg0);
         const usize size = arg1;
 
-        if (!buf || size == 0)
-            return -EINVAL;
+        if (!buf || size == 0) return -EINVAL;
 
         const char* cwd = kernel::scheduling::get_current_cwd();
-        if (!cwd)
-            return -EINVAL;
+        if (!cwd) return -EINVAL;
 
         const usize len = strlen(cwd);
 
-        if (len + 1 > size)
-            return -ERANGE;
+        if (len + 1 > size) return -ERANGE;
 
-        memcpy(buf, cwd, len + 1);
+        if (!copy_to_user(buf, cwd, len + 1)) return -EFAULT;
 
         return static_cast<i64>(len + 1);
     }

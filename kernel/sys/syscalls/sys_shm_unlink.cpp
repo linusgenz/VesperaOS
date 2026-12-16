@@ -20,13 +20,17 @@
 // You should have received a copy of the GNU General Public License
 // along with VesperaOS. If not, see <https://www.gnu.org/licenses/>.
 
+#include <sys/user_copy.h>
+#include <uapi/vespera/limits.h>
 #include <vespera/mm/shm.h>
 #include <vespera/scheduling.h>
+#include <vespera_errno.h>
 
 namespace syscalls::internal {
 
     i64 sys_shm_unlink(u64 arg0, u64, u64, u64, u64, u64) {
-        const auto name = reinterpret_cast<char*>(arg0);
+        char name[PATH_MAX];
+        if (!copy_str_from_user(name, reinterpret_cast<const char*>(arg0), sizeof(name))) return -EFAULT;
         return kernel::shm::shm_unlink(name);
     }
 

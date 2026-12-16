@@ -22,12 +22,14 @@
 
 #include <vespera/types.h>
 
-#include "sys/handle_resolution.h"
-#include "uapi/vespera/capabilities.h"
-#include "uapi/vespera/socket.h"
-#include "uapi/vespera/handles.h"
-#include "vespera/ipc/socket_handle.h"
-#include "vespera/realm/handles.h"
+#include <sys/handle_resolution.h>
+#include <sys/user_copy.h>
+#include <uapi/vespera/capabilities.h>
+#include <uapi/vespera/handles.h>
+#include <uapi/vespera/socket.h>
+#include <vespera/ipc/socket_handle.h>
+#include <vespera/realm/handles.h>
+#include <vespera_errno.h>
 
 namespace syscalls::internal {
     i64 sys_accept4(u64 arg0, u64 arg1, u64 arg2, u64 arg3, u64, u64) {
@@ -50,7 +52,12 @@ namespace syscalls::internal {
         if ((user_addr != nullptr) != (user_addrlen != nullptr)) return -EINVAL;
 
         socklen_t caller_len = 0;
-        if (user_addrlen) caller_len = *user_addrlen;
+        if (user_addrlen) {
+            if (!copy_from_user(&caller_len, user_addrlen, sizeof(caller_len))) return -EFAULT;
+            if (caller_len >= sizeof(sa_family_t) && !is_user_range(arg1, sizeof(sa_family_t))) {
+                return -EFAULT;
+            }
+        }
 
         auto accept_res = listen_handle->listener->accept(!listen_handle->nonblock);
         if (accept_res.is_err()) return accept_res.to_errno();
@@ -75,9 +82,16 @@ namespace syscalls::internal {
         if (user_addr && user_addrlen) {
             constexpr socklen_t real_len = sizeof(sa_family_t);
             if (caller_len >= sizeof(sa_family_t)) {
-                user_addr->sa_family = AF_UNIX;
+                constexpr sa_family_t family = AF_UNIX;
+                if (!copy_to_user(&user_addr->sa_family, &family, sizeof(family))) {
+                    kernel::realm::handles::close_in_current(result.unwrap());
+                    return -EFAULT;
+                }
             }
-            *user_addrlen = real_len;
+            if (!copy_to_user(user_addrlen, &real_len, sizeof(real_len))) {
+                kernel::realm::handles::close_in_current(result.unwrap());
+                return -EFAULT;
+            }
         }
 
         return static_cast<i64>(result.unwrap());

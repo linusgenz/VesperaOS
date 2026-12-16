@@ -23,19 +23,22 @@
 #include <filesystem/vfs.h>
 #include <filesystem/vfs_node.h>
 #include <klib/string.h>
+#include <sys/user_copy.h>
 #include <vespera/realm/realm_ops.h>
 #include <vespera/scheduling.h>
 #include <vespera/types.h>
+#include <vespera_errno.h>
 
 namespace syscalls::internal {
     i64 sys_chroot(u64 arg0, u64, u64, u64, u64, u64) {
-        const auto user_path = reinterpret_cast<const char*>(arg0);
-        if (!user_path || user_path[0] == '\0') return -EINVAL;
+        char path[PATH_MAX];
+        if (!copy_str_from_user(path, reinterpret_cast<const char*>(arg0), sizeof(path))) return -EFAULT;
+        if (path[0] == '\0') return -EINVAL;
 
         const auto realm = kernel::scheduling::get_current_realm();
 
         char norm[PATH_MAX];
-        SYSCALL_TRY_VOID(VFS::resolve_path(user_path, norm, sizeof(norm)));
+        SYSCALL_TRY_VOID(VFS::resolve_path(path, norm, sizeof(norm)));
 
         VfsNode* node = SYSCALL_TRY(VFS::open(norm));
         if (node->type != VfsNodeType::Directory) {

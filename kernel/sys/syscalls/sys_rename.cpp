@@ -22,12 +22,15 @@
 // along with VesperaOS. If not, see <https://www.gnu.org/licenses/>.
 
 #include <filesystem/vfs.h>
+#include <sys/user_copy.h>
 #include <vespera_errno.h>
 
 namespace syscalls::internal {
     i64 sys_rename(u64 arg0, u64 arg1, u64, u64, u64, u64) {
-        const auto old_path = reinterpret_cast<const char*>(arg0);
-        const auto new_path = reinterpret_cast<const char*>(arg1);
+        char old_path[PATH_MAX];
+        char new_path[PATH_MAX];
+        if (!copy_str_from_user(old_path, reinterpret_cast<const char*>(arg0), sizeof(old_path))) return -EFAULT;
+        if (!copy_str_from_user(new_path, reinterpret_cast<const char*>(arg1), sizeof(new_path))) return -EFAULT;
 
         char norm_old[PATH_MAX];
         SYSCALL_TRY_VOID(VFS::resolve_path(old_path, norm_old, sizeof(norm_old)));

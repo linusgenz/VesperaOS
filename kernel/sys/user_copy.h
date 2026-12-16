@@ -28,11 +28,10 @@
 
 namespace syscalls {
 
-    // Upper bound of the canonical user-space virtual address range (x86_64).
+    // Upper bound of canonical user-space addresses (x86_64).
     static constexpr uptr USER_ADDR_MAX = 0x0000'7FFF'FFFF'FFFFull;
 
-    // RAII owner for a NULL-terminated array of strings copied from user space
-    // into a compact heap buffer (used for argv / envp).
+    // RAII buffer for a NULL-terminated user string array (e.g. argv/envp).
     struct UserStringArray {
         const char** ptrs = nullptr;
         char* blob = nullptr;
@@ -48,30 +47,23 @@ namespace syscalls {
         void reset();
     };
 
-    // Returns true if the entire range [addr, addr+len) lies within user space.
+    // True if [addr, addr + len) lies completely within user space.
     [[nodiscard]] bool is_user_range(uptr addr, usize len);
 
-    // Copies `len` bytes from the user-space address `src` into the kernel
-    // buffer `dst`. Returns false if `src` is not a valid user-space address
-    // or if the range is otherwise inaccessible.
+    // Fault-safe user/kernel copies. Return false on invalid range or page fault.
     [[nodiscard]] bool copy_from_user(void* dst, const void* src, usize len);
-
-    bool copy_to_user(void* dst, const void* src, usize len);
-
-    // Reads a single pointer-sized value from user space.
-    // Convenience wrapper around copy_from_user.
+    [[nodiscard]] bool copy_to_user(void* dst, const void* src, usize len);
     [[nodiscard]] bool copy_ptr_from_user(uptr* dst, const void* src);
 
-    // Copies a null-terminated string from the user-space address `src` into
-    // the kernel buffer `dst` (capacity `max_len` including the null terminator).
-    // Returns false if `src` is not a valid user-space address, if the string
-    // exceeds `max_len - 1` characters, or if the range is inaccessible.
+    // Atomic 4-byte-aligned u32 access. Returns false if null, unaligned, out of range, or faulting.
+    [[nodiscard]] bool get_user_u32(u32* out, const u32* src);
+    [[nodiscard]] bool put_user_u32(u32* dst, u32 val);
+
+    // Copies a NUL-terminated string (max_len includes NUL). Returns false if invalid, too long, or faulting.
     [[nodiscard]] bool copy_str_from_user(char* dst, const char* src, usize max_len);
 
-    // Copies a null-terminated array of string pointers (argv / envp style)
-    // from user space into `out` in a single pass.
-    // Returns Error::Fault on invalid user pointers, Error::TooBig if limits
-    // are exceeded, or Error::NoMem on kernel allocation failure.
+    // Copies a NULL-terminated string array (argv/envp) in a single pass.
+    // Errors: Fault (invalid pointer), TooBig (limit exceeded), NoMem (allocation failed).
     [[nodiscard]] VoidResult copy_argv_from_user(
         UserStringArray& out,
         const char** user_argv,

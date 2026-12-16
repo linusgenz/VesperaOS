@@ -20,22 +20,26 @@
 // You should have received a copy of the GNU General Public License
 // along with VesperaOS. If not, see <https://www.gnu.org/licenses/>.
 
-#include "vespera/types.h"
-#include "vespera_errno.h"
-#include "vespera/unit/unit_manager.h"
+#include <sys/user_copy.h>
+#include <vespera/types.h>
+#include <vespera/unit/unit_manager.h>
+#include <vespera_errno.h>
 
 namespace syscalls::internal {
     i64 sys_join_unit(u64 arg0, u64 arg1, u64, u64, u64, u64) {
         const UnitId target_id = arg0;
-        auto* status = reinterpret_cast<int*>(arg1);
-        if (!status)
-            return -EINVAL;
+        auto* user_status = reinterpret_cast<int*>(arg1);
+        if (user_status && !is_user_range(reinterpret_cast<uptr>(user_status), sizeof(int))) {
+            return -EFAULT;
+        }
 
         const Result<int> result = UnitManager::join(target_id);
-        if (result.is_err())
-            return result.to_errno();
+        if (result.is_err()) return result.to_errno();
 
-        *status = result.unwrap();
+        if (user_status) {
+            const int exit_status = result.unwrap();
+            if (!copy_to_user(user_status, &exit_status, sizeof(exit_status))) return -EFAULT;
+        }
         return 0;
     }
 } // namespace syscalls::internal

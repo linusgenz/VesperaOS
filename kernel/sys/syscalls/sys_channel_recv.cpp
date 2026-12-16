@@ -21,15 +21,26 @@
 // You should have received a copy of the GNU General Public License
 // along with VesperaOS. If not, see <https://www.gnu.org/licenses/>.
 
+#include <sys/handle_resolution.h>
+#include <sys/user_copy.h>
+#include <uapi/vespera/handles.h>
 #include <vespera/ipc/channel.h>
-#include "../handle_resolution.h"
-#include "uapi/vespera/handles.h"
+#include <vespera/mm/memory.h>
+#include <vespera_errno.h>
 
 namespace syscalls::internal {
+    namespace {
+        constexpr usize INLINE_CHAN_BUF_SIZE = 4096;
+        constexpr usize MAX_CHAN_RECV = 4 * 1024 * 1024;
+    }  // namespace
+
     i64 sys_channel_recv(u64 arg0, u64 arg1, u64 arg2, u64, u64, u64) {
         const auto hid = arg0;
-        const auto buf = reinterpret_cast<void*>(arg1);
+        auto* user_buf = reinterpret_cast<void*>(arg1);
         const auto len = arg2;
+
+        if (len == 0) return 0;
+        if (!user_buf || !is_user_range(arg1, len)) return -EFAULT;
 
         const auto rh = SYSCALL_TRY(resolve_handle(hid, HANDLE_TYPE_CHANNEL, CAP_READ));
 
@@ -39,9 +50,25 @@ namespace syscalls::internal {
         Channel* ch = ep->channel;
         if (!ch) return -EINVAL;
 
-        const int res = ch->recv(buf, len);
-        if (res < 0) return -EAGAIN;
+        const usize to_recv = (len > MAX_CHAN_RECV) ? MAX_CHAN_RECV : len;
 
-        return res;
+        u8 stack_buf[INLINE_CHAN_BUF_SIZE];
+        u8* heap_buf = nullptr;
+        u8* kbuf = stack_buf;
+
+        if (to_recv > sizeof(stack_buf)) {
+            heap_buf = static_cast<u8*>(kernel::memory::malloc(to_recv));
+            if (!heap_buf) return -ENOMEM;
+            kbuf = heap_buf;
+        }
+
+        const int res = ch->recv(kbuf, to_recv);
+        i64 ret = (res < 0) ? -EAGAIN : res;
+        if (ret > 0 && !copy_to_user(user_buf, kbuf, static_cast<usize>(ret))) {
+            ret = -EFAULT;
+        }
+
+        if (heap_buf) kernel::memory::free(heap_buf);
+        return ret;
     }
 } // namespace syscalls::internal

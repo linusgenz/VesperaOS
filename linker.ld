@@ -45,6 +45,12 @@ SECTIONS
         __stop_pci_drivers = .;
     } :rodata
 
+    .ex_table : ALIGN(8) {
+        __start_ex_table = .;
+        KEEP(*(.ex_table))
+        __stop_ex_table = .;
+    } :rodata
+
     .data.font : ALIGN(0x1000) {
         *(.data.font)
     } :rodata

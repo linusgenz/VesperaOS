@@ -22,13 +22,15 @@
 // along with VesperaOS. If not, see <https://www.gnu.org/licenses/>.
 
 #include <filesystem/vfs.h>
-#include "vespera_errno.h"
+#include <sys/user_copy.h>
+#include <vespera_errno.h>
 
 namespace syscalls::internal {
     i64 sys_mkdir(u64 arg0, u64 arg1, u64, u64, u64, u64) {
-        const auto path = reinterpret_cast<const char*>(arg0);
+        char path[PATH_MAX];
+        if (!copy_str_from_user(path, reinterpret_cast<const char*>(arg0), sizeof(path))) return -EFAULT;
+        if (path[0] == '\0') return -EINVAL;
         const auto mode = static_cast<mode_t>(arg1);
-        if (!path) return -EINVAL;
 
         char norm[PATH_MAX];
         SYSCALL_TRY_VOID(VFS::resolve_path(path, norm, sizeof(norm)));
