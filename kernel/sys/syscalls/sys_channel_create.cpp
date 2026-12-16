@@ -42,7 +42,7 @@ namespace syscalls::internal {
 
         constexpr capability_set caps = CAP_READ | CAP_WRITE;
 
-        const Result<HandleId> result = kernel::realm::add_handle_to_current(
+        const Result<HandleId> result = kernel::realm::handles::add_to_current(
             HANDLE_TYPE_CHANNEL,
             ep,
             caps,

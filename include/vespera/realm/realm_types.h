@@ -42,6 +42,14 @@ namespace kernel::realm {
     constexpr uptr SIGNAL_TRAMPOLINE_VADDR = (TRAMPOLINE_VADDR + TRAMP_SIGNAL_OFF);
     constexpr uptr USER_UNIT_TRAMPOLINE_VADDR = (TRAMPOLINE_VADDR + TRAMP_UNIT_OFF);
 
+    struct TlsTemplate {
+        const void* init_data{nullptr};
+        usize file_size{0u};
+        usize mem_size{0u};
+        usize align{0u};
+        bool present{false};
+    };
+
 }  // namespace kernel::realm
 
 #endif  // VESPERAOS_VESPERA_REALM_REALM_TYPES_H

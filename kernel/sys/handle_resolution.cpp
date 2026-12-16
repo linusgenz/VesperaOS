@@ -22,46 +22,26 @@
 
 #include "handle_resolution.h"
 
-#include <realm/handle_table.h>
-#include <realm/realm.h>
-#include <vespera/scheduling.h>
-
 namespace syscalls {
 
-    Result<ResolvedHandle> resolve_handle(const HandleId hid,
-                                          const u64 type_mask,
-                                          const capability_set required_caps) {
-        Realm* realm = kernel::scheduling::get_current_realm();
-        if (!realm) return Error::Srch;
+    Result<kernel::realm::handles::HandleRef> resolve_handle(
+        const HandleId hid,
+        const u64 type_mask,
+        const capability_set required_caps
+    ) {
+        auto ref = TRY(kernel::realm::handles::acquire_from_current(hid));
 
-        Result<HandleEntry*> result = realm->handle_table->lookup_and_acquire(hid);
-        if (result.is_err()) return Error::BadH;
-
-        HandleEntry* he = result.unwrap();
-
-        if (required_caps != 0 && !(he->capabilities & required_caps)) {
-            realm->handle_table->release(hid);
+        if (required_caps != 0 && !(ref.capabilities() & required_caps)) {
             return Error::Acces;
         }
 
-        if (type_mask != 0 && (he->type & HANDLE_TYPE_MASK) != type_mask) {
-            realm->handle_table->release(hid);
+        if (type_mask != 0 && ref.type() != type_mask) {
             return Error::NotTty;
         }
 
-        return Result<ResolvedHandle>::ok(ResolvedHandle{realm, he, hid});
+        return Result<kernel::realm::handles::HandleRef>::ok(
+            static_cast<kernel::realm::handles::HandleRef&&>(ref)
+        );
     }
 
-    ResolvedHandle::~ResolvedHandle() {
-        reset();
-    }
-
-    void ResolvedHandle::reset() noexcept {
-        if (realm && entry_) {
-            realm->handle_table->release(hid_);
-        }
-        realm = nullptr;
-        entry_ = nullptr;
-        hid_ = 0;
-    }
-} // namespace syscalls
+}  // namespace syscalls

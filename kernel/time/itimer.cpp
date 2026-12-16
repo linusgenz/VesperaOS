@@ -20,14 +20,13 @@
 // You should have received a copy of the GNU General Public License
 // along with VesperaOS. If not, see <https://www.gnu.org/licenses/>.
 
-#include <vespera/time/itimer.h>
 #include <vespera/realm/realm_manager.h>
+#include <vespera/realm/realm_ops.h>
 #include <vespera/signals.h>
 #include <vespera/sync/spinlock.h>
 #include <vespera/time.h>
+#include <vespera/time/itimer.h>
 #include <vespera_errno.h>
-
-#include "realm/realm.h"
 
 namespace kernel::time::itimer {
 
@@ -111,12 +110,13 @@ namespace kernel::time::itimer {
             const u64 expected_gen = packed & GEN_MASK;
 
             Realm* realm = RealmManager::get_slot(slot_idx);
-            if (!realm) return;
+            ItimerState* st = kernel::realm::itimers(realm);
+            if (!st) return;
 
-            SpinlockGuardIrq guard(realm->itimer_lock);
-            if (!realm->active || realm->exited) return;
+            SpinlockGuardIrq guard(st->lock);
+            if (!kernel::realm::is_alive(realm)) return;
 
-            RealIntervalTimer& timer = realm->itimer_real;
+            RealIntervalTimer& timer = st->real;
             if (!timer.armed || (timer.generation & GEN_MASK) != expected_gen) return;
 
             if (timer.interval_ns > 0) {
@@ -174,7 +174,8 @@ namespace kernel::time::itimer {
     }  // namespace
 
     i64 set(Realm* realm, const int which, const itimerval_t& new_val, itimerval_t* old_val) {
-        if (!realm) return -ESRCH;
+        ItimerState* st = kernel::realm::itimers(realm);
+        if (!st) return -ESRCH;
         if (!is_valid_timeval(new_val.it_value) || !is_valid_timeval(new_val.it_interval)) {
             return -EINVAL;
         }
@@ -187,8 +188,8 @@ namespace kernel::time::itimer {
                 const usize slot_idx = RealmManager::slot_of(realm);
                 if (slot_idx >= RealmManager::MAX_REALMS) return -EINVAL;
 
-                SpinlockGuardIrq guard(realm->itimer_lock);
-                RealIntervalTimer& timer = realm->itimer_real;
+                SpinlockGuardIrq guard(st->lock);
+                RealIntervalTimer& timer = st->real;
 
                 if (old_val) {
                     read_real_locked(timer, old_val);
@@ -232,8 +233,8 @@ namespace kernel::time::itimer {
 
             case ITIMER_VIRTUAL:
             case ITIMER_PROF: {
-                SpinlockGuardIrq guard(realm->itimer_lock);
-                CpuIntervalTimer& timer = (which == ITIMER_VIRTUAL) ? realm->itimer_virtual : realm->itimer_prof;
+                SpinlockGuardIrq guard(st->lock);
+                CpuIntervalTimer& timer = (which == ITIMER_VIRTUAL) ? st->virt : st->prof;
 
                 if (old_val) {
                     read_cpu_locked(timer, old_val);
@@ -257,23 +258,24 @@ namespace kernel::time::itimer {
     }
 
     i64 get(Realm* realm, const int which, itimerval_t* curr_val) {
-        if (!realm) return -ESRCH;
+        ItimerState* st = kernel::realm::itimers(realm);
+        if (!st) return -ESRCH;
         if (!curr_val) return -EFAULT;
 
         switch (which) {
             case ITIMER_REAL: {
-                SpinlockGuardIrq guard(realm->itimer_lock);
-                read_real_locked(realm->itimer_real, curr_val);
+                SpinlockGuardIrq guard(st->lock);
+                read_real_locked(st->real, curr_val);
                 return 0;
             }
             case ITIMER_VIRTUAL: {
-                SpinlockGuardIrq guard(realm->itimer_lock);
-                read_cpu_locked(realm->itimer_virtual, curr_val);
+                SpinlockGuardIrq guard(st->lock);
+                read_cpu_locked(st->virt, curr_val);
                 return 0;
             }
             case ITIMER_PROF: {
-                SpinlockGuardIrq guard(realm->itimer_lock);
-                read_cpu_locked(realm->itimer_prof, curr_val);
+                SpinlockGuardIrq guard(st->lock);
+                read_cpu_locked(st->prof, curr_val);
                 return 0;
             }
             default:
@@ -282,38 +284,40 @@ namespace kernel::time::itimer {
     }
 
     void cancel_all(Realm* realm) {
-        if (!realm) return;
+        ItimerState* st = kernel::realm::itimers(realm);
+        if (!st) return;
 
-        SpinlockGuardIrq guard(realm->itimer_lock);
-        if (realm->itimer_real.handle.valid()) {
-            kernel::time::cancel_callback(realm->itimer_real.handle);
-            realm->itimer_real.handle = callback_timer::INVALID_CALLBACK_HANDLE;
+        SpinlockGuardIrq guard(st->lock);
+        if (st->real.handle.valid()) {
+            kernel::time::cancel_callback(st->real.handle);
+            st->real.handle = callback_timer::INVALID_CALLBACK_HANDLE;
         }
-        realm->itimer_real.armed       = false;
-        realm->itimer_real.deadline_ns = 0;
-        realm->itimer_real.interval_ns = 0;
-        ++realm->itimer_real.generation;
+        st->real.armed       = false;
+        st->real.deadline_ns = 0;
+        st->real.interval_ns = 0;
+        ++st->real.generation;
 
-        realm->itimer_virtual.armed        = false;
-        realm->itimer_virtual.remaining_ns = 0;
-        realm->itimer_virtual.interval_ns  = 0;
+        st->virt.armed        = false;
+        st->virt.remaining_ns = 0;
+        st->virt.interval_ns  = 0;
 
-        realm->itimer_prof.armed        = false;
-        realm->itimer_prof.remaining_ns = 0;
-        realm->itimer_prof.interval_ns  = 0;
+        st->prof.armed        = false;
+        st->prof.remaining_ns = 0;
+        st->prof.interval_ns  = 0;
     }
 
     void account_cpu_time(Realm* realm, const u64 delta_ns, const bool in_user_mode) {
-        if (!realm || delta_ns == 0) return;
-        if (!realm->itimer_virtual.armed && !realm->itimer_prof.armed) return;
+        ItimerState* st = kernel::realm::itimers(realm);
+        if (!st || delta_ns == 0) return;
+        if (!st->virt.armed && !st->prof.armed) return;
 
-        SpinlockGuardIrq guard(realm->itimer_lock);
-        if (!realm->active || realm->exited) return;
+        SpinlockGuardIrq guard(st->lock);
+        if (!kernel::realm::is_alive(realm)) return;
 
         if (in_user_mode) {
-            tick_cpu_timer_locked(realm, realm->itimer_virtual, delta_ns, Signal::SIGVTALRM);
+            tick_cpu_timer_locked(realm, st->virt, delta_ns, Signal::SIGVTALRM);
         }
-        tick_cpu_timer_locked(realm, realm->itimer_prof, delta_ns, Signal::SIGPROF);
+        tick_cpu_timer_locked(realm, st->prof, delta_ns, Signal::SIGPROF);
     }
 
 }  // namespace kernel::time::itimer

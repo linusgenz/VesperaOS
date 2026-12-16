@@ -4,9 +4,8 @@
 // Nutzt das bestehende Log-System, kapselt aber ein konsistentes,
 // auf Faults zugeschnittenes Ausgabeformat.
 //
-#include <realm/realm.h> // TODO TEMP
-
 #include <vespera/cpu/cpu.h>
+#include <vespera/realm/realm_ops.h>
 #include "../realm/address_space.h"
 #include "../utils/panic.h"
 #if DEBUG_FAULT
@@ -77,9 +76,7 @@ namespace kernel::debug {
             }
         } else {
             const char* unit_name = u->name ? u->name : "<unnamed>";
-            const char* parent_name = !u->parent
-                                          ? "<no-parent>"
-                                          : (u->parent->name[0] != '\0' ? u->parent->name : "<unnamed>");
+            const char* parent_name = !u->parent ? "<no-parent>" : kernel::realm::get_name(u->parent);
 
             if (has_extra) {
                 Log::error(
@@ -139,11 +136,11 @@ namespace kernel::debug {
         log_fault(FaultType::PageFault, ctx, "Page fault detected");
 
         const Unit* u = scheduling::get_current_unit();
-        const Realm* r = u->parent;
+        const auto* as = u ? kernel::realm::address_space(u->parent) : nullptr;
 
         Log::error(
             "pml4 kernel: 0x%lx current unit pml4: 0x%llx", memory::get_pagetable_address(),
-            phys_raw(r->address_space->pml4_phys())
+            as ? phys_raw(as->pml4_phys()) : 0ULL
         );
         Log::error("  CR2=0x%llx ERROR=0x%llx", fault_addr, error_code);
         Log::error(

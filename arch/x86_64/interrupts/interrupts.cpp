@@ -17,7 +17,6 @@
 #include "idt.h"
 #include "interrupts_internal.h"
 #include "../kernel/units/unit.h"
-#include "../kernel/realm/realm.h"
 #include "vespera/mm/vm.h"
 #include "x86_64/tlb/tlb_shootdown.h"
 

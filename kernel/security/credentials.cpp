@@ -20,94 +20,84 @@
 // You should have received a copy of the GNU General Public License
 // along with VesperaOS. If not, see <https://www.gnu.org/licenses/>.
 
-#include <vespera/security/credentials.h>
+#include <vespera/realm/realm_ops.h>
 #include <vespera/scheduling.h>
-#include <realm/realm.h>
+#include <vespera/security/credentials.h>
 
 namespace kernel::security {
 
     Result<process_credentials> current_credentials() {
-        Realm* r = kernel::scheduling::get_current_realm();
-        if (!r)
-            return Error::Srch;
+        const auto* cred = kernel::realm::credentials(kernel::scheduling::get_current_realm());
+        if (!cred) return Error::Srch;
 
-        return Result<process_credentials>::ok(r->cred);
+        return Result<process_credentials>::ok(*cred);
     }
 
-    VoidResult set_current_uid(u32 uid) {
-        Realm* r = kernel::scheduling::get_current_realm();
-        if (!r)
-            return Error::Srch;
+    VoidResult set_current_uid(const u32 uid) {
+        auto* cred = kernel::realm::credentials(kernel::scheduling::get_current_realm());
+        if (!cred) return Error::Srch;
 
-        if (is_root(r->cred)) {
-            r->cred.uid = uid;
-            r->cred.euid = uid;
-            r->cred.suid = uid;
+        if (is_root(*cred)) {
+            cred->uid = uid;
+            cred->euid = uid;
+            cred->suid = uid;
             return VoidResult::ok();
         }
 
-        if (!may_set_uid(r->cred, uid))
-            return Error::Perm;
+        if (!may_set_uid(*cred, uid)) return Error::Perm;
 
-        r->cred.euid = uid;
+        cred->euid = uid;
         return VoidResult::ok();
     }
 
-    VoidResult set_current_gid(u32 gid) {
-        Realm* r = kernel::scheduling::get_current_realm();
-        if (!r)
-            return Error::Srch;
+    VoidResult set_current_gid(const u32 gid) {
+        auto* cred = kernel::realm::credentials(kernel::scheduling::get_current_realm());
+        if (!cred) return Error::Srch;
 
-        if (is_root(r->cred)) {
-            r->cred.gid = gid;
-            r->cred.egid = gid;
-            r->cred.sgid = gid;
+        if (is_root(*cred)) {
+            cred->gid = gid;
+            cred->egid = gid;
+            cred->sgid = gid;
             return VoidResult::ok();
         }
 
-        if (!may_set_gid(r->cred, gid))
-            return Error::Perm;
+        if (!may_set_gid(*cred, gid)) return Error::Perm;
 
-        r->cred.egid = gid;
+        cred->egid = gid;
         return VoidResult::ok();
     }
 
     VoidResult set_current_euid(const u32 euid) {
-        Realm* realm = kernel::scheduling::get_current_realm();
-        if (!realm)
-            return Error::Srch;
+        auto* cred = kernel::realm::credentials(kernel::scheduling::get_current_realm());
+        if (!cred) return Error::Srch;
 
-        const process_credentials old = realm->cred;
+        const process_credentials old = *cred;
 
-        if (!may_set_uid(old, euid))
-            return Error::Perm;
+        if (!may_set_uid(old, euid)) return Error::Perm;
 
-        realm->cred.euid = euid;
+        cred->euid = euid;
         return VoidResult::ok();
     }
 
     VoidResult set_current_egid(const u32 egid) {
-        Realm* realm = kernel::scheduling::get_current_realm();
-        if (!realm)
-            return Error::Srch;
+        auto* cred = kernel::realm::credentials(kernel::scheduling::get_current_realm());
+        if (!cred) return Error::Srch;
 
-        const process_credentials old = realm->cred;
+        const process_credentials old = *cred;
 
-        if (!may_set_gid(old, egid))
-            return Error::Perm;
+        if (!may_set_gid(old, egid)) return Error::Perm;
 
-        realm->cred.egid = egid;
+        cred->egid = egid;
         return VoidResult::ok();
     }
 
     VoidResult set_full_credentials(const process_credentials& c) {
-        Realm* r = kernel::scheduling::get_current_realm();
-        if (!r)
-            return Error::Srch;
+        auto* cred = kernel::realm::credentials(kernel::scheduling::get_current_realm());
+        if (!cred) return Error::Srch;
 
-        const auto old = r->cred;
+        const auto old = *cred;
 
-        auto valid = [&](u32 v, const bool is_uid) {
+        auto valid = [&](const u32 v, const bool is_uid) {
             if (v == static_cast<u32>(-1)) return true;
             if (is_root(old)) return true;
             return is_uid
@@ -115,14 +105,12 @@ namespace kernel::security {
                 : (v == old.gid || v == old.egid || v == old.sgid);
         };
 
-        if (!valid(c.uid, true) || !valid(c.euid, true) || !valid(c.suid, true))
-            return Error::Perm;
+        if (!valid(c.uid, true) || !valid(c.euid, true) || !valid(c.suid, true)) return Error::Perm;
 
-        if (!valid(c.gid, false) || !valid(c.egid, false) || !valid(c.sgid, false))
-            return Error::Perm;
+        if (!valid(c.gid, false) || !valid(c.egid, false) || !valid(c.sgid, false)) return Error::Perm;
 
-        r->cred = c;
+        *cred = c;
         return VoidResult::ok();
     }
 
-} // namespace kernel::security
+}  // namespace kernel::security

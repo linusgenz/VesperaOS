@@ -31,7 +31,7 @@
 
 #include "vespera/signals.h"
 
-class Realm;
+struct Realm;
 class TtyDevice;
 
 class RealmManager {

@@ -24,14 +24,13 @@
 
 #include <arch/x86_64/apic.h>
 #include <vespera/cpu/cpu.h>
-#include <realm/realm.h>
 #include <scheduling/scheduler_types.h>
 #include <units/unit.h>
 #include <vespera/cpu/intrinsics.h>
 #include <vespera/kerrno.h>
 #include <vespera/log.h>
-#include <vespera/realm/exit_code_table.h>
 #include <vespera/realm/realm_manager.h>
+#include <vespera/realm/realm_ops.h>
 #include <vespera/scheduling.h>
 #include <vespera/system/system_manager.h>
 #include <vespera/time.h>
@@ -91,22 +90,6 @@ static void finish_terminate_unit(Unit* unit, i32 exit_code, u8 self_cpu_id) {
 }
 
 namespace kernel::scheduling {
-    static void finalize_realm_exit(Realm* realm, i32 exit_code) {
-        SpinlockGuardIrq g(realm->lock);
-        realm->exit_code = exit_code;
-        ExitCodeTable::store(realm->id, exit_code);
-        realm->exited = true;
-    }
-
-    static void wake_realm_waiters(Realm* realm) {
-        realm->wait_queue.wake_all();
-        if (realm->parent_id != 0) {
-            if (Realm* parent = RealmManager::get(realm->parent_id)) {
-                parent->child_wait_queue.wake_all();
-            }
-        }
-    }
-
     /// Claims termination ownership for all not-yet-terminating units in @p realm,
     /// wakes realm waiters, terminates all remote/sibling units (sending IPIs to
     /// cores actively executing them), and finally terminates @p self_unit if it
@@ -116,25 +99,13 @@ namespace kernel::scheduling {
     static bool terminate_realm_units(Realm* realm, i32 unit_exit_code, Unit* self_unit, u8 self_cpu_id) {
         static constexpr usize MAX_SNAPSHOT = 256;
         Unit* snapshot[MAX_SNAPSHOT];
-        usize count = 0;
         bool self_claimed = false;
-
-        {
-            SpinlockGuardIrq g(realm->lock);
-            for (Unit* u = realm->unit_list; u; u = u->realm_next) {
-                if (__atomic_exchange_n(&u->terminating, true, __ATOMIC_ACQ_REL)) {
-                    continue;
-                }
-                if (u == self_unit) {
-                    self_claimed = true;
-                } else if (count < MAX_SNAPSHOT) {
-                    snapshot[count++] = u;
-                }
-            }
-        }
+        const usize count = kernel::realm::lifecycle::snapshot_and_claim_units(
+            realm, self_unit, snapshot, MAX_SNAPSHOT, &self_claimed
+        );
 
         // Wake waiters before remote reapers can finish tearing down the realm.
-        wake_realm_waiters(realm);
+        kernel::realm::lifecycle::wake_waiters(realm);
 
         for (usize i = 0; i < count; ++i) {
             finish_terminate_unit(snapshot[i], unit_exit_code, self_cpu_id);
@@ -157,7 +128,7 @@ namespace kernel::scheduling {
         const u8 self_cpu_id = kernel::cpu::get_current_cpu_id();
         Unit* self = cpu_scheduler::get_cpu_data(self_cpu_id)->current_unit;
 
-        finalize_realm_exit(realm, static_cast<i32>(sig) & 0x7f);
+        kernel::realm::lifecycle::mark_exited(realm, static_cast<i32>(sig) & 0x7f);
 
         // TODO: core dump
 
@@ -206,7 +177,7 @@ namespace kernel::scheduling {
             SystemManager::system_panic("exit_realm: no realm context", -KENOCTXFLT);
         }
 
-        finalize_realm_exit(realm, status);
+        kernel::realm::lifecycle::mark_exited(realm, status);
 
         const bool self_claimed = terminate_realm_units(realm, status, current, self_cpu_id);
 
@@ -230,11 +201,11 @@ namespace kernel::scheduling {
 
         Unit* current = cpu->current_unit;
 
-        if (current && current->rid == realm->id) {
+        if (current && current->rid == kernel::realm::get_id(realm)) {
             kill_realm_internal(realm, sig, "self kill");
         }
 
-        finalize_realm_exit(realm, static_cast<i32>(sig) & 0x7f);
+        kernel::realm::lifecycle::mark_exited(realm, static_cast<i32>(sig) & 0x7f);
         terminate_realm_units(realm, -static_cast<i32>(sig), nullptr, self_cpu_id);
 
         return SUCCESS_CODE;
@@ -265,18 +236,8 @@ namespace kernel::scheduling {
         }
 
         if (Realm* realm = current->parent) {
-            bool realm_exited = false;
-            {
-                SpinlockGuardIrq g(realm->lock);
-                if (realm->unit_count == 1) {
-                    ExitCodeTable::store(realm->id, exit_code);
-                    realm->exit_code = exit_code;
-                    realm->exited = true;
-                    realm_exited = true;
-                }
-            }
-            if (realm_exited) {
-                wake_realm_waiters(realm);
+            if (kernel::realm::lifecycle::mark_exited_if_last_unit(realm, exit_code)) {
+                kernel::realm::lifecycle::wake_waiters(realm);
             }
         }
 

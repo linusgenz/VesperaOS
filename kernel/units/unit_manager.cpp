@@ -23,15 +23,16 @@
 
 #include <filesystem/realmfs.h>
 #include <realm/address_space.h>
-#include <realm/realm.h>
 #include <uapi/vespera/dev/unit_info.h>
 #include <uapi/vespera/limits.h>
 #include <vespera/cpu/intrinsics.h>
 #include <vespera/log.h>
 #include <vespera/mm/vm.h>
 #include <vespera/realm/realm_manager.h>
+#include <vespera/realm/realm_ops.h>
 #include <vespera/realm/realm_types.h>
 #include <vespera/realm/user_stack_allocator.h>
+#include <vespera/security/credentials.h>
 #include <vespera/scheduling.h>
 #include <vespera/sys/mman.h>
 #include <vespera/system/system_manager.h>
@@ -158,7 +159,7 @@ void UnitManager::dump_units_serial() {
         );
         const bool in_sys = __atomic_load_n(&u.in_syscall, __ATOMIC_RELAXED);
         const u64 sysno = __atomic_load_n(&u.last_syscall, __ATOMIC_RELAXED);
-        const char* rname = (u.parent && u.parent->name[0]) ? u.parent->name : "?";
+        const char* rname = u.parent ? kernel::realm::get_name(u.parent) : "?";
         const char* uname = u.name ? u.name : "?";
 
         i64 wake_ms = 0;
@@ -246,7 +247,7 @@ void UnitManager::profiler_dump_top_units(const u64 window_ns) {
         }
         const UnitProfRow& r = rows[i];
         const Unit& u = units()[r.slot];
-        const char* rname = (u.parent && u.parent->name[0]) ? u.parent->name : "?";
+        const char* rname = u.parent ? kernel::realm::get_name(u.parent) : "?";
         const char* uname = u.name ? u.name : "?";
         const u64 pct_x10 = (window_ns > 0) ? ((r.delta_ns * 1000ULL) / window_ns) : 0;
         const u64 wait_us = r.max_wait_ns / 1000ULL;
@@ -317,7 +318,7 @@ Unit* UnitManager::create(const RealmId realm_id, const unit_entry_t entry, void
     if (!cfg || !entry) return nullptr;
 
     Realm* realm = RealmManager::get(realm_id);
-    if (!realm || !realm->active) return nullptr;
+    if (!kernel::realm::is_active(realm)) return nullptr;
 
     SpinlockGuard g(global_lock_);
 
@@ -356,7 +357,7 @@ Unit* UnitManager::alloc_slot(
         new(u) Unit();
 
         u->id = allocate_id();
-        u->rid = realm->id;
+        u->rid = kernel::realm::get_id(realm);
         u->parent = realm; // already validated by caller
         u->name = strdup(name ? name : "");
         u->active = true;
@@ -412,22 +413,24 @@ static void memcpy_to_user(Unit* u, void* user_dest, const void* src, const usiz
 bool UnitManager::setup_stacks(Unit* u, Realm* realm, const UnitConfig* cfg) {
     const u64 stack_size = cfg->stack_size ? cfg->stack_size : DEFAULT_UNIT_KERNEL_STACK_SIZE;
 
+    auto* as = kernel::realm::address_space(realm);
+
     if (u->is_user) {
         const u64 raw_user_stack_size = cfg->user_stack_size ? cfg->user_stack_size : DEFAULT_UNIT_STACK_SIZE;
         const u64 user_stack_size = (raw_user_stack_size + kernel::memory::PAGE_MASK) & ~kernel::memory::PAGE_MASK;
 
         UserStackAllocator::StackSlot slot{};
         {
-            SpinlockGuardIrq guard(realm->address_space->vm_lock());
-            if (!realm->address_space->stack_alloc().alloc(slot)) {
+            SpinlockGuardIrq guard(as->vm_lock());
+            if (!as->stack_alloc().alloc(slot)) {
                 Log::warning("UnitManager: no user stack slots in realm %llu", u->rid);
                 return false;
             }
         }
 
         if (user_stack_size == 0 || user_stack_size > slot.stack_size) {
-            SpinlockGuardIrq guard(realm->address_space->vm_lock());
-            realm->address_space->stack_alloc().free(slot.index);
+            SpinlockGuardIrq guard(as->vm_lock());
+            as->stack_alloc().free(slot.index);
             return false;
         }
 
@@ -441,8 +444,8 @@ bool UnitManager::setup_stacks(Unit* u, Realm* realm, const UnitConfig* cfg) {
             0
         );
         if (map_res < 0) {
-            SpinlockGuardIrq guard(realm->address_space->vm_lock());
-            realm->address_space->stack_alloc().free(slot.index);
+            SpinlockGuardIrq guard(as->vm_lock());
+            as->stack_alloc().free(slot.index);
             return false;
         }
 
@@ -460,8 +463,8 @@ bool UnitManager::setup_stacks(Unit* u, Realm* realm, const UnitConfig* cfg) {
         if (u->is_user) {
             (void)kernel::vm::munmap(u, virt_raw(u->context.user_stack_virt_base), u->context.user_stack_size);
             {
-                SpinlockGuardIrq guard(realm->address_space->vm_lock());
-                realm->address_space->stack_alloc().free(u->user_stack_slot);
+                SpinlockGuardIrq guard(as->vm_lock());
+                as->stack_alloc().free(u->user_stack_slot);
             }
             u->context.user_stack_virt_base = {};
             u->context.user_stack_size = 0;
@@ -483,7 +486,7 @@ uptr align_up(const uptr v, const usize align) {
 }
 
 bool UnitManager::setup_tls_block(Unit* u, Realm* realm) {
-    const TlsTemplate& tmpl = realm->tls_template;
+    const kernel::realm::TlsTemplate tmpl = kernel::realm::get_tls_template(realm);
     if (!tmpl.present) return true; // kein PT_TLS → nichts zu tun
 
     // TLS Variant II: [tls_data | tcb]
@@ -504,15 +507,15 @@ bool UnitManager::setup_tls_block(Unit* u, Realm* realm) {
     // .tbss ist schon null durch memset
 
     // vaddr im Realm-Adressraum vergeben (bump-allocator reicht)
-    const uptr tls_vaddr = __atomic_fetch_add(&realm->tls_region_next,
-                                              align_up(total, kernel::memory::PAGE_SIZE),
-                                              __ATOMIC_ACQ_REL);
+    const uptr tls_vaddr = kernel::realm::alloc_tls_region(
+        realm, align_up(total, kernel::memory::PAGE_SIZE)
+    );
 
     constexpr u64 pt_flags = (1ULL << PtFlag::Present)
         | (1ULL << PtFlag::UserSuper)
         | (1ULL << PtFlag::ReadWrite)
         | (1ULL << PtFlag::NX);
-    realm->address_space->page_table()->map_range(
+    kernel::realm::address_space(realm)->page_table()->map_range(
         virt_from_raw(tls_vaddr), phys, pages * kernel::memory::PAGE_SIZE, pt_flags
     );
 
@@ -586,8 +589,8 @@ bool UnitManager::setup_context(Unit* u, const UnitConfig* cfg) {
         }
         init_user_cpu_context(u);
 
-        if (u->parent && u->parent->address_space) {
-            u->cr3 = phys_raw(u->parent->address_space->pml4_phys());
+        if (const auto* as = kernel::realm::address_space(u->parent)) {
+            u->cr3 = phys_raw(as->pml4_phys());
         }
     } else {
         init_kernel_cpu_context(u);
@@ -601,17 +604,12 @@ void UnitManager::register_unit(Unit* u, Realm* realm, const UnitConfig* cfg) {
         kernel::scheduling::on_unit_assigned(u->cpu_id);
     }
 
-    {
-        SpinlockGuardIrq rg(realm->lock);
-        u->realm_next = realm->unit_list;
-        realm->unit_list = u;
-        realm->unit_count++;
-    }
+    kernel::realm::units::attach(realm, u);
 
     kernel::cpu::memory_fence();
 
     SYS_EVENT_UNIT_CREATED(u->id, u->rid);
-    RealmFs::register_unit(u->id, u->name, u, realm->name);
+    RealmFs::register_unit(u->id, u->name, u, kernel::realm::get_name(realm));
 
     if (!u->is_idle && cfg->auto_schedule) kernel::scheduling::add_unit(u);
 }
@@ -684,6 +682,7 @@ struct aux_entry {
  *       null terminator.
  */
 static uptr write_aux_vector(Unit* u, uptr sp, const AuxVectorInfo& aux) {
+    const auto* cred = kernel::realm::credentials(u->parent);
     const aux_entry entries[] = {
         {AT_PHDR, aux.phdr_vaddr},
         {AT_PHENT, aux.phent},
@@ -691,10 +690,10 @@ static uptr write_aux_vector(Unit* u, uptr sp, const AuxVectorInfo& aux) {
         {AT_PAGESZ, kernel::memory::PAGE_SIZE},
         {AT_BASE, aux.has_interp ? aux.interp_base : 0},
         {AT_ENTRY, aux.entry_point},
-        {AT_UID, u->parent ? u->parent->cred.uid : 0},
-        {AT_EUID, u->parent ? u->parent->cred.euid : 0},
-        {AT_GID, u->parent ? u->parent->cred.gid : 0},
-        {AT_EGID, u->parent ? u->parent->cred.egid : 0},
+        {AT_UID, cred ? cred->uid : 0},
+        {AT_EUID, cred ? cred->euid : 0},
+        {AT_GID, cred ? cred->gid : 0},
+        {AT_EGID, cred ? cred->egid : 0},
         {AT_SECURE, 0},
     };
     constexpr usize entry_count = sizeof(entries) / sizeof(entries[0]);
@@ -849,8 +848,8 @@ void UnitManager::release_resources(Unit* u) {
         u->context.stack = {};
     }
 
-    Realm* r = u->parent;
-    PageTableManager* user_ptm = (r && r->address_space) ? r->address_space->page_table() : nullptr;
+    auto* as = kernel::realm::address_space(u->parent);
+    PageTableManager* user_ptm = as ? as->page_table() : nullptr;
 
     if (u->is_user && u->tls_pages > 0) {
         if (user_ptm) {
@@ -861,11 +860,11 @@ void UnitManager::release_resources(Unit* u) {
     }
 
     if (u->is_user && !virt_null(u->context.user_stack_virt_base) && u->context.user_stack_size > 0) {
-        if (r && r->address_space) {
+        if (as) {
             (void)kernel::vm::munmap(u, virt_raw(u->context.user_stack_virt_base), u->context.user_stack_size);
             {
-                SpinlockGuardIrq guard(r->address_space->vm_lock());
-                r->address_space->stack_alloc().free(u->user_stack_slot);
+                SpinlockGuardIrq guard(as->vm_lock());
+                as->stack_alloc().free(u->user_stack_slot);
             }
         }
         u->context.user_stack = {};
@@ -880,24 +879,8 @@ void UnitManager::complete_termination(Unit* u) {
 
     SpinlockGuard g(global_lock_);
 
-    Realm* r = u->parent;
-    bool realm_empty = false;
     RealmId realm_id = 0;
-
-    if (r) {
-        SpinlockGuardIrq rg(r->lock);
-        Unit** prev = &r->unit_list;
-        while (*prev) {
-            if (*prev == u) {
-                *prev = u->realm_next;
-                r->unit_count--;
-                break;
-            }
-            prev = &(*prev)->realm_next;
-        }
-        realm_empty = r->unit_count == 0;
-        realm_id = r->id;
-    }
+    const bool realm_empty = kernel::realm::units::detach(u->parent, u, &realm_id);
 
     if (u->joined_no_wait) {
         finalize_slot(u);

@@ -20,7 +20,6 @@
 // You should have received a copy of the GNU General Public License
 // along with VesperaOS. If not, see <https://www.gnu.org/licenses/>.
 
-#include <realm/handle_transfer.h>
 #include <vespera/realm/handles.h>
 #include <vespera/realm/realm_manager.h>
 #include <vespera_errno.h>
@@ -38,7 +37,7 @@ namespace syscalls::internal {
         Realm* dst = RealmManager::get(target_realm_id);
         if (!dst) return -ECHILD;
 
-        auto result = kernel::realm::transfer_handle_to_realm(rh.entry(), dst, caps_mask);
+        auto result = kernel::realm::handles::transfer(rh, dst, caps_mask);
         if (result.is_err()) return result.to_errno();
 
         return static_cast<i64>(result.unwrap());

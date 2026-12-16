@@ -25,8 +25,8 @@
 
 #include <filesystem/vfs.h>
 #include <klib/string.h>
-#include <realm/realm.h> // TODO TEMPORARY REMOVE WHEN REFACTORED
 #include <vespera/mm/memory.h>
+#include <vespera/realm/realm_ops.h>
 
 #include "../paging/page_table_manager.h"
 #include "../realm/address_space.h"
@@ -48,7 +48,8 @@ static phys_addr_t realm_get_phys(const Realm* realm, const uptr vaddr) {
     const uptr page_vaddr = vaddr & ~static_cast<uptr>(kernel::memory::PAGE_MASK);
     const uptr offset = vaddr & kernel::memory::PAGE_MASK;
 
-    const phys_addr_t phys_page = realm->address_space->page_table()->get_physical_address(virt_from_raw(page_vaddr));
+    const phys_addr_t phys_page =
+        kernel::realm::address_space(realm)->page_table()->get_physical_address(virt_from_raw(page_vaddr));
     if (phys_null(phys_page)) return make_phys(0);
 
     return phys_add(phys_page, offset);
@@ -197,13 +198,13 @@ ElfLoader::LoadResult ElfLoader::load_internal(
             }
         }
 
-        realm->tls_template = {
+        kernel::realm::set_tls_template(realm, {
             .init_data = tmpl,
             .file_size = tls.file_size,
             .mem_size  = tls.mem_size,
             .align     = tls.align ? tls.align : 1,
             .present   = true,
-        };
+        });
     }
 
     const uptr entry_point = header->e_entry + load_bias;
@@ -406,7 +407,9 @@ ElfLoader::FileData ElfLoader::load_file_from_vfs(const char* path, Realm* realm
         return {nullptr, 0, "Failed to allocate memory for file"};
     }
 
-    kernel::security::apply_exec_credentials(realm->cred, file);
+    if (auto* cred = kernel::realm::credentials(realm)) {
+        kernel::security::apply_exec_credentials(*cred, file);
+    }
 
     CHRONOS_CP_PHASE("elf", "read_start");
     VFS::read(file, 0, size, data, nullptr);
@@ -524,7 +527,7 @@ bool ElfLoader::load_segment(const Elf64_Phdr& phdr, const void* file_data, cons
         pt_flags |= (1ULL << PtFlag::NX);
     }
 
-    realm->address_space->page_table()->map_range(virt_from_raw(page_start), phys, map_size, pt_flags);
+    kernel::realm::address_space(realm)->page_table()->map_range(virt_from_raw(page_start), phys, map_size, pt_flags);
 
     return true;
 }

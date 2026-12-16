@@ -24,25 +24,33 @@
 #define VESPERAOS_TIME_ITIMER_H
 
 #include <uapi/vespera/time.h>
+#include <vespera/sync/spinlock.h>
 #include <vespera/time/callback_timer.h>
 #include <vespera/types.h>
 
-class Realm;
+struct Realm;
 
 namespace kernel::time::itimer {
 
     struct RealIntervalTimer {
-        u64 deadline_ns = 0;
-        u64 interval_ns = 0;
-        u64 generation  = 0;
-        callback_timer::CallbackHandle handle = callback_timer::INVALID_CALLBACK_HANDLE;
-        bool armed = false;
+        u64 deadline_ns{0u};
+        u64 interval_ns{0u};
+        u64 generation{0u};
+        callback_timer::CallbackHandle handle{callback_timer::INVALID_CALLBACK_HANDLE};
+        bool armed{false};
     };
 
     struct CpuIntervalTimer {
-        u64 remaining_ns = 0;
-        u64 interval_ns  = 0;
-        bool armed       = false;
+        u64 remaining_ns{0u};
+        u64 interval_ns{0u};
+        bool armed{false};
+    };
+
+    struct ItimerState {
+        Spinlock lock{};
+        RealIntervalTimer real{};
+        CpuIntervalTimer virt{};
+        CpuIntervalTimer prof{};
     };
 
     [[nodiscard]] i64 set(Realm* realm, int which, const itimerval_t& new_val, itimerval_t* old_val);

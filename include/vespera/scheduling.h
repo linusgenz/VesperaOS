@@ -8,7 +8,7 @@
 
 struct TrapFrame;
 class Unit;
-class Realm;
+struct Realm;
 typedef u64 capability_set;
 
 namespace kernel::scheduling::cpu_scheduler {

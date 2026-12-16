@@ -244,7 +244,7 @@ namespace syscalls::internal {
             if ((flags & O_APPEND) && node->type == VfsNodeType::File) vh->context->position = node->size;
 
             const Result<HandleId> result =
-                kernel::realm::add_handle_to_current(handle_type, vh, required_caps, true, VfsHandle::destroy,
+                kernel::realm::handles::add_to_current(handle_type, vh, required_caps, true, VfsHandle::destroy,
                                                      VfsHandle::acquire);
 
             if (result.is_err()) {

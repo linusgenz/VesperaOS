@@ -29,7 +29,7 @@
 
 struct AuxVectorInfo;
 struct UnitConfig;
-class Realm;
+struct Realm;
 class Unit;
 class Spinlock;
 

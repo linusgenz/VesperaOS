@@ -26,9 +26,8 @@
 #include <klib/path.h>
 #include <klib/string.h>
 #include <uapi/vespera/limits.h>
+#include <vespera/realm/realm_ops.h>
 #include <vespera/scheduling.h>
-
-#include "../kernel/realm/realm.h"
 
 namespace {
     VoidResult resolve_path_impl(const char* base_path, const char* user_path, char* out, const usize out_size) {
@@ -41,7 +40,7 @@ namespace {
             return VoidResult::err(Error::Srch);
         }
 
-        const char* root = (realm->root_path[0] != '\0') ? realm->root_path : "/";
+        const char* root = kernel::realm::get_root(realm);
         const char* base = (base_path && base_path[0] != '\0') ? base_path : root;
 
         char abs[PATH_MAX];
@@ -215,7 +214,7 @@ VoidResult VFS::resolve_path(const char* user_path, char* out, const usize out_s
         return VoidResult::err(Error::Srch);
     }
 
-    const char* cwd = (realm->cwd_path[0] != '\0') ? realm->cwd_path : nullptr;
+    const char* cwd = kernel::realm::get_cwd(realm);
     return resolve_path_impl(cwd, user_path, out, out_size);
 }
 

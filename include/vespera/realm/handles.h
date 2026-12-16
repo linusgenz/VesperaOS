@@ -29,28 +29,148 @@
 #include <vespera/handle_resource.h>
 #include <vespera/types.h>
 
-class Realm;
+struct Realm;
+struct HandleEntry;
 
-namespace kernel::realm {
+namespace kernel::realm::handles {
 
-    [[nodiscard]] Result<HandleId> add_handle(
-        Realm*         realm,
-        u64            type,
-        HandleResource*          resource,
+    /**
+     * @brief RAII reference to an acquired handle in a realm's handle table.
+     *
+     * Holds a refcount on the underlying HandleEntry until destroyed or reset().
+     * Keeps HandleTable and HandleEntry internals encapsulated inside kernel/realm/.
+     */
+    class HandleRef {
+       public:
+        HandleRef() = default;
+        ~HandleRef();
+
+        HandleRef(const HandleRef&) = delete;
+        HandleRef& operator=(const HandleRef&) = delete;
+
+        HandleRef(HandleRef&& other) noexcept;
+        HandleRef& operator=(HandleRef&& other) noexcept;
+
+        [[nodiscard]] bool valid() const {
+            return realm_ != nullptr && entry_ != nullptr;
+        }
+
+        explicit operator bool() const {
+            return valid();
+        }
+
+        [[nodiscard]] HandleId hid() const {
+            return hid_;
+        }
+
+        [[nodiscard]] u64 type() const;
+        [[nodiscard]] capability_set capabilities() const;
+        [[nodiscard]] bool transferable() const;
+        [[nodiscard]] HandleResource* resource() const;
+
+        template <typename T>
+        [[nodiscard]] T* resource_as() const {
+            return static_cast<T*>(resource());
+        }
+
+        [[nodiscard]] Pollable* pollable() const {
+            HandleResource* res = resource();
+            return res ? res->as_pollable() : nullptr;
+        }
+
+        [[nodiscard]] Readable* readable() const {
+            HandleResource* res = resource();
+            return res ? res->as_readable() : nullptr;
+        }
+
+        [[nodiscard]] Writable* writable() const {
+            HandleResource* res = resource();
+            return res ? res->as_writable() : nullptr;
+        }
+
+        [[nodiscard]] Ioctlable* ioctlable() const {
+            HandleResource* res = resource();
+            return res ? res->as_ioctlable() : nullptr;
+        }
+
+        [[nodiscard]] Statable* statable() const {
+            HandleResource* res = resource();
+            return res ? res->as_statable() : nullptr;
+        }
+
+        [[nodiscard]] TtyDevice* tty() const {
+            HandleResource* res = resource();
+            return res ? res->as_tty() : nullptr;
+        }
+
+        void reset() noexcept;
+
+       private:
+        friend Result<HandleRef> acquire(Realm*, HandleId);
+        friend Result<HandleId> transfer(const HandleRef&, Realm*, capability_set);
+
+        Realm* realm_{nullptr};
+        HandleEntry* entry_{nullptr};
+        HandleId hid_{0u};
+
+        HandleRef(Realm* realm, HandleEntry* entry, HandleId hid)
+            : realm_(realm)
+            , entry_(entry)
+            , hid_(hid) {
+        }
+    };
+
+    // ── Creation & closing ────────────────────────────────────────────────
+
+    [[nodiscard]] Result<HandleId> add(
+        Realm* realm,
+        u64 type,
+        HandleResource* resource,
         capability_set caps,
-        bool           transferable,
-        void         (*destroy)(void*),
-        void         (*acquire)(void*) = nullptr);
+        bool transferable,
+        void (*destroy)(void*),
+        void (*acquire)(void*) = nullptr
+    );
 
-    [[nodiscard]] Result<HandleId> add_handle_to_current(
-        u64            type,
-        HandleResource*          resource,
+    [[nodiscard]] Result<HandleId> add_to_current(
+        u64 type,
+        HandleResource* resource,
         capability_set caps,
-        bool           transferable,
-        void         (*destroy)(void*),
-        void         (*acquire)(void*) = nullptr);
+        bool transferable,
+        void (*destroy)(void*),
+        void (*acquire)(void*) = nullptr
+    );
 
-    VoidResult release_handle_from_current(HandleId hid);
-} // namespace kernel::realm
+    VoidResult close(Realm* realm, HandleId hid);
+    VoidResult close_in_current(HandleId hid);
 
-#endif // VESPERAOS_VESPERA_REALM_HANDLES_H
+    // ── Lookup & acquisition ──────────────────────────────────────────────
+
+    [[nodiscard]] Result<HandleRef> acquire(Realm* realm, HandleId hid);
+    [[nodiscard]] Result<HandleRef> acquire_from_current(HandleId hid);
+
+    // ── Duplication (dup / dup2 / dup3) ───────────────────────────────────
+
+    [[nodiscard]] Result<HandleId> duplicate(Realm* realm, HandleId src_hid);
+    [[nodiscard]] Result<HandleId> duplicate_at(Realm* realm, HandleId src_hid, HandleId dst_hid);
+    [[nodiscard]] Result<HandleId> duplicate_in_current(HandleId src_hid);
+    [[nodiscard]] Result<HandleId> duplicate_at_in_current(HandleId src_hid, HandleId dst_hid);
+
+    // ── Cross-realm transfer ──────────────────────────────────────────────
+
+    [[nodiscard]] Result<HandleId> transfer(const HandleRef& src, Realm* dst, capability_set caps_mask);
+    [[nodiscard]] VoidResult transfer_at(Realm* src, HandleId src_hid, Realm* dst, HandleId dst_fixed_id);
+
+    // In-flight SCM_RIGHTS pinning across realm boundaries
+    [[nodiscard]] VoidResult pin_transferable(RealmId realm_id, HandleId hid);
+    void unpin(RealmId realm_id, HandleId hid);
+    [[nodiscard]] Result<HandleId> transfer_pinned(RealmId src_realm_id, HandleId src_hid, Realm* dst);
+
+    // ── Standard realm handle initialization ──────────────────────────────
+
+    VoidResult setup_stdio(Realm* realm, const char* dev_path);
+    VoidResult setup_vbus(Realm* realm);
+
+}  // namespace kernel::realm::handles
+
+#endif  // VESPERAOS_VESPERA_REALM_HANDLES_H

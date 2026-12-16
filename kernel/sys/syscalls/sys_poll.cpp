@@ -20,31 +20,31 @@
 // You should have received a copy of the GNU General Public License
 // along with VesperaOS. If not, see <https://www.gnu.org/licenses/>.
 
-#include <sys/handle_resolution.h>
 #include <uapi/vespera/poll.h>
+#include <vespera/mm/memory.h>
+#include <vespera/pollable.h>
+#include <vespera/realm/handles.h>
 #include <vespera/scheduling.h>
+#include <vespera/sync/poll_table.h>
 #include <vespera/time.h>
 #include <vespera/types.h>
+#include <vespera_errno.h>
 
-#include "filesystem/vfs_handle.h"
-#include "realm/realm.h"
 #include "units/unit.h"
-#include "vespera/sync/poll_table.h"
 
 namespace syscalls::internal {
     namespace {
         struct PinnedSlot {
-            HandleId hid{0};
+            kernel::realm::handles::HandleRef ref{};
             Pollable* pollable{nullptr};
-            bool pinned{false};
         };
 
         class PinnedHandles {
             static constexpr usize INLINE_CAP = 16;
 
-        public:
-            PinnedHandles(HandleTable* table, const pollhdl* hdls, usize nhdls)
-                : table_(table), count_(nhdls) {
+           public:
+            PinnedHandles(Realm* realm, const pollhdl* hdls, const usize nhdls)
+                : count_(nhdls) {
                 if (nhdls > INLINE_CAP) {
                     heap_slots_ = static_cast<PinnedSlot*>(
                         kernel::memory::malloc(nhdls * sizeof(PinnedSlot))
@@ -53,48 +53,55 @@ namespace syscalls::internal {
                         ok_ = false;
                         return;
                     }
+                    for (usize i = 0; i < nhdls; ++i) {
+                        new (&heap_slots_[i]) PinnedSlot();
+                    }
                     slots_ = heap_slots_;
                 }
 
                 for (usize i = 0; i < nhdls; ++i) {
-                    slots_[i] = {};
-                    slots_[i].hid = hdls[i].hdl;
-                    if (Result<HandleEntry*> result = table_->lookup_and_acquire(hdls[i].hdl); result.is_ok()) {
-                        HandleEntry* he = result.unwrap();
-                        slots_[i].pinned = true;
-                        slots_[i].pollable = he->resource ? he->resource->as_pollable() : nullptr;
+                    if (auto result = kernel::realm::handles::acquire(realm, hdls[i].hdl); result.is_ok()) {
+                        slots_[i].ref = result.take();
+                        slots_[i].pollable = slots_[i].ref.pollable();
                     }
                 }
             }
 
             ~PinnedHandles() {
-                for (usize i = 0; i < count_; ++i) {
-                    if (slots_[i].pinned) {
-                        table_->release(slots_[i].hid);
+                if (heap_slots_) {
+                    for (usize i = 0; i < count_; ++i) {
+                        heap_slots_[i].~PinnedSlot();
                     }
+                    kernel::memory::free(heap_slots_);
                 }
-                if (heap_slots_) kernel::memory::free(heap_slots_);
             }
 
-            bool ok() const { return ok_; }
-            const PinnedSlot& operator[](usize i) const { return slots_[i]; }
+            PinnedHandles(const PinnedHandles&) = delete;
+            PinnedHandles& operator=(const PinnedHandles&) = delete;
 
-        private:
-            HandleTable* table_;
-            usize count_;
+            [[nodiscard]] bool ok() const {
+                return ok_;
+            }
+
+            const PinnedSlot& operator[](const usize i) const {
+                return slots_[i];
+            }
+
+           private:
+            usize count_{0u};
             bool ok_{true};
             PinnedSlot inline_slots_[INLINE_CAP]{};
             PinnedSlot* heap_slots_{nullptr};
             PinnedSlot* slots_{inline_slots_};
         };
 
-        int check_all(const PinnedHandles& pinned, pollhdl* hdls, usize nhdls, PollTable* pt) {
+        int check_all(const PinnedHandles& pinned, pollhdl* hdls, const usize nhdls, PollTable* pt) {
             int ready = 0;
 
             for (usize i = 0; i < nhdls; ++i) {
                 hdls[i].revents = 0;
 
-                if (!pinned[i].pinned || !pinned[i].pollable) {
+                if (!pinned[i].ref.valid() || !pinned[i].pollable) {
                     hdls[i].revents = POLLNVAL;
                     ready++;
                     continue;
@@ -111,7 +118,7 @@ namespace syscalls::internal {
 
             return ready;
         }
-    } // namespace
+    }  // namespace
 
     i64 sys_poll(u64 arg0, u64 arg1, u64 arg2, u64, u64, u64) {
         auto* hdls = reinterpret_cast<pollhdl*>(arg0);
@@ -122,13 +129,13 @@ namespace syscalls::internal {
 
         Unit* cur = kernel::scheduling::get_current_unit();
         Realm* realm = cur ? cur->parent : nullptr;
-        if (!cur || !realm || !realm->handle_table) return -ESRCH;
+        if (!cur || !realm) return -ESRCH;
 
         const u64 deadline_ns = (timeout_ms >= 0)
                                     ? kernel::time::get_uptime_ns() + static_cast<u64>(timeout_ms) * 1'000'000ULL
                                     : U64_MAX;
 
-        PinnedHandles pinned(realm->handle_table, hdls, nhdls);
+        PinnedHandles pinned(realm, hdls, nhdls);
         if (!pinned.ok()) return -ENOMEM;
 
         PollTable pt(cur);
@@ -148,4 +155,4 @@ namespace syscalls::internal {
             pt.unregister_all();
         }
     }
-} // namespace syscalls::internal
+}  // namespace syscalls::internal

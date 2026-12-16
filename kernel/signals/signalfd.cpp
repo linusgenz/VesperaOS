@@ -29,7 +29,7 @@
 #include "uapi/vespera/poll.h"
 #include "uapi/vespera/signalfd.h"
 
-#include "realm/realm.h"
+#include "vespera/realm/realm_ops.h"
 #include "vespera/sync/poll_table.h"
 
 Signalfd::Signalfd(Realm* owner, const u64 mask, const bool nonblock)
@@ -51,7 +51,7 @@ void Signalfd::destroy(void* res) {
     auto* sfd = static_cast<Signalfd*>(res);
     if (__sync_sub_and_fetch(&sfd->refcount_, 1) != 0) return;
 
-    sfd->owner_->signalfd_list.remove(sfd);
+    kernel::realm::signals::unregister_signalfd(sfd->owner_, sfd);
     delete sfd;
 }
 
@@ -59,7 +59,7 @@ int Signalfd::poll(PollTable* pt) {
     if (pt) pt->add(wait_);
     SpinlockGuard g(lock_);
     if (!owner_) return POLLHUP;
-    return (owner_->signals_pending & mask_) ? POLLIN : 0;
+    return (kernel::realm::signals::pending(owner_) & mask_) ? POLLIN : 0;
 }
 
 isize Signalfd::read(void* out, const usize count) {
@@ -70,7 +70,7 @@ isize Signalfd::read(void* out, const usize count) {
 
         lock_.lock();
 
-        const u64 ready = owner_->signals_pending & mask_;
+        const u64 ready = kernel::realm::signals::pending(owner_) & mask_;
 
         if (!ready) {
             if (nonblock_ || !cur) {
@@ -85,7 +85,7 @@ isize Signalfd::read(void* out, const usize count) {
 
         const u32 signum = __builtin_ctzll(ready);
 
-        __sync_and_and_fetch(&owner_->signals_pending, ~(1ULL << signum));
+        kernel::realm::signals::clear_pending(owner_, signum);
 
         lock_.unlock();
 

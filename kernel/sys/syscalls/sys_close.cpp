@@ -27,7 +27,7 @@
 
 namespace syscalls::internal {
     i64 sys_close(u64 arg0, u64, u64, u64, u64, u64) {
-        SYSCALL_TRY_VOID(kernel::realm::release_handle_from_current(arg0));
+        SYSCALL_TRY_VOID(kernel::realm::handles::close_in_current(arg0));
         return SUCCESS_CODE;
     }
 }  // namespace syscalls::internal

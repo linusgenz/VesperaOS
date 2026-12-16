@@ -6,10 +6,10 @@
 #include <arch/x86_64/cpu/msr.h>
 #include <drivers/serial/serial.h>
 #include <klib/string.h>
-#include <realm/realm.h>
 #include <units/unit.h>
 #include <vespera/log.h>
 #include <vespera/realm/realm_manager.h>
+#include <vespera/realm/realm_ops.h>
 #include <vespera/scheduling.h>
 #include <vespera/time.h>
 #include <vespera/time/itimer.h>
@@ -204,7 +204,7 @@ namespace kernel::scheduling {
         const Unit* current = get_current_unit();
         u64 total_ns = 0;
 
-        for (const Unit* u = realm->unit_list; u; u = u->realm_next) {
+        for (const Unit* u = kernel::realm::units::list_head(realm); u; u = u->realm_next) {
             total_ns += u->cpu_time_ns;
             if (u == current && u->run_start_ns != 0) total_ns += time::get_uptime_ns() - u->run_start_ns;
         }
@@ -232,30 +232,19 @@ namespace kernel::scheduling {
     }
 
     capability_set get_current_capabilities() {
-        Realm* r = get_current_realm();
-        if (!r) return 0;
-
-        return r->capabilities;
+        return kernel::realm::get_capabilities(get_current_realm());
     }
 
     const char* get_current_cwd() {
         const Unit* u = get_current_unit();
         if (!u) return "/";
-        const Realm* realm = u->parent;
-        if (!realm) return "/";
-        return realm->cwd_path;
+        return kernel::realm::get_cwd(u->parent);
     }
 
     bool set_current_cwd(const char* abs_path) {
         Unit* u = get_current_unit();
         if (!u) return false;
-        Realm* realm = u->parent;
-        if (!realm) return false;
-
-        SpinlockGuardIrq g(realm->lock);
-        strncpy(realm->cwd_path, abs_path, sizeof(realm->cwd_path) - 1);
-        realm->cwd_path[sizeof(realm->cwd_path) - 1] = '\0';
-        return true;
+        return kernel::realm::set_cwd(u->parent, abs_path);
     }
 
     bool is_initialized() {
@@ -288,9 +277,9 @@ namespace kernel::scheduling {
             return true;
         }
 
-        if (Realm* realm = u->parent) {
+        if (const Realm* realm = u->parent) {
             Log::print_ln("[%llu]  %s (core dumped)  %s (rip=0x%llx addr=0x%llx err=0x%llx)",
-                static_cast<u64>(realm->id), fault_name, realm->name,
+                static_cast<u64>(kernel::realm::get_id(realm)), fault_name, kernel::realm::get_name(realm),
                 frame->rip, reinterpret_cast<u64>(fault_addr), frame->error_code);
         }
 

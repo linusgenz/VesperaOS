@@ -23,8 +23,8 @@
 #include <exec/spawn.h>
 #include <filesystem/vfs.h>
 #include <filesystem/vfs_handle.h>
-#include <realm/handle_table.h>
-#include <realm/realm.h>
+#include <vespera/realm/handles.h>
+#include <vespera/realm/realm_ops.h>
 #include <vespera/tty/tty_device.h>
 #include <uapi/vespera/handles.h>
 #include <uapi/vespera/mount.h>
@@ -43,21 +43,9 @@ namespace kernel::exec {
 
     namespace {
 
-        bool transfer_handle(Realm* src, Realm* dst, u64 src_hid, HandleId dst_fixed_id) {
+        bool transfer_handle(Realm* src, Realm* dst, const u64 src_hid, const HandleId dst_fixed_id) {
             if (src_hid == 0) return true;
-
-            const HandleEntry* he = src->handle_table->lookup(src_hid);
-            if (!he || !he->transferable) return false;
-
-            if (he->acquire) he->acquire(he->resource);
-
-            if (dst->handle_table->lookup(dst_fixed_id)) dst->handle_table->release(dst_fixed_id);
-
-            return dst->handle_table
-                ->add_at(
-                    dst_fixed_id, he->type, he->resource, he->capabilities, he->transferable, he->destroy, he->acquire
-                )
-                .is_ok();
+            return kernel::realm::handles::transfer_at(src, src_hid, dst, dst_fixed_id).is_ok();
         }
 
     }  // namespace
@@ -80,50 +68,34 @@ namespace kernel::exec {
         Realm* r = RealmManager::create(&rcfg);
         if (!r) return Error::NoMem;
 
-        // Session + process group
-        r->parent_id = parent ? parent->id : 0;
-        r->pgid = r->id;
+        const RealmId child_id = kernel::realm::get_id(r);
 
-        if (cfg && cfg->bg_realm) {
-            // Background realm: detached session, no controlling TTY, stdio → /dev/null
-            r->sid = r->id;
-            r->controlling_tty = nullptr;
-            if (r->handle_table->setup_stdio("/dev/null").is_err()) {
-                RealmManager::abort(r->id);
-                return Error::NoMem;
-            }
-        } else {
-            // Foreground realm: inherit session and parent's TTY (or default TTY from kernel context)
-            r->sid = parent ? parent->sid : r->id;
-            TtyDevice* tty_dev = parent ? parent->get_tty_device() : kernel::tty::get_default_tty();
-            r->controlling_tty = tty_dev;
-            const char* stdio_path = (tty_dev && tty_dev->tty_dev_path()) ? tty_dev->tty_dev_path() : "/dev/null";
-            if (r->handle_table->setup_stdio(stdio_path).is_err()) {
-                RealmManager::abort(r->id);
-                return Error::NoMem;
-            }
+        // Session + process group + stdio
+        const bool is_bg = cfg && cfg->bg_realm;
+        TtyDevice* tty_dev = kernel::realm::init_child_session(r, parent, is_bg);
+        const char* stdio_path = (!is_bg && tty_dev && tty_dev->tty_dev_path())
+                                     ? tty_dev->tty_dev_path()
+                                     : "/dev/null";
+        if (kernel::realm::handles::setup_stdio(r, stdio_path).is_err()) {
+            RealmManager::abort(child_id);
+            return Error::NoMem;
         }
 
         // VBUS channel
-        if (r->handle_table->setup_vbus().is_err()) {
-            RealmManager::abort(r->id);
+        if (kernel::realm::handles::setup_vbus(r).is_err()) {
+            RealmManager::abort(child_id);
             return Error::NoMem;
         }
 
         // Credentials
-        if (parent) {
-            memcpy(&r->cred, &parent->cred, sizeof(r->cred));
-        }
+        kernel::realm::inherit_credentials(r, parent, cfg ? cfg->uid : 0u, cfg ? cfg->gid : 0u);
 
         if (cfg) {
-            if (cfg->uid != 0) r->cred.uid = r->cred.euid = r->cred.suid = cfg->uid;
-            if (cfg->gid != 0) r->cred.gid = r->cred.egid = r->cred.sgid = cfg->gid;
-
             if (parent) {
                 if (!transfer_handle(parent, r, cfg->stdin_handle, HANDLE_STDIN) ||
                     !transfer_handle(parent, r, cfg->stdout_handle, HANDLE_STDOUT) ||
                     !transfer_handle(parent, r, cfg->stderr_handle, HANDLE_STDERR)) {
-                    RealmManager::abort(r->id);
+                    RealmManager::abort(child_id);
                     return Error::BadH;
                 }
             }
@@ -132,43 +104,41 @@ namespace kernel::exec {
         // CWD
         char norm[PATH_MAX];
         if (!VFS::resolve_path(path, norm, sizeof(norm))) {
-            RealmManager::abort(r->id);
+            RealmManager::abort(child_id);
             return Error::Inval;
         }
 
         if (cfg && cfg->home) {
             char resolved[PATH_MAX];
             if (VFS::resolve_path(cfg->home, resolved, sizeof(resolved))) {
-                strncpy(r->cwd_path, resolved, sizeof(r->cwd_path) - 1);
-                r->cwd_path[sizeof(r->cwd_path) - 1] = '\0';
+                kernel::realm::set_cwd(r, resolved);
             }
         } else if (parent) {
-            strncpy(r->cwd_path, parent->cwd_path, sizeof(r->cwd_path) - 1);
-            r->cwd_path[sizeof(r->cwd_path) - 1] = '\0';
+            kernel::realm::set_cwd(r, kernel::realm::get_cwd(parent));
         }
 
         // Exec check + ELF load
         auto exec_res = VFS::open(norm);
         if (exec_res.is_err()) {
-            RealmManager::abort(r->id);
+            RealmManager::abort(child_id);
             return exec_res.error();
         }
         VfsNode* node = exec_res.unwrap();
         const bool noexec = node->mount && (node->mount->flags & MS_NOEXEC);
         VFS::close(node);
         if (noexec) {
-            RealmManager::abort(r->id);
+            RealmManager::abort(child_id);
             return Error::Acces;
         }
 
         const ElfLoader::LoadResult elf = ElfLoader::load(norm, 0x500000, r);
         if (!elf.success) {
             Log::debug("elf error: %s", elf.error_message);
-            RealmManager::abort(r->id);
+            RealmManager::abort(child_id);
             return Error::NoExec;
         }
 
-        r->tls_region_next = (elf.load_end + kernel::memory::PAGE_MASK) & ~static_cast<uptr>(kernel::memory::PAGE_MASK);
+        kernel::realm::init_tls_region(r, elf.load_end);
 
         void* start_entry = elf.has_interp ? elf.interp_entry : elf.entry_point;
 
@@ -194,19 +164,18 @@ namespace kernel::exec {
             .aux_info = aux_info,
         };
 
-        Unit* u = UnitManager::create(r->id, reinterpret_cast<unit_entry_t>(start_entry), nullptr, &ucfg);
+        Unit* u = UnitManager::create(child_id, reinterpret_cast<unit_entry_t>(start_entry), nullptr, &ucfg);
         if (!u) {
-            RealmManager::abort(r->id);
+            RealmManager::abort(child_id);
             return Error::Fault;
         }
 
-        r->address_space->set_heap_start(r->tls_region_next + TLS_REGION_SIZE);
-        r->address_space->set_heap_end(r->tls_region_next + TLS_REGION_SIZE);
+        kernel::realm::init_heap_after_tls(r);
 
         kernel::cpu::memory_fence();
 
         kernel::scheduling::add_unit(u);
-        return Result<RealmId>::ok(r->id);
+        return Result<RealmId>::ok(child_id);
     }
 
 }  // namespace kernel::exec

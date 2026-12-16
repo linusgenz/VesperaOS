@@ -25,8 +25,6 @@
 #include <filesystem/vfs_node.h>
 #include <klib/string.h>
 #include <realm/address_space.h>
-#include <realm/handle_table.h>
-#include <realm/realm.h>
 #include <uapi/vespera/handles.h>
 #include <units/unit.h>
 #include <vespera/devices/char_device.h>
@@ -34,6 +32,8 @@
 #include <vespera/mm/memory.h>
 #include <vespera/mm/shm.h>
 #include <vespera/mm/vm.h>
+#include <vespera/realm/handles.h>
+#include <vespera/realm/realm_ops.h>
 #include <vespera/sys/mman.h>
 #include <vespera_errno.h>
 
@@ -64,7 +64,7 @@ namespace kernel::vm {
         }
 
         kernel::realm::AddressSpace* as_for(const Unit* u) {
-            return u->parent->address_space;
+            return u ? kernel::realm::address_space(u->parent) : nullptr;
         }
 
         [[nodiscard]] u64 prot_to_pt_flags(const u64 prot) {
@@ -203,18 +203,19 @@ namespace kernel::vm {
         u64 hdl_type = 0;
 
         if (!(flags & MAP_ANONYMOUS)) {
-            HandleEntry* he = u->parent->handle_table->lookup(handle);
-            if (!he) return -EBADH;
-            hdl_type = he->type;
+            auto ref_res = kernel::realm::handles::acquire(u->parent, handle);
+            if (ref_res.is_err()) return -EBADH;
+            const auto& ref = ref_res.unwrap();
+            hdl_type = ref.type();
 
             if (hdl_type == HANDLE_TYPE_SHM) {
-                backing_obj = static_cast<ShmObject*>(he->resource);
+                backing_obj = ref.resource_as<ShmObject>();
             } else if (hdl_type == HANDLE_TYPE_FILE) {
-                const auto* vfs_handle = static_cast<VfsHandle*>(he->resource);
+                const auto* vfs_handle = ref.resource_as<VfsHandle>();
                 if (!vfs_handle || !vfs_handle->node) return -EBADH;
                 backing_obj = FileBackingObject::get_or_create(vfs_handle->node);
             } else if (hdl_type == HANDLE_TYPE_DEVICE) {
-                const auto* vfs_handle = static_cast<VfsHandle*>(he->resource);
+                const auto* vfs_handle = ref.resource_as<VfsHandle>();
                 if (!vfs_handle || !vfs_handle->node) return -EBADH;
 
                 CharFile* cf = DevFs::get_char_file(vfs_handle->context);
@@ -223,7 +224,7 @@ namespace kernel::vm {
 
                 backing_obj = entry->device->chardev->get_backing_object(cf, offset);
             } else if (hdl_type == HANDLE_TYPE_DMABUF) {
-                backing_obj = static_cast<DmaBuf*>(he->resource);
+                backing_obj = ref.resource_as<DmaBuf>();
             } else {
                 return -EBADH;
             }
@@ -562,7 +563,8 @@ namespace kernel::vm {
     }
 
 bool handle_page_fault(Unit* u, const uptr fault_addr, const u64 error_code) {
-        if (!u || !u->parent || !u->parent->address_space) return false;
+        auto* as = as_for(u);
+        if (!as) return false;
         if (fault_addr >= MMAP_END) return false;
 
         constexpr u64 PF_PRESENT = 1ULL << 0;
@@ -589,7 +591,6 @@ bool handle_page_fault(Unit* u, const uptr fault_addr, const u64 error_code) {
         constexpr usize PREFAULT_PAGES = 8;  // 32 KiB fault-around batch
 
         const uptr page_addr = fault_addr & ~(kernel::memory::PAGE_SIZE - 1);
-        auto* as = u->parent->address_space;
 
         u64 flags = 0;
         usize obj_offset = 0;
@@ -722,14 +723,14 @@ bool handle_page_fault(Unit* u, const uptr fault_addr, const u64 error_code) {
         if (len == 0) {
             return true;
         }
-        if (!u || !u->is_user || !u->parent || !u->parent->address_space || !src) {
+        auto* as = as_for(u);
+        if (!u || !u->is_user || !as || !src) {
             return false;
         }
         if (user_dst >= MMAP_END || len > MMAP_END - user_dst) {
             return false;
         }
 
-        auto* as = as_for(u);
         const PageTableManager* ptm = as->page_table();
         const auto* src_bytes = static_cast<const u8*>(src);
 
@@ -767,14 +768,14 @@ bool handle_page_fault(Unit* u, const uptr fault_addr, const u64 error_code) {
         if (len == 0) {
             return true;
         }
-        if (!u || !u->is_user || !u->parent || !u->parent->address_space || !dst) {
+        auto* as = as_for(u);
+        if (!u || !u->is_user || !as || !dst) {
             return false;
         }
         if (user_src >= MMAP_END || len > MMAP_END - user_src) {
             return false;
         }
 
-        auto* as = as_for(u);
         const PageTableManager* ptm = as->page_table();
         auto* dst_bytes = static_cast<u8*>(dst);
 

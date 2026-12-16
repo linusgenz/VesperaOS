@@ -29,7 +29,7 @@
 struct sigaction;
 struct TrapFrame;
 class Unit;
-class Realm;
+struct Realm;
 
 enum class Signal : u32 {
     SIGHUP = 1,

@@ -30,7 +30,7 @@
 #include "execution_context.h"
 #include "vespera/sync/wait_queue.h"
 
-class Realm;
+struct Realm;
 /**
  * @brief Kernel-internal Unit lifecycle state.
  *

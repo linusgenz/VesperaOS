@@ -31,7 +31,7 @@
 #include "vespera/pollable.h"
 #include "vespera/readable.h"
 
-class Realm;
+struct Realm;
 enum class Signal : u32;
 
 class Signalfd final : public HandleResource, public Pollable, public Readable {

@@ -26,7 +26,7 @@
 #include <vespera/mm/addr.h>
 #include <vespera/mm/vm_backing.h>
 #include <vespera/sync/spinlock.h>
-class Realm;
+struct Realm;
 
 class ShmObject final : public kernel::vm::VmBackingObject {
 public:

@@ -24,17 +24,17 @@
 #ifndef VESPERAOS_KERNEL_REALM_H
 #define VESPERAOS_KERNEL_REALM_H
 
+#include <klib/intrusive_queue.h>
 #include <uapi/vespera/capabilities.h>
 #include <uapi/vespera/limits.h>
+#include <vespera/realm/realm_types.h>
+#include <vespera/security/credentials.h>
+#include <vespera/signal/signalfd.h>
+#include <vespera/signals.h>
 #include <vespera/sync/spinlock.h>
 #include <vespera/sync/wait_queue.h>
 #include <vespera/time/itimer.h>
-
-#include "klib/intrusive_queue.h"
-#include "vespera/security/credentials.h"
-#include "vespera/signals.h"
-#include "vespera/types.h"
-#include "vespera/signal/signalfd.h"
+#include <vespera/types.h>
 
 class Unit;
 class HandleTable;
@@ -43,101 +43,60 @@ namespace kernel::realm {
     class AddressSpace;
 }
 
-struct TlsTemplate {
-    const void* init_data;
-    usize       file_size;
-    usize       mem_size;
-    usize       align;
-    bool        present;
-};
-
-class Realm {
-   public:
-    RealmId id;
+/**
+ * @brief Internal kernel data container for a Realm.
+ *
+ * Callers outside kernel/realm/ must treat Realm as an opaque type and interact
+ * with it exclusively through the kernel::realm namespace APIs.
+ */
+struct Realm {
+    RealmId id{0u};
     char name[64]{};
-    capability_set capabilities;
-    u64 memory_limit;
-    u64 max_units;
-    u64 unit_count;
+    capability_set capabilities{CAP_NONE};
+    u64 memory_limit{0u};
+    u64 max_units{0u};
+    u64 unit_count{0u};
 
     kernel::realm::AddressSpace* address_space{nullptr};
 
-    TlsTemplate tls_template{};
-    uptr        tls_region_start{};
-    uptr        tls_region_next;
+    kernel::realm::TlsTemplate tls_template{};
+    uptr tls_region_start{0u};
+    uptr tls_region_next{0u};
 
-    char root_path[PATH_MAX];
-    char cwd_path[PATH_MAX];
+    char root_path[PATH_MAX]{};
+    char cwd_path[PATH_MAX]{};
 
-    int exit_code;
-    bool exited;
+    int exit_code{0};
+    bool exited{false};
 
-    bool waiter_present = false;
-    bool wait_consumed  = false;
-    bool teardown_complete = false;
+    bool waiter_present{false};
+    bool wait_consumed{false};
+    bool teardown_complete{false};
 
-    Unit* unit_list;
+    Unit* unit_list{nullptr};
 
     WaitQueue wait_queue;
     WaitQueue child_wait_queue;
 
-    HandleTable* handle_table;
+    HandleTable* handle_table{nullptr};
 
     mutable Spinlock lock;
-    bool active;
-    u8 sched_priority;
-    u64 cpu_time_accumulated;
+    bool active{false};
+    u8 sched_priority{0u};
+    u64 cpu_time_accumulated{0u};
 
-    RealmId pgid;
-    RealmId sid;
-    RealmId parent_id;
-    TtyDevice* controlling_tty;
+    RealmId pgid{0u};
+    RealmId sid{0u};
+    RealmId parent_id{0u};
+    TtyDevice* controlling_tty{nullptr};
 
-    kernel::security::process_credentials cred;
+    kernel::security::process_credentials cred{};
 
     u64 signals_pending{0lu};
     SignalAction signal_actions[32]{};
     IntrusiveQueue<Signalfd> signalfd_list;
 
-    Spinlock itimer_lock;
-    kernel::time::itimer::RealIntervalTimer itimer_real{};
-    kernel::time::itimer::CpuIntervalTimer itimer_virtual{};
-    kernel::time::itimer::CpuIntervalTimer itimer_prof{};
-
-    Realm();
-
-    /**
-     * @brief Returns the realm's controlling TTY, falling back to the TTY
-     *        attached to HANDLE_STDIN if none is explicitly assigned.
-     */
-    [[nodiscard]] TtyDevice* get_tty_device() const;
-
-    /**
-     * @brief Assigns @p tty as this realm's controlling TTY.
-     *        Requires the realm to be a session leader without an existing controlling TTY.
-     */
-    VoidResult assign_controlling_tty(TtyDevice* tty);
-
-    /**
-     * @brief Returns true if @p tty is currently this realm's controlling TTY.
-     */
-    [[nodiscard]] bool is_controlling_tty(const TtyDevice* tty) const;
-
-    /**
-     * @brief Detaches the current controlling TTY and returns the previous device, or nullptr.
-     */
-    TtyDevice* detach_controlling_tty();
-
-    /**
-     * @brief Detaches the controlling TTY only if it matches @p tty.
-     */
-    void detach_controlling_tty_if(const TtyDevice* tty);
-
-    /**
-     * @brief Starts a new session with this realm as session and process group leader,
-     *        detaching any controlling TTY. Fails with Error::Perm if already a session leader.
-     */
-    [[nodiscard]] Result<RealmId> become_session_leader();
+    kernel::time::itimer::ItimerState itimers{};
 };
 
 #endif  // VESPERAOS_KERNEL_REALM_H

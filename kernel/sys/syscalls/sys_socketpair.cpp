@@ -68,7 +68,7 @@ namespace syscalls::internal {
         handle_b->state = SocketState::CONNECTED;
         handle_b->endpoint = pair.b;
 
-        const Result<HandleId> res_a = kernel::realm::add_handle_to_current(
+        const Result<HandleId> res_a = kernel::realm::handles::add_to_current(
             HANDLE_TYPE_SOCKET, handle_a, CAP_READ | CAP_WRITE,
             /*transferable=*/true, SocketHandle::destroy, SocketHandle::ref
         );
@@ -78,12 +78,12 @@ namespace syscalls::internal {
             return res_a.to_errno();
         }
 
-        const Result<HandleId> res_b = kernel::realm::add_handle_to_current(
+        const Result<HandleId> res_b = kernel::realm::handles::add_to_current(
             HANDLE_TYPE_SOCKET, handle_b, CAP_READ | CAP_WRITE,
             /*transferable=*/true, SocketHandle::destroy, SocketHandle::ref
         );
         if (res_b.is_err()) {
-            kernel::realm::release_handle_from_current(res_a.unwrap());
+            kernel::realm::handles::close_in_current(res_a.unwrap());
 
             SocketHandle::destroy(handle_b);
             return res_b.to_errno();
@@ -95,8 +95,8 @@ namespace syscalls::internal {
         };
 
         if (!copy_to_user(user_sv, sv_out, sizeof(sv_out))) {
-            kernel::realm::release_handle_from_current(res_a.unwrap());
-            kernel::realm::release_handle_from_current(res_b.unwrap());
+            kernel::realm::handles::close_in_current(res_a.unwrap());
+            kernel::realm::handles::close_in_current(res_b.unwrap());
             return -EFAULT;
         }
 

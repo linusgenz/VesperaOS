@@ -21,15 +21,15 @@
 // You should have received a copy of the GNU General Public License
 // along with VesperaOS. If not, see <https://www.gnu.org/licenses/>.
 
-#include <realm/handle_table.h>
-#include <realm/realm.h>
 #include <vespera/boot/boot.h>
 #include <vespera/cpu/cpu.h>
 #include <vespera/devices/block.h>
 #include <vespera/devices/device_manager.h>
 #include <vespera/kernel_utils.h>
 #include <vespera/log.h>
+#include <vespera/realm/handles.h>
 #include <vespera/realm/realm_manager.h>
+#include <vespera/realm/realm_ops.h>
 #include <vespera/system/system_manager.h>
 #include <vespera/tty/tty_device.h>
 #include <vespera/types.h>
@@ -166,12 +166,12 @@ extern "C" [[noreturn]] void kernel_main(BootInfo* boot_info) {
     };
     Realm* shell_realm = RealmManager::create(&realm_config_shell);
     TtyDevice* default_tty = kernel::tty::get_default_tty();
-    shell_realm->controlling_tty = default_tty;
+    kernel::realm::set_controlling_tty(shell_realm, default_tty);
     const char* init_stdio_path = (default_tty && default_tty->tty_dev_path())
                                       ? default_tty->tty_dev_path()
                                       : "/dev/tty0";
-    shell_realm->handle_table->setup_stdio(init_stdio_path);
-    shell_realm->handle_table->setup_vbus();
+    kernel::realm::handles::setup_stdio(shell_realm, init_stdio_path);
+    kernel::realm::handles::setup_vbus(shell_realm);
 
     const ElfLoader::LoadResult result = ElfLoader::load("/bin/lua", 0x400000, shell_realm);
     if (!result.success) {
@@ -210,14 +210,12 @@ extern "C" [[noreturn]] void kernel_main(BootInfo* boot_info) {
 
     void* start_entry = result.has_interp ? result.interp_entry : result.entry_point;
 
-    shell_realm->tls_region_next =
-        (result.load_end + kernel::memory::PAGE_MASK) & ~static_cast<uptr>(kernel::memory::PAGE_MASK);
+    kernel::realm::init_tls_region(shell_realm, result.load_end);
 
     Unit* shell_unit =
-        UnitManager::create(shell_realm->id, reinterpret_cast<unit_entry_t>(start_entry), nullptr, &uc);
+        UnitManager::create(kernel::realm::get_id(shell_realm), reinterpret_cast<unit_entry_t>(start_entry), nullptr, &uc);
     if (shell_unit) {
-        shell_realm->address_space->set_heap_start(shell_realm->tls_region_next + TLS_REGION_SIZE);
-        shell_realm->address_space->set_heap_end(shell_realm->tls_region_next + TLS_REGION_SIZE);
+        kernel::realm::init_heap_after_tls(shell_realm);
     }
 
     kernel::SystemManager::set_system_initialized();

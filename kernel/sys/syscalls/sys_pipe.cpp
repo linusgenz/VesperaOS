@@ -21,8 +21,8 @@
 // along with VesperaOS. If not, see <https://www.gnu.org/licenses/>.
 
 #include <filesystem/vfs.h>
-#include <realm/handle_table.h>
 #include <uapi/vespera/handles.h>
+#include <vespera/ipc/channel.h>
 #include <vespera/realm/handles.h>
 #include <vespera/types.h>
 
@@ -38,7 +38,7 @@ namespace syscalls::internal {
 
         const PipePair pair = pair_result.unwrap();
 
-        const Result<HandleId> read_result = kernel::realm::add_handle_to_current(
+        const Result<HandleId> read_result = kernel::realm::handles::add_to_current(
             HANDLE_TYPE_PIPE,
             pair.read_end,
             CAP_READ,
@@ -53,7 +53,7 @@ namespace syscalls::internal {
             return read_result.to_errno();
         }
 
-        const Result<HandleId> write_result = kernel::realm::add_handle_to_current(
+        const Result<HandleId> write_result = kernel::realm::handles::add_to_current(
             HANDLE_TYPE_PIPE,
             pair.write_end,
             CAP_WRITE,
@@ -63,7 +63,7 @@ namespace syscalls::internal {
         );
 
         if (write_result.is_err()) {
-            kernel::realm::release_handle_from_current(read_result.unwrap());
+            kernel::realm::handles::close_in_current(read_result.unwrap());
             ChannelEndpoint::destroy(pair.write_end);
             return write_result.to_errno();
         }

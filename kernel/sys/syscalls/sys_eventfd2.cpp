@@ -26,11 +26,10 @@
 
 #include <uapi/vespera/eventfd.h>
 
-#include "realm/realm.h"
 #include "vespera/scheduling.h"
 #include "vespera/realm/handles.h"
 
-class Realm;
+struct Realm;
 
 namespace syscalls::internal {
     i64 sys_eventfd2(u64 arg0, u64 arg1, u64, u64, u64, u64) {
@@ -46,7 +45,7 @@ namespace syscalls::internal {
         auto* efd = Eventfd::create(initval, flags & EFD_SEMAPHORE, flags & EFD_NONBLOCK);
         if (!efd) return -ENOMEM;
 
-        auto hdl_result = kernel::realm::add_handle_to_current(HANDLE_TYPE_EVENTFD, efd, CAP_READ | CAP_WRITE, true, Eventfd::destroy, Eventfd::ref);
+        auto hdl_result = kernel::realm::handles::add_to_current(HANDLE_TYPE_EVENTFD, efd, CAP_READ | CAP_WRITE, true, Eventfd::destroy, Eventfd::ref);
         if (hdl_result.is_err()) {
             Eventfd::destroy(efd);
             return -EMFILE;

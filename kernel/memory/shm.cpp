@@ -21,12 +21,11 @@
 // along with VesperaOS. If not, see <https://www.gnu.org/licenses/>.
 
 #include <klib/string.h>
-#include <realm/handle_table.h>
-#include <realm/realm.h>
 #include <uapi/vespera/fcntl.h>
 #include <uapi/vespera/memfd.h>
 #include <vespera/mm/memory.h>
 #include <vespera/mm/shm.h>
+#include <vespera/realm/handles.h>
 #include <vespera_errno.h>
 
 #include "uapi/vespera/handles.h"
@@ -245,8 +244,8 @@ i64 kernel::shm::shm_open(const char* name, int oflag, u32 mode, Realm* current_
         global_shm_objects[free_slot] = shm;
     }
 
-    auto res = current_realm->handle_table->add(
-        HANDLE_TYPE_SHM, shm, CAP_READ | CAP_WRITE, true, shm_handle_destroy, shm_handle_acquire
+    auto res = kernel::realm::handles::add(
+        current_realm, HANDLE_TYPE_SHM, shm, CAP_READ | CAP_WRITE, true, shm_handle_destroy, shm_handle_acquire
     );
 
     if (!res.is_ok()) {
@@ -271,18 +270,19 @@ i64 kernel::shm::shm_unlink(const char* name) {
 }
 
 i64 kernel::shm::shm_truncate(unsigned long long handle_id, unsigned long length, Realm* current_realm) {
-    if (!current_realm || !current_realm->handle_table) return -EINVAL;
+    if (!current_realm) return -EINVAL;
 
-    auto entry = current_realm->handle_table->lookup(handle_id);
-    if (!entry) {
+    auto ref_res = kernel::realm::handles::acquire(current_realm, handle_id);
+    if (ref_res.is_err()) {
         return -EBADH;
     }
 
-    if (entry->type != HANDLE_TYPE_SHM) {
+    const auto& ref = ref_res.unwrap();
+    if (ref.type() != HANDLE_TYPE_SHM) {
         return -EINVAL;
     }
 
-    auto* shm = static_cast<ShmObject*>(entry->resource);
+    auto* shm = ref.resource_as<ShmObject>();
     if (!shm) {
         return -EINVAL;
     }
@@ -291,7 +291,7 @@ i64 kernel::shm::shm_truncate(unsigned long long handle_id, unsigned long length
 }
 
 i64 kernel::shm::memfd_create(const char* name, u32 flags, Realm* current_realm) {
-    if (!current_realm || !current_realm->handle_table) return -ESRCH;
+    if (!current_realm) return -ESRCH;
 
     constexpr u32 valid_flags = MFD_CLOEXEC | MFD_ALLOW_SEALING | MFD_NOEXEC_SEAL | MFD_EXEC;
     if (flags & ~valid_flags) return -EINVAL;
@@ -304,8 +304,8 @@ i64 kernel::shm::memfd_create(const char* name, u32 flags, Realm* current_realm)
     // automatically freed once all handles and mappings are released.
     shm->mark_unlinked();
 
-    auto res = current_realm->handle_table->add(
-        HANDLE_TYPE_SHM, shm, CAP_READ | CAP_WRITE, true, shm_handle_destroy, shm_handle_acquire
+    auto res = kernel::realm::handles::add(
+        current_realm, HANDLE_TYPE_SHM, shm, CAP_READ | CAP_WRITE, true, shm_handle_destroy, shm_handle_acquire
     );
 
     if (!res.is_ok()) {

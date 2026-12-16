@@ -31,7 +31,7 @@
 #include "vespera/scheduling.h"
 #include "vespera/realm/handles.h"
 
-class Realm;
+struct Realm;
 
 namespace syscalls::internal {
     i64 sys_timerfd_create(u64 arg0, u64 arg1, u64, u64, u64, u64) {
@@ -48,7 +48,7 @@ namespace syscalls::internal {
         auto* tfd = Timerfd::create(clockid, flags & TFD_NONBLOCK);
         if (!tfd) return -ENOMEM;
 
-        auto hdl_result = kernel::realm::add_handle_to_current(
+        auto hdl_result = kernel::realm::handles::add_to_current(
             HANDLE_TYPE_TIMERFD, tfd, CAP_READ, true, Timerfd::destroy, Timerfd::ref);
         if (hdl_result.is_err()) {
             Timerfd::destroy(tfd);

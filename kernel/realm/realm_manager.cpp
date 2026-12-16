@@ -28,6 +28,7 @@
 #include <vespera/log.h>
 #include <vespera/realm/realm_config.h>
 #include <vespera/realm/realm_manager.h>
+#include <vespera/realm/realm_ops.h>
 #include <vespera/realm/realm_types.h>
 #include <vespera/sync/atomic.h>
 #include <vespera/system/system_manager.h>
@@ -97,7 +98,8 @@ void RealmManager::initialize() {
         realm.id = 0;
         realm.unit_list = nullptr;
         realm.unit_count = 0;
-        realm.itimer_lock.init("realm_itimer_lock");
+        realm.handle_table = nullptr;
+        realm.itimers.lock.init("realm_itimer_lock");
     }
     next_id_ = 1;
     initialized_ = true;
@@ -143,8 +145,10 @@ Realm* RealmManager::create(const RealmConfig* cfg) {
             r->cred = kernel::security::process_credentials{};
             r->lock.init();
             r->capabilities = cfg->capabilities;
-            r->handle_table = new HandleTable();
-            if (!r->handle_table) return nullptr;
+            if (!r->handle_table) {
+                r->handle_table = new HandleTable();
+                if (!r->handle_table) return nullptr;
+            }
             r->handle_table->init(r->id);
             r->exited = false;
             r->waiter_present = false;
@@ -221,7 +225,7 @@ void RealmManager::abort(const RealmId id) {
     for (auto& realm : realms()) {
         if (!realm.active || realm.id != id) continue;
         kernel::time::itimer::cancel_all(&realm);
-        realm.detach_controlling_tty();
+        kernel::realm::detach_controlling_tty(&realm);
         if (realm.address_space) {
             realm.address_space->destroy();
             delete realm.address_space;
@@ -243,7 +247,7 @@ bool RealmManager::destroy(const RealmId id, int exit_code) {
 
         kernel::time::itimer::cancel_all(&realm);
 
-        if (TtyDevice* ctty = realm.detach_controlling_tty();
+        if (TtyDevice* ctty = kernel::realm::detach_controlling_tty(&realm);
             ctty && ctty->get_fg_pgid() == realm.pgid) {
             ctty->set_fg_pgid(0);
         }
@@ -367,7 +371,7 @@ void RealmManager::detach_controlling_tty(const TtyDevice* tty) {
 
         for (auto& realm : realms()) {
             if (!realm.active) continue;
-            realm.detach_controlling_tty_if(tty);
+            kernel::realm::detach_controlling_tty_if(&realm, tty);
         }
 
         if (const u8 end = seq_.load(); begin == end) return;

@@ -23,7 +23,7 @@
 #include <filesystem/vfs.h>
 #include <filesystem/vfs_node.h>
 #include <klib/string.h>
-#include <realm/realm.h>
+#include <vespera/realm/realm_ops.h>
 #include <vespera/scheduling.h>
 #include <vespera/types.h>
 
@@ -44,8 +44,7 @@ namespace syscalls::internal {
         }
         VFS::close(node);
 
-        strncpy(realm->root_path, norm, sizeof(realm->root_path) - 1);
-        realm->root_path[sizeof(realm->root_path) - 1] = '\0';
+        kernel::realm::set_root(realm, norm);
 
         return SUCCESS_CODE;
     }

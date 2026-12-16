@@ -27,12 +27,12 @@
 #include <vespera/interrupts.h>
 #include <vespera/mm/memory.h>
 #include <vespera/mm/vm.h>
+#include <vespera/realm/realm_ops.h>
 #include <vespera/realm/realm_types.h>
 #include <vespera/signals.h>
 #include <vespera/types.h>
 #include <vespera_errno.h>
 
-#include "realm/realm.h"
 
 enum class DefaultAction : u8 {
     Terminate,
@@ -149,9 +149,9 @@ void signal_send_realm(Realm* r, Signal sig) {
         return;
     }
 
-    __sync_or_and_fetch(&r->signals_pending, 1ULL << n);
+    kernel::realm::signals::add_pending(r, n);
 
-    Unit* u = r->unit_list;
+    Unit* u = kernel::realm::units::list_head(r);
     while (u) {
         if (!(u->signals_masked & (1ULL << n))) {
             if (u->state == UnitState::Blocked) {
@@ -163,9 +163,7 @@ void signal_send_realm(Realm* r, Signal sig) {
         u = u->realm_next;
     }
 
-    r->signalfd_list.for_each([&](Signalfd* sfd) {
-        sfd->notify(sig);
-    });
+    kernel::realm::signals::notify_signalfds(r, sig);
 }
 
 static constexpr uptr USER_ADDR_MIN = 0x10000ULL;
@@ -341,7 +339,9 @@ bool signal_deliver_sync(Unit* u, Signal sig, TrapFrame* trap, void* fault_addr,
         return false;
     }
 
-    const SignalAction& action = u->parent->signal_actions[signum];
+    const SignalAction* action_ptr = kernel::realm::signals::action(u->parent, signum);
+    if (!action_ptr) return false;
+    const SignalAction& action = *action_ptr;
     if (action.disposition != SignalAction::Disposition::Handler) {
         return false;
     }
@@ -370,7 +370,7 @@ void signal_dispatch(Unit* u, TrapFrame* trap) {
     Realm* r = u->parent;
 
     const u64 unit_deliverable = u->signals_pending & ~u->signals_masked;
-    const u64 realm_deliverable = r->signals_pending & ~u->signals_masked;
+    const u64 realm_deliverable = kernel::realm::signals::pending(r) & ~u->signals_masked;
     const u64 deliverable = unit_deliverable | realm_deliverable;
     if (!deliverable) {
         return;
@@ -378,7 +378,9 @@ void signal_dispatch(Unit* u, TrapFrame* trap) {
 
     const u32 signum = __builtin_ctzll(deliverable);
     const auto sig = static_cast<Signal>(signum);
-    const SignalAction& action = r->signal_actions[signum];
+    const SignalAction* action_ptr = kernel::realm::signals::action(r, signum);
+    if (!action_ptr) return;
+    const SignalAction& action = *action_ptr;
 
     const bool from_realm = (realm_deliverable & (1ULL << signum)) &&
         !(unit_deliverable & (1ULL << signum));
@@ -386,7 +388,7 @@ void signal_dispatch(Unit* u, TrapFrame* trap) {
     if (action.disposition == SignalAction::Disposition::Default ||
         action.disposition == SignalAction::Disposition::Ignore) {
         if (from_realm) {
-            __sync_and_and_fetch(&r->signals_pending, ~(1ULL << signum));
+            kernel::realm::signals::clear_pending(r, signum);
         } else {
             __sync_and_and_fetch(&u->signals_pending, ~(1ULL << signum));
         }
@@ -402,7 +404,7 @@ void signal_dispatch(Unit* u, TrapFrame* trap) {
     }
 
     if (from_realm) {
-        __sync_and_and_fetch(&r->signals_pending, ~(1ULL << signum));
+        kernel::realm::signals::clear_pending(r, signum);
     } else {
         __sync_and_and_fetch(&u->signals_pending, ~(1ULL << signum));
     }
@@ -447,7 +449,9 @@ i64 signal_set_action(Unit* u, const i32 signum, const sigaction* act, sigaction
         return -EINVAL;
     }
 
-    SignalAction& action = u->parent->signal_actions[signum];
+    SignalAction* action_ptr = kernel::realm::signals::action(u->parent, static_cast<u32>(signum));
+    if (!action_ptr) return -EINVAL;
+    SignalAction& action = *action_ptr;
 
     if (oldact) {
         sigaction prev{};

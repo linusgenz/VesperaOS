@@ -22,10 +22,10 @@
 
 #include <vespera/types.h>
 
-#include "realm/realm.h"
 #include "sys/handle_resolution.h"
 #include "uapi/vespera/handles.h"
 #include "vespera/ipc/socket_handle.h"
+#include "vespera/realm/realm_ops.h"
 #include "vespera/scheduling.h"
 
 namespace syscalls::internal {
@@ -40,10 +40,10 @@ namespace syscalls::internal {
         if (!handle) return -EBADH;
         if (handle->state != SocketState::CONNECTED || !handle->endpoint) return -ENOTCONN;
 
-        Realm* self = kernel::scheduling::get_current_realm();
+        const Realm* self = kernel::scheduling::get_current_realm();
         if (!self) return -ESRCH;
 
         const unsigned effective_flags = flags | (handle->nonblock ? MSG_DONTWAIT : 0u);
-        return handle->endpoint->recvmsg(msg, effective_flags, self->id);
+        return handle->endpoint->recvmsg(msg, effective_flags, kernel::realm::get_id(self));
     }
 }

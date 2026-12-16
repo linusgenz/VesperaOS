@@ -402,7 +402,7 @@ relaxable.  */
 
 #define	AT_SECURE	23		/* Boolean, was exec setuid-like?  */
 
-class Realm;
+struct Realm;
 
 class ElfLoader {
 public:

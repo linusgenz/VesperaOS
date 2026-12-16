@@ -63,7 +63,7 @@ namespace syscalls::internal {
         new_handle->state = SocketState::CONNECTED;
         new_handle->endpoint = accept_res.unwrap();
 
-        const Result<HandleId> result = kernel::realm::add_handle_to_current(
+        const Result<HandleId> result = kernel::realm::handles::add_to_current(
             HANDLE_TYPE_SOCKET, new_handle, CAP_READ | CAP_WRITE, true,
             SocketHandle::destroy, SocketHandle::ref);
 

@@ -26,12 +26,12 @@
 
 #include <uapi/vespera/signalfd.h>
 
-#include "realm/realm.h"
 #include "sys/handle_resolution.h"
-#include "vespera/scheduling.h"
 #include "vespera/realm/handles.h"
+#include "vespera/realm/realm_ops.h"
+#include "vespera/scheduling.h"
 
-class Realm;
+struct Realm;
 
 namespace syscalls::internal {
     i64 sys_signalfd4(u64 arg0, u64 arg1, u64 arg2, u64 arg3, u64, u64) {
@@ -55,14 +55,14 @@ namespace syscalls::internal {
             auto* sfd = Signalfd::create(realm, mask, flags & SFD_NONBLOCK);
             if (!sfd) return -ENOMEM;
 
-            auto hdl_result = kernel::realm::add_handle_to_current(
+            auto hdl_result = kernel::realm::handles::add_to_current(
                 HANDLE_TYPE_SIGNALFD, sfd, CAP_READ, true, Signalfd::destroy, Signalfd::ref);
             if (hdl_result.is_err()) {
                 Signalfd::destroy(sfd);
                 return -EMFILE;
             }
 
-            realm->signalfd_list.push(sfd);
+            kernel::realm::signals::register_signalfd(realm, sfd);
 
             return static_cast<i64>(hdl_result.unwrap());
         }

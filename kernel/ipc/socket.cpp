@@ -29,11 +29,9 @@
 
 #include "klib/result.h"
 #include "klib/utils.h"
-#include "realm/handle_table.h"
-#include "realm/handle_transfer.h"
-#include "realm/realm.h"
 #include "uapi/vespera/poll.h"
 #include "vespera/mm/memory.h"
+#include "vespera/realm/handles.h"
 #include "vespera/realm/realm_manager.h"
 #include "vespera/sync/poll_table.h"
 
@@ -201,12 +199,11 @@ isize SocketEndpoint::sendmsg(const msghdr* msg, const unsigned flags, const Rea
     FrameRight rights[64]; // arbitrary cap; see note below
     usize rights_count = 0;
 
-    Realm* self_realm = RealmManager::get(sender_realm);
-    if (!self_realm) return -ESRCH;
+    if (!RealmManager::get(sender_realm)) return -ESRCH;
 
     auto release_rights = [&]() {
         for (usize j = 0; j < rights_count; j++) {
-            self_realm->handle_table->release(rights[j].src_hid);
+            kernel::realm::handles::unpin(rights[j].src_realm, rights[j].src_hid);
         }
     };
 
@@ -229,17 +226,10 @@ isize SocketEndpoint::sendmsg(const msghdr* msg, const unsigned flags, const Rea
                     return -ETOOMANYREFS;
                 }
 
-                auto res = self_realm->handle_table->lookup_and_acquire(hids[i]);
-                if (res.is_err()) {
+                const VoidResult pin_res = kernel::realm::handles::pin_transferable(sender_realm, hids[i]);
+                if (pin_res.is_err()) {
                     release_rights();
-                    return res.to_errno();
-                }
-                HandleEntry* entry = res.unwrap();
-
-                if (!entry->transferable) {
-                    self_realm->handle_table->release(hids[i]);
-                    release_rights();
-                    return -EACCES;
+                    return pin_res.to_errno();
                 }
 
                 rights[rights_count++] = FrameRight{sender_realm, hids[i]};
@@ -502,23 +492,12 @@ isize SocketEndpoint::recvmsg(msghdr* msg, const unsigned flags, const RealmId r
 
     usize transferred = 0;
     for (usize i = 0; i < rights_count; i++) {
-        Realm* src = RealmManager::get(rights[i].src_realm);
         HandleId new_hid = 0;
 
-        if (src) {
-            const HandleEntry* src_entry = src->handle_table->lookup_held(rights[i].src_hid);
-            if (src_entry) {
-                auto transfer_res = kernel::realm::transfer_handle_to_realm(
-                    src_entry, dst, src_entry->capabilities);
-                // Release the sender-side hold acquired in sendmsg(),
-                // regardless of transfer outcome -- it was only held to
-                // survive until this point.
-                src->handle_table->release(rights[i].src_hid);
-
-                if (!transfer_res.is_err()) new_hid = transfer_res.unwrap();
-            } else {
-                src->handle_table->release(rights[i].src_hid); // still balance the acquire
-            }
+        if (const auto transfer_res =
+                kernel::realm::handles::transfer_pinned(rights[i].src_realm, rights[i].src_hid, dst);
+            transfer_res.is_ok()) {
+            new_hid = transfer_res.unwrap();
         }
 
         if (out_data && (out_off + sizeof(HandleId)) <= out_cap) {

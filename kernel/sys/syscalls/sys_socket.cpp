@@ -47,7 +47,7 @@ namespace syscalls::internal {
         SocketHandle* handle = SocketHandle::create(nonblock);
         if (!handle) return -ENOMEM;
 
-        const Result<HandleId> result = kernel::realm::add_handle_to_current(
+        const Result<HandleId> result = kernel::realm::handles::add_to_current(
             HANDLE_TYPE_SOCKET,
             handle,
             CAP_READ | CAP_WRITE,

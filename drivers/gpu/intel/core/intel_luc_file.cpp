@@ -849,7 +849,7 @@ namespace gpu::intel::core {
         auto* dmabuf = new LucDmaBuf(obj, device_);
         kernel::vm::DmaBuf* backing = dmabuf;
 
-        Result<HandleId> res = kernel::realm::add_handle_to_current(
+        Result<HandleId> res = kernel::realm::handles::add_to_current(
             HANDLE_TYPE_DMABUF, backing, CAP_RW | CAP_DEVICE_ACCESS, /*transferable=*/true,
             kernel::vm::DmaBuf::handle_destroy, kernel::vm::DmaBuf::handle_acquire);
         if (res.is_err()) {
