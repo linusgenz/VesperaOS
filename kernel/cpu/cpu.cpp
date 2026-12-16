@@ -21,6 +21,7 @@
 // along with VesperaOS. If not, see <https://www.gnu.org/licenses/>.
 
 #include <arch/x86_64/apic.h>
+#include <arch/x86_64/cpu/msr.h>
 #include <klib/string.h>
 #include <vespera/cpu/cpu.h>
 #include <vespera/cpu/intrinsics.h>
@@ -58,6 +59,17 @@ namespace kernel::cpu {
         u32 g_bsp_apic_id = 0;
         bool g_initialized = false;
         bool g_running_in_qemu = false;
+        bool g_nx_supported = false;
+        bool g_nx_enabled = false;
+
+        [[nodiscard]] bool query_cpuid_nx_support() {
+            const u32 max_ext = cpuid(0x80000000u).eax;
+            if (max_ext < 0x80000001u) {
+                return false;
+            }
+            const CpuidResult ext = cpuid(0x80000001u);
+            return (ext.edx & (1u << 20)) != 0;
+        }
 
         [[nodiscard]] volatile CpuStartupReport* startup_report_for(const u32 apic_id) {
             return reinterpret_cast<volatile CpuStartupReport*>(CPU_STARTUP_REPORTS_ADDR) + apic_id;
@@ -136,7 +148,12 @@ namespace kernel::cpu {
         }
 
         g_initialized = true;
-        Log::ok("CPU subsystem initialized - %u CPUs detected, %u online", g_total_cpus, g_online_cpus);
+        Log::ok(
+            "CPU subsystem initialized - %u CPUs detected, %u online (NX: %s)",
+            g_total_cpus,
+            g_online_cpus,
+            is_nx_enabled() ? "enabled" : "unavailable"
+        );
     }
 
     void smp_init() {
@@ -325,6 +342,42 @@ namespace kernel::cpu {
         return static_cast<int>((active * 100) / acc.total_cycles);
     }
 
+    bool enable_nx_on_current_core() {
+        const bool supported = query_cpuid_nx_support();
+        if (!supported) {
+            __atomic_store_n(&g_nx_supported, false, __ATOMIC_RELEASE);
+            __atomic_store_n(&g_nx_enabled, false, __ATOMIC_RELEASE);
+            return false;
+        }
+
+        u64 efer = rdmsr(MSR_EFER);
+        if ((efer & arch::x86_64::efer::NXE) == 0) {
+            efer |= arch::x86_64::efer::NXE;
+            wrmsr(MSR_EFER, efer);
+            efer = rdmsr(MSR_EFER);
+        }
+
+        const bool active = (efer & arch::x86_64::efer::NXE) != 0;
+        __atomic_store_n(&g_nx_supported, true, __ATOMIC_RELEASE);
+        if (!active) {
+            __atomic_store_n(&g_nx_enabled, false, __ATOMIC_RELEASE);
+            return false;
+        }
+
+        if (!__atomic_load_n(&g_initialized, __ATOMIC_ACQUIRE)) {
+            __atomic_store_n(&g_nx_enabled, true, __ATOMIC_RELEASE);
+        }
+        return true;
+    }
+
+    bool is_nx_supported() {
+        return __atomic_load_n(&g_nx_supported, __ATOMIC_ACQUIRE);
+    }
+
+    bool is_nx_enabled() {
+        return __atomic_load_n(&g_nx_enabled, __ATOMIC_ACQUIRE);
+    }
+
     void detect_qemu() {
         g_running_in_qemu = check_hypervisor_vendor();
     }
@@ -375,6 +428,7 @@ namespace kernel::cpu {
         if (res.ecx & (1u << 19)) flags |= feature_bits::SSE4_1;
         if (res.ecx & (1u << 20)) flags |= feature_bits::SSE4_2;
         if (res.edx & (1u << 28)) flags |= feature_bits::HTT;
+        if (query_cpuid_nx_support()) flags |= feature_bits::NX;
         return flags;
     }
 

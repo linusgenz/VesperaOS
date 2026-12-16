@@ -14,6 +14,7 @@
 #include <vespera/mm/memory.h>
 
 extern "C" void ap_main() {
+    kernel::cpu::enable_nx_on_current_core();
     simd::enable_on_current_core();
     kernel::memory::initialize_pat();
 

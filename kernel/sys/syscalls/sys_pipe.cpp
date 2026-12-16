@@ -63,7 +63,7 @@ namespace syscalls::internal {
         );
 
         if (write_result.is_err()) {
-            //  kernel::realm::release_handle_from_current(read_result.unwrap());
+            kernel::realm::release_handle_from_current(read_result.unwrap());
             ChannelEndpoint::destroy(pair.write_end);
             return write_result.to_errno();
         }

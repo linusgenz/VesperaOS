@@ -35,7 +35,7 @@ enum PtFlag {
     Custom0 = 9,
     Custom1 = 10,
     Custom2 = 11,
-    NX = 63  // only if supported
+    NX = 63
 };
 
 enum class CacheMode {

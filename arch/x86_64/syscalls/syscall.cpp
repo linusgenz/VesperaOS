@@ -28,8 +28,6 @@
 
 extern "C" void syscall_entry();
 
-#define EFER_SCE 1
-
 void syscall_init() {
     constexpr u64 user_cs = 0x23;
     constexpr u64 kernel_cs = 0x08;
@@ -41,6 +39,6 @@ void syscall_init() {
     wrmsr(MSR_FMASK, 0x200);  // TEMP not secure. mask everything later TODO
 
     u64 efer = rdmsr(MSR_EFER);
-    efer |= EFER_SCE;
+    efer |= arch::x86_64::efer::SCE;
     wrmsr(MSR_EFER, efer);  // enable syscalls
 }

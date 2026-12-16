@@ -34,6 +34,13 @@
 #define MSR_LSTAR 0xC0000082
 #define MSR_FMASK 0xC0000084
 
+namespace arch::x86_64::efer {
+    inline constexpr u64 SCE = 1ULL << 0;   // System Call Extensions
+    inline constexpr u64 LME = 1ULL << 8;   // Long Mode Enable
+    inline constexpr u64 LMA = 1ULL << 10;  // Long Mode Active
+    inline constexpr u64 NXE = 1ULL << 11;  // No-Execute Enable
+}  // namespace arch::x86_64::efer
+
 inline u64 rdmsr(u32 msr)
 {
     u32 low = 0, high = 0;

@@ -510,7 +510,8 @@ bool UnitManager::setup_tls_block(Unit* u, Realm* realm) {
 
     constexpr u64 pt_flags = (1ULL << PtFlag::Present)
         | (1ULL << PtFlag::UserSuper)
-        | (1ULL << PtFlag::ReadWrite);
+        | (1ULL << PtFlag::ReadWrite)
+        | (1ULL << PtFlag::NX);
     realm->address_space->page_table()->map_range(
         virt_from_raw(tls_vaddr), phys, pages * kernel::memory::PAGE_SIZE, pt_flags
     );

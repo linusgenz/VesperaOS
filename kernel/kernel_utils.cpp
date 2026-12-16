@@ -58,6 +58,7 @@ static void initialize_early_boot(const BootInfo* boot_info) {
     memset(target_framebuffer->base_address, 0, target_framebuffer->buffer_size);
 
     kernel::cpu::detect_qemu();
+    kernel::cpu::enable_nx_on_current_core();
 
     Log::enable_debug();
     gdt_install();

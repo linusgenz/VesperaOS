@@ -2,6 +2,7 @@
 
 #include <arch/x86_64/tlb.h>
 #include <klib/string.h>
+#include <vespera/cpu/cpu.h>
 #include <vespera/cpu/intrinsics.h>
 #include <vespera/mm/addr.h>
 #include <vespera/mm/memory.h>
@@ -171,6 +172,10 @@ void PageTableManager::map_memory(
         if (!pt) return;
 
         if (present) flags |= (1ULL << PtFlag::Present);
+
+        if (!kernel::cpu::is_nx_enabled()) {
+            flags &= ~(1ULL << PtFlag::NX);
+        }
 
         if (static_cast<u32>(cache_mode) & 1) flags |= (1ULL << PtFlag::PWT);
         else flags &= ~(1ULL << PtFlag::PWT);

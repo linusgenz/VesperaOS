@@ -127,6 +127,12 @@ ElfLoader::LoadResult ElfLoader::load_internal(
         return make_load_error("Invalid architecture (must be x86_64)");
     }
 
+    if (!validate_stack_permissions(header, file_data.data, file_data.size)) {
+        Log::warning("[ELF] Rejecting '%s': executable stack (PT_GNU_STACK with PF_X) is not permitted", path);
+        kernel::memory::free(file_data.data);
+        return make_load_error("Executable stack (PT_GNU_STACK with PF_X) is not permitted", header->e_type == ET_DYN);
+    }
+
     const bool is_pie = (header->e_type == ET_DYN);
     ELF_LOG("[ELF] Type: %s, Entry: 0x%lx", is_pie ? "ET_DYN (PIE)" : "ET_EXEC", header->e_entry);
 
@@ -362,6 +368,29 @@ bool ElfLoader::validate_architecture(const Elf64_Ehdr* header) {
     return header->e_machine == EM_X86_64;
 }
 
+bool ElfLoader::validate_stack_permissions(
+    const Elf64_Ehdr* header, const void* file_data, const usize file_size
+) {
+    if (header->e_phnum == 0) {
+        return true;
+    }
+
+    const usize phdr_table_size = static_cast<usize>(header->e_phnum) * sizeof(Elf64_Phdr);
+    if (header->e_phoff > file_size || phdr_table_size > file_size - header->e_phoff) {
+        return false;
+    }
+
+    const auto* phdrs = reinterpret_cast<const Elf64_Phdr*>(
+        static_cast<const u8*>(file_data) + header->e_phoff
+    );
+    for (int i = 0; i < header->e_phnum; ++i) {
+        if (phdrs[i].p_type == PT_GNU_STACK && (phdrs[i].p_flags & PF_X) != 0) {
+            return false;
+        }
+    }
+    return true;
+}
+
 ElfLoader::FileData ElfLoader::load_file_from_vfs(const char* path, Realm* realm) {
     Result<VfsNode*> file_result = VFS::open(path);
     if (file_result.is_err()) {
@@ -488,7 +517,12 @@ bool ElfLoader::load_segment(const Elf64_Phdr& phdr, const void* file_data, cons
     }
 
     u64 pt_flags = (1ULL << PtFlag::Present) | (1ULL << PtFlag::UserSuper);
-    if (phdr.p_flags & PF_W) pt_flags |= (1ULL << PtFlag::ReadWrite);
+    if (phdr.p_flags & PF_W) {
+        pt_flags |= (1ULL << PtFlag::ReadWrite);
+    }
+    if (!(phdr.p_flags & PF_X)) {
+        pt_flags |= (1ULL << PtFlag::NX);
+    }
 
     realm->address_space->page_table()->map_range(virt_from_raw(page_start), phys, map_size, pt_flags);
 

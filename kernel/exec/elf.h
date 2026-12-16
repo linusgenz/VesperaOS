@@ -477,6 +477,7 @@ private:
     static bool validate_magic(const Elf64_Ehdr* header);
     static bool validate_type(const Elf64_Ehdr* header);
     static bool validate_architecture(const Elf64_Ehdr* header);
+    static bool validate_stack_permissions(const Elf64_Ehdr* header, const void* file_data, usize file_size);
     static FileData load_file_from_vfs(const char* path, Realm* realm);
     static bool calculate_address_range(const Elf64_Ehdr* header, const void* file_data, AddressRange& range);
 

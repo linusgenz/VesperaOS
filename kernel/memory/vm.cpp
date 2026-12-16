@@ -67,6 +67,17 @@ namespace kernel::vm {
             return u->parent->address_space;
         }
 
+        [[nodiscard]] u64 prot_to_pt_flags(const u64 prot) {
+            u64 pt_flags = (1ULL << PtFlag::UserSuper);
+            if (prot & PROT_WRITE) {
+                pt_flags |= (1ULL << PtFlag::ReadWrite);
+            }
+            if (!(prot & PROT_EXEC)) {
+                pt_flags |= (1ULL << PtFlag::NX);
+            }
+            return pt_flags;
+        }
+
         struct DroppedBackings {
             static constexpr usize MAX_DROPPED = 128;
             VmBackingObject* items[MAX_DROPPED]{};
@@ -299,10 +310,7 @@ namespace kernel::vm {
                         backing_obj->remove_mapping();
                         return -ENOMEM;
                     }
-                    u64 pt_flags = (1ULL << UserSuper);
-                    if (prot & PROT_WRITE) {
-                        pt_flags |= (1ULL << ReadWrite);
-                    }
+                    const u64 pt_flags = prot_to_pt_flags(prot);
                     ptm->map_memory(
                         virt_from_raw(base + i * kernel::memory::PAGE_SIZE), phys, pt_flags, cache_mode, prot != PROT_NONE, &batch
                     );
@@ -490,10 +498,7 @@ namespace kernel::vm {
                 for (uptr a = change_start; a < change_end; a += kernel::memory::PAGE_SIZE) {
                     const virt_addr_t va = virt_from_raw(a);
                     if (const phys_addr_t phys = ptm->get_physical_address_ignore_present(va); !phys_null(phys)) {
-                        u64 pt_flags = (1ULL << UserSuper);
-                        if (prot & PROT_WRITE) {
-                            pt_flags |= (1ULL << ReadWrite);
-                        }
+                        const u64 pt_flags = prot_to_pt_flags(prot);
                         ptm->map_memory(va, phys, pt_flags, cache_mode, make_present, &batch);
                     }
                 }
@@ -687,9 +692,7 @@ bool handle_page_fault(Unit* u, const uptr fault_addr, const u64 error_code) {
                 } else {
                     const PageTableManager* ptm = as->page_table();
                     const uptr vma_end = vma->start + vma->length;
-                    u64 pt_flags = (1ULL << UserSuper);
-                    if (vma->prot & PROT_WRITE) pt_flags |= (1ULL << ReadWrite);
-                    // TODO: set NX bit
+                    const u64 pt_flags = prot_to_pt_flags(vma->prot);
 
                     for (usize i = 0; i < alloc_count; ++i) {
                         const uptr va_raw = page_addr + i * kernel::memory::PAGE_SIZE;

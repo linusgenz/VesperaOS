@@ -83,7 +83,7 @@ namespace syscalls::internal {
             /*transferable=*/true, SocketHandle::destroy, SocketHandle::ref
         );
         if (res_b.is_err()) {
-            //kernel::realm::remove_handle_from_current(res_a.unwrap());
+            kernel::realm::release_handle_from_current(res_a.unwrap());
 
             SocketHandle::destroy(handle_b);
             return res_b.to_errno();
@@ -95,8 +95,8 @@ namespace syscalls::internal {
         };
 
         if (!copy_to_user(user_sv, sv_out, sizeof(sv_out))) {
-            //kernel::realm::remove_handle_from_current(res_a.unwrap());
-            //kernel::realm::remove_handle_from_current(res_b.unwrap());
+            kernel::realm::release_handle_from_current(res_a.unwrap());
+            kernel::realm::release_handle_from_current(res_b.unwrap());
             return -EFAULT;
         }
 
