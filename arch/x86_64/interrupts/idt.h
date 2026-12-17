@@ -13,6 +13,7 @@ namespace arch::x86_64::interrupts::idt {
     constexpr u8 VECTOR_MAX = 0xEF;
 
 #define IDT_TA_INTERRUPT_GATE 0b10001110
+#define IDT_TA_USER_INTERRUPT_GATE 0b11101110
 #define IDT_TA_CALL_GATE 0b10001100
 #define IDT_TA_TRAP_GATE 0b10001111
 

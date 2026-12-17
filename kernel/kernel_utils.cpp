@@ -60,6 +60,7 @@ static void initialize_early_boot(const BootInfo* boot_info) {
     kernel::cpu::detect_qemu();
     kernel::cpu::enable_nx_on_current_core();
     kernel::cpu::enable_umip_on_current_core();
+    kernel::cpu::enable_ne_on_current_core();
 
     Log::enable_debug();
     gdt_install();

@@ -11,6 +11,7 @@
 #include <vespera/log.h>
 #include <vespera/sched/sched_hooks.h>
 #include <vespera/scheduling.h>
+#include <vespera/signals.h>
 #include <vespera/system/system_manager.h>
 #include <vespera/time.h>
 
@@ -136,6 +137,112 @@ void divide_error_handler(TrapFrame* frame) {
     kernel::SystemManager::system_panic("Divide by zero", -KEDIVZERO);
 }
 
+static i32 decode_fp_si_code(const u32 unmasked_flags) {
+    if (unmasked_flags & (1u << 0)) return FPE_FLTINV;
+    if (unmasked_flags & (1u << 2)) return FPE_FLTDIV;
+    if (unmasked_flags & (1u << 3)) return FPE_FLTOVF;
+    if (unmasked_flags & (1u << 4)) return FPE_FLTUND;
+    if (unmasked_flags & (1u << 5)) return FPE_FLTRES;
+    return FPE_FLTINV;
+}
+
+void debug_exception_handler(TrapFrame* frame) {
+    if (kernel::scheduling::on_user_fault(
+            frame, Signal::SIGTRAP, "trace/breakpoint trap",
+            reinterpret_cast<void*>(frame->rip), TRAP_TRACE)) {
+        return;
+    }
+
+    kernel::debug::log_fault(FaultType::Debug, frame, "Debug exception");
+    kernel::SystemManager::system_panic("Debug exception", -KEDEBUG);
+}
+
+void breakpoint_handler(TrapFrame* frame) {
+    if (kernel::scheduling::on_user_fault(
+            frame, Signal::SIGTRAP, "breakpoint trap",
+            reinterpret_cast<void*>(frame->rip), TRAP_BRKPT)) {
+        return;
+    }
+
+    kernel::debug::log_fault(FaultType::Breakpoint, frame, "Breakpoint exception");
+    kernel::SystemManager::system_panic("Breakpoint exception", -KEBREAKPOINT);
+}
+
+void bound_range_handler(TrapFrame* frame) {
+    if (kernel::scheduling::on_user_fault(
+            frame, Signal::SIGSEGV, "bound range exceeded",
+            reinterpret_cast<void*>(frame->rip), SEGV_ACCERR)) {
+        return;
+    }
+
+    kernel::debug::log_fault(FaultType::BoundRangeExceeded, frame, "Bound range exceeded");
+    kernel::SystemManager::system_panic("Bound range exceeded", -KEBOUNDRANGE);
+}
+
+void device_not_available_handler(TrapFrame* frame) {
+    if (kernel::scheduling::on_user_fault(
+            frame, Signal::SIGFPE, "device not available",
+            reinterpret_cast<void*>(frame->rip), FPE_FLTINV)) {
+        return;
+    }
+
+    kernel::debug::log_fault(FaultType::DeviceNotAvailable, frame, "Device not available");
+    kernel::SystemManager::system_panic("Device not available", -KEDEVNOTAVAIL);
+}
+
+void x87_fp_exception_handler(TrapFrame* frame) {
+    i32 si_code = FPE_FLTINV;
+    if (frame->fpu_state != nullptr) {
+        const auto* area = static_cast<const u8*>(frame->fpu_state);
+        u16 fcw = 0;
+        u16 fsw = 0;
+        __builtin_memcpy(&fcw, area + 0, sizeof(fcw));
+        __builtin_memcpy(&fsw, area + 2, sizeof(fsw));
+        const u32 unmasked = static_cast<u32>(fsw & static_cast<u16>(~fcw) & 0x3Fu);
+        si_code = decode_fp_si_code(unmasked);
+    }
+
+    if (kernel::scheduling::on_user_fault(
+            frame, Signal::SIGFPE, "x87 floating point exception",
+            reinterpret_cast<void*>(frame->rip), si_code)) {
+        return;
+    }
+
+    kernel::debug::log_fault(FaultType::X87FloatingPoint, frame, "x87 floating point exception");
+    kernel::SystemManager::system_panic("x87 floating point exception", -KEX87FP);
+}
+
+void alignment_check_handler(TrapFrame* frame) {
+    if (kernel::scheduling::on_user_fault(
+            frame, Signal::SIGBUS, "alignment check",
+            reinterpret_cast<void*>(frame->rip), BUS_ADRALN)) {
+        return;
+    }
+
+    kernel::debug::log_fault(FaultType::AlignmentCheck, frame, "Alignment check");
+    kernel::SystemManager::system_panic("Alignment check", -KEALIGNCHECK);
+}
+
+void simd_fp_exception_handler(TrapFrame* frame) {
+    i32 si_code = FPE_FLTINV;
+    if (frame->fpu_state != nullptr) {
+        const auto* area = static_cast<const u8*>(frame->fpu_state);
+        u32 mxcsr = 0;
+        __builtin_memcpy(&mxcsr, area + 24, sizeof(mxcsr));
+        const u32 unmasked = (mxcsr & 0x3Fu) & ~((mxcsr >> 7) & 0x3Fu);
+        si_code = decode_fp_si_code(unmasked);
+    }
+
+    if (kernel::scheduling::on_user_fault(
+            frame, Signal::SIGFPE, "simd floating point exception",
+            reinterpret_cast<void*>(frame->rip), si_code)) {
+        return;
+    }
+
+    kernel::debug::log_fault(FaultType::SimdFloatingPoint, frame, "SIMD floating point exception");
+    kernel::SystemManager::system_panic("SIMD floating point exception", -KESIMDFP);
+}
+
 // Machine Check Exception (Vector 18)
 void machine_check_handler(const TrapFrame* frame) {
     kernel::debug::log_fault(FaultType::MachineCheck, frame, "Machine check exception");
@@ -203,8 +310,24 @@ extern "C" volatile bool* vespera_trap_handler(TrapFrame* tf) {
             divide_error_handler(tf);
             break;
 
+        case DEBUG_EXCEPTION:
+            debug_exception_handler(tf);
+            break;
+
+        case BREAKPOINT:
+            breakpoint_handler(tf);
+            break;
+
+        case BOUND_RANGE_EXCEEDED:
+            bound_range_handler(tf);
+            break;
+
         case INVALID_OPCODE:
             invalid_opcode_handler(tf);
+            break;
+
+        case DEVICE_NOT_AVAILABLE:
+            device_not_available_handler(tf);
             break;
 
         case DOUBLE_FAULT:
@@ -227,8 +350,20 @@ extern "C" volatile bool* vespera_trap_handler(TrapFrame* tf) {
             page_fault_handler(tf);
             break;
 
+        case X87_FLOATING_POINT:
+            x87_fp_exception_handler(tf);
+            break;
+
+        case ALIGNMENT_CHECK:
+            alignment_check_handler(tf);
+            break;
+
         case MACHINE_CHECK:
             machine_check_handler(tf);
+            break;
+
+        case SIMD_FLOATING_POINT:
+            simd_fp_exception_handler(tf);
             break;
 
         case KEYBOARD:

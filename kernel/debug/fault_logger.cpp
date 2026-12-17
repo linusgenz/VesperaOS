@@ -40,6 +40,20 @@ namespace kernel::debug {
                 return "UNHANDLED INTERRUPT";
             case FaultType::InvalidOpcode:
                 return "INVALID OPCODE";
+            case FaultType::Debug:
+                return "DEBUG EXCEPTION";
+            case FaultType::Breakpoint:
+                return "BREAKPOINT";
+            case FaultType::BoundRangeExceeded:
+                return "BOUND RANGE EXCEEDED";
+            case FaultType::DeviceNotAvailable:
+                return "DEVICE NOT AVAILABLE";
+            case FaultType::X87FloatingPoint:
+                return "X87 FLOATING POINT EXCEPTION";
+            case FaultType::AlignmentCheck:
+                return "ALIGNMENT CHECK";
+            case FaultType::SimdFloatingPoint:
+                return "SIMD FLOATING POINT EXCEPTION";
             case FaultType::Unknown:
             default:
                 return "UNKNOWN FAULT";

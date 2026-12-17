@@ -135,6 +135,8 @@ void PageTableManager::map_memory(
         SpinlockGuard guard(spinlock_);
         const PageMapIndexer indexer(virt_addr);
 
+        const bool allow_user = (indexer.pdp_i < 256); // TODO, should use USER_ADDR_MAX
+
         auto ensure_table = [&](PageTable* parent, const u16 index) -> PageTable* {
             PageDirectoryEntry snap{};
             snap.value = __atomic_load_n(&parent->entries[index].value, __ATOMIC_ACQUIRE);
@@ -151,7 +153,7 @@ void PageTableManager::map_memory(
                 new_e.set_address(new_phys);
                 new_e.set_flag(PtFlag::Present, true);
                 new_e.set_flag(PtFlag::ReadWrite, true);
-                new_e.set_flag(PtFlag::UserSuper, true);
+                new_e.set_flag(PtFlag::UserSuper, allow_user);
 
                 __atomic_store_n(&parent->entries[index].value, new_e.value, __ATOMIC_RELEASE);
                 return new_virt;

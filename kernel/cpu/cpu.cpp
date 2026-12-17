@@ -34,9 +34,7 @@
 extern "C" volatile u8 g_cpu_smap_enabled = 0;
 
 namespace kernel::cpu {
-
     namespace {
-
         constexpr uptr KERNEL_STACK_BASE = 0x20000;
         constexpr usize KERNEL_STACK_SIZE = 0x1000;
         constexpr u8 SIPI_VECTOR = 0x8;
@@ -71,7 +69,9 @@ namespace kernel::cpu {
         bool g_smap_enabled = false;
         bool g_umip_supported = false;
         bool g_umip_enabled = false;
+        bool g_ne_enabled = false;
 
+        constexpr u64 CR0_NE = 1ULL << 5;
         constexpr u64 CR4_SMEP = 1ULL << 20;
         constexpr u64 CR4_SMAP = 1ULL << 21;
         constexpr u64 CR4_UMIP = 1ULL << 11;
@@ -146,8 +146,7 @@ namespace kernel::cpu {
             // QEMU with KVM:    "KVMKVMKVM\0\0\0"
             return (memcmp(vendor, "TCGTCGTCGTCG", 12) == 0 || memcmp(vendor, "KVMKVMKVM", 9) == 0);
         }
-
-    }  // namespace
+    } // namespace
 
     void register_cpu(const u32 apic_id, const bool is_bsp) {
         if (g_total_cpus >= MAX_CORES) {
@@ -314,7 +313,7 @@ namespace kernel::cpu {
             }
         }
 
-        return 0;  // Default BSP
+        return 0; // Default BSP
     }
 
     u8 get_apic_id(const u8 cpu_id) {
@@ -390,6 +389,7 @@ namespace kernel::cpu {
         if (!supported) {
             __atomic_store_n(&g_nx_supported, false, __ATOMIC_RELEASE);
             __atomic_store_n(&g_nx_enabled, false, __ATOMIC_RELEASE);
+            return;
         }
 
         u64 efer = rdmsr(MSR_EFER);
@@ -400,12 +400,13 @@ namespace kernel::cpu {
         }
 
         const bool active = (efer & arch::x86_64::efer::NXE) != 0;
-        __atomic_store_n(&g_nx_supported, true, __ATOMIC_RELEASE);
         if (!active) {
             __atomic_store_n(&g_nx_enabled, false, __ATOMIC_RELEASE);
+            return;
         }
 
         if (!__atomic_load_n(&g_initialized, __ATOMIC_ACQUIRE)) {
+            __atomic_store_n(&g_nx_supported, true, __ATOMIC_RELEASE);
             __atomic_store_n(&g_nx_enabled, true, __ATOMIC_RELEASE);
         }
     }
@@ -422,14 +423,15 @@ namespace kernel::cpu {
         const bool smep_sup = query_cpuid_smep_support();
         const bool smap_sup = query_cpuid_smap_support();
 
-        u64 cr4 = read_cr4();
+        const u64 old_cr4 = read_cr4();
+        u64 cr4 = old_cr4;
         if (smep_sup) {
             cr4 |= CR4_SMEP;
         }
         if (smap_sup) {
             cr4 |= CR4_SMAP;
         }
-        if (smep_sup || smap_sup) {
+        if (cr4 != old_cr4) {
             write_cr4(cr4);
         }
 
@@ -441,14 +443,19 @@ namespace kernel::cpu {
             asm volatile("clac" ::: "cc", "memory");
         }
 
-        __atomic_store_n(&g_smep_supported, smep_sup, __ATOMIC_RELEASE);
-        __atomic_store_n(&g_smap_supported, smap_sup, __ATOMIC_RELEASE);
-
         if (!__atomic_load_n(&g_initialized, __ATOMIC_ACQUIRE)) {
+            __atomic_store_n(&g_smep_supported, smep_sup, __ATOMIC_RELEASE);
+            __atomic_store_n(&g_smap_supported, smap_sup, __ATOMIC_RELEASE);
             __atomic_store_n(&g_smep_enabled, smep_active, __ATOMIC_RELEASE);
             __atomic_store_n(&g_smap_enabled, smap_active, __ATOMIC_RELEASE);
             __atomic_store_n(&g_cpu_smap_enabled, smap_active ? 1u : 0u, __ATOMIC_RELEASE);
         } else {
+            if (!smep_sup) {
+                __atomic_store_n(&g_smep_supported, false, __ATOMIC_RELEASE);
+            }
+            if (!smap_sup) {
+                __atomic_store_n(&g_smap_supported, false, __ATOMIC_RELEASE);
+            }
             if (!smep_active) {
                 __atomic_store_n(&g_smep_enabled, false, __ATOMIC_RELEASE);
             }
@@ -480,6 +487,7 @@ namespace kernel::cpu {
         if (!supported) {
             __atomic_store_n(&g_umip_supported, false, __ATOMIC_RELEASE);
             __atomic_store_n(&g_umip_enabled, false, __ATOMIC_RELEASE);
+            return;
         }
 
         u64 cr4 = read_cr4();
@@ -490,12 +498,13 @@ namespace kernel::cpu {
         }
 
         const bool active = (cr4 & CR4_UMIP) != 0;
-        __atomic_store_n(&g_umip_supported, true, __ATOMIC_RELEASE);
         if (!active) {
             __atomic_store_n(&g_umip_enabled, false, __ATOMIC_RELEASE);
+            return;
         }
 
         if (!__atomic_load_n(&g_initialized, __ATOMIC_ACQUIRE)) {
+            __atomic_store_n(&g_umip_supported, true, __ATOMIC_RELEASE);
             __atomic_store_n(&g_umip_enabled, true, __ATOMIC_RELEASE);
         }
     }
@@ -506,6 +515,29 @@ namespace kernel::cpu {
 
     bool is_umip_enabled() {
         return __atomic_load_n(&g_umip_enabled, __ATOMIC_ACQUIRE);
+    }
+
+    void enable_ne_on_current_core() {
+        u64 cr0 = read_cr0();
+        if ((cr0 & CR0_NE) == 0) {
+            cr0 |= CR0_NE;
+            write_cr0(cr0);
+            cr0 = read_cr0();
+        }
+
+        const bool active = (cr0 & CR0_NE) != 0;
+        if (!active) {
+            __atomic_store_n(&g_ne_enabled, false, __ATOMIC_RELEASE);
+            return;
+        }
+
+        if (!__atomic_load_n(&g_initialized, __ATOMIC_ACQUIRE)) {
+            __atomic_store_n(&g_ne_enabled, true, __ATOMIC_RELEASE);
+        }
+    }
+
+    bool is_ne_enabled() {
+        return __atomic_load_n(&g_ne_enabled, __ATOMIC_ACQUIRE);
     }
 
     void detect_qemu() {
@@ -564,5 +596,4 @@ namespace kernel::cpu {
         if (query_cpuid_umip_support()) flags |= feature_bits::UMIP;
         return flags;
     }
-
-}  // namespace kernel::cpu
+} // namespace kernel::cpu

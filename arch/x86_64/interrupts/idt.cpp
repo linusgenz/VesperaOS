@@ -98,6 +98,7 @@ namespace arch::x86_64::interrupts::idt {
             u8 type  = IDT_TA_INTERRUPT_GATE;
             u8 ist   = 0;
 
+            if (v == BREAKPOINT) type = IDT_TA_USER_INTERRUPT_GATE;
             if (v == 0x08) ist = 1;
             if (v == 0x02) ist = 2;
             if (v == 0x12) ist = 3;

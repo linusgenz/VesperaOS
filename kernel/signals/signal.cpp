@@ -45,6 +45,7 @@ static DefaultAction default_action_for(Signal sig) {
     switch (sig) {
         case Signal::SIGFPE:
         case Signal::SIGILL:
+        case Signal::SIGTRAP:
         case Signal::SIGSEGV:
         case Signal::SIGBUS:
         case Signal::SIGSYS:
@@ -71,6 +72,8 @@ static const char* signal_name(Signal sig) {
             return "floating point exception";
         case Signal::SIGILL:
             return "illegal instruction";
+        case Signal::SIGTRAP:
+            return "trace/breakpoint trap";
         case Signal::SIGSEGV:
             return "segmentation fault";
         case Signal::SIGBUS:
@@ -111,6 +114,7 @@ bool is_valid_signal(i32 signum) {
         case Signal::SIGSEGV:
         case Signal::SIGBUS:
         case Signal::SIGILL:
+        case Signal::SIGTRAP:
         case Signal::SIGTERM:
         case Signal::SIGCHLD:
         case Signal::SIGALRM:
@@ -320,8 +324,12 @@ static bool signal_setup_userframe(
         trap->rsi = siginfo_addr;
         trap->rdx = ucontext_addr;
     }
-    // Clear TF (single-step) and DF (SysV ABI requires DF=0 on function entry).
-    trap->rflags &= ~((1ULL << 8) | (1ULL << 10));
+    // Clear TF (single-step), DF (SysV ABI requires DF=0 on function entry), and AC (SMAP).
+    trap->rflags &= ~((1ULL << 8) | (1ULL << 10) | (1ULL << 18));
+
+    if (trap->fpu_state != nullptr && simd::fpu_mode() != simd::FpuMode::Disabled) {
+        simd::init_state(*static_cast<simd::FpuState*>(trap->fpu_state));
+    }
 
     u->pending_signal_frame_addr = frame_addr;
     if (trap == &u->context.current_trap_frame) {

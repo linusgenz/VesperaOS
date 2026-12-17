@@ -16,6 +16,7 @@
 extern "C" void ap_main() {
     kernel::cpu::enable_nx_on_current_core();
     kernel::cpu::enable_umip_on_current_core();
+    kernel::cpu::enable_ne_on_current_core();
     kernel::cpu::enable_smep_smap_on_current_core();
     simd::enable_on_current_core();
     kernel::memory::initialize_pat();

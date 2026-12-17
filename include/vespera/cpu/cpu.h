@@ -106,6 +106,9 @@ namespace kernel::cpu {
     [[nodiscard]] bool is_umip_supported();
     [[nodiscard]] bool is_umip_enabled();
 
+    void enable_ne_on_current_core();
+    [[nodiscard]] bool is_ne_enabled();
+
     // Identification & hypervisor detection
     void detect_qemu();
     [[nodiscard]] bool in_qemu();

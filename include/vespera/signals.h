@@ -35,6 +35,7 @@ enum class Signal : u32 {
     SIGHUP = 1,
     SIGINT = 2,
     SIGILL = 4,
+    SIGTRAP = 5,
     SIGBUS = 7,
     SIGFPE = 8,
     SIGKILL = 9,
@@ -125,11 +126,38 @@ static_assert(sizeof(UserUcontext) == 304);
 #ifndef FPE_INTDIV
 #define FPE_INTDIV 1
 #endif
+#ifndef FPE_INTOVF
+#define FPE_INTOVF 2
+#endif
+#ifndef FPE_FLTDIV
+#define FPE_FLTDIV 3
+#endif
+#ifndef FPE_FLTOVF
+#define FPE_FLTOVF 4
+#endif
+#ifndef FPE_FLTUND
+#define FPE_FLTUND 5
+#endif
+#ifndef FPE_FLTRES
+#define FPE_FLTRES 6
+#endif
+#ifndef FPE_FLTINV
+#define FPE_FLTINV 7
+#endif
 #ifndef ILL_ILLOPC
 #define ILL_ILLOPC 1
 #endif
+#ifndef BUS_ADRALN
+#define BUS_ADRALN 1
+#endif
 #ifndef BUS_ADRERR
 #define BUS_ADRERR 2
+#endif
+#ifndef TRAP_BRKPT
+#define TRAP_BRKPT 1
+#endif
+#ifndef TRAP_TRACE
+#define TRAP_TRACE 2
 #endif
 
 struct SignalAction {

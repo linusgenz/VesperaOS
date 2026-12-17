@@ -72,4 +72,12 @@
 
 #define KEINVARIANT     31   // System invariant check failed
 
+#define KEDEBUG         32   // Debug exception (#DB)
+#define KEBREAKPOINT    33   // Breakpoint exception (#BP)
+#define KEBOUNDRANGE    34   // Bound range exceeded (#BR)
+#define KEDEVNOTAVAIL   35   // Device not available (#NM)
+#define KEX87FP         36   // x87 floating-point exception (#MF)
+#define KEALIGNCHECK    37   // Alignment check (#AC)
+#define KESIMDFP        38   // SIMD floating-point exception (#XM)
+
 #endif //VESPERAOS_KERRNO_H

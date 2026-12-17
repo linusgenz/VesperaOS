@@ -28,6 +28,13 @@ namespace kernel::debug {
         MachineCheck,
         UnhandledInterrupt,
         InvalidOpcode,
+        Debug,
+        Breakpoint,
+        BoundRangeExceeded,
+        DeviceNotAvailable,
+        X87FloatingPoint,
+        AlignmentCheck,
+        SimdFloatingPoint,
         Unknown
     };
 
