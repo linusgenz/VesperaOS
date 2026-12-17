@@ -25,6 +25,7 @@
 #include <vespera/boot/boot.h>
 #include <vespera/cpu/intrinsics.h>
 #include <vespera/mm/memory.h>
+#include <vespera/runtime/stack_protector.h>
 
 
 #include "vespera/cpu/simd.h"
@@ -145,7 +146,9 @@ static void convert_memmap(u64* out_count) {
 
 extern "C" void kernel_main(BootInfo* info);
 
-extern "C" void limine_entry() {
+extern "C" __attribute__((no_stack_protector)) void limine_entry() {
+    kernel::runtime::init_stack_canary();
+
     // --- Framebuffer ---
     if (!fb_request.response || fb_request.response->framebuffer_count == 0) hlt_forever();
 

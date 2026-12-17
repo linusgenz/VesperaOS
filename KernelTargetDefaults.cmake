@@ -65,6 +65,8 @@ if(NOT TARGET vespera_kernel_flags)
     target_compile_options(vespera_kernel_flags INTERFACE
             $<$<COMPILE_LANGUAGE:C,CXX>:-ffreestanding>
             $<$<COMPILE_LANGUAGE:C,CXX>:-nostdinc>
+            $<$<COMPILE_LANGUAGE:C,CXX>:-fstack-protector-strong>
+            $<$<COMPILE_LANGUAGE:C,CXX>:-mstack-protector-guard=global>
             $<$<COMPILE_LANGUAGE:C,CXX>:-fno-stack-protector>
             $<$<COMPILE_LANGUAGE:C,CXX>:-mno-red-zone>
             $<$<COMPILE_LANGUAGE:C,CXX>:-fno-pic>

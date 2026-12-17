@@ -158,7 +158,7 @@ namespace kernel::cpu {
         u32 edx;
     };
 
-    [[nodiscard]] inline CpuidResult cpuid(const u32 leaf, const u32 subleaf = 0) noexcept {
+    [[nodiscard]] __attribute__((no_stack_protector)) inline CpuidResult cpuid(const u32 leaf, const u32 subleaf = 0) noexcept {
         CpuidResult r{};
         asm volatile("cpuid"
             : "=a"(r.eax), "=b"(r.ebx), "=c"(r.ecx), "=d"(r.edx)
@@ -166,7 +166,7 @@ namespace kernel::cpu {
         return r;
     }
 
-    [[nodiscard]] inline u64 rdtsc() noexcept {
+    [[nodiscard]] __attribute__((no_stack_protector)) inline u64 rdtsc() noexcept {
         u32 lo = 0;
         u32 hi = 0;
         asm volatile(

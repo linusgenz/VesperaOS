@@ -62,13 +62,14 @@
 
 // C++ Runtime Errors
 #define KECXAPURE       25   // __cxa_pure_virtual called (abstract method invoked)
+#define KESTACKCORRUPT  26   // __stack_chk_fail called (kernel buffer overflow)
 
 
-#define KEINVAL         26
-#define KENODEV         27
+#define KEINVAL         27
+#define KENODEV         28
 
-#define DRVERR          28 // Fatal driver error
+#define DRVERR          29 // Fatal driver error
 
-#define KEINVARIANT     30   // System invariant check failed
+#define KEINVARIANT     31   // System invariant check failed
 
 #endif //VESPERAOS_KERRNO_H
