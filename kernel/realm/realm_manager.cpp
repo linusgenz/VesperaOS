@@ -25,6 +25,9 @@
 #include <realm/handle_table.h>
 #include <uapi/vespera/dev/realm_info.h>
 #include <units/unit.h>
+#include <vespera/cpu/cpu.h>
+#include <vespera/cpu/intrinsics.h>
+#include <vespera/cpu/io.h>
 #include <vespera/log.h>
 #include <vespera/realm/realm_config.h>
 #include <vespera/realm/realm_manager.h>
@@ -53,6 +56,11 @@ Spinlock RealmManager::global_lock_;
 RealmId RealmManager::next_id_ = 1;
 atomic_u8_t RealmManager::seq_;
 bool RealmManager::initialized_ = false;
+bool RealmManager::init_exit_poweroff_ = false;
+
+void RealmManager::set_init_exit_poweroff(const bool enabled) {
+    init_exit_poweroff_ = enabled;
+}
 
 static phys_addr_t g_trampoline_page;
 static u8* g_trampoline_virt;
@@ -277,6 +285,14 @@ bool RealmManager::destroy(const RealmId id, int exit_code) {
                 );
             }
         } else {
+            if (init_exit_poweroff_) {
+                Log::info("[VESPERA_INIT_EXIT] code=%d", exit_code);
+                if (kernel::cpu::in_qemu()) {
+                    constexpr u16 QEMU_DEBUG_EXIT_PORT = 0xf4;
+                    outl(QEMU_DEBUG_EXIT_PORT, static_cast<u32>(exit_code & 0x7f));
+                }
+                kernel::cpu::halt_forever();
+            }
             kernel::SystemManager::system_panic("init realm exited", -KENOUNIT);
         }
 

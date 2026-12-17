@@ -51,6 +51,7 @@ class RealmManager {
     static void list();
     static usize get_active_count();
     static void abort(RealmId id);
+    static void set_init_exit_poweroff(bool enabled);
     static constexpr usize MAX_REALMS = 64;
 
    private:
@@ -60,6 +61,7 @@ class RealmManager {
     static RealmId next_id_;
     static atomic_u8_t seq_;
     static bool initialized_;
+    static bool init_exit_poweroff_;
 };
 
 #endif  // VESPERAOS_REALM_MANAGER_H

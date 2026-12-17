@@ -427,6 +427,9 @@ public:
     };
 
     static LoadResult load(const char* path, uptr preferred_base, Realm* realm);
+    static LoadResult load_from_memory(
+        const void* data, usize size, const char* label, uptr preferred_base, Realm* realm
+    );
     static bool apply_relocations(const Elf64_Ehdr* header, const void* file_data, uptr load_bias, const Realm* realm);
 
 private:
@@ -473,6 +476,10 @@ private:
      * @param resolve_interp  If false, PT_INTERP is ignored even if present.
      */
     static LoadResult load_internal(const char* path, uptr preferred_base, Realm* realm, bool resolve_interp);
+    static LoadResult load_buffer(
+        void* data, usize size, const char* label, uptr preferred_base, Realm* realm, bool resolve_interp,
+        bool owns_buffer
+    );
 
     static bool validate_magic(const Elf64_Ehdr* header);
     static bool validate_type(const Elf64_Ehdr* header);

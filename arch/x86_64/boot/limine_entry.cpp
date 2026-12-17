@@ -52,6 +52,18 @@ __attribute__((used, section(".requests"))) static volatile limine_hhdm_request 
     .id = LIMINE_HHDM_REQUEST, .revision = 0, .response = nullptr
 };
 
+__attribute__((used, section(".requests"))) static volatile limine_kernel_file_request kfile_request = {
+    .id = LIMINE_KERNEL_FILE_REQUEST, .revision = 0, .response = nullptr
+};
+
+__attribute__((used, section(".requests"))) static volatile limine_module_request module_request = {
+    .id = LIMINE_MODULE_REQUEST,
+    .revision = 0,
+    .response = nullptr,
+    .internal_module_count = 0,
+    .internal_modules = nullptr,
+};
+
 __attribute__((used, section(".requests_end_marker"))) static volatile LIMINE_REQUESTS_END_MARKER;
 
 extern "C" {
@@ -67,6 +79,20 @@ static EFI_MEMORY_DESCRIPTOR efi_map[512];
 
 [[noreturn]] static void hlt_forever() {
     kernel::cpu::halt_forever();
+}
+
+static bool cstr_equals(const char* a, const char* b) {
+    if (!a || !b) {
+        return false;
+    }
+    while (*a && *b) {
+        if (*a != *b) {
+            return false;
+        }
+        ++a;
+        ++b;
+    }
+    return *a == '\0' && *b == '\0';
 }
 
 static void parse_psf_font() {
@@ -198,6 +224,27 @@ extern "C" __attribute__((no_stack_protector)) void limine_entry() {
     }
 
     simd::init();
+
+    // --- Kernel Command Line ---
+    if (kfile_request.response && kfile_request.response->kernel_file) {
+        boot_info.cmdline = kfile_request.response->kernel_file->cmdline;
+    } else {
+        boot_info.cmdline = nullptr;
+    }
+
+    // --- Optional Init Override Module (module_cmdline: init) ---
+    boot_info.init_module_data = nullptr;
+    boot_info.init_module_size = 0;
+    if (module_request.response) {
+        for (u64 i = 0; i < module_request.response->module_count; ++i) {
+            const limine_file* mod = module_request.response->modules[i];
+            if (mod && mod->address && mod->size > 0 && cstr_equals(mod->cmdline, "init")) {
+                boot_info.init_module_data = mod->address;
+                boot_info.init_module_size = mod->size;
+                break;
+            }
+        }
+    }
 
     parse_psf_font();
     boot_info.font = &embedded_font;

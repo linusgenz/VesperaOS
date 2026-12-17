@@ -96,6 +96,17 @@ ElfLoader::LoadResult ElfLoader::load(const char* path, const uptr preferred_bas
     return load_internal(path, preferred_base, realm, true);
 }
 
+ElfLoader::LoadResult ElfLoader::load_from_memory(
+    const void* data, const usize size, const char* label, const uptr preferred_base, Realm* realm
+) {
+    if (!data || size == 0 || !realm) {
+        return make_load_error("Invalid parameters: memory buffer or realm is null");
+    }
+    const char* name = label ? label : "<memory>";
+    ELF_LOG("[ELF] Loading binary from memory: %s (%lu bytes)", name, size);
+    return load_buffer(const_cast<void*>(data), size, name, preferred_base, realm, true, false);
+}
+
 ElfLoader::LoadResult ElfLoader::load_internal(
     const char* path, const uptr preferred_base, Realm* realm, const bool resolve_interp
 ) {
@@ -110,28 +121,48 @@ ElfLoader::LoadResult ElfLoader::load_internal(
         return make_load_error(file_data.error_message);
     }
 
-    const auto* header = static_cast<Elf64_Ehdr*>(file_data.data);
+    return load_buffer(file_data.data, file_data.size, path, preferred_base, realm, resolve_interp, true);
+}
+
+ElfLoader::LoadResult ElfLoader::load_buffer(
+    void* data, const usize size, const char* label, const uptr preferred_base, Realm* realm,
+    const bool resolve_interp, const bool owns_buffer
+) {
+    auto release = [&]() {
+        if (owns_buffer && data) {
+            kernel::memory::free(data);
+            data = nullptr;
+        }
+    };
+
+    if (!data || size < sizeof(Elf64_Ehdr)) {
+        release();
+        return make_load_error("ELF buffer too small");
+    }
+
+    const auto* header = static_cast<const Elf64_Ehdr*>(data);
 
     if (!validate_magic(header)) {
-        kernel::memory::free(file_data.data);
         Log::debug("%x %x %x", header->e_ident[0], header->e_ident[1], header->e_ident[2]);
+        release();
         return make_load_error("Invalid ELF magic bytes");
     }
 
     if (!validate_type(header)) {
-        kernel::memory::free(file_data.data);
+        release();
         return make_load_error("Invalid ELF type (must be ET_EXEC or ET_DYN)");
     }
 
     if (!validate_architecture(header)) {
-        kernel::memory::free(file_data.data);
+        release();
         return make_load_error("Invalid architecture (must be x86_64)");
     }
 
-    if (!validate_stack_permissions(header, file_data.data, file_data.size)) {
-        Log::warning("[ELF] Rejecting '%s': executable stack (PT_GNU_STACK with PF_X) is not permitted", path);
-        kernel::memory::free(file_data.data);
-        return make_load_error("Executable stack (PT_GNU_STACK with PF_X) is not permitted", header->e_type == ET_DYN);
+    if (!validate_stack_permissions(header, data, size)) {
+        Log::warning("[ELF] Rejecting '%s': executable stack (PT_GNU_STACK with PF_X) is not permitted", label);
+        const bool is_dyn = (header->e_type == ET_DYN);
+        release();
+        return make_load_error("Executable stack (PT_GNU_STACK with PF_X) is not permitted", is_dyn);
     }
 
     const bool is_pie = (header->e_type == ET_DYN);
@@ -140,11 +171,11 @@ ElfLoader::LoadResult ElfLoader::load_internal(
     // PT_INTERP must be resolved before segments are loaded, since the interpreter is loaded
     // as a fully separate image (own address range, own bias) via a recursive load_internal call.
     char interp_path[PATH_MAX];
-    const bool has_interp = resolve_interp && find_interp_path(header, file_data.data, interp_path, sizeof(interp_path));
+    const bool has_interp = resolve_interp && find_interp_path(header, data, interp_path, sizeof(interp_path));
 
     AddressRange range{};
-    if (!calculate_address_range(header, file_data.data, range)) {
-        kernel::memory::free(file_data.data);
+    if (!calculate_address_range(header, data, range)) {
+        release();
         return make_load_error("No PT_LOAD segments found");
     }
 
@@ -155,27 +186,27 @@ ElfLoader::LoadResult ElfLoader::load_internal(
 
     ELF_LOG("[ELF] Load base: 0x%lx, Bias: 0x%lx", load_base, load_bias);
 
-    if (!process_all_segments(header, file_data.data, load_bias, realm)) {
-        kernel::memory::free(file_data.data);
+    if (!process_all_segments(header, data, load_bias, realm)) {
+        release();
         return make_load_error("Failed to load segments", is_pie);
     }
 
     if (is_pie) {
-        if (!apply_relocations(header, file_data.data, load_bias, realm)) {
-            kernel::memory::free(file_data.data);
+        if (!apply_relocations(header, data, load_bias, realm)) {
+            release();
             return make_load_error("Failed to apply relocations", is_pie);
         }
     }
 
     // Copy PT_TLS template after relocations so pointer initializers in .tdata (e.g. R_X86_64_RELATIVE)
     // carry their relocated runtime addresses into every thread's TLS block.
-    const TlsInfo tls = find_tls_segment(header, file_data.data);
+    const TlsInfo tls = find_tls_segment(header, data);
     if (tls.present) {
         void* tmpl = nullptr;
         if (tls.file_size > 0) {
             tmpl = kernel::memory::malloc(tls.file_size);
             if (!tmpl) {
-                kernel::memory::free(file_data.data);
+                release();
                 return make_load_error("Failed to allocate TLS template", is_pie);
             }
 
@@ -192,7 +223,7 @@ ElfLoader::LoadResult ElfLoader::load_internal(
                 if (!phys_null(phys)) {
                     memcpy(dst + copied, phys_to_virt(phys).ptr, chunk);
                 } else {
-                    memcpy(dst + copied, static_cast<const u8*>(file_data.data) + tls.file_offset + copied, chunk);
+                    memcpy(dst + copied, static_cast<const u8*>(data) + tls.file_offset + copied, chunk);
                 }
                 copied += chunk;
             }
@@ -210,7 +241,7 @@ ElfLoader::LoadResult ElfLoader::load_internal(
     const uptr entry_point = header->e_entry + load_bias;
 
     uptr phdr_vaddr = 0;
-    const auto* phdrs = reinterpret_cast<const Elf64_Phdr*>(static_cast<const u8*>(file_data.data) + header->e_phoff);
+    const auto* phdrs = reinterpret_cast<const Elf64_Phdr*>(static_cast<const u8*>(data) + header->e_phoff);
     for (int i = 0; i < header->e_phnum; ++i) {
         if (phdrs[i].p_type == PT_PHDR) {
             phdr_vaddr = phdrs[i].p_vaddr + load_bias;
@@ -235,7 +266,7 @@ ElfLoader::LoadResult ElfLoader::load_internal(
     const u16 phent = header->e_phentsize;
     const u16 phnum = header->e_phnum;
 
-    kernel::memory::free(file_data.data);
+    release();
 
     if (has_interp) {
         const LoadResult interp = load_internal(interp_path, INTERP_LOAD_BASE, realm, false);

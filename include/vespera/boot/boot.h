@@ -28,17 +28,21 @@
 #include <vespera/graphics/fb.h>
 #include <vespera/graphics/psf.h>
 #include <vespera/mm/efi_memory.h>
+#include <vespera/types.h>
 
 struct BootInfo {
-    Framebuffer* framebuffer;
-    PsfFont* font;
-    EFI_MEMORY_DESCRIPTOR* m_map;
-    u64 m_map_size;
-    u64 m_map_desc_size;
-    kernel::acpi::RSDP2* rsdp;
-    u64 hhdm_offset;
-    u64 kernel_phys_base;
-    u64 kernel_virt_base;
+    Framebuffer* framebuffer{nullptr};
+    PsfFont* font{nullptr};
+    EFI_MEMORY_DESCRIPTOR* m_map{nullptr};
+    u64 m_map_size{0};
+    u64 m_map_desc_size{0};
+    kernel::acpi::RSDP2* rsdp{nullptr};
+    u64 hhdm_offset{0};
+    u64 kernel_phys_base{0};
+    u64 kernel_virt_base{0};
+    const char* cmdline{nullptr};
+    const void* init_module_data{nullptr};
+    usize init_module_size{0};
 };
 
 #endif  // VESPERAOS_BOOT_H
