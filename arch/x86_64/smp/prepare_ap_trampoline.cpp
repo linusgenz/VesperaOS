@@ -42,8 +42,12 @@ namespace arch::x86_64::smp {
     void prepare_ap_trampoline() {
         for (u64 phys = 0x1000; phys <= 0x9000; phys += kernel::memory::PAGE_SIZE) {
             kernel::memory::map_memory(virt_from_raw(phys), make_phys(phys), (1ULL << PtFlag::ReadWrite));
-            // HHDM map
-            kernel::memory::map_memory(phys_to_virt(make_phys(phys)), make_phys(phys), (1ULL << PtFlag::ReadWrite));
+            // HHDM map (data-only; AP executes the identity-mapped trampoline at 0x8000)
+            kernel::memory::map_memory(
+                phys_to_virt(make_phys(phys)),
+                make_phys(phys),
+                (1ULL << PtFlag::ReadWrite) | (1ULL << PtFlag::NX) | (1ULL << PtFlag::Global)
+            );
         }
 
         memcpy(reinterpret_cast<void*>(TRAMPOLINE_VIRT), ap_trampoline_bin, ap_trampoline_bin_len);

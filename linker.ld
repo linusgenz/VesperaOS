@@ -14,6 +14,8 @@ PHDRS
 SECTIONS
 {
     . = KERNEL_BASE + PHYS_BASE;
+    kernel_start = .;
+    __requests_start = .;
 
     .requests_start_marker : AT(PHYS_BASE) {
         KEEP(*(.requests_start_marker))
@@ -29,13 +31,19 @@ SECTIONS
         KEEP(*(.requests_end_marker))
     } :text
 
+    . = ALIGN(0x1000);
+    __requests_end = .;
+
     .text : ALIGN(0x1000) {
-        kernel_start = .;
+        __text_start = .;
         *(.text._start)
         *(.text*)
     } :text
+    . = ALIGN(0x1000);
+    __text_end = .;
 
     .rodata : ALIGN(0x1000) {
+        __rodata_start = .;
         *(.rodata*)
     } :rodata
 
@@ -54,8 +62,11 @@ SECTIONS
     .data.font : ALIGN(0x1000) {
         *(.data.font)
     } :rodata
+    . = ALIGN(0x1000);
+    __rodata_end = .;
 
     .data : ALIGN(0x1000) {
+        __data_start = .;
         *(.data*)
     } :data
 
@@ -64,8 +75,10 @@ SECTIONS
         *(.bss*)
         *(COMMON)
         _bss_end = .;
-        kernel_end = .;
     } :data
+    . = ALIGN(0x1000);
+    __data_end = .;
+    kernel_end = .;
 
     /DISCARD/ : {
         *(.eh_frame)

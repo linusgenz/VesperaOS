@@ -1,6 +1,6 @@
 TRAMPOLINE_BASE equ 0x8000
-IDTR_SRC        equ 0x1000   ; vom Kernel vorbereitet
-PML4_SRC        equ 0x2000   ; vom Kernel vorbereitet
+IDTR_SRC        equ 0x1000   ; prepared by the kernel and placed here
+PML4_SRC        equ 0x2000   ; prepared by the kernel and placed here
 KERNEL_ENTRY    equ 0x3000
 REPORT_BASE     equ 0x7000   ; CpuStartupReport array
 
@@ -42,10 +42,18 @@ ap32:
     mov eax, [abs PML4_SRC]
     mov cr3, eax
 
-    ; Long Mode
+    ; NXE MUST be enabled before CR0.PG is set because kernel page tables use PTE bit 63 (NX).
+    mov eax, 0x80000001
+    cpuid
+    xor edi, edi
+    test edx, (1 << 20)
+    jz .no_nx
+    or edi, (1 << 11)
+.no_nx:
     mov ecx, 0xC0000080
     rdmsr
     or  eax, (1 << 8)
+    or  eax, edi
     wrmsr
 
     ; Paging + Protected Mode

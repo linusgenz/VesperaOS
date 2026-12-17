@@ -74,16 +74,28 @@ namespace kernel::memory {
         }
         max_phys = (max_phys + 0x1FFFFF) & ~0x1FFFFFULL;
 
+        constexpr u64 hhdm_flags = (1ULL << PtFlag::ReadWrite) | (1ULL << PtFlag::NX) | (1ULL << PtFlag::Global);
         for (u64 phys = 0; phys < max_phys; phys += PAGE_SIZE) {
-            page_table_manager.map_memory(virt_from_raw(boot_info->hhdm_offset + phys), make_phys(phys), (1ULL << PtFlag::ReadWrite));
+            page_table_manager.map_memory(virt_from_raw(boot_info->hhdm_offset + phys), make_phys(phys), hhdm_flags);
         }
 
-        const u64 k_virt_start = reinterpret_cast<u64>(&kernel_start);
-        const u64 k_virt_end = reinterpret_cast<u64>(&kernel_end);
-        for (u64 virt = k_virt_start; virt < k_virt_end; virt += PAGE_SIZE) {
-            const u64 phys = virt - g_kernel_virt_base + g_kernel_phys_base;
-            page_table_manager.map_memory(virt_from_raw(virt), make_phys(phys), (1ULL << PtFlag::ReadWrite));
-        }
+        auto map_kernel_segment = [&](const void* seg_start, const void* seg_end, const u64 flags) {
+            const u64 start = reinterpret_cast<u64>(seg_start) & ~PAGE_MASK;
+            const u64 end = (reinterpret_cast<u64>(seg_end) + PAGE_MASK) & ~PAGE_MASK;
+            for (u64 virt = start; virt < end; virt += PAGE_SIZE) {
+                const u64 phys = virt - g_kernel_virt_base + g_kernel_phys_base;
+                page_table_manager.map_memory(virt_from_raw(virt), make_phys(phys), flags);
+            }
+        };
+
+        constexpr u64 rx_flags = (1ULL << PtFlag::Global);
+        constexpr u64 ro_flags = (1ULL << PtFlag::NX) | (1ULL << PtFlag::Global);
+        constexpr u64 rw_flags = (1ULL << PtFlag::ReadWrite) | (1ULL << PtFlag::NX) | (1ULL << PtFlag::Global);
+
+        map_kernel_segment(__requests_start, __requests_end, ro_flags);
+        map_kernel_segment(__text_start, __text_end, rx_flags);
+        map_kernel_segment(__rodata_start, __rodata_end, ro_flags);
+        map_kernel_segment(__data_start, __data_end, rw_flags);
     }
 
     // Page Table Manager

@@ -148,7 +148,9 @@ bool initialize_heap(const virt_addr_t heap_address, const usize page_count) {
     virt_addr_t pos = heap_address;
     for (usize i = 0; i < page_count; i++) {
         const phys_addr_t phys = kernel::memory::request_page_phys();
-        kernel::memory::map_memory(pos, phys, (1ULL << PtFlag::ReadWrite));
+        kernel::memory::map_memory(
+            pos, phys, (1ULL << PtFlag::ReadWrite) | (1ULL << PtFlag::NX) | (1ULL << PtFlag::Global)
+        );
         memset(pos, 0, kernel::memory::PAGE_SIZE);
         pos = virt_add(pos, kernel::memory::PAGE_SIZE);
     }
@@ -435,7 +437,9 @@ void expand_heap(usize length) {
             length = i * kernel::memory::PAGE_SIZE;
             break;
         }
-        kernel::memory::map_memory(heap_end, phys, (1ULL << PtFlag::ReadWrite));
+        kernel::memory::map_memory(
+            heap_end, phys, (1ULL << PtFlag::ReadWrite) | (1ULL << PtFlag::NX) | (1ULL << PtFlag::Global)
+        );
         memset(heap_end, 0, kernel::memory::PAGE_SIZE);
         heap_end = virt_add(heap_end, kernel::memory::PAGE_SIZE);
     }

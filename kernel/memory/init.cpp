@@ -36,7 +36,7 @@ namespace kernel::memory {
             reinterpret_cast<u64>(&kernel_start) - boot_info->kernel_virt_base + boot_info->kernel_phys_base;
         const u64 kernel_phys_end =
             reinterpret_cast<u64>(&kernel_end) - boot_info->kernel_virt_base + boot_info->kernel_phys_base;
-        const u64 kernel_pages = (kernel_phys_end - kernel_phys_start) / PAGE_SIZE + 1;
+        const u64 kernel_pages = (kernel_phys_end - kernel_phys_start + PAGE_MASK) / PAGE_SIZE;
 
         lock_pages(make_phys(kernel_phys_start), kernel_pages);
 
@@ -55,10 +55,14 @@ namespace kernel::memory {
             map_memory(
                 virt_from_raw(fb_virt + offset),
                 make_phys(fb_phys + offset),
-                (1ULL << PtFlag::ReadWrite) | (1ULL << PtFlag::Global),
+                (1ULL << PtFlag::ReadWrite) | (1ULL << PtFlag::NX) | (1ULL << PtFlag::Global),
                 CacheMode::WriteCombining
             );
         }
+
+        // Enforce supervisor write-protection (CR0.WP)
+        constexpr u64 CR0_WP = 1ULL << 16;
+        kernel::cpu::write_cr0(kernel::cpu::read_cr0() | CR0_WP);
 
         kernel::cpu::write_cr3(get_pagetable_address());
         g_hhdm_offset = boot_info->hhdm_offset;
