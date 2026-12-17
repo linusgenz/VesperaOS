@@ -69,9 +69,12 @@ namespace kernel::cpu {
         bool g_smep_enabled = false;
         bool g_smap_supported = false;
         bool g_smap_enabled = false;
+        bool g_umip_supported = false;
+        bool g_umip_enabled = false;
 
         constexpr u64 CR4_SMEP = 1ULL << 20;
         constexpr u64 CR4_SMAP = 1ULL << 21;
+        constexpr u64 CR4_UMIP = 1ULL << 11;
 
         [[nodiscard]] bool query_cpuid_nx_support() {
             const u32 max_ext = cpuid(0x80000000u).eax;
@@ -95,6 +98,17 @@ namespace kernel::cpu {
 
         [[nodiscard]] bool query_cpuid_smap_support() {
             return (query_cpuid_leaf7_ebx() & (1u << 20)) != 0;
+        }
+
+        [[nodiscard]] u32 query_cpuid_leaf7_ecx() {
+            if (cpuid(0u).eax < 7u) {
+                return 0u;
+            }
+            return cpuid(7u, 0u).ecx;
+        }
+
+        [[nodiscard]] bool query_cpuid_umip_support() {
+            return (query_cpuid_leaf7_ecx() & (1u << 2)) != 0;
         }
 
         [[nodiscard]] volatile CpuStartupReport* startup_report_for(const u32 apic_id) {
@@ -175,12 +189,13 @@ namespace kernel::cpu {
 
         g_initialized = true;
         Log::ok(
-            "CPU subsystem initialized - %u CPUs detected, %u online (NX: %s, SMEP: %s, SMAP: %s)",
+            "CPU subsystem initialized - %u CPUs detected, %u online (NX: %s, SMEP: %s, SMAP: %s, UMIP: %s)",
             g_total_cpus,
             g_online_cpus,
             is_nx_enabled() ? "enabled" : "unavailable",
             is_smep_enabled() ? "enabled" : "unavailable",
-            is_smap_enabled() ? "enabled" : "unavailable"
+            is_smap_enabled() ? "enabled" : "unavailable",
+            is_umip_enabled() ? "enabled" : "unavailable"
         );
     }
 
@@ -370,12 +385,11 @@ namespace kernel::cpu {
         return static_cast<int>((active * 100) / acc.total_cycles);
     }
 
-    bool enable_nx_on_current_core() {
+    void enable_nx_on_current_core() {
         const bool supported = query_cpuid_nx_support();
         if (!supported) {
             __atomic_store_n(&g_nx_supported, false, __ATOMIC_RELEASE);
             __atomic_store_n(&g_nx_enabled, false, __ATOMIC_RELEASE);
-            return false;
         }
 
         u64 efer = rdmsr(MSR_EFER);
@@ -389,13 +403,11 @@ namespace kernel::cpu {
         __atomic_store_n(&g_nx_supported, true, __ATOMIC_RELEASE);
         if (!active) {
             __atomic_store_n(&g_nx_enabled, false, __ATOMIC_RELEASE);
-            return false;
         }
 
         if (!__atomic_load_n(&g_initialized, __ATOMIC_ACQUIRE)) {
             __atomic_store_n(&g_nx_enabled, true, __ATOMIC_RELEASE);
         }
-        return true;
     }
 
     bool is_nx_supported() {
@@ -463,6 +475,39 @@ namespace kernel::cpu {
         return __atomic_load_n(&g_smap_enabled, __ATOMIC_ACQUIRE);
     }
 
+    void enable_umip_on_current_core() {
+        const bool supported = query_cpuid_umip_support();
+        if (!supported) {
+            __atomic_store_n(&g_umip_supported, false, __ATOMIC_RELEASE);
+            __atomic_store_n(&g_umip_enabled, false, __ATOMIC_RELEASE);
+        }
+
+        u64 cr4 = read_cr4();
+        if ((cr4 & CR4_UMIP) == 0) {
+            cr4 |= CR4_UMIP;
+            write_cr4(cr4);
+            cr4 = read_cr4();
+        }
+
+        const bool active = (cr4 & CR4_UMIP) != 0;
+        __atomic_store_n(&g_umip_supported, true, __ATOMIC_RELEASE);
+        if (!active) {
+            __atomic_store_n(&g_umip_enabled, false, __ATOMIC_RELEASE);
+        }
+
+        if (!__atomic_load_n(&g_initialized, __ATOMIC_ACQUIRE)) {
+            __atomic_store_n(&g_umip_enabled, true, __ATOMIC_RELEASE);
+        }
+    }
+
+    bool is_umip_supported() {
+        return __atomic_load_n(&g_umip_supported, __ATOMIC_ACQUIRE);
+    }
+
+    bool is_umip_enabled() {
+        return __atomic_load_n(&g_umip_enabled, __ATOMIC_ACQUIRE);
+    }
+
     void detect_qemu() {
         g_running_in_qemu = check_hypervisor_vendor();
     }
@@ -516,6 +561,7 @@ namespace kernel::cpu {
         if (query_cpuid_nx_support()) flags |= feature_bits::NX;
         if (query_cpuid_smep_support()) flags |= feature_bits::SMEP;
         if (query_cpuid_smap_support()) flags |= feature_bits::SMAP;
+        if (query_cpuid_umip_support()) flags |= feature_bits::UMIP;
         return flags;
     }
 

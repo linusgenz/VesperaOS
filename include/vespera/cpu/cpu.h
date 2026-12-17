@@ -40,6 +40,7 @@ namespace kernel::cpu {
         inline constexpr u64 NX     = 1ULL << 8;
         inline constexpr u64 SMEP   = 1ULL << 9;
         inline constexpr u64 SMAP   = 1ULL << 10;
+        inline constexpr u64 UMIP   = 1ULL << 11;
     }  // namespace feature_bits
 
     enum class CpuState : u8 {
@@ -91,7 +92,7 @@ namespace kernel::cpu {
     [[nodiscard]] int get_cpu_usage_percent(u32 cpu_id);
 
     // Hardware execution & supervisor access protection (NX, SMEP, SMAP)
-    bool enable_nx_on_current_core();
+    void enable_nx_on_current_core();
     [[nodiscard]] bool is_nx_supported();
     [[nodiscard]] bool is_nx_enabled();
 
@@ -100,6 +101,10 @@ namespace kernel::cpu {
     [[nodiscard]] bool is_smep_enabled();
     [[nodiscard]] bool is_smap_supported();
     [[nodiscard]] bool is_smap_enabled();
+
+    void enable_umip_on_current_core();
+    [[nodiscard]] bool is_umip_supported();
+    [[nodiscard]] bool is_umip_enabled();
 
     // Identification & hypervisor detection
     void detect_qemu();

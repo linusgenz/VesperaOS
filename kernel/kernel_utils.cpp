@@ -59,6 +59,7 @@ static void initialize_early_boot(const BootInfo* boot_info) {
 
     kernel::cpu::detect_qemu();
     kernel::cpu::enable_nx_on_current_core();
+    kernel::cpu::enable_umip_on_current_core();
 
     Log::enable_debug();
     gdt_install();
@@ -68,6 +69,8 @@ static void initialize_memory_subsystem(BootInfo* boot_info) {
     kernel::memory::initialize_memory(boot_info);
     const virt_addr_t heap_start = virt_from_raw((reinterpret_cast<uptr>(&kernel_end) + 0xFFFFF) & ~0xFFFFFULL);
     kernel::memory::initialize_heap((heap_start), 0x500);
+
+    kernel::cpu::enable_smep_smap_on_current_core();
 }
 
 static void initialize_device_manager_and_vfs() {
@@ -228,7 +231,6 @@ void initialize_kernel(BootInfo* boot_info) {
     initialize_early_boot(boot_info);
 
     initialize_memory_subsystem(boot_info);
-    kernel::cpu::enable_smep_smap_on_current_core();
 
     initialize_device_manager_and_vfs();
 

@@ -116,7 +116,7 @@ namespace kernel::runtime {
             entropy ^= splitmix64(kernel::cpu::rdtsc());
         }
 
-        // Keep lowest byte NUL as a terminator canary against C-string overflows/leaks.
+        // Keep lowest byte NUL as a terminator canary so a buffer overflow ends here and not after the canary
         uptr canary = static_cast<uptr>(entropy) & ~static_cast<uptr>(0xFFu);
         if (canary == 0u) {
             canary = FALLBACK_STACK_CANARY;
