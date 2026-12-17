@@ -27,6 +27,8 @@
 #include <uapi/vespera/dev/ioctl_framebuffer.h>
 #include <vespera/graphics/display_manager.h>
 #include <vespera/input/input_manager.h>
+#include <vespera/mm/memory.h>
+#include <vespera/sys/user_copy.h>
 #include <vespera/system/system_manager.h>
 #include <vespera/terminal.h>
 #include <vespera_errno.h>
@@ -114,18 +116,20 @@ int FramebufferDevice::ioctl(CharFile* cf, const u32 cmd, void* arg) {
     switch (cmd) {
         case FB_IOCTL_GET_INFO: {
             if (!arg) return -EINVAL;
-            auto* info = static_cast<FbInfo*>(arg);
-            info->width = drv->screen_width_px();
-            info->height = drv->screen_height_px();
-            info->bpp = 4;
-            info->pitch = drv->bytes_per_scanline();
-            info->is_primary = 1;
+            FbInfo info{};
+            info.width = drv->screen_width_px();
+            info.height = drv->screen_height_px();
+            info.bpp = 4;
+            info.pitch = drv->bytes_per_scanline();
+            info.is_primary = 1;
+            if (!syscalls::copy_to_user(arg, &info, sizeof(info))) return -EFAULT;
             return 0;
         }
 
         case FB_IOCTL_GET_BACKING_DEVID: {
             if (!arg) return -EINVAL;
-            *static_cast<u32*>(arg) = kd ? kd->id : 0;
+            const u32 dev_id = kd ? kd->id : 0;
+            if (!syscalls::copy_to_user(arg, &dev_id, sizeof(dev_id))) return -EFAULT;
             return 0;
         }
 
@@ -135,48 +139,67 @@ int FramebufferDevice::ioctl(CharFile* cf, const u32 cmd, void* arg) {
         case FB_IOCTL_RELEASE:
             return release_master(cf, true);
 
-        case FB_IOCTL_FILL_RECT:
+        case FB_IOCTL_FILL_RECT: {
             if (!is_draw_allowed(cf)) return -EBUSY;
             if (!arg) return -EINVAL;
-            return fill_rect(static_cast<const FbRect*>(arg));
-        case FB_IOCTL_DRAW_RECT:
+            FbRect rect{};
+            if (!syscalls::copy_from_user(&rect, arg, sizeof(rect))) return -EFAULT;
+            return fill_rect(&rect);
+        }
+        case FB_IOCTL_DRAW_RECT: {
             if (!is_draw_allowed(cf)) return -EBUSY;
             if (!arg) return -EINVAL;
-            return draw_rect_outline(static_cast<const FbRectOutline*>(arg));
-        case FB_IOCTL_CLEAR:
+            FbRectOutline rect{};
+            if (!syscalls::copy_from_user(&rect, arg, sizeof(rect))) return -EFAULT;
+            return draw_rect_outline(&rect);
+        }
+        case FB_IOCTL_CLEAR: {
             if (!is_draw_allowed(cf)) return -EBUSY;
             if (!arg) return -EINVAL;
-            return clear_screen(static_cast<const FbClear*>(arg));
+            FbClear clear{};
+            if (!syscalls::copy_from_user(&clear, arg, sizeof(clear))) return -EFAULT;
+            return clear_screen(&clear);
+        }
         case FB_IOCTL_CURSOR_SET_IMAGE: {
             if (!is_draw_allowed(cf)) return -EBUSY;
             if (!arg) return -EINVAL;
             if (!drv->has_hw_cursor()) return -EUNSUPPORTED;
-            return set_cursor_image(static_cast<const FbCursorImage*>(arg));
+            FbCursorImage img{};
+            if (!syscalls::copy_from_user(&img, arg, sizeof(img))) return -EFAULT;
+            return set_cursor_image(&img);
         }
         case FB_IOCTL_CURSOR_MOVE: {
             if (!is_draw_allowed(cf)) return -EBUSY;
             if (!arg) return -EINVAL;
             if (!drv->has_hw_cursor()) return -EUNSUPPORTED;
-            const auto* pos = static_cast<const FbCursorPos*>(arg);
-            drv->move_cursor(pos->x, pos->y);
+            FbCursorPos pos{};
+            if (!syscalls::copy_from_user(&pos, arg, sizeof(pos))) return -EFAULT;
+            drv->move_cursor(pos.x, pos.y);
             return 0;
         }
         case FB_IOCTL_CURSOR_VISIBLE: {
             if (!is_draw_allowed(cf)) return -EBUSY;
             if (!arg) return -EINVAL;
             if (!drv->has_hw_cursor()) return -EUNSUPPORTED;
-            const u32 visible = *static_cast<const u32*>(arg);
+            u32 visible = 0;
+            if (!syscalls::copy_from_user(&visible, arg, sizeof(visible))) return -EFAULT;
             drv->set_cursor_visible(visible != 0);
             return 0;
         }
-        case FB_IOCTL_BLIT:
+        case FB_IOCTL_BLIT: {
             if (!is_draw_allowed(cf)) return -EBUSY;
             if (!arg) return -EINVAL;
-            return blit_pixels(static_cast<const FbBlit*>(arg));
-        case FB_IOCTL_BLIT_DIRECT:
+            FbBlit blit{};
+            if (!syscalls::copy_from_user(&blit, arg, sizeof(blit))) return -EFAULT;
+            return blit_pixels(&blit);
+        }
+        case FB_IOCTL_BLIT_DIRECT: {
             if (!is_draw_allowed(cf)) return -EBUSY;
             if (!arg) return -EINVAL;
-            return blit_pixels_direct(static_cast<const FbBlit*>(arg));
+            FbBlit blit{};
+            if (!syscalls::copy_from_user(&blit, arg, sizeof(blit))) return -EFAULT;
+            return blit_pixels_direct(&blit);
+        }
         case FB_IOCTL_PRESENT:
             if (!is_draw_allowed(cf)) return -EBUSY;
             drv->present();
@@ -200,12 +223,20 @@ int FramebufferDevice::set_cursor_image(const FbCursorImage* img) {
     if (!backend.drv) return -ENODEV;
     if (!backend.drv->has_hw_cursor()) return -EUNSUPPORTED;
 
-    if (!backend.drv->set_cursor_image(
-        img->pixels, img->width, img->height, img->hotspot_x, img->hotspot_y
-    )) {
-        return -EIO;
+    const usize byte_len = static_cast<usize>(img->width) * static_cast<usize>(img->height) * sizeof(u32);
+    auto* kpixels = static_cast<u32*>(kernel::memory::malloc(byte_len));
+    if (!kpixels) return -ENOMEM;
+
+    if (!syscalls::copy_from_user(kpixels, img->pixels, byte_len)) {
+        kernel::memory::free(kpixels);
+        return -EFAULT;
     }
-    return 0;
+
+    const bool ok = backend.drv->set_cursor_image(
+        kpixels, img->width, img->height, img->hotspot_x, img->hotspot_y
+    );
+    kernel::memory::free(kpixels);
+    return ok ? 0 : -EIO;
 }
 
 bool FramebufferDevice::validate_rect(const u32 x, const u32 y, const u32 w, const u32 h) {
@@ -299,25 +330,66 @@ int FramebufferDevice::clear_screen(const FbClear* clear) {
     return 0;
 }
 
+static u32* copy_blit_pixels_from_user(const FbBlit* blit, int& err_out) {
+    const usize row_bytes = static_cast<usize>(blit->w) * sizeof(u32);
+    const usize total_bytes = row_bytes * static_cast<usize>(blit->h);
+    auto* kbuf = static_cast<u32*>(kernel::memory::malloc(total_bytes));
+    if (!kbuf) {
+        err_out = -ENOMEM;
+        return nullptr;
+    }
+
+    if (blit->src_x == 0 && blit->w == blit->src_stride) {
+        const u32* src = blit->pixels + static_cast<usize>(blit->src_y) * blit->src_stride;
+        if (!syscalls::copy_from_user(kbuf, src, total_bytes)) {
+            kernel::memory::free(kbuf);
+            err_out = -EFAULT;
+            return nullptr;
+        }
+    } else {
+        for (u32 row = 0; row < blit->h; ++row) {
+            const u32* src_row = blit->pixels
+                + static_cast<usize>(blit->src_y + row) * blit->src_stride
+                + blit->src_x;
+            u32* dst_row = kbuf + static_cast<usize>(row) * blit->w;
+            if (!syscalls::copy_from_user(dst_row, src_row, row_bytes)) {
+                kernel::memory::free(kbuf);
+                err_out = -EFAULT;
+                return nullptr;
+            }
+        }
+    }
+
+    err_out = 0;
+    return kbuf;
+}
+
 int FramebufferDevice::blit_pixels(const FbBlit* blit) {
     if (!validate_blit(blit)) return -EINVAL;
 
+    int copy_err = 0;
+    u32* kpixels = copy_blit_pixels_from_user(blit, copy_err);
+    if (!kpixels) return copy_err;
+
     auto backend = DisplayManager::primary();
-
-    if (!backend.drv->blit_region(
-        blit->pixels, blit->src_stride, blit->src_x, blit->src_y, blit->w, blit->h, blit->dst_x, blit->dst_y
-    )) {
-        return -EIO;
-    }
-
-    return 0;
+    const bool ok = backend.drv->blit_region(
+        kpixels, blit->w, 0, 0, blit->w, blit->h, blit->dst_x, blit->dst_y
+    );
+    kernel::memory::free(kpixels);
+    return ok ? 0 : -EIO;
 }
 
 int FramebufferDevice::blit_pixels_direct(const FbBlit* blit) {
     if (!validate_blit(blit)) return -EINVAL;
 
+    int copy_err = 0;
+    u32* kpixels = copy_blit_pixels_from_user(blit, copy_err);
+    if (!kpixels) return copy_err;
+
     auto backend = DisplayManager::primary();
-    return backend.drv->blit_direct(
-        blit->pixels, blit->src_stride, blit->src_x, blit->src_y, blit->w, blit->h, blit->dst_x, blit->dst_y
+    const int ret = backend.drv->blit_direct(
+        kpixels, blit->w, 0, 0, blit->w, blit->h, blit->dst_x, blit->dst_y
     );
+    kernel::memory::free(kpixels);
+    return ret;
 }

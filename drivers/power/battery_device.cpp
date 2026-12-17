@@ -26,6 +26,7 @@
 #include <uapi/vespera/dev/power.h>
 #include <vespera/ipc/vbus_manager.h>
 #include <vespera/log.h>
+#include <vespera/sys/user_copy.h>
 #include <vespera_errno.h>
 
 #include "uapi/vespera/vbus.h"
@@ -108,11 +109,15 @@ int BatteryDevice::ioctl(CharFile*, const u32 request, void* arg) {
     switch (request) {
         case IOCTL_BAT_GET_STATUS: {
             if (!arg) return -EINVAL;
-            return query_status(*static_cast<battery_status*>(arg)) ? 0 : -EIO;
+            battery_status st{};
+            if (!query_status(st)) return -EIO;
+            return syscalls::copy_to_user(arg, &st, sizeof(st)) ? 0 : -EFAULT;
         }
         case IOCTL_BAT_GET_INFO: {
             if (!arg) return -EINVAL;
-            return query_info(*static_cast<battery_info*>(arg)) ? 0 : -EIO;
+            battery_info info{};
+            if (!query_info(info)) return -EIO;
+            return syscalls::copy_to_user(arg, &info, sizeof(info)) ? 0 : -EFAULT;
         }
         default:
             return -ENOTTY;

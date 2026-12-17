@@ -29,6 +29,10 @@
 #include <vespera/mm/memory.h>
 #include <vespera/time.h>
 
+// Consumed by arch/x86_64 assembly (user_copy.asm, interrupts.asm) to gate
+// STAC/CLAC instructions so CPUs without SMAP never execute them (#UD).
+extern "C" volatile u8 g_cpu_smap_enabled = 0;
+
 namespace kernel::cpu {
 
     namespace {
@@ -61,6 +65,13 @@ namespace kernel::cpu {
         bool g_running_in_qemu = false;
         bool g_nx_supported = false;
         bool g_nx_enabled = false;
+        bool g_smep_supported = false;
+        bool g_smep_enabled = false;
+        bool g_smap_supported = false;
+        bool g_smap_enabled = false;
+
+        constexpr u64 CR4_SMEP = 1ULL << 20;
+        constexpr u64 CR4_SMAP = 1ULL << 21;
 
         [[nodiscard]] bool query_cpuid_nx_support() {
             const u32 max_ext = cpuid(0x80000000u).eax;
@@ -69,6 +80,21 @@ namespace kernel::cpu {
             }
             const CpuidResult ext = cpuid(0x80000001u);
             return (ext.edx & (1u << 20)) != 0;
+        }
+
+        [[nodiscard]] u32 query_cpuid_leaf7_ebx() {
+            if (cpuid(0u).eax < 7u) {
+                return 0u;
+            }
+            return cpuid(7u, 0u).ebx;
+        }
+
+        [[nodiscard]] bool query_cpuid_smep_support() {
+            return (query_cpuid_leaf7_ebx() & (1u << 7)) != 0;
+        }
+
+        [[nodiscard]] bool query_cpuid_smap_support() {
+            return (query_cpuid_leaf7_ebx() & (1u << 20)) != 0;
         }
 
         [[nodiscard]] volatile CpuStartupReport* startup_report_for(const u32 apic_id) {
@@ -149,10 +175,12 @@ namespace kernel::cpu {
 
         g_initialized = true;
         Log::ok(
-            "CPU subsystem initialized - %u CPUs detected, %u online (NX: %s)",
+            "CPU subsystem initialized - %u CPUs detected, %u online (NX: %s, SMEP: %s, SMAP: %s)",
             g_total_cpus,
             g_online_cpus,
-            is_nx_enabled() ? "enabled" : "unavailable"
+            is_nx_enabled() ? "enabled" : "unavailable",
+            is_smep_enabled() ? "enabled" : "unavailable",
+            is_smap_enabled() ? "enabled" : "unavailable"
         );
     }
 
@@ -378,6 +406,63 @@ namespace kernel::cpu {
         return __atomic_load_n(&g_nx_enabled, __ATOMIC_ACQUIRE);
     }
 
+    void enable_smep_smap_on_current_core() {
+        const bool smep_sup = query_cpuid_smep_support();
+        const bool smap_sup = query_cpuid_smap_support();
+
+        u64 cr4 = read_cr4();
+        if (smep_sup) {
+            cr4 |= CR4_SMEP;
+        }
+        if (smap_sup) {
+            cr4 |= CR4_SMAP;
+        }
+        if (smep_sup || smap_sup) {
+            write_cr4(cr4);
+        }
+
+        const u64 active_cr4 = read_cr4();
+        const bool smep_active = smep_sup && ((active_cr4 & CR4_SMEP) != 0);
+        const bool smap_active = smap_sup && ((active_cr4 & CR4_SMAP) != 0);
+
+        if (smap_active) {
+            asm volatile("clac" ::: "cc", "memory");
+        }
+
+        __atomic_store_n(&g_smep_supported, smep_sup, __ATOMIC_RELEASE);
+        __atomic_store_n(&g_smap_supported, smap_sup, __ATOMIC_RELEASE);
+
+        if (!__atomic_load_n(&g_initialized, __ATOMIC_ACQUIRE)) {
+            __atomic_store_n(&g_smep_enabled, smep_active, __ATOMIC_RELEASE);
+            __atomic_store_n(&g_smap_enabled, smap_active, __ATOMIC_RELEASE);
+            __atomic_store_n(&g_cpu_smap_enabled, smap_active ? 1u : 0u, __ATOMIC_RELEASE);
+        } else {
+            if (!smep_active) {
+                __atomic_store_n(&g_smep_enabled, false, __ATOMIC_RELEASE);
+            }
+            if (!smap_active) {
+                __atomic_store_n(&g_smap_enabled, false, __ATOMIC_RELEASE);
+                __atomic_store_n(&g_cpu_smap_enabled, 0u, __ATOMIC_RELEASE);
+            }
+        }
+    }
+
+    bool is_smep_supported() {
+        return __atomic_load_n(&g_smep_supported, __ATOMIC_ACQUIRE);
+    }
+
+    bool is_smep_enabled() {
+        return __atomic_load_n(&g_smep_enabled, __ATOMIC_ACQUIRE);
+    }
+
+    bool is_smap_supported() {
+        return __atomic_load_n(&g_smap_supported, __ATOMIC_ACQUIRE);
+    }
+
+    bool is_smap_enabled() {
+        return __atomic_load_n(&g_smap_enabled, __ATOMIC_ACQUIRE);
+    }
+
     void detect_qemu() {
         g_running_in_qemu = check_hypervisor_vendor();
     }
@@ -429,6 +514,8 @@ namespace kernel::cpu {
         if (res.ecx & (1u << 20)) flags |= feature_bits::SSE4_2;
         if (res.edx & (1u << 28)) flags |= feature_bits::HTT;
         if (query_cpuid_nx_support()) flags |= feature_bits::NX;
+        if (query_cpuid_smep_support()) flags |= feature_bits::SMEP;
+        if (query_cpuid_smap_support()) flags |= feature_bits::SMAP;
         return flags;
     }
 

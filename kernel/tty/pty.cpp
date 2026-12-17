@@ -30,6 +30,7 @@
 #include <vespera/realm/realm_manager.h>
 #include <vespera/realm/realm_ops.h>
 #include <vespera/scheduling.h>
+#include <vespera/sys/user_copy.h>
 #include <vespera/signals.h>
 #include <vespera/sync/poll_table.h>
 #include <vespera/sync/spinlock.h>
@@ -480,24 +481,40 @@ namespace kernel::tty {
                         if (arg == nullptr) {
                             return -EINVAL;
                         }
-                        SpinlockGuard guard(pair->state_lock);
-                        *static_cast<u32*>(arg) = pair->id;
+                        u32 id = 0;
+                        {
+                            SpinlockGuard guard(pair->state_lock);
+                            id = pair->id;
+                        }
+                        if (!syscalls::copy_to_user(arg, &id, sizeof(id))) {
+                            return -EFAULT;
+                        }
                         return 0;
                     }
                     case TIOCSPTLCK: {
                         if (arg == nullptr) {
                             return -EINVAL;
                         }
+                        int lock_val = 0;
+                        if (!syscalls::copy_from_user(&lock_val, arg, sizeof(lock_val))) {
+                            return -EFAULT;
+                        }
                         SpinlockGuard guard(pair->state_lock);
-                        pair->locked = (*static_cast<const int*>(arg) != 0);
+                        pair->locked = (lock_val != 0);
                         return 0;
                     }
                     case TIOCGPTLCK: {
                         if (arg == nullptr) {
                             return -EINVAL;
                         }
-                        SpinlockGuard guard(pair->state_lock);
-                        *static_cast<int*>(arg) = pair->locked ? 1 : 0;
+                        int lock_val = 0;
+                        {
+                            SpinlockGuard guard(pair->state_lock);
+                            lock_val = pair->locked ? 1 : 0;
+                        }
+                        if (!syscalls::copy_to_user(arg, &lock_val, sizeof(lock_val))) {
+                            return -EFAULT;
+                        }
                         return 0;
                     }
                     default:

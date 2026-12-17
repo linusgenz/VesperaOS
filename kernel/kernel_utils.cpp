@@ -228,6 +228,7 @@ void initialize_kernel(BootInfo* boot_info) {
     initialize_early_boot(boot_info);
 
     initialize_memory_subsystem(boot_info);
+    kernel::cpu::enable_smep_smap_on_current_core();
 
     initialize_device_manager_and_vfs();
 

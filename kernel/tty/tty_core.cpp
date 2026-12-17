@@ -26,6 +26,7 @@
 #include <vespera/realm/realm_ops.h>
 #include <vespera/scheduling.h>
 #include <vespera/signals.h>
+#include <vespera/sys/user_copy.h>
 #include "tty_core.h"
 #include <vespera_errno.h>
 
@@ -278,28 +279,36 @@ namespace kernel::tty::core {
                 if (arg == nullptr) {
                     return -EINVAL;
                 }
-                auto* m = static_cast<tty_mode_t*>(arg);
-                SpinlockGuard guard(ld.lock);
-                m->mode = ld.canonical ? TTY_MODE_CANONICAL : TTY_MODE_RAW;
-                m->echo = ld.echo ? 1 : 0;
+                tty_mode_t m{};
+                {
+                    SpinlockGuard guard(ld.lock);
+                    m.mode = ld.canonical ? TTY_MODE_CANONICAL : TTY_MODE_RAW;
+                    m.echo = ld.echo ? 1 : 0;
+                }
+                if (!syscalls::copy_to_user(arg, &m, sizeof(m))) {
+                    return -EFAULT;
+                }
                 return 0;
             }
             case IOCTL_TTY_SET_MODE: {
                 if (arg == nullptr) {
                     return -EINVAL;
                 }
-                const auto* m = static_cast<const tty_mode_t*>(arg);
+                tty_mode_t m{};
+                if (!syscalls::copy_from_user(&m, arg, sizeof(m))) {
+                    return -EFAULT;
+                }
                 bool wake = false;
                 {
                     SpinlockGuard guard(ld.lock);
-                    const bool new_canon = (m->mode == TTY_MODE_CANONICAL);
+                    const bool new_canon = (m.mode == TTY_MODE_CANONICAL);
                     if (ld.canonical && !new_canon && ld.canon_len > 0) {
                         // Leaving canonical mode: release buffered partial line immediately.
                         flush_canon_locked(ld);
                         wake = true;
                     }
                     ld.canonical = new_canon;
-                    ld.echo = (m->echo != 0);
+                    ld.echo = (m.echo != 0);
                 }
                 if (wake) {
                     ld.read_wq.wake_all();
@@ -310,23 +319,31 @@ namespace kernel::tty::core {
                 if (arg == nullptr) {
                     return -EINVAL;
                 }
-                auto* s = static_cast<tty_size_t*>(arg);
-                SpinlockGuard guard(ld.lock);
-                s->rows = ld.rows;
-                s->cols = ld.cols;
+                tty_size_t s{};
+                {
+                    SpinlockGuard guard(ld.lock);
+                    s.rows = ld.rows;
+                    s.cols = ld.cols;
+                }
+                if (!syscalls::copy_to_user(arg, &s, sizeof(s))) {
+                    return -EFAULT;
+                }
                 return 0;
             }
             case IOCTL_TTY_SET_SIZE: {
                 if (arg == nullptr) {
                     return -EINVAL;
                 }
-                const auto* s = static_cast<const tty_size_t*>(arg);
+                tty_size_t s{};
+                if (!syscalls::copy_from_user(&s, arg, sizeof(s))) {
+                    return -EFAULT;
+                }
                 RealmId pgid_to_signal = 0;
                 {
                     SpinlockGuard guard(ld.lock);
-                    if (ld.rows != s->rows || ld.cols != s->cols) {
-                        ld.rows = s->rows;
-                        ld.cols = s->cols;
+                    if (ld.rows != s.rows || ld.cols != s.cols) {
+                        ld.rows = s.rows;
+                        ld.cols = s.cols;
                         pgid_to_signal = ld.fg_pgid;
                     }
                 }

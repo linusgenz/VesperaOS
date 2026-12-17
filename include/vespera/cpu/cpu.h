@@ -38,6 +38,8 @@ namespace kernel::cpu {
         inline constexpr u64 SSE4_2 = 1ULL << 6;
         inline constexpr u64 HTT    = 1ULL << 7;
         inline constexpr u64 NX     = 1ULL << 8;
+        inline constexpr u64 SMEP   = 1ULL << 9;
+        inline constexpr u64 SMAP   = 1ULL << 10;
     }  // namespace feature_bits
 
     enum class CpuState : u8 {
@@ -88,10 +90,16 @@ namespace kernel::cpu {
     void accounting_tick(u32 cpu_id, bool is_idle);
     [[nodiscard]] int get_cpu_usage_percent(u32 cpu_id);
 
-    // Hardware execution protection (IA32_EFER.NXE)
+    // Hardware execution & supervisor access protection (NX, SMEP, SMAP)
     bool enable_nx_on_current_core();
     [[nodiscard]] bool is_nx_supported();
     [[nodiscard]] bool is_nx_enabled();
+
+    void enable_smep_smap_on_current_core();
+    [[nodiscard]] bool is_smep_supported();
+    [[nodiscard]] bool is_smep_enabled();
+    [[nodiscard]] bool is_smap_supported();
+    [[nodiscard]] bool is_smap_enabled();
 
     // Identification & hypervisor detection
     void detect_qemu();

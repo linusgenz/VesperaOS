@@ -31,6 +31,7 @@
 #include <vespera/devices/device_info.h>
 #include <vespera/graphics/display_manager.h>
 #include <vespera/mm/memory.h>
+#include <vespera/sys/user_copy.h>
 #include <vespera_errno.h>
 
 #include "../drivers/ahci/ahci.h"
@@ -387,42 +388,49 @@ isize DevFs::ioctl(const VfsNode* node, const u32 cmd, void* arg, VfsHandleConte
                 if (!info) return -ENOTTY;
                 if (!arg) return -EINVAL;
 
-                auto* d = static_cast<devinfo_t*>(arg);
+                devinfo_t d{};
+                info->get_model(d.model, sizeof(d.model));
+                info->get_serial(d.serial, sizeof(d.serial));
+                info->get_vendor(d.vendor, sizeof(d.vendor));
+                info->get_firmware(d.firmware, sizeof(d.firmware));
 
-                info->get_model(d->model, sizeof(d->model));
-                info->get_serial(d->serial, sizeof(d->serial));
-                info->get_vendor(d->vendor, sizeof(d->vendor));
-                info->get_firmware(d->firmware, sizeof(d->firmware));
-
-                return 0;
+                return syscalls::copy_to_user(arg, &d, sizeof(d)) ? 0 : -EFAULT;
             }
 
             case IOCTL_DEVINFO_GET_MODEL: {
                 if (!info) return -ENOTTY;
                 if (!arg) return -EINVAL;
 
-                return info->get_model(static_cast<devinfo_string_t*>(arg)->value, 128) ? 0 : -EIO;
+                devinfo_string_t s{};
+                if (!info->get_model(s.value, sizeof(s.value))) return -EIO;
+                return syscalls::copy_to_user(arg, &s, sizeof(s)) ? 0 : -EFAULT;
             }
 
             case IOCTL_DEVINFO_GET_SERIAL: {
                 if (!info) return -ENOTTY;
                 if (!arg) return -EINVAL;
 
-                return info->get_serial(static_cast<devinfo_string_t*>(arg)->value, 128) ? 0 : -EIO;
+                devinfo_string_t s{};
+                if (!info->get_serial(s.value, sizeof(s.value))) return -EIO;
+                return syscalls::copy_to_user(arg, &s, sizeof(s)) ? 0 : -EFAULT;
             }
 
             case IOCTL_DEVINFO_GET_VENDOR: {
                 if (!info) return -ENOTTY;
                 if (!arg) return -EINVAL;
 
-                return info->get_vendor(static_cast<devinfo_string_t*>(arg)->value, 128) ? 0 : -EIO;
+                devinfo_string_t s{};
+                if (!info->get_vendor(s.value, sizeof(s.value))) return -EIO;
+                return syscalls::copy_to_user(arg, &s, sizeof(s)) ? 0 : -EFAULT;
             }
 
             case IOCTL_DEVINFO_GET_FW: {
                 if (!info) return -ENOTTY;
                 if (!arg) return -EINVAL;
 
-                return info->get_firmware(static_cast<devinfo_string_t*>(arg)->value, 128) ? 0 : -EIO;
+                devinfo_string_t s{};
+                if (!info->get_firmware(s.value, sizeof(s.value))) return -EIO;
+                return syscalls::copy_to_user(arg, &s, sizeof(s)) ? 0 : -EFAULT;
             }
 
             default:
@@ -440,7 +448,9 @@ isize DevFs::ioctl(const VfsNode* node, const u32 cmd, void* arg, VfsHandleConte
         if (!usb_info) return -ENOTTY;
         if (!arg) return -EINVAL;
 
-        return usb_info->get_usb_device_info(static_cast<usb_device_info_t*>(arg)) ? 0 : -EIO;
+        usb_device_info_t uinfo{};
+        if (!usb_info->get_usb_device_info(&uinfo)) return -EIO;
+        return syscalls::copy_to_user(arg, &uinfo, sizeof(uinfo)) ? 0 : -EFAULT;
     }
 
     if (kd->chardev) {
@@ -462,28 +472,36 @@ isize DevFs::ioctl(const VfsNode* node, const u32 cmd, void* arg, VfsHandleConte
                 if (!smart) return -ENOTTY;
                 if (!arg) return -EINVAL;
 
-                return smart->smart_read_data(static_cast<smart_raw*>(arg)->data) ? 0 : -EIO;
+                smart_raw raw{};
+                if (!smart->smart_read_data(raw.data)) return -EIO;
+                return syscalls::copy_to_user(arg, &raw, sizeof(raw)) ? 0 : -EFAULT;
             }
 
             case IOCTL_SMART_GET_COMMON: {
                 if (!smart) return -ENOTTY;
                 if (!arg) return -EINVAL;
 
-                return smart->smart_get_common(static_cast<smart_common*>(arg)) ? 0 : -EIO;
+                smart_common common{};
+                if (!smart->smart_get_common(&common)) return -EIO;
+                return syscalls::copy_to_user(arg, &common, sizeof(common)) ? 0 : -EFAULT;
             }
 
             case IOCTL_SMART_GET_NVME: {
                 if (!smart) return -ENOTTY;
                 if (!arg) return -EINVAL;
 
-                return smart->smart_get_nvme(static_cast<smart_nvme*>(arg)) ? 0 : -ENOTTY;
+                smart_nvme nvme{};
+                if (!smart->smart_get_nvme(&nvme)) return -ENOTTY;
+                return syscalls::copy_to_user(arg, &nvme, sizeof(nvme)) ? 0 : -EFAULT;
             }
 
             case IOCTL_SMART_GET_ATA: {
                 if (!smart) return -ENOTTY;
                 if (!arg) return -EINVAL;
 
-                return smart->smart_get_ata(static_cast<smart_ata*>(arg)) ? 0 : -ENOTTY;
+                smart_ata ata{};
+                if (!smart->smart_get_ata(&ata)) return -ENOTTY;
+                return syscalls::copy_to_user(arg, &ata, sizeof(ata)) ? 0 : -EFAULT;
             }
 
             default:

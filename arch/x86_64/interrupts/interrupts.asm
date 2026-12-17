@@ -97,6 +97,7 @@ section .text
 
 extern vespera_trap_handler
 extern g_vespera_fpu_config
+extern g_cpu_smap_enabled
 
 global isr_common_entry
 isr_common_entry:
@@ -143,6 +144,12 @@ isr_common_entry:
     swapgs
     lfence
 .from_kernel:
+    ; Enforce SMAP inside interrupt/exception handlers even if we interrupted
+    ; a user_copy routine while RFLAGS.AC was temporarily set.
+    cmp     byte [rel g_cpu_smap_enabled], 0
+    jz      .no_smap_clac
+    clac
+.no_smap_clac:
 
     ; Preserve TrapFrame* in callee-saved r12 across the C++ handler.
     mov     r12, rsp

@@ -30,6 +30,7 @@
 #include <filesystem/devfs.h>
 #include <vespera/ipc/vbus_manager.h>
 #include <vespera/log.h>
+#include <vespera/sys/user_copy.h>
 #include <vespera_errno.h>
 
 #include "uapi/vespera/vbus.h"
@@ -73,8 +74,7 @@ namespace power {
 
                 case IOCTL_POWER_GET_COUNT:
                     if (!arg) return -EINVAL;
-                    *static_cast<u32*>(arg) = battery_count_;
-                    return 0;
+                    return syscalls::copy_to_user(arg, &battery_count_, sizeof(battery_count_)) ? 0 : -EFAULT;
 
                 default:
                     return -ENOTTY;

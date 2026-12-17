@@ -28,6 +28,20 @@
 
 extern "C" void syscall_entry();
 
+// Mask RFLAGS bits cleared atomically on SYSCALL entry:
+//   TF   (bit 8,  0x00100) - prevent user single-stepping inside kernel
+//   IF   (bit 9,  0x00200) - enter with interrupts disabled until swapgs + kernel stack ready
+//   DF   (bit 10, 0x00400) - enforce forward string ops (SysV ABI)
+//   IOPL (bits 12-13, 0x03000) - clear user I/O privilege level
+//   NT   (bit 14, 0x04000) - prevent nested-task #GP on iret
+//   AC   (bit 18, 0x40000) - enforce SMAP immediately on syscall entry
+inline constexpr u64 RFLAGS_TF   = 1ULL << 8;
+inline constexpr u64 RFLAGS_IF   = 1ULL << 9;
+inline constexpr u64 RFLAGS_DF   = 1ULL << 10;
+inline constexpr u64 RFLAGS_IOPL = 3ULL << 12;
+inline constexpr u64 RFLAGS_NT   = 1ULL << 14;
+inline constexpr u64 RFLAGS_AC   = 1ULL << 18;
+
 void syscall_init() {
     constexpr u64 user_cs = 0x23;
     constexpr u64 kernel_cs = 0x08;
@@ -36,7 +50,7 @@ void syscall_init() {
 
     wrmsr(MSR_LSTAR, reinterpret_cast<u64>(&syscall_entry));
 
-    wrmsr(MSR_FMASK, 0x200);  // TEMP not secure. mask everything later TODO
+    wrmsr(MSR_FMASK, RFLAGS_TF | RFLAGS_IF | RFLAGS_DF | RFLAGS_IOPL | RFLAGS_NT | RFLAGS_AC);
 
     u64 efer = rdmsr(MSR_EFER);
     efer |= arch::x86_64::efer::SCE;

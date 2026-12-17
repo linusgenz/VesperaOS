@@ -27,6 +27,7 @@
 #include <vespera/log.h>
 #include <vespera/mm/memory.h>
 #include <vespera/scheduling.h>
+#include <vespera/sys/user_copy.h>
 #include <vespera/time.h>
 
 #include "intel_dmabuf.h"
@@ -377,12 +378,66 @@ namespace gpu::intel::core {
             return false;
         }
 
+        constexpr u32 MAX_EXEC_SYNCS = 1024u;
+        constexpr u32 MAX_EXEC_HANDLES = 4096u;
+        if (args.num_syncs > MAX_EXEC_SYNCS || args.num_handles > MAX_EXEC_HANDLES) {
+            Log::log_dbc("intel-gpu: EXEC failed (num_syncs=%u num_handles=%u too large)",
+                         args.num_syncs, args.num_handles);
+            return false;
+        }
+
         if (args.num_syncs != 0 && args.syncs == 0) {
             Log::log_dbc("intel-gpu: EXEC failed (num_syncs=%u but syncs=NULL)", args.num_syncs);
             return false;
         }
 
-        const auto* syncs = reinterpret_cast<const lucifer_sync*>(args.syncs);
+        lucifer_sync inline_syncs[16]{};
+        lucifer_sync* heap_syncs = nullptr;
+        lucifer_sync* syncs = inline_syncs;
+        if (args.num_syncs > 0) {
+            if (args.num_syncs > 16u) {
+                heap_syncs = static_cast<lucifer_sync*>(
+                    kernel::memory::malloc(static_cast<usize>(args.num_syncs) * sizeof(lucifer_sync))
+                );
+                if (!heap_syncs) return false;
+                syncs = heap_syncs;
+            }
+            if (!syscalls::copy_from_user(
+                    syncs, reinterpret_cast<const void*>(args.syncs),
+                    static_cast<usize>(args.num_syncs) * sizeof(lucifer_sync))) {
+                if (heap_syncs) kernel::memory::free(heap_syncs);
+                return false;
+            }
+        }
+
+        u32 inline_handles[32]{};
+        u32* heap_handles = nullptr;
+        u32* khandles = inline_handles;
+        const bool has_handles = (args.num_handles != 0 && args.handles != 0);
+        if (has_handles) {
+            if (args.num_handles > 32u) {
+                heap_handles = static_cast<u32*>(
+                    kernel::memory::malloc(static_cast<usize>(args.num_handles) * sizeof(u32))
+                );
+                if (!heap_handles) {
+                    if (heap_syncs) kernel::memory::free(heap_syncs);
+                    return false;
+                }
+                khandles = heap_handles;
+            }
+            if (!syscalls::copy_from_user(
+                    khandles, reinterpret_cast<const void*>(args.handles),
+                    static_cast<usize>(args.num_handles) * sizeof(u32))) {
+                if (heap_handles) kernel::memory::free(heap_handles);
+                if (heap_syncs) kernel::memory::free(heap_syncs);
+                return false;
+            }
+        }
+
+        auto free_arrays = [&]() {
+            if (heap_handles) kernel::memory::free(heap_handles);
+            if (heap_syncs) kernel::memory::free(heap_syncs);
+        };
 
         // Validate every sync entry up front -- both WAIT and SIGNAL
         // handles must exist, and SIGNAL handles must currently be
@@ -396,12 +451,14 @@ namespace gpu::intel::core {
                 const LucSyncObj* obj = syncobj_slots_.get(handle);
                 if (!obj || !obj->in_use) {
                     Log::log_dbc("intel-gpu: EXEC failed (bad sync handle=%u at index %u)", handle, i);
+                    free_arrays();
                     return false;
                 }
 
                 if ((syncs[i].flags & LUCIFER_SYNC_FLAG_SIGNAL) && obj->has_fence) {
                     Log::log_dbc("intel-gpu: EXEC failed (signal handle=%u already has a fence, reset it first)",
                                  handle);
+                    free_arrays();
                     return false;
                 }
             }
@@ -420,6 +477,7 @@ namespace gpu::intel::core {
             const u32 handle = syncs[i].handle;
             if (syncobj_wait(&handle, 1, DRM_SYNCOBJ_WAIT_FLAGS_WAIT_ALL, 0x7FFF'FFFF'FFFF'FFFFLL, nullptr) != 0) {
                 Log::log_dbc("intel-gpu: EXEC failed (wait on sync handle=%u)", handle);
+                free_arrays();
                 return false;
             }
         }
@@ -429,6 +487,7 @@ namespace gpu::intel::core {
         u32 seqno = 0;
         if (!engine->submit_or_wait(make_gfx(args.batch_addr), args.batch_len, &seqno, vm, *ctx)) {
             Log::log_dbc("intel-gpu: EXEC failed (submit_or_wait)");
+            free_arrays();
             return false;
         }
         kernel::chronos::checkpoint("gpu.submit", "submit_end");
@@ -436,10 +495,9 @@ namespace gpu::intel::core {
         args.out_seqno = seqno;
         device_.note_submit(engine_class_of(args.engine), ctx, seqno);
 
-        if (args.num_handles != 0 && args.handles != 0) {
-            const auto* handles = reinterpret_cast<const u32*>(args.handles);
+        if (has_handles) {
             for (u32 i = 0; i < args.num_handles; ++i) {
-                GemObject* obj = gem_get_ref(handles[i]);
+                GemObject* obj = gem_get_ref(khandles[i]);
                 if (!obj) continue;
                 obj->last_write = GemFenceRef{
                     .ctx          = ctx,
@@ -458,6 +516,7 @@ namespace gpu::intel::core {
             }
         }
 
+        free_arrays();
         return true;
     }
 
@@ -897,93 +956,99 @@ namespace gpu::intel::core {
             return -EINVAL;
         }
 
+        void* user_out = reinterpret_cast<void*>(query.data);
+
         switch (query.query) {
             case LUCIFER_QUERY_CONFIG: {
-                auto* out = reinterpret_cast<lucifer_query_config*>(query.data);
+                lucifer_query_config out{};
 
-                out->device_id = device_.pci_cfg()->device_id;
-                out->revision = device_.pci_cfg()->revision_id;
+                out.device_id = device_.pci_cfg()->device_id;
+                out.revision = device_.pci_cfg()->revision_id;
 
                 const auto topo = device_.fuse_topology();
                 if (topo.subslice_count >= 6) {
-                    out->gt_level = 3; // GT3 / GT4
+                    out.gt_level = 3; // GT3 / GT4
                 } else if (topo.subslice_count >= 3) {
-                    out->gt_level = 2; // GT2
+                    out.gt_level = 2; // GT2
                 } else {
-                    out->gt_level = 1; // GT1
+                    out.gt_level = 1; // GT1
                 }
 
-                out->gtt_size = PPGTT_VA_SPACE_SIZE;
-                out->mem_alignment = kernel::memory::PAGE_SIZE;
-                out->timestamp_frequency = 12000000;
+                out.gtt_size = PPGTT_VA_SPACE_SIZE;
+                out.mem_alignment = kernel::memory::PAGE_SIZE;
+                out.timestamp_frequency = 12000000;
 
-                out->pad0 = 0;
-                out->pad1 = 0;
-                out->pad2 = 0;
+                if (!syscalls::copy_to_user(user_out, &out, sizeof(out))) return -EFAULT;
                 break;
             }
             case LUCIFER_QUERY_TOPOLOGY: {
-                auto* out = reinterpret_cast<lucifer_query_topology*>(query.data);
+                lucifer_query_topology out{};
 
                 const auto topo = device_.fuse_topology();
 
-                out->slice_mask = (1u << topo.slice_count) - 1;
+                out.slice_mask = (1u << topo.slice_count) - 1;
 
                 const u32 subs_per_slice = (topo.slice_count > 0) ? (topo.subslice_count / topo.slice_count) : 0;
-                out->subslice_mask = (1u << subs_per_slice) - 1;
+                out.subslice_mask = (1u << subs_per_slice) - 1;
 
                 const u32 eus_per_sub = (topo.subslice_count > 0) ? (topo.eu_count / topo.subslice_count) : 0;
-                out->eu_mask = (1u << eus_per_sub) - 1;
+                out.eu_mask = (1u << eus_per_sub) - 1;
 
                 if (topo.subslice_count >= 6) {
-                    out->l3_banks = 4; // GT3 / GT4
+                    out.l3_banks = 4; // GT3 / GT4
                 } else if (topo.subslice_count >= 2) {
-                    out->l3_banks = 2; // GT2
+                    out.l3_banks = 2; // GT2
                 } else {
-                    out->l3_banks = 1; // GT1
+                    out.l3_banks = 1; // GT1
                 }
+
+                if (!syscalls::copy_to_user(user_out, &out, sizeof(out))) return -EFAULT;
                 break;
             }
             case LUCIFER_QUERY_MEM_REGIONS: {
-                auto* out = reinterpret_cast<lucifer_query_mem_regions*>(query.data);
+                lucifer_query_mem_regions out{};
 
-                out->total_size = device_.ggtt().usable_size_bytes();
+                out.total_size = device_.ggtt().usable_size_bytes();
 
                 const u64 used_pages = static_cast<u64>(device_.ggtt().persistent_used_pages()) +
                     static_cast<u64>(device_.ggtt().transient_used_pages());
 
-                out->used = used_pages * kernel::memory::PAGE_SIZE;
+                out.used = used_pages * kernel::memory::PAGE_SIZE;
+
+                if (!syscalls::copy_to_user(user_out, &out, sizeof(out))) return -EFAULT;
                 break;
             }
             case LUCIFER_QUERY_PCI_INFO: {
-                auto* out = reinterpret_cast<lucifer_query_pci_info*>(query.data);
+                lucifer_query_pci_info out{};
 
-                out->domain = device_.pci_id().domain;
-                out->bus = device_.pci_id().bus;
-                out->dev = device_.pci_id().device;
-                out->func = device_.pci_id().function;
+                out.domain = device_.pci_id().domain;
+                out.bus = device_.pci_id().bus;
+                out.dev = device_.pci_id().device;
+                out.func = device_.pci_id().function;
 
-                out->vendor_id = device_.pci_cfg()->vendor_id;
-                out->device_id = device_.pci_cfg()->device_id;
-                out->subsystem_vendor_id = device_.pci_cfg()->subsystem_vendor_id;
-                out->subsystem_device_id = device_.pci_cfg()->subsystem_id;
-                out->revision = device_.pci_cfg()->revision_id;
+                out.vendor_id = device_.pci_cfg()->vendor_id;
+                out.device_id = device_.pci_cfg()->device_id;
+                out.subsystem_vendor_id = device_.pci_cfg()->subsystem_vendor_id;
+                out.subsystem_device_id = device_.pci_cfg()->subsystem_id;
+                out.revision = device_.pci_cfg()->revision_id;
 
-                out->name[0] = '\0';
+                out.name[0] = '\0';
                 if (device_.get_kd() && device_.get_kd()->name) {
-                    strncpy(out->name, device_.get_kd()->name, sizeof(out->name) - 1);
-                    out->name[sizeof(out->name) - 1] = '\0';
+                    strncpy(out.name, device_.get_kd()->name, sizeof(out.name) - 1);
+                    out.name[sizeof(out.name) - 1] = '\0';
                 }
 
-                out->render_name[0] = '\0';
+                out.render_name[0] = '\0';
                 if (device_.get_render_kd() && device_.get_render_kd()->name) {
-                    strncpy(out->render_name, device_.get_render_kd()->name, sizeof(out->render_name) - 1);
-                    out->render_name[sizeof(out->render_name) - 1] = '\0';
+                    strncpy(out.render_name, device_.get_render_kd()->name, sizeof(out.render_name) - 1);
+                    out.render_name[sizeof(out.render_name) - 1] = '\0';
                 }
 
-                out->node_type = (node_kind_ == NodeKind::Render)
+                out.node_type = (node_kind_ == NodeKind::Render)
                                      ? LUCIFER_NODE_RENDER
                                      : LUCIFER_NODE_PRIMARY;
+
+                if (!syscalls::copy_to_user(user_out, &out, sizeof(out))) return -EFAULT;
                 break;
             }
             default:
@@ -999,165 +1064,249 @@ namespace gpu::intel::core {
             return -EACCES;
         }
 
+        constexpr u32 MAX_SYNCOBJ_HANDLES = 1024u;
+
         switch (request) {
             case LUCIFER_IOCTL_VERSION: {
-                auto* ver = static_cast<lucifer_version*>(arg);
-                if (!ver) return -EINVAL;
+                if (!arg) return -EINVAL;
+                lucifer_version ver{};
 
-                ver->version_major = 1;
-                ver->version_minor = 0;
-                ver->version_patchlevel = 0;
+                ver.version_major = 1;
+                ver.version_minor = 0;
+                ver.version_patchlevel = 0;
 
-                strncpy(ver->name, "lucifer", sizeof(ver->name) - 1);
-                ver->name[sizeof(ver->name) - 1] = '\0';
+                strncpy(ver.name, "lucifer", sizeof(ver.name) - 1);
+                ver.name[sizeof(ver.name) - 1] = '\0';
 
-                strncpy(ver->date, "20260826", sizeof(ver->date) - 1);
-                ver->date[sizeof(ver->date) - 1] = '\0';
+                strncpy(ver.date, "20260826", sizeof(ver.date) - 1);
+                ver.date[sizeof(ver.date) - 1] = '\0';
 
-                strncpy(ver->desc, "Lucifer DRM driver for Intel", sizeof(ver->desc) - 1);
-                ver->desc[sizeof(ver->desc) - 1] = '\0';
+                strncpy(ver.desc, "Lucifer DRM driver for Intel", sizeof(ver.desc) - 1);
+                ver.desc[sizeof(ver.desc) - 1] = '\0';
 
-                return 0;
+                return syscalls::copy_to_user(arg, &ver, sizeof(ver)) ? 0 : -EFAULT;
             }
 
             case LUCIFER_IOCTL_VM_CREATE: {
-                auto* create = static_cast<lucifer_vm_create*>(arg);
-                if (!create) return -EINVAL;
+                if (!arg) return -EINVAL;
+                lucifer_vm_create create{};
+                if (!syscalls::copy_from_user(&create, arg, sizeof(create))) return -EFAULT;
 
                 const u32 vm_id = create_vm();
                 if (vm_id == 0) return -ENOMEM;
 
-                create->vm_id = vm_id;
-                return 0;
+                create.vm_id = vm_id;
+                return syscalls::copy_to_user(arg, &create, sizeof(create)) ? 0 : -EFAULT;
             }
 
             case LUCIFER_IOCTL_VM_DESTROY: {
-                const auto* destroy = static_cast<lucifer_vm_destroy*>(arg);
-                if (!destroy) return -EINVAL;
+                if (!arg) return -EINVAL;
+                lucifer_vm_destroy destroy{};
+                if (!syscalls::copy_from_user(&destroy, arg, sizeof(destroy))) return -EFAULT;
 
-                return destroy_vm(destroy->vm_id) ? 0 : -ENOENT;
+                return destroy_vm(destroy.vm_id) ? 0 : -ENOENT;
             }
 
             case LUCIFER_IOCTL_GEM_CREATE: {
-                auto* create = static_cast<lucifer_gem_create*>(arg);
-                if (!create) return -EINVAL;
+                if (!arg) return -EINVAL;
+                lucifer_gem_create create{};
+                if (!syscalls::copy_from_user(&create, arg, sizeof(create))) return -EFAULT;
 
-                const u32 handle = gem_create(*create);
+                const u32 handle = gem_create(create);
                 if (handle == 0) return -ENOMEM;
 
-                create->handle = handle;
-                return 0;
+                create.handle = handle;
+                return syscalls::copy_to_user(arg, &create, sizeof(create)) ? 0 : -EFAULT;
             }
 
             case LUCIFER_IOCTL_GEM_USERPTR: {
-                auto* userptr = static_cast<lucifer_gem_userptr*>(arg);
-                if (!userptr) return -EINVAL;
+                if (!arg) return -EINVAL;
+                lucifer_gem_userptr userptr{};
+                if (!syscalls::copy_from_user(&userptr, arg, sizeof(userptr))) return -EFAULT;
 
-                const u32 handle = gem_create_userptr(*userptr);
+                const u32 handle = gem_create_userptr(userptr);
                 if (handle == 0) return -ENOMEM;
 
-                userptr->handle = handle;
-                return 0;
+                userptr.handle = handle;
+                return syscalls::copy_to_user(arg, &userptr, sizeof(userptr)) ? 0 : -EFAULT;
             }
 
             case LUCIFER_IOCTL_GEM_CLOSE: {
-                const auto* close = static_cast<lucifer_gem_close*>(arg);
-                if (!close) return -EINVAL;
+                if (!arg) return -EINVAL;
+                lucifer_gem_close close{};
+                if (!syscalls::copy_from_user(&close, arg, sizeof(close))) return -EFAULT;
 
-                return gem_close(close->handle) ? 0 : -ENOENT;
+                return gem_close(close.handle) ? 0 : -ENOENT;
             }
 
             case LUCIFER_IOCTL_GEM_MADVISE: {
-                auto* madvise = static_cast<lucifer_gem_madvise*>(arg);
-                if (!madvise) return -EINVAL;
+                if (!arg) return -EINVAL;
+                lucifer_gem_madvise madvise{};
+                if (!syscalls::copy_from_user(&madvise, arg, sizeof(madvise))) return -EFAULT;
 
                 bool retained = false;
-                if (!gem_madvise(*madvise, &retained)) return -ENOENT;
+                if (!gem_madvise(madvise, &retained)) return -ENOENT;
 
-                madvise->retained = retained ? 1 : 0;
-                return 0;
+                madvise.retained = retained ? 1 : 0;
+                return syscalls::copy_to_user(arg, &madvise, sizeof(madvise)) ? 0 : -EFAULT;
             }
 
             case LUCIFER_IOCTL_VM_BIND: {
-                const auto* bind = static_cast<lucifer_vm_bind*>(arg);
-                if (!bind) return -EINVAL;
+                if (!arg) return -EINVAL;
+                lucifer_vm_bind bind{};
+                if (!syscalls::copy_from_user(&bind, arg, sizeof(bind))) return -EFAULT;
 
-                return vm_bind(*bind) ? 0 : -EINVAL;
+                return vm_bind(bind) ? 0 : -EINVAL;
             }
 
             case LUCIFER_IOCTL_GEM_MMAP_OFFSET: {
-                auto* mmap_offset = static_cast<lucifer_gem_mmap_offset*>(arg);
-                if (!mmap_offset) return -EINVAL;
+                if (!arg) return -EINVAL;
+                lucifer_gem_mmap_offset mmap_offset{};
+                if (!syscalls::copy_from_user(&mmap_offset, arg, sizeof(mmap_offset))) return -EFAULT;
 
-                return gem_mmap_offset(*mmap_offset, &mmap_offset->offset) ? 0 : -ENOENT;
+                if (!gem_mmap_offset(mmap_offset, &mmap_offset.offset)) return -ENOENT;
+                return syscalls::copy_to_user(arg, &mmap_offset, sizeof(mmap_offset)) ? 0 : -EFAULT;
             }
 
             case LUCIFER_IOCTL_EXEC: {
-                auto* exec = static_cast<lucifer_exec*>(arg);
-                if (!exec) return -EINVAL;
+                if (!arg) return -EINVAL;
+                lucifer_exec exec{};
+                if (!syscalls::copy_from_user(&exec, arg, sizeof(exec))) return -EFAULT;
 
-                return exec_submit(*exec) ? 0 : -EINVAL;
+                if (!exec_submit(exec)) return -EINVAL;
+                return syscalls::copy_to_user(arg, &exec, sizeof(exec)) ? 0 : -EFAULT;
             }
 
             case DRM_IOCTL_SYNCOBJ_CREATE: {
-                auto* create = static_cast<drm_syncobj_create*>(arg);
-                if (!create) return -EINVAL;
+                if (!arg) return -EINVAL;
+                drm_syncobj_create create{};
+                if (!syscalls::copy_from_user(&create, arg, sizeof(create))) return -EFAULT;
 
-                const u32 handle = syncobj_create(*create);
+                const u32 handle = syncobj_create(create);
                 if (handle == 0) return -ENOMEM;
 
-                create->handle = handle;
-                return 0;
+                create.handle = handle;
+                return syscalls::copy_to_user(arg, &create, sizeof(create)) ? 0 : -EFAULT;
             }
 
             case DRM_IOCTL_SYNCOBJ_DESTROY: {
-                const auto* destroy = static_cast<drm_syncobj_destroy*>(arg);
-                if (!destroy) return -EINVAL;
+                if (!arg) return -EINVAL;
+                drm_syncobj_destroy destroy{};
+                if (!syscalls::copy_from_user(&destroy, arg, sizeof(destroy))) return -EFAULT;
 
-                return syncobj_destroy(destroy->handle) ? 0 : -ENOENT;
+                return syncobj_destroy(destroy.handle) ? 0 : -ENOENT;
             }
 
             case DRM_IOCTL_SYNCOBJ_WAIT: {
-                auto* wait = static_cast<drm_syncobj_wait*>(arg);
-                if (!wait) return -EINVAL;
+                if (!arg) return -EINVAL;
+                drm_syncobj_wait wait{};
+                if (!syscalls::copy_from_user(&wait, arg, sizeof(wait))) return -EFAULT;
+                if (wait.count_handles > MAX_SYNCOBJ_HANDLES) return -EINVAL;
 
-                // wait->handles is a userspace u64 holding a pointer to a
-                // u32[count_handles] array, per generic DRM syncobj ABI --
-                // mirrors how gem_syncobj_create()-style callers in Mesa build
-                // this struct today.
-                const auto* handles = reinterpret_cast<const u32*>(wait->handles);
-                return syncobj_wait(handles, wait->count_handles, wait->flags,
-                                    wait->timeout_nsec, &wait->first_signaled);
+                u32 inline_handles[16]{};
+                u32* heap_handles = nullptr;
+                u32* khandles = inline_handles;
+                if (wait.count_handles > 0) {
+                    if (wait.count_handles > 16u) {
+                        heap_handles = static_cast<u32*>(
+                            kernel::memory::malloc(static_cast<usize>(wait.count_handles) * sizeof(u32))
+                        );
+                        if (!heap_handles) return -ENOMEM;
+                        khandles = heap_handles;
+                    }
+                    if (!syscalls::copy_from_user(
+                            khandles, reinterpret_cast<const void*>(wait.handles),
+                            static_cast<usize>(wait.count_handles) * sizeof(u32))) {
+                        if (heap_handles) kernel::memory::free(heap_handles);
+                        return -EFAULT;
+                    }
+                }
+
+                const int ret = syncobj_wait(khandles, wait.count_handles, wait.flags,
+                                             wait.timeout_nsec, &wait.first_signaled);
+                if (heap_handles) kernel::memory::free(heap_handles);
+                if (ret < 0) return ret;
+                return syscalls::copy_to_user(arg, &wait, sizeof(wait)) ? ret : -EFAULT;
             }
 
             case DRM_IOCTL_SYNCOBJ_RESET: {
-                const auto* reset = static_cast<drm_syncobj_array*>(arg);
-                if (!reset || !reset->handles) return -EINVAL;
+                if (!arg) return -EINVAL;
+                drm_syncobj_array reset{};
+                if (!syscalls::copy_from_user(&reset, arg, sizeof(reset))) return -EFAULT;
+                if (!reset.handles || reset.count_handles > MAX_SYNCOBJ_HANDLES) return -EINVAL;
 
-                const auto* handles = reinterpret_cast<const u32*>(reset->handles);
-                return syncobj_reset(handles, reset->count_handles) ? 0 : -ENOENT;
+                u32 inline_handles[16]{};
+                u32* heap_handles = nullptr;
+                u32* khandles = inline_handles;
+                if (reset.count_handles > 0) {
+                    if (reset.count_handles > 16u) {
+                        heap_handles = static_cast<u32*>(
+                            kernel::memory::malloc(static_cast<usize>(reset.count_handles) * sizeof(u32))
+                        );
+                        if (!heap_handles) return -ENOMEM;
+                        khandles = heap_handles;
+                    }
+                    if (!syscalls::copy_from_user(
+                            khandles, reinterpret_cast<const void*>(reset.handles),
+                            static_cast<usize>(reset.count_handles) * sizeof(u32))) {
+                        if (heap_handles) kernel::memory::free(heap_handles);
+                        return -EFAULT;
+                    }
+                }
+
+                const bool ok = syncobj_reset(khandles, reset.count_handles);
+                if (heap_handles) kernel::memory::free(heap_handles);
+                return ok ? 0 : -ENOENT;
             }
 
             case DRM_IOCTL_SYNCOBJ_SIGNAL: {
-                const auto* signal = static_cast<drm_syncobj_array*>(arg);
-                if (!signal || !signal->handles) return -EINVAL;
+                if (!arg) return -EINVAL;
+                drm_syncobj_array signal{};
+                if (!syscalls::copy_from_user(&signal, arg, sizeof(signal))) return -EFAULT;
+                if (!signal.handles || signal.count_handles > MAX_SYNCOBJ_HANDLES) return -EINVAL;
 
-                const auto* handles = reinterpret_cast<const u32*>(signal->handles);
-                return syncobj_signal(handles, signal->count_handles) ? 0 : -ENOENT;
+                u32 inline_handles[16]{};
+                u32* heap_handles = nullptr;
+                u32* khandles = inline_handles;
+                if (signal.count_handles > 0) {
+                    if (signal.count_handles > 16u) {
+                        heap_handles = static_cast<u32*>(
+                            kernel::memory::malloc(static_cast<usize>(signal.count_handles) * sizeof(u32))
+                        );
+                        if (!heap_handles) return -ENOMEM;
+                        khandles = heap_handles;
+                    }
+                    if (!syscalls::copy_from_user(
+                            khandles, reinterpret_cast<const void*>(signal.handles),
+                            static_cast<usize>(signal.count_handles) * sizeof(u32))) {
+                        if (heap_handles) kernel::memory::free(heap_handles);
+                        return -EFAULT;
+                    }
+                }
+
+                const bool ok = syncobj_signal(khandles, signal.count_handles);
+                if (heap_handles) kernel::memory::free(heap_handles);
+                return ok ? 0 : -ENOENT;
             }
 
             case DRM_IOCTL_PRIME_HANDLE_TO_FD: {
-                auto* prime = static_cast<drm_prime_handle*>(arg);
-                if (!prime) return -EINVAL;
+                if (!arg) return -EINVAL;
+                drm_prime_handle prime{};
+                if (!syscalls::copy_from_user(&prime, arg, sizeof(prime))) return -EFAULT;
 
-                return prime_handle_to_fd(*prime);
+                const int ret = prime_handle_to_fd(prime);
+                if (ret < 0) return ret;
+                return syscalls::copy_to_user(arg, &prime, sizeof(prime)) ? ret : -EFAULT;
             }
 
             case LUCIFER_IOCTL_QUERY: {
-                auto* query = static_cast<lucifer_query*>(arg);
-                if (!query) return -EINVAL;
+                if (!arg) return -EINVAL;
+                lucifer_query query{};
+                if (!syscalls::copy_from_user(&query, arg, sizeof(query))) return -EFAULT;
 
-                return ioctl_query(*query);
+                const int ret = ioctl_query(query);
+                if (ret < 0) return ret;
+                return syscalls::copy_to_user(arg, &query, sizeof(query)) ? ret : -EFAULT;
             }
 
             /* TODO(lucifer): DRM_IOCTL_SYNCOBJ_HANDLE_TO_FD/FD_TO_HANDLE and
