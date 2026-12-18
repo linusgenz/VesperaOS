@@ -88,6 +88,7 @@ namespace simd {
     void save_state(FpuState& state) noexcept;
     void restore_state(const FpuState& state) noexcept;
     void init_state(FpuState& state) noexcept;
+    void sanitize_user_state(FpuState& state) noexcept;
 
 } // namespace simd
 

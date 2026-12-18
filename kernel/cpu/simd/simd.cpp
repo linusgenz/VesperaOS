@@ -20,6 +20,7 @@
 // You should have received a copy of the GNU General Public License
 // along with VesperaOS. If not, see <https://www.gnu.org/licenses/>.
 
+#include <arch/x86_64/ex_table.h>
 #include <vespera/cpu/intrinsics.h>
 #include <vespera/cpu/simd.h>
 #include <vespera/types.h>
@@ -64,9 +65,31 @@ namespace {
 
     constexpr u16 DEFAULT_FCW = 0x037F;
     constexpr u32 DEFAULT_MXCSR = 0x1F80;
+    constexpr u32 DEFAULT_MXCSR_MASK = 0x0000FFBFu;
     constexpr u64 DEFAULT_XSTATE_BV = XCR0_X87 | XCR0_SSE;
 
     simd::Features g_features{};
+    u32 g_mxcsr_mask = DEFAULT_MXCSR_MASK;
+
+    void detect_mxcsr_mask() noexcept {
+        alignas(64) u8 fxbuf[512]{};
+        asm volatile("fxsave64 %0" : "=m"(fxbuf) :: "memory");
+        u32 mask = 0;
+        memcpy(&mask, fxbuf + 28, sizeof(mask));
+        g_mxcsr_mask = (mask != 0) ? mask : DEFAULT_MXCSR_MASK;
+    }
+
+    [[nodiscard]] bool restore_state_raw(const simd::FpuState& state) noexcept {
+        switch (simd::fpu_mode()) {
+            case simd::FpuMode::Xsave:
+                return arch_xrstor64_safe(state.area, g_vespera_fpu_config.xsave_mask);
+            case simd::FpuMode::Fxsave:
+                return arch_fxrstor64_safe(state.area);
+            case simd::FpuMode::Disabled:
+                return true;
+        }
+        return true;
+    }
 
     [[nodiscard]] constexpr bool has_bit(u32 reg, u32 bit) noexcept {
         return ((reg >> bit) & 1u) != 0;
@@ -173,6 +196,10 @@ namespace simd {
         f.sse = cpu_sse && cpu_sse2;
         f.sse2 = f.sse;
 
+        if (f.sse2) {
+            detect_mxcsr_mask();
+        }
+
         const bool os_xsave_active = cpu_xsave && has_bit(cpuid(1).ecx, 27);
 
         bool avx_usable = false;
@@ -257,19 +284,10 @@ namespace simd {
     }
 
     void restore_state(const FpuState& state) noexcept {
-        switch (fpu_mode()) {
-            case FpuMode::Xsave: {
-                const u64 mask = g_vespera_fpu_config.xsave_mask;
-                const u32 lo = static_cast<u32>(mask & 0xFFFFFFFFu);
-                const u32 hi = static_cast<u32>(mask >> 32);
-                asm volatile("xrstor64 %0" :: "m"(state.area), "a"(lo), "d"(hi) : "memory");
-                break;
-            }
-            case FpuMode::Fxsave:
-                asm volatile("fxrstor64 %0" :: "m"(state.area) : "memory");
-                break;
-            case FpuMode::Disabled:
-                break;
+        if (!restore_state_raw(state)) {
+            FpuState clean{};
+            init_state(clean);
+            (void)restore_state_raw(clean);
         }
     }
 
@@ -278,5 +296,22 @@ namespace simd {
         memcpy(state.area + 0, &DEFAULT_FCW, sizeof(DEFAULT_FCW));
         memcpy(state.area + 24, &DEFAULT_MXCSR, sizeof(DEFAULT_MXCSR));
         memcpy(state.area + 512, &DEFAULT_XSTATE_BV, sizeof(DEFAULT_XSTATE_BV));
+    }
+
+    void sanitize_user_state(FpuState& state) noexcept {
+        u32 mxcsr = 0;
+        memcpy(&mxcsr, state.area + 24, sizeof(mxcsr));
+        mxcsr &= g_mxcsr_mask;
+        memcpy(state.area + 24, &mxcsr, sizeof(mxcsr));
+
+        if (fpu_mode() == FpuMode::Xsave) {
+            u64 xstate_bv = 0;
+            memcpy(&xstate_bv, state.area + 512, sizeof(xstate_bv));
+            xstate_bv &= g_vespera_fpu_config.xsave_mask;
+            memcpy(state.area + 512, &xstate_bv, sizeof(xstate_bv));
+
+            // Zero XCOMP_BV (offset 520) and reserved XSAVE header bytes (528..575).
+            memset(state.area + 520, 0, 56);
+        }
     }
 } // namespace simd

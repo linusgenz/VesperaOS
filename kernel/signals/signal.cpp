@@ -174,6 +174,17 @@ static constexpr uptr USER_ADDR_MIN = 0x10000ULL;
 static constexpr uptr USER_ADDR_MAX = 0x0000'7FFF'FF00'0000ULL;
 static constexpr u64  USER_RFLAGS_MASK = 0x0000000000240DD5ULL;
 
+[[nodiscard]] static bool is_valid_user_buf(const uptr addr, const usize len) {
+    if (addr < USER_ADDR_MIN || len == 0 || addr > USER_ADDR_MAX) {
+        return false;
+    }
+    return len <= USER_ADDR_MAX - addr;
+}
+
+[[nodiscard]] static bool is_valid_user_addr(const u64 addr) {
+    return addr <= USER_ADDR_MAX;
+}
+
 static bool signal_setup_userframe(
     Unit* u, Signal sig, const SignalAction& action,
     TrapFrame* trap, void* fault_addr, i32 si_code, u64 saved_sigmask
@@ -505,7 +516,7 @@ i64 signal_restore_frame(Unit* u) {
     TrapFrame* trap = &u->context.current_trap_frame;
     const uptr frame_addr = u->pending_signal_frame_addr;
 
-    if (frame_addr < USER_ADDR_MIN || frame_addr + sizeof(SignalFrame) > USER_ADDR_MAX) {
+    if (!is_valid_user_buf(frame_addr, sizeof(SignalFrame))) {
         return -EFAULT;
     }
 
@@ -514,12 +525,19 @@ i64 signal_restore_frame(Unit* u) {
         return -EFAULT;
     }
 
-    if (frame.ucontext_addr < USER_ADDR_MIN || frame.ucontext_addr + sizeof(UserUcontext) > USER_ADDR_MAX) {
+    if (!is_valid_user_buf(frame.ucontext_addr, sizeof(UserUcontext))) {
         return -EFAULT;
     }
 
     UserUcontext uc{};
     if (!kernel::vm::copy_from_unit_vm(u, &uc, frame.ucontext_addr, sizeof(UserUcontext))) {
+        return -EFAULT;
+    }
+
+    const u64 new_rip = static_cast<u64>(uc.uc_mcontext.gregs[UREG_RIP]);
+    const u64 new_rsp = static_cast<u64>(uc.uc_mcontext.gregs[UREG_RSP]);
+    if (!is_valid_user_addr(new_rip) || !is_valid_user_addr(new_rsp)) {
+        signal_default(u, Signal::SIGSEGV);
         return -EFAULT;
     }
 
@@ -538,14 +556,17 @@ i64 signal_restore_frame(Unit* u) {
     trap->rdx    = static_cast<u64>(uc.uc_mcontext.gregs[UREG_RDX]);
     trap->rax    = static_cast<u64>(uc.uc_mcontext.gregs[UREG_RAX]);
     trap->rcx    = static_cast<u64>(uc.uc_mcontext.gregs[UREG_RCX]);
-    trap->rsp    = static_cast<u64>(uc.uc_mcontext.gregs[UREG_RSP]);
-    trap->rip    = static_cast<u64>(uc.uc_mcontext.gregs[UREG_RIP]);
+    trap->rsp    = new_rsp;
+    trap->rip    = new_rip;
 
     const u64 user_efl = static_cast<u64>(uc.uc_mcontext.gregs[UREG_EFL]);
     trap->rflags = (trap->rflags & ~USER_RFLAGS_MASK) | (user_efl & USER_RFLAGS_MASK) | 0x200ULL;
 
-    if (frame.fpu_addr != 0 && frame.fpu_size > 0 && frame.fpu_size <= simd::MAX_FPU_AREA_SIZE) {
+    if (frame.fpu_addr != 0 && frame.fpu_size > 0 && frame.fpu_size <= simd::MAX_FPU_AREA_SIZE &&
+        is_valid_user_buf(frame.fpu_addr, frame.fpu_size)) {
+        simd::init_state(u->context.fpu_ctx);
         if (kernel::vm::copy_from_unit_vm(u, u->context.fpu_ctx.area, frame.fpu_addr, frame.fpu_size)) {
+            simd::sanitize_user_state(u->context.fpu_ctx);
             u->context.restore_fpu_on_exit = 1;
         }
     }

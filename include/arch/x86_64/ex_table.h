@@ -47,6 +47,10 @@ i64 arch_copy_str_from_user_raw(char* dst, const char* src, usize max_len);
 // Atomic 4-byte-aligned u32 access. Returns false on page fault.
 bool arch_get_user_u32(const u32* src, u32* out);
 bool arch_put_user_u32(u32* dst, u32 val);
+
+// Fault-safe FPU/SSE/AVX state restore primitives (.ex_table). Return false on #GP.
+bool arch_xrstor64_safe(const void* area, u64 mask);
+bool arch_fxrstor64_safe(const void* area);
 }
 
 namespace arch::x86_64::ex_table {

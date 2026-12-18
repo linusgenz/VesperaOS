@@ -67,6 +67,13 @@ void gp_fault_handler(TrapFrame* frame) {
         return;
     }
 
+    if (!(frame->cs & 0x3)) {
+        if (const uptr fixup = arch::x86_64::ex_table::lookup(frame->rip); fixup != 0) {
+            frame->rip = fixup;
+            return;
+        }
+    }
+
     kernel::debug::log_fault(FaultType::GeneralProtection, frame, "General protection fault detected");
 
     if (frame->error_code & 0x1) {

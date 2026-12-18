@@ -40,7 +40,7 @@ namespace syscalls::internal {
         auto* user_buf = reinterpret_cast<void*>(arg1);
         const usize count = arg2;
 
-        if (!user_buf || count == 0) {
+        if (count == 0) {
             return -EINVAL;
         }
 
