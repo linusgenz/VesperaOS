@@ -31,6 +31,7 @@
 #include "uapi/vespera/handles.h"
 
 namespace {
+    constexpr usize MAX_SHM_SIZE = 1ULL * 1024 * 1024 * 1024;  // 1 GiB
     ShmObject* global_shm_objects[128] = {nullptr};
     Spinlock global_shm_lock{"global_shm_lock"};
 } // namespace
@@ -113,9 +114,24 @@ usize ShmObject::get_size() const {
 }
 
 i64 ShmObject::resize(usize new_size) {
+    if (new_size > MAX_SHM_SIZE) {
+        return -EINVAL;
+    }
+
+    const usize new_page_count =
+        (new_size == 0) ? 0 : ((new_size - 1) / kernel::memory::PAGE_SIZE + 1);
+
+    if (new_page_count > (~usize{0} / sizeof(phys_addr_t))) {
+        return -EINVAL;
+    }
+
     SpinlockGuard g(lock_);
 
-    usize new_page_count = (new_size + kernel::memory::PAGE_SIZE - 1) / kernel::memory::PAGE_SIZE;
+    if (new_page_count < page_count_ && mapping_count_ > 0) {
+        // Cannot free backing physical frames while PTEs in active mappings
+        // still reference them.
+        return -EBUSY;
+    }
 
     if (new_page_count == page_count_) {
         size_ = new_size;
@@ -137,11 +153,10 @@ i64 ShmObject::resize(usize new_size) {
         return 0;
     }
 
-    auto* new_pages = static_cast<phys_addr_t*>(
-        kernel::memory::malloc(new_page_count * sizeof(phys_addr_t))
-    );
+    const usize alloc_bytes = new_page_count * sizeof(phys_addr_t);
+    auto* new_pages = static_cast<phys_addr_t*>(kernel::memory::malloc(alloc_bytes));
     if (!new_pages) return -ENOMEM;
-    memset(new_pages, 0, new_page_count * sizeof(phys_addr_t));
+    memset(new_pages, 0, alloc_bytes);
 
     usize copy_count = (new_page_count < page_count_) ? new_page_count : page_count_;
     if (pages_ && copy_count > 0) {
@@ -280,6 +295,9 @@ i64 kernel::shm::shm_truncate(unsigned long long handle_id, unsigned long length
     const auto& ref = ref_res.unwrap();
     if (ref.type() != HANDLE_TYPE_SHM) {
         return -EINVAL;
+    }
+    if (!(ref.capabilities() & CAP_WRITE)) {
+        return -EACCES;
     }
 
     auto* shm = ref.resource_as<ShmObject>();
