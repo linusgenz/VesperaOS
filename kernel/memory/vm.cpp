@@ -44,6 +44,7 @@ namespace kernel::vm {
         constexpr uptr MMAP_BASE = 0x0000'6000'0000'0000ULL;
         constexpr uptr MMAP_END = 0x0000'7FFF'FF00'0000ULL;
         constexpr uptr USER_HEAP_MAX = 0x0000'7FFE'0000'0000ULL;
+        constexpr u64 VALID_PROT_MASK = PROT_READ | PROT_WRITE | PROT_EXEC;
 
         uptr find_free_range(kernel::realm::AddressSpace* as, const usize length) {
             uptr current = MMAP_BASE;
@@ -152,6 +153,7 @@ namespace kernel::vm {
                     split_tail->start = end;
                     split_tail->length = vma_end - end;
                     split_tail->prot = vma->prot;
+                    split_tail->max_prot = vma->max_prot;
                     split_tail->flags = vma->flags;
                     split_tail->file_off = vma->file_off + (end - vma->start);
                     split_tail->handle = vma->handle;
@@ -182,6 +184,7 @@ namespace kernel::vm {
     i64 mmap(Unit* u, uptr addr, usize length, const u64 prot, const u64 flags, const u64 handle, const u64 offset) {
         if (length == 0) return -EINVAL;
         if (!u || !u->is_user) return -EACCES;
+        if ((prot & ~VALID_PROT_MASK) != 0) return -EINVAL;
 
         const usize aligned_len = (length + kernel::memory::PAGE_SIZE - 1) & ~(kernel::memory::PAGE_SIZE - 1);
         if (aligned_len == 0 || aligned_len > MMAP_END) return -EINVAL;
@@ -189,8 +192,11 @@ namespace kernel::vm {
         if (flags & MAP_FIXED) {
             if (addr < kernel::memory::PAGE_SIZE || (addr & (kernel::memory::PAGE_SIZE - 1)) != 0) return -EINVAL;
             if (addr > MMAP_END || aligned_len > MMAP_END - addr) return -EINVAL;
-        } else {
+        } else if (addr != 0) {
             addr = addr & ~(kernel::memory::PAGE_SIZE - 1);
+            if (addr < kernel::memory::PAGE_SIZE || addr > MMAP_END || aligned_len > MMAP_END - addr) {
+                addr = 0;
+            }
         }
 
         length = aligned_len;
@@ -201,12 +207,29 @@ namespace kernel::vm {
 
         kernel::vm::VmBackingObject* backing_obj = nullptr;
         u64 hdl_type = 0;
+        u64 max_prot = VALID_PROT_MASK;
 
         if (!(flags & MAP_ANONYMOUS)) {
             auto ref_res = kernel::realm::handles::acquire(u->parent, handle);
             if (ref_res.is_err()) return -EBADH;
             const auto& ref = ref_res.unwrap();
             hdl_type = ref.type();
+            const capability_set caps = ref.capabilities();
+
+            if (hdl_type == HANDLE_TYPE_FILE && !(caps & CAP_READ)) {
+                return -EACCES;
+            }
+            if ((prot & (PROT_READ | PROT_EXEC)) && !(caps & CAP_READ)) {
+                return -EACCES;
+            }
+            if (flags & MAP_SHARED) {
+                if ((prot & PROT_WRITE) && !(caps & CAP_WRITE)) {
+                    return -EACCES;
+                }
+                if (!(caps & CAP_WRITE)) {
+                    max_prot &= ~static_cast<u64>(PROT_WRITE);
+                }
+            }
 
             if (hdl_type == HANDLE_TYPE_SHM) {
                 backing_obj = ref.resource_as<ShmObject>();
@@ -321,6 +344,7 @@ namespace kernel::vm {
             area->start = base;
             area->length = length;
             area->prot = prot;
+            area->max_prot = max_prot;
             area->flags = flags;
             area->file_off = offset;
             area->handle = handle;
@@ -441,12 +465,19 @@ namespace kernel::vm {
         if (!u || !u->is_user) {
             return -EACCES;
         }
-        if (length == 0) {
+        if (length == 0 || (prot & ~VALID_PROT_MASK) != 0) {
             return -EINVAL;
         }
 
         const uptr base = addr & ~(kernel::memory::PAGE_SIZE - 1);
-        const usize len = (length + kernel::memory::PAGE_SIZE - 1) & ~(kernel::memory::PAGE_SIZE - 1);
+        const usize offset_in_page = addr - base;
+        if (length > (~usize{0} - offset_in_page)) {
+            return -EINVAL;
+        }
+        const usize len = (length + offset_in_page + kernel::memory::PAGE_SIZE - 1) & ~(kernel::memory::PAGE_SIZE - 1);
+        if (len == 0 || base > MMAP_END || len > MMAP_END - base) {
+            return -EINVAL;
+        }
         const uptr end = base + len;
 
         auto* as = as_for(u);
@@ -457,7 +488,7 @@ namespace kernel::vm {
 
             PageTableManager* ptm = as->page_table();
 
-            // Pass 1: Ensure full VMA coverage (holes return -ENOMEM)
+            // Pass 1: Ensure full VMA coverage (holes return -ENOMEM) and enforce max_prot
             {
                 uptr covered = base;
                 while (covered < end) {
@@ -470,6 +501,9 @@ namespace kernel::vm {
                     }
                     if (!hit) {
                         return -ENOMEM;
+                    }
+                    if ((prot & ~hit->max_prot) != 0) {
+                        return -EACCES;
                     }
                     covered = hit->start + hit->length;
                 }
@@ -514,6 +548,7 @@ namespace kernel::vm {
                     tail->start = change_end;
                     tail->length = vma_end - change_end;
                     tail->prot = vma->prot;
+                    tail->max_prot = vma->max_prot;
                     tail->flags = vma->flags;
                     tail->file_off = vma->file_off + (change_end - vma_start);
                     tail->handle = vma->handle;
@@ -536,6 +571,7 @@ namespace kernel::vm {
                     mid->start = change_start;
                     mid->length = change_end - change_start;
                     mid->prot = prot;
+                    mid->max_prot = vma->max_prot;
                     mid->flags = vma->flags;
                     mid->file_off = vma->file_off + (change_start - vma_start);
                     mid->handle = vma->handle;

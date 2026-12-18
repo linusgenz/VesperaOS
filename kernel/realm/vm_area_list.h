@@ -24,6 +24,7 @@
 #ifndef VESPERAOS_KERNEL_UNITS_VM_AREA_LIST_H
 #define VESPERAOS_KERNEL_UNITS_VM_AREA_LIST_H
 
+#include <vespera/sys/mman.h>
 #include <vespera/types.h>
 
 #include "vespera/mm/vm_backing.h"
@@ -33,12 +34,13 @@ namespace kernel::units {
 // VmArea — describes a single mapped virtual memory region for a unit.
 // Owned by VmAreaList.
 struct VmArea {
-    uptr     start;
-    usize    length;
-    u64      prot;
-    u64      flags;
-    uptr     file_off;
-    HandleId handle;
+    uptr     start{};
+    usize    length{};
+    u64      prot{};
+    u64      max_prot{PROT_READ | PROT_WRITE | PROT_EXEC};
+    u64      flags{};
+    uptr     file_off{};
+    HandleId handle{};
     vm::VmBackingObject* backing_obj{nullptr};
     VmArea*  next{nullptr};
 };
