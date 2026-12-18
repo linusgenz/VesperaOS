@@ -51,7 +51,7 @@ namespace kernel::vm {
         // still permitting UnitManager's user stacks in [REGION_BASE, REGION_TOP).
         constexpr uptr MMAP_END = kernel::realm::TRAMPOLINE_VADDR;
         constexpr uptr USER_VA_END = 0x0000'7FFF'FF00'0000ULL;
-        constexpr uptr USER_HEAP_MAX = 0x0000'7FFE'0000'0000ULL;
+        constexpr uptr USER_HEAP_MAX = MMAP_BASE;
         constexpr u64 VALID_PROT_MASK = PROT_READ | PROT_WRITE | PROT_EXEC;
 
         [[nodiscard]] bool overlaps_reserved_user_range(const uptr start, const usize len) {
@@ -393,6 +393,7 @@ namespace kernel::vm {
 
         auto* as = as_for(u);
         TlbShootdownBatch batch(as->pml4_phys());
+        DroppedBackings dropped{};
 
         {
             SpinlockGuardIrq guard(as->vm_lock());
@@ -409,11 +410,15 @@ namespace kernel::vm {
             if (addr > USER_HEAP_MAX) {
                 return -ENOMEM;
             }
-
-            PageTableManager* ptm = as->page_table();
+            if (addr == as->heap_end()) {
+                return static_cast<i64>(addr);
+            }
 
             if (addr > as->heap_end()) {
                 const uptr aligned_end = (addr + kernel::memory::PAGE_SIZE - 1) & ~(kernel::memory::PAGE_SIZE - 1);
+                if (aligned_end < addr || aligned_end > USER_HEAP_MAX) {
+                    return -ENOMEM;
+                }
                 const uptr heap_base = as->heap_start();
 
                 kernel::units::VmArea* heap_vma = nullptr;
@@ -424,8 +429,20 @@ namespace kernel::vm {
                     }
                 }
 
+                const uptr grow_start = heap_vma ? (heap_vma->start + heap_vma->length) : heap_base;
+                for (const auto* v = as->vma_list().head(); v; v = v->next) {
+                    if (v == heap_vma) continue;
+                    const uptr v_end =
+                        (v->start + v->length + kernel::memory::PAGE_SIZE - 1) & ~(kernel::memory::PAGE_SIZE - 1);
+                    if (v_end > grow_start && v->start < aligned_end) {
+                        return -ENOMEM;
+                    }
+                }
+
                 if (heap_vma) {
-                    heap_vma->length = aligned_end - heap_base;
+                    if (aligned_end > grow_start) {
+                        heap_vma->length = aligned_end - heap_base;
+                    }
                 } else {
                     auto* new_vma = new kernel::units::VmArea{};
                     if (!new_vma) {
@@ -445,12 +462,9 @@ namespace kernel::vm {
                 const uptr start = (addr + kernel::memory::PAGE_MASK) & ~static_cast<uptr>(kernel::memory::PAGE_MASK);
                 const uptr end = (as->heap_end() + kernel::memory::PAGE_MASK) & ~static_cast<uptr>(kernel::memory::PAGE_MASK);
 
-                ptm->unmap_range_batched(start, end, /*free_leaf_phys=*/true, batch);
-
-                if (kernel::units::VmArea* vma = as->vma_list().find(addr, 0)) {
-                    vma->length = addr - vma->start;
-                    if (vma->length == 0) {
-                        as->vma_list().remove(vma->start, 0);
+                if (start < end) {
+                    if (const i64 err = munmap_locked(as, start, end, batch, dropped); err < 0) {
+                        return err;
                     }
                 }
             }
@@ -459,6 +473,7 @@ namespace kernel::vm {
         }
 
         batch.flush();
+        dropped.release_all();
         return static_cast<i64>(addr);
     }
 
