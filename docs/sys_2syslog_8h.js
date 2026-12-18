@@ -42,6 +42,7 @@ var sys_2syslog_8h =
     [ "LOG_USER", "sys_2syslog_8h.html#ac8b1ae5666bff93a5db0bb45f99f5832", null ],
     [ "LOG_UUCP", "sys_2syslog_8h.html#ab0db5f3df16ec19a5897b852930bca54", null ],
     [ "LOG_WARNING", "sys_2syslog_8h.html#adf4476a6a4ea6c74231c826e899d7189", null ],
+    [ "SYSLOG_SOCK_PATH", "sys_2syslog_8h.html#afc3ad46d87d6ec08849bbdc92c33fde6", null ],
     [ "closelog", "sys_2syslog_8h.html#ae1e4e53707d8c3fbc36bbc523fbbcda3", null ],
     [ "openlog", "sys_2syslog_8h.html#a6f1f3704c08cc51ad17680056d67bdf4", null ],
     [ "setlogmask", "sys_2syslog_8h.html#a79f76e80518dce884dab21fa3f18a1f4", null ],

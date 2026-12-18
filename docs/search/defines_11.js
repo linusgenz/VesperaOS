@@ -305,5 +305,6 @@ var searchData=
   ['stt_5fobject_302',['STT_OBJECT',['../elf_8h.html#ac236cc313291ed38ecb346a8b4bde6b2',1,'elf.h']]],
   ['stt_5fsection_303',['STT_SECTION',['../elf_8h.html#a9e9a3c0fa59c3fc896f8e4c1872c6af1',1,'elf.h']]],
   ['stt_5ftls_304',['STT_TLS',['../elf_8h.html#ae2d45eab9a7d620e24df1b6c9fd43d55',1,'elf.h']]],
-  ['success_5fcode_305',['SUCCESS_CODE',['../errno_8h.html#af552599b46244712be9567e1c81b099b',1,'errno.h']]]
+  ['success_5fcode_305',['SUCCESS_CODE',['../errno_8h.html#af552599b46244712be9567e1c81b099b',1,'errno.h']]],
+  ['syslog_5fsock_5fpath_306',['SYSLOG_SOCK_PATH',['../sys_2syslog_8h.html#afc3ad46d87d6ec08849bbdc92c33fde6',1,'syslog.h']]]
 ];

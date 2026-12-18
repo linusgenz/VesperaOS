@@ -19,6 +19,5 @@ var searchData=
   ['_5f_5fvespera_5ftls_5fthread_5ffini_16',['__vespera_tls_thread_fini',['../vespera__rtld_8h.html#a9fa076c4e0044d59ed454eae7a6f48f3',1,'vespera_rtld.h']]],
   ['_5f_5fvespera_5ftls_5fthread_5finit_17',['__vespera_tls_thread_init',['../vespera__rtld_8h.html#ac61085b4d8508c3388d666d2956c0383',1,'vespera_rtld.h']]],
   ['_5fexit_18',['_Exit',['../stdlib_8h.html#a3ba8435c2945bc5a8c811734792762b0',1,'stdlib.h']]],
-  ['_5fexit_19',['_exit',['../unistd_8h.html#aee2ffcdf92b92a337c592a7ef9174769',1,'unistd.h']]],
-  ['_5flc_5fread_5fchan_5ffile_20',['_lc_read_chan_file',['../log__client_8h.html#a67503fcd69fd9b53f771e54ce85c3458',1,'log_client.h']]]
+  ['_5fexit_19',['_exit',['../unistd_8h.html#aee2ffcdf92b92a337c592a7ef9174769',1,'unistd.h']]]
 ];
