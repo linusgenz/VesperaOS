@@ -83,11 +83,11 @@ namespace syscalls {
         if (addr == 0) {
             return false;
         }
-        if (len == 0) {
-            return true;
-        }
         if (addr > USER_ADDR_MAX) {
             return false;
+        }
+        if (len == 0) {
+            return true;
         }
         if (len > USER_ADDR_MAX - addr) {
             return false;

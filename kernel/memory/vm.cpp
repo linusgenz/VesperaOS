@@ -34,6 +34,8 @@
 #include <vespera/mm/vm.h>
 #include <vespera/realm/handles.h>
 #include <vespera/realm/realm_ops.h>
+#include <vespera/realm/realm_types.h>
+#include <vespera/realm/user_stack_allocator.h>
 #include <vespera/sys/mman.h>
 #include <vespera_errno.h>
 
@@ -42,9 +44,25 @@
 namespace kernel::vm {
     namespace {
         constexpr uptr MMAP_BASE = 0x0000'6000'0000'0000ULL;
-        constexpr uptr MMAP_END = 0x0000'7FFF'FF00'0000ULL;
+        // Automatic mmap placement stays strictly below the user stack region.
+        constexpr uptr MMAP_ALLOC_END = UserStackAllocator::REGION_BASE;
+        // All VMA operations (mmap/mprotect/munmap/page-fault) stay strictly below
+        // the global shared read-only trampoline page at TRAMPOLINE_VADDR, while
+        // still permitting UnitManager's user stacks in [REGION_BASE, REGION_TOP).
+        constexpr uptr MMAP_END = kernel::realm::TRAMPOLINE_VADDR;
+        constexpr uptr USER_VA_END = 0x0000'7FFF'FF00'0000ULL;
         constexpr uptr USER_HEAP_MAX = 0x0000'7FFE'0000'0000ULL;
         constexpr u64 VALID_PROT_MASK = PROT_READ | PROT_WRITE | PROT_EXEC;
+
+        [[nodiscard]] bool overlaps_reserved_user_range(const uptr start, const usize len) {
+            if (len == 0 || start > USER_VA_END || len > USER_VA_END - start) {
+                return true;
+            }
+            const uptr end = start + len;
+            const uptr tramp_start = kernel::realm::TRAMPOLINE_VADDR;
+            const uptr tramp_end = tramp_start + kernel::memory::PAGE_SIZE;
+            return (start < tramp_end && end > tramp_start);
+        }
 
         uptr find_free_range(kernel::realm::AddressSpace* as, const usize length) {
             uptr current = MMAP_BASE;
@@ -57,11 +75,11 @@ namespace kernel::vm {
                     return current;
                 }
                 current = v_end;
-                if (current > MMAP_END || length > MMAP_END - current) {
+                if (current > MMAP_ALLOC_END || length > MMAP_ALLOC_END - current) {
                     return 0;
                 }
             }
-            return (current <= MMAP_END && length <= MMAP_END - current) ? current : 0;
+            return (current <= MMAP_ALLOC_END && length <= MMAP_ALLOC_END - current) ? current : 0;
         }
 
         kernel::realm::AddressSpace* as_for(const Unit* u) {
@@ -142,7 +160,9 @@ namespace kernel::vm {
                 const uptr unmap_start = (vma->start > base) ? vma->start : base;
                 const uptr unmap_end = (vma_end < end) ? vma_end : end;
 
-                ptm->unmap_range_batched(unmap_start, unmap_end, (vma->flags & MAP_ANONYMOUS) != 0, batch);
+                ptm->unmap_range_batched(
+                    unmap_start, unmap_end, vma->owns_pages || ((vma->flags & MAP_ANONYMOUS) != 0), batch
+                );
 
                 if (vma->start >= base && vma_end <= end) {
                     if (!(vma->flags & MAP_ANONYMOUS) && vma->backing_obj) {
@@ -158,6 +178,7 @@ namespace kernel::vm {
                     split_tail->file_off = vma->file_off + (end - vma->start);
                     split_tail->handle = vma->handle;
                     split_tail->backing_obj = vma->backing_obj;
+                    split_tail->owns_pages = vma->owns_pages;
 
                     if (!(vma->flags & MAP_ANONYMOUS) && vma->backing_obj) {
                         vma->backing_obj->add_mapping();
@@ -185,16 +206,20 @@ namespace kernel::vm {
         if (length == 0) return -EINVAL;
         if (!u || !u->is_user) return -EACCES;
         if ((prot & ~VALID_PROT_MASK) != 0) return -EINVAL;
+        if ((flags & MAP_SHARED) && (flags & MAP_PRIVATE)) return -EINVAL;
 
         const usize aligned_len = (length + kernel::memory::PAGE_SIZE - 1) & ~(kernel::memory::PAGE_SIZE - 1);
         if (aligned_len == 0 || aligned_len > MMAP_END) return -EINVAL;
 
         if (flags & MAP_FIXED) {
             if (addr < kernel::memory::PAGE_SIZE || (addr & (kernel::memory::PAGE_SIZE - 1)) != 0) return -EINVAL;
-            if (addr > MMAP_END || aligned_len > MMAP_END - addr) return -EINVAL;
+            if (addr > MMAP_END || aligned_len > MMAP_END - addr || overlaps_reserved_user_range(addr, aligned_len)) {
+                return -EINVAL;
+            }
         } else if (addr != 0) {
             addr = addr & ~(kernel::memory::PAGE_SIZE - 1);
-            if (addr < kernel::memory::PAGE_SIZE || addr > MMAP_END || aligned_len > MMAP_END - addr) {
+            if (addr < kernel::memory::PAGE_SIZE || addr > MMAP_END || aligned_len > MMAP_END - addr ||
+                overlaps_reserved_user_range(addr, aligned_len)) {
                 addr = 0;
             }
         }
@@ -341,6 +366,9 @@ namespace kernel::vm {
                 }
             }
 
+            const bool is_anon = (flags & MAP_ANONYMOUS) != 0;
+            const bool private_backing_copy = (!is_anon && backing_obj != nullptr && !eager && !(flags & MAP_SHARED));
+
             area->start = base;
             area->length = length;
             area->prot = prot;
@@ -349,6 +377,7 @@ namespace kernel::vm {
             area->file_off = offset;
             area->handle = handle;
             area->backing_obj = backing_obj;
+            area->owns_pages = is_anon || private_backing_copy;
             as->vma_list().add(area);
         }
 
@@ -409,6 +438,7 @@ namespace kernel::vm {
                     new_vma->file_off = 0;
                     new_vma->handle = 0;
                     new_vma->backing_obj = nullptr;
+                    new_vma->owns_pages = true;
                     as->vma_list().add(new_vma);
                 }
             } else {
@@ -442,7 +472,7 @@ namespace kernel::vm {
 
         const uptr base = addr & ~(kernel::memory::PAGE_SIZE - 1);
         const usize len = (length + kernel::memory::PAGE_SIZE - 1) & ~(kernel::memory::PAGE_SIZE - 1);
-        if (len == 0 || base > MMAP_END || len > MMAP_END - base) {
+        if (len == 0 || base > MMAP_END || len > MMAP_END - base || overlaps_reserved_user_range(base, len)) {
             return -EINVAL;
         }
 
@@ -475,7 +505,7 @@ namespace kernel::vm {
             return -EINVAL;
         }
         const usize len = (length + offset_in_page + kernel::memory::PAGE_SIZE - 1) & ~(kernel::memory::PAGE_SIZE - 1);
-        if (len == 0 || base > MMAP_END || len > MMAP_END - base) {
+        if (len == 0 || base > MMAP_END || len > MMAP_END - base || overlaps_reserved_user_range(base, len)) {
             return -EINVAL;
         }
         const uptr end = base + len;
@@ -553,6 +583,7 @@ namespace kernel::vm {
                     tail->file_off = vma->file_off + (change_end - vma_start);
                     tail->handle = vma->handle;
                     tail->backing_obj = vma->backing_obj;
+                    tail->owns_pages = vma->owns_pages;
 
                     if (!(vma->flags & MAP_ANONYMOUS) && vma->backing_obj) {
                         vma->backing_obj->add_mapping();
@@ -576,6 +607,7 @@ namespace kernel::vm {
                     mid->file_off = vma->file_off + (change_start - vma_start);
                     mid->handle = vma->handle;
                     mid->backing_obj = vma->backing_obj;
+                    mid->owns_pages = vma->owns_pages;
 
                     if (!(vma->flags & MAP_ANONYMOUS) && vma->backing_obj) {
                         vma->backing_obj->add_mapping();
@@ -631,6 +663,7 @@ bool handle_page_fault(Unit* u, const uptr fault_addr, const u64 error_code) {
         u64 flags = 0;
         usize obj_offset = 0;
         VmBackingObject* backing = nullptr;
+        bool owns_pages = false;
         usize want_count = 0;
 
         // 1. Lock-Block: VMA suchen, Berechtigungen prüfen und ungemappte Folge-Seiten zählen
@@ -665,6 +698,7 @@ bool handle_page_fault(Unit* u, const uptr fault_addr, const u64 error_code) {
             flags = vma->flags;
             obj_offset = vma->file_off + (page_addr - vma->start);
             backing = vma->backing_obj;
+            owns_pages = vma->owns_pages || ((flags & MAP_ANONYMOUS) != 0);
 
             if (backing) backing->add_mapping();
         }
@@ -672,10 +706,10 @@ bool handle_page_fault(Unit* u, const uptr fault_addr, const u64 error_code) {
         phys_addr_t phys_pages[PREFAULT_PAGES]{};
         usize alloc_count = 0;
         auto cache_mode = CacheMode::WriteBack;
-        bool allocated_anon = false;
+        bool allocated_private = false;
 
         if (flags & MAP_ANONYMOUS) {
-            allocated_anon = true;
+            allocated_private = true;
             for (usize i = 0; i < want_count; ++i) {
                 const phys_addr_t p = kernel::memory::request_page_phys();
                 if (phys_null(p)) break;
@@ -684,6 +718,22 @@ bool handle_page_fault(Unit* u, const uptr fault_addr, const u64 error_code) {
             }
             if (alloc_count == 0) {
                 if (backing) backing->remove_mapping();
+                return false;
+            }
+        } else if (backing && owns_pages) {
+            // MAP_PRIVATE backing mapping: copy backing contents into private physical
+            // frames so writes never mutate the shared FileBackingObject / ShmObject cache.
+            allocated_private = true;
+            for (usize i = 0; i < want_count; ++i) {
+                const phys_addr_t src_p = backing->get_page(obj_offset + i * kernel::memory::PAGE_SIZE);
+                if (phys_null(src_p)) break;
+                const phys_addr_t priv_p = kernel::memory::request_page_phys();
+                if (phys_null(priv_p)) break;
+                memcpy(virt_ptr(phys_to_virt(priv_p)), virt_ptr(phys_to_virt(src_p)), kernel::memory::PAGE_SIZE);
+                phys_pages[alloc_count++] = priv_p;
+            }
+            if (alloc_count == 0) {
+                backing->remove_mapping();
                 return false;
             }
         } else if (backing) {
@@ -715,12 +765,14 @@ bool handle_page_fault(Unit* u, const uptr fault_addr, const u64 error_code) {
             }
 
             if (vma && access_allowed(vma->prot)) {
-                const bool same_anon = ((vma->flags & MAP_ANONYMOUS) != 0) == ((flags & MAP_ANONYMOUS) != 0);
+                const bool vma_is_anon = (vma->flags & MAP_ANONYMOUS) != 0;
+                const bool same_anon = vma_is_anon == ((flags & MAP_ANONYMOUS) != 0);
+                const bool same_owns = (vma->owns_pages || vma_is_anon) == owns_pages;
                 const bool same_backing = (vma->backing_obj == backing) &&
-                                          (allocated_anon || (vma->file_off + (page_addr - vma->start) == obj_offset));
+                                          (vma_is_anon || (vma->file_off + (page_addr - vma->start) == obj_offset));
 
-                if (!same_anon || !same_backing) {
-                    if (allocated_anon) {
+                if (!same_anon || !same_owns || !same_backing) {
+                    if (allocated_private) {
                         for (usize i = 0; i < alloc_count; ++i) {
                             kernel::memory::free_page_phys(phys_pages[i]);
                         }
@@ -738,13 +790,13 @@ bool handle_page_fault(Unit* u, const uptr fault_addr, const u64 error_code) {
 
                         if (in_bounds && phys_null(ptm->get_physical_address_ignore_present(va))) {
                             ptm->map_memory(va, phys_pages[i], pt_flags, cache_mode, true);
-                        } else if (allocated_anon) {
+                        } else if (allocated_private) {
                             kernel::memory::free_page_phys(phys_pages[i]);
                         }
                     }
                     success = true;
                 }
-            } else if (allocated_anon) {
+            } else if (allocated_private) {
                 for (usize i = 0; i < alloc_count; ++i) {
                     kernel::memory::free_page_phys(phys_pages[i]);
                 }
@@ -763,7 +815,7 @@ bool handle_page_fault(Unit* u, const uptr fault_addr, const u64 error_code) {
         if (!u || !u->is_user || !as || !src) {
             return false;
         }
-        if (user_dst >= MMAP_END || len > MMAP_END - user_dst) {
+        if (user_dst >= USER_VA_END || len > USER_VA_END - user_dst) {
             return false;
         }
 
@@ -811,7 +863,7 @@ bool handle_page_fault(Unit* u, const uptr fault_addr, const u64 error_code) {
         if (!u || !u->is_user || !as || !dst) {
             return false;
         }
-        if (user_src >= MMAP_END || len > MMAP_END - user_src) {
+        if (user_src >= USER_VA_END || len > USER_VA_END - user_src) {
             return false;
         }
 

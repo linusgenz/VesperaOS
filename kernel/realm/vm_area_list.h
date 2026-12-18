@@ -42,6 +42,7 @@ struct VmArea {
     uptr     file_off{};
     HandleId handle{};
     vm::VmBackingObject* backing_obj{nullptr};
+    bool     owns_pages{false};
     VmArea*  next{nullptr};
 };
 
