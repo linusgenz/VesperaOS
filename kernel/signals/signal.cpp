@@ -204,6 +204,13 @@ static bool signal_setup_userframe(
 
     const bool use_siginfo = (action.flags & SA_SIGINFO) != 0;
 
+    const uptr handler_rip = use_siginfo
+                                 ? reinterpret_cast<uptr>(action.sigaction)
+                                 : reinterpret_cast<uptr>(action.handler);
+    if (handler_rip == 0 || !is_valid_user_addr(handler_rip)) {
+        return false;
+    }
+
     uptr usp = trap->rsp;
     if (usp < USER_ADDR_MIN + kernel::memory::PAGE_SIZE || usp > USER_ADDR_MAX) {
         return false;
@@ -336,9 +343,7 @@ static bool signal_setup_userframe(
     }
 
     trap->rsp = usp;
-    trap->rip = use_siginfo
-                    ? reinterpret_cast<uptr>(action.sigaction)
-                    : reinterpret_cast<uptr>(action.handler);
+    trap->rip = handler_rip;
     trap->rdi = static_cast<u64>(static_cast<i32>(sig));
     if (use_siginfo) {
         trap->rsi = siginfo_addr;
@@ -475,6 +480,13 @@ i64 signal_set_action(Unit* u, const i32 signum, const sigaction* act, sigaction
     }
     if (act && (static_cast<Signal>(signum) == Signal::SIGKILL || static_cast<Signal>(signum) == Signal::SIGSTOP)) {
         return -EINVAL;
+    }
+
+    if (act) {
+        const uptr handler_addr = reinterpret_cast<uptr>(act->sa_handler);
+        if (handler_addr != 0 && handler_addr != 1 && !is_valid_user_addr(handler_addr)) {
+            return -EFAULT;
+        }
     }
 
     SignalAction* action_ptr = kernel::realm::signals::action(u->parent, static_cast<u32>(signum));
