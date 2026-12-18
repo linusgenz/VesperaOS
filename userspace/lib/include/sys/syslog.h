@@ -24,6 +24,8 @@
 
 #include <stdarg.h>
 
+#define SYSLOG_SOCK_PATH "/run/log/syslog.sock"
+
 /* Options for openlog().  Bitwise-ORed into the `option` argument.  */
 #define LOG_PID    0x01 /**< Log the process ID with each message.  */
 #define LOG_CONS   0x02 /**< Log to the console if syslogd is unreachable.  */

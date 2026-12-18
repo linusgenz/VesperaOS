@@ -677,9 +677,6 @@ namespace kernel::debug::profiler {
             case SYSCALL_TIMERFD_GETTIME:  return "timerfd_gettime";
             case SYSCALL_SIGNALFD4:        return "signalfd4";
             case SYSCALL_EVENTFD2:         return "eventfd2";
-            case SYSCALL_CHANNEL_CREATE:   return "ch_create";
-            case SYSCALL_CHANNEL_SEND:     return "ch_send";
-            case SYSCALL_CHANNEL_RECEIVE:  return "ch_recv";
             case SYSCALL_SHM_OPEN:         return "shm_open";
             case SYSCALL_SHM_UNLINK:       return "shm_unlink";
             case SYSCALL_HANDLE_TRUNCATE:  return "truncate";

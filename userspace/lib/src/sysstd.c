@@ -107,9 +107,6 @@
 #define SYSCALL_LISTEN    50
 #define SYSCALL_SOCKETPAIR 53
 
-#define SYSCALL_CHANNEL_CREATE 130
-#define SYSCALL_CHANNEL_SEND 131
-#define SYSCALL_CHANNEL_RECEIVE 132
 #define SYSCALL_MKNOD  133
 #define SYSCALL_MKNODAT  259
 #define SYSCALL_HANDLE_TRANSFER 135
@@ -239,18 +236,6 @@ int64_t sys_munmap(uint64_t arg0, uint64_t arg1, uint64_t, uint64_t, uint64_t) {
 
 int64_t sys_brk(uint64_t arg0, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t) {
     return syscall(SYSCALL_BRK, arg0, 0, 0, 0, 0, 0);
-}
-
-int64_t sys_channel_create(uint64_t arg0, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t) {
-    return syscall(SYSCALL_CHANNEL_CREATE, arg0, 0, 0, 0, 0, 0);
-}
-
-int64_t sys_channel_recv(uint64_t arg0, uint64_t arg1, uint64_t arg2, uint64_t, uint64_t, uint64_t) {
-    return syscall(SYSCALL_CHANNEL_RECEIVE, arg0, arg1, arg2, 0, 0, 0);
-}
-
-int64_t sys_channel_send(uint64_t arg0, uint64_t arg1, uint64_t arg2, uint64_t, uint64_t, uint64_t) {
-    return syscall(SYSCALL_CHANNEL_SEND, arg0, arg1, arg2, 0, 0, 0);
 }
 
 int64_t sys_seek(uint64_t arg0, uint64_t arg1, uint64_t arg2, uint64_t, uint64_t, uint64_t) {

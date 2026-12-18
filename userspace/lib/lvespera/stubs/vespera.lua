@@ -448,27 +448,8 @@ function vespera.fs.create(path, flags) end
 -- vespera.ipc  —  Inter-process communication: channels, pipes, poll
 -- ---------------------------------------------------------------------------
 
----Inter-process communication: channels, pipes, poll
+---Inter-process communication: pipes, poll
 vespera.ipc = {}
-
----Create a new IPC channel. capacity defaults to 4096 bytes.
----@param capacity? number
----@return number|nil, number? # channel_handle on success, or nil + error_code.
-function vespera.ipc.channel_create(capacity) end
-
----Write data (string) to a channel.
-----EAGAIN means the channel is full (non-blocking).
----@param handle number
----@param data string
----@return any|nil, number? # bytes_sent on success, or nil + error_code.
-function vespera.ipc.channel_send(handle, data) end
-
----Read up to max_bytes from a channel.
-----EAGAIN means the channel is empty.
----@param handle number
----@param max_bytes number
----@return string|nil, number? # data_string on success, or nil + error_code.
-function vespera.ipc.channel_recv(handle, max_bytes) end
 
 ---Create a unidirectional pipe.
 ---@return number, number|nil, number? # read_handle, write_handle on success, or nil + error_code.

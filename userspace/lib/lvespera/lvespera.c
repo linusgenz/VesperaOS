@@ -868,57 +868,8 @@ static const luaL_Reg fs_lib[] = {
 };
 
 /* ============================================================================
-** vespera.ipc  — Inter-process communication: channels, pipes, poll
+** vespera.ipc  — Inter-process communication: pipes, poll
 ** ============================================================================ */
-
-/*
-** ipc.channel_create([capacity])
-**
-** Create a new IPC channel. capacity defaults to 4096 bytes.
-** Returns channel_handle on success, or nil + error_code.
-*/
-static int lipc_channel_create(lua_State* L) {
-    uint64_t cap = (uint64_t)luaL_optinteger(L, 1, 4096);
-    int64_t result = sys_channel_create(cap, 0, 0, 0, 0, 0);
-    return push_result(L, result);
-}
-
-/*
-** ipc.channel_send(handle, data)
-**
-** Write data (string) to a channel.
-** Returns bytes_sent on success, or nil + error_code.
-** -EAGAIN means the channel is full (non-blocking).
-*/
-static int lipc_channel_send(lua_State* L) {
-    uint64_t handle = (uint64_t)luaL_checkinteger(L, 1);
-    size_t len;
-    const char* data = luaL_checklstring(L, 2, &len);
-    int64_t result = sys_channel_send(handle, (uint64_t)data, (uint64_t)len, 0, 0, 0);
-    return push_result(L, result);
-}
-
-/*
-** ipc.channel_recv(handle, max_bytes)
-**
-** Read up to max_bytes from a channel.
-** Returns data_string on success, or nil + error_code.
-** -EAGAIN means the channel is empty.
-*/
-static int lipc_channel_recv(lua_State* L) {
-    uint64_t handle = (uint64_t)luaL_checkinteger(L, 1);
-    size_t size = (size_t)luaL_checkinteger(L, 2);
-    char* buf = (char*)malloc(size);
-    if (!buf) return luaL_error(L, "out of memory");
-    int64_t result = sys_channel_recv(handle, (uint64_t)buf, (uint64_t)size, 0, 0, 0);
-    if (result < 0) {
-        free(buf);
-        return push_errno(L, result);
-    }
-    lua_pushlstring(L, buf, (size_t)result);
-    free(buf);
-    return 1;
-}
 
 /*
 ** ipc.pipe()
@@ -1012,9 +963,6 @@ static int lipc_poll(lua_State* L) {
 }
 
 static const luaL_Reg ipc_lib[] = {
-    {"channel_create", lipc_channel_create},
-    {"channel_send", lipc_channel_send},
-    {"channel_recv", lipc_channel_recv},
     {"pipe", lipc_pipe},
     {"poll", lipc_poll},
     {NULL, NULL}

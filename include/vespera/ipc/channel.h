@@ -116,10 +116,11 @@ struct ChannelEndpoint final : HandleResource, Pollable, Readable, Writable, Sta
     Channel* channel{nullptr};
     bool is_reader{false};
     bool is_writer{false};
+    bool nonblock{false};
     int refcount{1};
 
     Pollable* as_pollable() override { return this; }
-    Readable* as_readable() override { return (is_reader && !is_writer) ? this : nullptr; }
+    Readable* as_readable() override { return is_reader ? this : nullptr; }
     Writable* as_writable() override { return (is_writer && !is_reader) ? this : nullptr; }
     Statable* as_statable() override { return (is_reader != is_writer) ? this : nullptr; }
 

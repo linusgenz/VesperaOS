@@ -71,12 +71,6 @@ namespace syscalls::internal {
 
     i64 sys_brk(u64 addr, u64, u64, u64, u64, u64);
 
-    i64 sys_channel_create(u64 arg0, u64, u64, u64, u64, u64);
-
-    i64 sys_channel_send(u64 arg0, u64 arg1, u64 arg2, u64, u64, u64);
-
-    i64 sys_channel_recv(u64 arg0, u64 arg1, u64 arg2, u64, u64, u64);
-
     i64 sys_seek(u64 arg0, u64 arg1, u64 arg2, u64, u64, u64);
 
     i64 sys_chdir(u64 arg0, u64, u64, u64, u64, u64);

@@ -12,10 +12,6 @@ local realm_to_name = {}
 local shutdown_flag = false
 local vbus_subs     = {}
 
-local g_log_channel = nil
-
-local LOG_CHANNEL_CAP = 128 * 1024
-
 local passwd_db = {}
 
 local function load_passwd()
@@ -73,36 +69,6 @@ end
 
 local function write_rid(name, realm_id)
     U.write_file("/run/services/" .. name .. ".rid", tostring(realm_id))
-end
-
-local function create_log_channel()
-    local hid, err = vespera.ipc.channel_create(LOG_CHANNEL_CAP)
-    if not hid then
-        U.err("failed to create log channel: errno " .. tostring(err))
-        return nil
-    end
-    U.info("log channel created: handle=" .. tostring(hid))
-    return hid
-end
-
-local function init_log_write(msg)
-    if g_log_channel then
-        vespera.ipc.channel_send(g_log_channel, msg)
-    else
-        vespera.log.write(msg)
-    end
-end
-
-local function transfer_log_channel_to(name, realm_id)
-    if not g_log_channel then return nil end
-    local child_hid, err = vespera.proc.handle_transfer(
-            g_log_channel, realm_id, vespera.CAP_WRITE)
-    if not child_hid then
-        U.warn(string.format("handle_transfer for %s failed: errno %d", name, err))
-        return nil
-    end
-    U.write_file("/run/services/" .. name .. ".log_chan", tostring(child_hid))
-    return child_hid
 end
 
 local function parse_env_list(env_list)
@@ -170,7 +136,6 @@ local function spawn_service(name)
         return nil
     end
 
-    --transfer_log_channel_to(name, realm_id)
     write_rid(name, realm_id)
     track(name, realm_id)
     return realm_id
@@ -359,9 +324,6 @@ local function main()
         vespera.sys.sleep(3)
         vespera.sys.reboot(vespera.REBOOT_RESTART)
     end
-
-    g_log_channel = create_log_channel()
-    U.set_writer(init_log_write)
 
     local ok2, svc_or_err = pcall(dofile, "/etc/services.lua")
     if not ok2 then

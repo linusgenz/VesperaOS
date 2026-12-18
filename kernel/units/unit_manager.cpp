@@ -133,8 +133,6 @@ static const char* syscall_name_short(const u64 num) {
         case SYSCALL_CLOCK_NANOSLEEP: return "clock_nanosleep";
         case SYSCALL_EXIT_GROUP:      return "exit_group";
         case SYSCALL_JOIN_UNIT:       return "join_unit";
-        case SYSCALL_CHANNEL_SEND:    return "ch_send";
-        case SYSCALL_CHANNEL_RECEIVE: return "ch_recv";
         default:                      return "other";
     }
 }

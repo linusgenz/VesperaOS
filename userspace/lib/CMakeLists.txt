@@ -178,7 +178,6 @@ endforeach()
 # ────────────────────────────────────────────────────────────────
 set(LIB_SOURCES
         src/errno.c
-        src/channel.c
         src/exec.c
         #  src/malloc.c
         src/realm.c

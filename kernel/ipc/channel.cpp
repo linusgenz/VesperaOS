@@ -464,8 +464,12 @@ int ChannelEndpoint::poll(PollTable* pt) {
 }
 
 isize ChannelEndpoint::read(void* buf, const usize count) {
-    if (!channel || is_writer) {
+    if (!channel || !is_reader) {
         return -EBADH;
+    }
+
+    if (nonblock) {
+        return channel->recv(buf, count);
     }
 
     isize r = 0;

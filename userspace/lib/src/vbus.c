@@ -157,7 +157,7 @@ int vbus_recv(vbus_header_t* hdr, void* payload_buf, size_t payload_cap) {
     if (!hdr) return -EINVAL;
 
     // Read header
-    int r = (int)sys_channel_recv(HANDLE_VBUS, (uint64_t)hdr, sizeof(vbus_header_t), 0, 0, 0);
+    int r = (int)sys_read(HANDLE_VBUS, (uint64_t)hdr, sizeof(vbus_header_t), 0, 0, 0);
     if (r < 0) return r;                                 // -EAGAIN if empty
     if ((uint32_t)r < sizeof(vbus_header_t)) return -EIO;
 
@@ -167,14 +167,14 @@ int vbus_recv(vbus_header_t* hdr, void* payload_buf, size_t payload_cap) {
     // Read payload
     if (hdr->payload_size > 0) {
         if (payload_buf && payload_cap >= hdr->payload_size) {
-            sys_channel_recv(HANDLE_VBUS, (uint64_t)payload_buf, hdr->payload_size, 0, 0, 0);
+            sys_read(HANDLE_VBUS, (uint64_t)payload_buf, hdr->payload_size, 0, 0, 0);
         } else {
             // Drain payload into a small scratch buffer to keep the channel in sync
             uint8_t scratch[64];
             uint32_t remaining = hdr->payload_size;
             while (remaining > 0) {
                 uint32_t chunk = remaining < sizeof(scratch) ? remaining : sizeof(scratch);
-                int dr = (int)sys_channel_recv(HANDLE_VBUS, (uint64_t)scratch, chunk, 0, 0, 0);
+                int dr = (int)sys_read(HANDLE_VBUS, (uint64_t)scratch, chunk, 0, 0, 0);
                 if (dr <= 0) break;
                 remaining -= (uint32_t)dr;
             }

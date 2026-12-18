@@ -85,6 +85,7 @@ VoidResult HandleTable::setup_vbus() {
     if (!ep) {
         return VoidResult::err(Error::NoMem);
     }
+    ep->nonblock = true;
 
     return add_at(
         HANDLE_VBUS, HANDLE_TYPE_CHANNEL, ep,

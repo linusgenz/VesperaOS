@@ -17,9 +17,18 @@
 
 local S = {}
 
+S.memoria = {
+    name             = "memoria",
+    exec             = "/bin/memoria",
+    restart          = "always",
+    restart_delay_ms = 500,
+    umbra            = true
+}
+
 S.ignis = {
     name             = "ignis",
     exec             = "/bin/ignis",
+    requires         = { "memoria" },
     restart          = "always",
     restart_delay_ms = 500,
     umbra            = true
@@ -39,6 +48,7 @@ S.crepusculum = {
     name             = "crepusculum",
     exec             = "/bin/crepusculum",
     user             = "vespera",
+    requires         = { "memoria" },
     args             = { "-v" },
     restart          = "always",
     restart_delay_ms = 2000,
