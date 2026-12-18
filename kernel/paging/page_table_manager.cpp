@@ -6,6 +6,7 @@
 #include <vespera/cpu/intrinsics.h>
 #include <vespera/mm/addr.h>
 #include <vespera/mm/memory.h>
+#include <vespera/sys/user_copy.h>
 
 #include "page_map_indexer.h"
 
@@ -135,9 +136,9 @@ void PageTableManager::map_memory(
         SpinlockGuard guard(spinlock_);
         const PageMapIndexer indexer(virt_addr);
 
-        const bool allow_user = (indexer.pdp_i < 256); // TODO, should use USER_ADDR_MAX
+        const bool allow_user = (virt_raw(virt_addr) <= syscalls::USER_ADDR_MAX);
 
-        auto ensure_table = [&](PageTable* parent, const u16 index) -> PageTable* {
+        auto ensure_table = [&](PageTable* parent, const u16 index, const bool can_be_huge) -> PageTable* {
             PageDirectoryEntry snap{};
             snap.value = __atomic_load_n(&parent->entries[index].value, __ATOMIC_ACQUIRE);
 
@@ -159,18 +160,22 @@ void PageTableManager::map_memory(
                 return new_virt;
             }
 
+            if (can_be_huge && snap.get_flag(PtFlag::PatOrPs)) {
+                return nullptr;
+            }
+
             return static_cast<PageTable*>(virt_ptr(phys_to_virt(snap.get_address())));
         };
 
         auto* pml4_virt = static_cast<PageTable*>(virt_ptr(phys_to_virt(pml4_phys)));
 
-        PageTable* pdp = ensure_table(pml4_virt, indexer.pdp_i);
+        PageTable* pdp = ensure_table(pml4_virt, indexer.pdp_i, false);
         if (!pdp) return;
 
-        PageTable* pd = ensure_table(pdp, indexer.pd_i);
+        PageTable* pd = ensure_table(pdp, indexer.pd_i, true);
         if (!pd) return;
 
-        PageTable* pt = ensure_table(pd, indexer.pt_i);
+        PageTable* pt = ensure_table(pd, indexer.pt_i, true);
         if (!pt) return;
 
         if (present) flags |= (1ULL << PtFlag::Present);
@@ -246,11 +251,11 @@ phys_addr_t PageTableManager::unmap_memory_batched(const virt_addr_t virt_addr, 
 
         auto* pdp = static_cast<PageTable*>(virt_ptr(phys_to_virt(pml4_entry.get_address())));
         PageDirectoryEntry& pdp_entry = pdp->entries[indexer.pd_i];
-        if (!pdp_entry.get_flag(PtFlag::Present)) return make_phys(0);
+        if (!pdp_entry.get_flag(PtFlag::Present) || pdp_entry.get_flag(PtFlag::PatOrPs)) return make_phys(0);
 
         auto* pd = static_cast<PageTable*>(virt_ptr(phys_to_virt(pdp_entry.get_address())));
         PageDirectoryEntry& pd_entry = pd->entries[indexer.pt_i];
-        if (!pd_entry.get_flag(PtFlag::Present)) return make_phys(0);
+        if (!pd_entry.get_flag(PtFlag::Present) || pd_entry.get_flag(PtFlag::PatOrPs)) return make_phys(0);
 
         auto* pt = static_cast<PageTable*>(virt_ptr(phys_to_virt(pd_entry.get_address())));
         PageDirectoryEntry& page_entry = pt->entries[indexer.p_i];
@@ -333,7 +338,7 @@ void PageTableManager::unmap_range_batched(
             const uptr pdp_limit = (pdp_next > va && pdp_next < pml4_limit) ? pdp_next : pml4_limit;
 
             PageDirectoryEntry& pdp_entry = pdp->entries[pdp_i];
-            if (!pdp_entry.get_flag(PtFlag::Present)) {
+            if (!pdp_entry.get_flag(PtFlag::Present) || pdp_entry.get_flag(PtFlag::PatOrPs)) {
                 va = pdp_limit;
                 continue;
             }
@@ -348,7 +353,7 @@ void PageTableManager::unmap_range_batched(
                 const uptr pd_limit = (pd_next > va && pd_next < pdp_limit) ? pd_next : pdp_limit;
 
                 PageDirectoryEntry& pd_entry = pd->entries[pd_i];
-                if (!pd_entry.get_flag(PtFlag::Present)) {
+                if (!pd_entry.get_flag(PtFlag::Present) || pd_entry.get_flag(PtFlag::PatOrPs)) {
                     va = pd_limit;
                     continue;
                 }
@@ -426,10 +431,12 @@ bool PageTableManager::is_mapped(const virt_addr_t virt_addr) const {
     const auto* pdp = static_cast<PageTable*>(virt_ptr(phys_to_virt(pde.get_address())));
     pde = pdp->entries[indexer.pd_i];
     if (!pde.get_flag(PtFlag::Present)) return false;
+    if (pde.get_flag(PtFlag::PatOrPs)) return true;
 
     const auto* pd = static_cast<PageTable*>(virt_ptr(phys_to_virt(pde.get_address())));
     pde = pd->entries[indexer.pt_i];
     if (!pde.get_flag(PtFlag::Present)) return false;
+    if (pde.get_flag(PtFlag::PatOrPs)) return true;
 
     const auto* pt = static_cast<PageTable*>(virt_ptr(phys_to_virt(pde.get_address())));
     pde = pt->entries[indexer.p_i];
@@ -449,14 +456,66 @@ phys_addr_t PageTableManager::get_physical_address(const virt_addr_t virt_addr) 
     const auto* pdp = static_cast<PageTable*>(virt_ptr(phys_to_virt(pde.get_address())));
     pde = pdp->entries[indexer.pd_i];
     if (!pde.get_flag(PtFlag::Present)) return make_phys(0);
+    if (pde.get_flag(PtFlag::PatOrPs)) {
+        return make_phys((pde.value & 0x000fffffc0000000ULL) + (virt_raw(virt_addr) & 0x3FFFFFFFULL));
+    }
 
     const auto* pd = static_cast<PageTable*>(virt_ptr(phys_to_virt(pde.get_address())));
     pde = pd->entries[indexer.pt_i];
     if (!pde.get_flag(PtFlag::Present)) return make_phys(0);
+    if (pde.get_flag(PtFlag::PatOrPs)) {
+        return make_phys((pde.value & 0x000fffffffe00000ULL) + (virt_raw(virt_addr) & 0x1FFFFFULL));
+    }
 
     const auto* pt = static_cast<PageTable*>(virt_ptr(phys_to_virt(pde.get_address())));
     pde = pt->entries[indexer.p_i];
     if (!pde.get_flag(PtFlag::Present)) return make_phys(0);
+
+    const u64 offset = virt_raw(virt_addr) & kernel::memory::PAGE_MASK;
+    return phys_add(pde.get_address(), offset);
+}
+
+phys_addr_t PageTableManager::get_user_physical_address(const virt_addr_t virt_addr, const bool require_write) const {
+    if (virt_raw(virt_addr) > syscalls::USER_ADDR_MAX) {
+        return make_phys(0);
+    }
+
+    auto entry_ok = [&](const PageDirectoryEntry& e) -> bool {
+        if (!e.get_flag(PtFlag::Present) || !e.get_flag(PtFlag::UserSuper)) {
+            return false;
+        }
+        if (require_write && !e.get_flag(PtFlag::ReadWrite)) {
+            return false;
+        }
+        return true;
+    };
+
+    SpinlockGuard guard(spinlock_);
+    const PageMapIndexer indexer(virt_addr);
+
+    const phys_addr_t pml4_phys = make_phys(reinterpret_cast<u64>(pml4));
+    const auto* pml4_virt = static_cast<PageTable*>(virt_ptr(phys_to_virt(pml4_phys)));
+
+    PageDirectoryEntry pde = pml4_virt->entries[indexer.pdp_i];
+    if (!entry_ok(pde)) return make_phys(0);
+
+    const auto* pdp = static_cast<PageTable*>(virt_ptr(phys_to_virt(pde.get_address())));
+    pde = pdp->entries[indexer.pd_i];
+    if (!entry_ok(pde)) return make_phys(0);
+    if (pde.get_flag(PtFlag::PatOrPs)) {
+        return make_phys((pde.value & 0x000fffffc0000000ULL) + (virt_raw(virt_addr) & 0x3FFFFFFFULL));
+    }
+
+    const auto* pd = static_cast<PageTable*>(virt_ptr(phys_to_virt(pde.get_address())));
+    pde = pd->entries[indexer.pt_i];
+    if (!entry_ok(pde)) return make_phys(0);
+    if (pde.get_flag(PtFlag::PatOrPs)) {
+        return make_phys((pde.value & 0x000fffffffe00000ULL) + (virt_raw(virt_addr) & 0x1FFFFFULL));
+    }
+
+    const auto* pt = static_cast<PageTable*>(virt_ptr(phys_to_virt(pde.get_address())));
+    pde = pt->entries[indexer.p_i];
+    if (!entry_ok(pde)) return make_phys(0);
 
     const u64 offset = virt_raw(virt_addr) & kernel::memory::PAGE_MASK;
     return phys_add(pde.get_address(), offset);
@@ -477,10 +536,16 @@ phys_addr_t PageTableManager::get_physical_address_ignore_present(const virt_add
     const auto* pdp = static_cast<PageTable*>(virt_ptr(phys_to_virt(pde.get_address())));
     pde = pdp->entries[indexer.pd_i];
     if (!pde.get_flag(PtFlag::Present)) return make_phys(0);
+    if (pde.get_flag(PtFlag::PatOrPs)) {
+        return make_phys((pde.value & 0x000fffffc0000000ULL) + (virt_raw(virt_addr) & 0x3FFFFFFFULL));
+    }
 
     const auto* pd = static_cast<PageTable*>(virt_ptr(phys_to_virt(pde.get_address())));
     pde = pd->entries[indexer.pt_i];
     if (!pde.get_flag(PtFlag::Present)) return make_phys(0);
+    if (pde.get_flag(PtFlag::PatOrPs)) {
+        return make_phys((pde.value & 0x000fffffffe00000ULL) + (virt_raw(virt_addr) & 0x1FFFFFULL));
+    }
 
     const auto* pt = static_cast<PageTable*>(virt_ptr(phys_to_virt(pde.get_address())));
     pde = pt->entries[indexer.p_i];
@@ -537,7 +602,7 @@ void PageTableManager::destroy_level(PageTable* table, const int level) const {
         if (level == 1) {
             // PT level -> actual mapped user page
             kernel::memory::free_page_phys(phys);
-        } else {
+        } else if (!entry.get_flag(PtFlag::PatOrPs)) {
             auto* next = static_cast<PageTable*>(virt_ptr(phys_to_virt(phys)));
 
             destroy_level(next, level - 1);

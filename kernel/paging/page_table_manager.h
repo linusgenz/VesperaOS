@@ -116,6 +116,13 @@ class PageTableManager {
     phys_addr_t get_physical_address(virt_addr_t virt_addr) const;
 
     /**
+     * @brief Translates a user-accessible page to its physical address,
+     *        verifying Present and UserSuper (and ReadWrite when
+     *        @p require_write is true) on every paging level.
+     */
+    [[nodiscard]] phys_addr_t get_user_physical_address(virt_addr_t virt_addr, bool require_write = false) const;
+
+    /**
      * @brief Like get_physical_address(), but also returns the mapped address
      *        for a leaf PTE whose Present bit is clear.
      */

@@ -34,6 +34,9 @@
 #include <vespera_errno.h>
 
 
+static constexpr u64 UNMASKABLE_SIGNALS =
+    (1ULL << static_cast<u32>(Signal::SIGKILL)) | (1ULL << static_cast<u32>(Signal::SIGSTOP));
+
 enum class DefaultAction : u8 {
     Terminate,
     TerminateCore,
@@ -59,6 +62,9 @@ static DefaultAction default_action_for(Signal sig) {
         case Signal::SIGCHLD:
         case Signal::SIGWINCH:
             return DefaultAction::Ignore;
+        case Signal::SIGSTOP:
+        case Signal::SIGTSTP:
+            return DefaultAction::Stop;
         default:
             return DefaultAction::Terminate;
     }
@@ -86,6 +92,8 @@ static const char* signal_name(Signal sig) {
             return "broken pipe";
         case Signal::SIGCHLD:
             return "child exited";
+        case Signal::SIGSTOP:
+            return "stopped";
         case Signal::SIGALRM:
             return "alarm";
         case Signal::SIGVTALRM:
@@ -117,6 +125,7 @@ bool is_valid_signal(i32 signum) {
         case Signal::SIGTRAP:
         case Signal::SIGTERM:
         case Signal::SIGCHLD:
+        case Signal::SIGSTOP:
         case Signal::SIGALRM:
         case Signal::SIGVTALRM:
         case Signal::SIGPROF:
@@ -369,7 +378,7 @@ bool signal_deliver_sync(Unit* u, Signal sig, TrapFrame* trap, void* fault_addr,
     }
 
     const u64 old_mask = u->signals_masked;
-    u64 new_mask = old_mask | (action.saved_mask & ~(1ULL << static_cast<u32>(Signal::SIGKILL)));
+    u64 new_mask = old_mask | (action.saved_mask & ~UNMASKABLE_SIGNALS);
     if (!(action.flags & SA_NODEFER)) {
         new_mask |= (1ULL << signum);
     }
@@ -429,7 +438,7 @@ void signal_dispatch(Unit* u, TrapFrame* trap) {
     }
 
     const u64 old_mask = u->signals_masked;
-    u64 new_mask = old_mask | (action.saved_mask & ~(1ULL << static_cast<u32>(Signal::SIGKILL)));
+    u64 new_mask = old_mask | (action.saved_mask & ~UNMASKABLE_SIGNALS);
     if (!(action.flags & SA_NODEFER)) {
         new_mask |= (1ULL << signum);
     }
@@ -464,7 +473,7 @@ i64 signal_set_action(Unit* u, const i32 signum, const sigaction* act, sigaction
     if (!u || !u->parent) {
         return -EINVAL;
     }
-    if (act && static_cast<Signal>(signum) == Signal::SIGKILL) {
+    if (act && (static_cast<Signal>(signum) == Signal::SIGKILL || static_cast<Signal>(signum) == Signal::SIGSTOP)) {
         return -EINVAL;
     }
 
@@ -571,7 +580,7 @@ i64 signal_restore_frame(Unit* u) {
         }
     }
 
-    u->signals_masked = frame.saved_sigmask & ~(1ULL << static_cast<u32>(Signal::SIGKILL));
+    u->signals_masked = frame.saved_sigmask & ~UNMASKABLE_SIGNALS;
     u->pending_signal_frame_addr = frame.prev_frame_addr;
     u->context.use_iret_return = 1;
 
@@ -586,7 +595,7 @@ i64 signal_update_mask(Unit* u, int how, const u64* new_set, u64* old_set) {
     }
 
     if (new_set) {
-        u64 mask = *new_set & ~(1ULL << static_cast<u32>(Signal::SIGKILL));
+        u64 mask = *new_set & ~UNMASKABLE_SIGNALS;
 
         switch (how) {
             case SIG_BLOCK:

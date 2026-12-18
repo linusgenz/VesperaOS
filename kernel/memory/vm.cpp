@@ -780,13 +780,16 @@ bool handle_page_fault(Unit* u, const uptr fault_addr, const u64 error_code) {
                 chunk = len - copied;
             }
 
-            phys_addr_t phys = ptm->get_physical_address(virt_from_raw(page_va));
+            phys_addr_t phys = ptm->get_user_physical_address(virt_from_raw(page_va), /*require_write=*/true);
             if (phys_null(phys)) {
+                if (ptm->is_mapped(virt_from_raw(page_va))) {
+                    return false;
+                }
                 constexpr u64 PF_WRITE = 1ULL << 1;
                 if (!handle_page_fault(u, page_va, PF_WRITE)) {
                     return false;
                 }
-                phys = ptm->get_physical_address(virt_from_raw(page_va));
+                phys = ptm->get_user_physical_address(virt_from_raw(page_va), /*require_write=*/true);
                 if (phys_null(phys)) {
                     return false;
                 }
@@ -825,12 +828,15 @@ bool handle_page_fault(Unit* u, const uptr fault_addr, const u64 error_code) {
                 chunk = len - copied;
             }
 
-            phys_addr_t phys = ptm->get_physical_address(virt_from_raw(page_va));
+            phys_addr_t phys = ptm->get_user_physical_address(virt_from_raw(page_va), /*require_write=*/false);
             if (phys_null(phys)) {
+                if (ptm->is_mapped(virt_from_raw(page_va))) {
+                    return false;
+                }
                 if (!handle_page_fault(u, page_va, 0)) {
                     return false;
                 }
-                phys = ptm->get_physical_address(virt_from_raw(page_va));
+                phys = ptm->get_user_physical_address(virt_from_raw(page_va), /*require_write=*/false);
                 if (phys_null(phys)) {
                     return false;
                 }

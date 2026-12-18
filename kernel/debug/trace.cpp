@@ -27,12 +27,13 @@
 #include <vespera/log.h>
 
 void debug_capture_stack(u64 rbp, u64 rip, u64* out, u8* out_len, u8 max_depth) {
+    constexpr u64 KERNEL_ADDR_MIN = 0xFFFF800000000000ULL;
     u8 cnt = 0;
 
     out[cnt++] = rip;
 
     while (rbp && cnt < max_depth) {
-        if (rbp & 0xF) break;
+        if (rbp < KERNEL_ADDR_MIN || (rbp & 0xF) || rbp > (~u64{0} - 8)) break;
 
         const u64 ret = *reinterpret_cast<u64*>(rbp + 8);
         if (!ret) break;
